@@ -536,10 +536,11 @@ export function EconomicsPanel({
 
       {result.status === "complete" && (
         // Phones: the full result sits below the form, so keep the two
-        // numbers that move most in view while editing.
+        // numbers that move most in view while editing. right-22 keeps it
+        // clear of the site-wide back-to-top button (right-6, 56px wide).
         <a
           href="#economics-result-title"
-          className="fixed inset-x-3 bottom-3 z-30 flex items-center justify-between gap-3 rounded-2xl bg-label-primary px-4 py-3 text-white shadow-card-1 lg:hidden"
+          className="fixed left-3 right-22 bottom-3 z-30 flex items-center justify-between gap-3 rounded-2xl bg-label-primary px-4 py-3 text-white shadow-card-1 lg:hidden"
         >
           <span className="min-w-0">
             <span className="block text-[12px] text-white/70">Operating profit · a year</span>
