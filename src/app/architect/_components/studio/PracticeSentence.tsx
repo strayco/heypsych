@@ -73,14 +73,14 @@ export function bucketFor(count: number): PracticeSizeBucket {
 const list = (words: string[]) =>
   words.length <= 1 ? (words[0] ?? "") : `${words.slice(0, -1).join(", ")} and ${words[words.length - 1]}`;
 
-export function PracticeSentence({ profile, onChange }: { profile: PracticeProfile; onChange: (next: PracticeProfile) => void }) {
+export function PracticeSentence({ profile, onChange, size = "lg" }: { profile: PracticeProfile; onChange: (next: PracticeProfile) => void; size?: "lg" | "md" }) {
   const set = (patch: Partial<PracticeProfile>) => onChange({ ...profile, ...patch });
   const headcount = headcountFromProfile(profile);
   const roles = profile.roles.filter((r) => ROLE_WORDS[r]);
   const services = profile.services.length ? profile.services : (["psychotherapy"] as PracticeService[]);
 
   return (
-    <p className="font-display text-[28px] leading-[1.35] tracking-[-0.01em] text-label-primary sm:text-[36px] lg:text-[42px]">
+    <p className={`font-display leading-[1.4] tracking-[-0.005em] ${size === "md" ? "text-[20px] text-label-secondary sm:text-[24px] lg:text-[27px]" : "text-[28px] text-label-primary sm:text-[36px] lg:text-[42px]"}`}>
       A{" "}
       <Choice
         label="Clinicians"

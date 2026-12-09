@@ -57,7 +57,7 @@ await step("architect: describe → compose", async () => {
   await page.waitForSelector("text=Other ways to build it");
 });
 await step("architect: replace the foundation → make the change", async () => {
-  await page.getByRole("button", { name: /carries \d+ outcome/ }).first().click();
+  await page.getByRole("button", { name: /the foundation: carries/ }).first().click();
   await page.getByRole("dialog").getByRole("button", { name: /^Replace with|^Remove/ }).first().click();
   await page.getByRole("button", { name: "Make this change" }).click();
 });

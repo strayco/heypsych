@@ -2245,6 +2245,27 @@ drives the V1 tabs and needs accounts on; rewrite when accounts are
 activated. The public technology landscape built on the same map model is
 not started.
 
+### Practice Studio — the practice as a composed object (2026-12-09, branch, not deployed)
+
+Founder direction after the V2 deploy: the matrix is machinery, not the
+product. Level 1 is now the Practice Studio (`studio/PracticeConstellation.tsx`,
+`studio/StudioParts.tsx`): the foundation product at the centre, the five
+operating domains around it, a line from the foundation to each domain it
+carries (weight = outcomes carried, dashed = partly), specialists berthed
+beside the domain they serve, open outcomes marked inside their domain; a
+practice summary beside it (software, operating profit, break-even, two-year
+cash, the next decision, other versions); "Build it on something other than
+X" swaps the foundation as a previewed move. Phone: the foundation on top and
+the domains hanging from a spine. Level 2: product and domain inspectors.
+Level 3 ("Underneath"): the coverage matrix (the V2 Practice Map), every
+complete setup, the full financial model, the launch plan. All positions and
+lines are read from `derivePracticeMap`; no new computation.
+
+Verified: unit tests for the touched domains 291 passed; axe 0 violations and
+no overflow at 1440 and 390; `studio-journey.mjs` 0 page errors; screenshots
+in `Claude outputs/2026-12-09-practice-studio/`. The refinement commit
+1de2d9b7 (stage dots) is superseded and was never deployed.
+
 <!-- END IMPLEMENTATION STATE -->
 
 ## Supabase egress fix (2026-10-26)

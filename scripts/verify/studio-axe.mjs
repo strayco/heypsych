@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/** axe WCAG 2.0–2.2 A/AA on Practice Architect V2 (composed, a preview, the product sheet), desktop and phone. */
+/** axe WCAG 2.0–2.2 A/AA on the Practice Studio (first run, composed, the foundation sheet, a preview), desktop and phone, plus horizontal overflow. */
 import { chromium } from "playwright";
 import fs from "node:fs";
 const BASE = process.argv[2] ?? "http://localhost:3100";
@@ -20,8 +20,7 @@ for (const [label, vp] of [["1440", { width: 1440, height: 900 }], ["390", { wid
   await page.getByRole("button", { name: "Compose my practice" }).click();
   await page.waitForTimeout(1000);
   await check(page, `${label} composed`);
-  const lane = label === "1440" ? page.getByRole("button", { name: /carries \d+ outcome/ }).first() : page.getByRole("list", { name: "Products in this practice" }).getByRole("button").first();
-  await lane.click();
+  await page.getByRole("button", { name: /the foundation: carries/ }).locator("visible=true").first().click();
   await page.waitForTimeout(800);
   await check(page, `${label} product sheet`);
   await page.getByRole("dialog").getByRole("button", { name: /^Replace with|^Remove/ }).first().click();

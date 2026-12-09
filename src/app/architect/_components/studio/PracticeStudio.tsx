@@ -32,6 +32,7 @@ import { previewSelectionCost, type SelectionPlan } from "@/domains/architect/se
 import {
   composeMove,
   consequencesOf,
+  replacementMoves,
   fillOpenMove,
   practiceVersions,
   versionMove,
@@ -43,7 +44,7 @@ import { scenarioPayload } from "@/domains/decision/scenario";
 import { trackArchitectEvent } from "@/domains/architect/analytics";
 import { markFirstInteraction } from "@/components/path/analytics";
 import { followProfile } from "@/domains/practice-economics/examples";
-import { formatDollars, formatSessions, type EconomicsAssumptions, type EconomicsFigures } from "@/domains/practice-economics";
+import { formatDollars, type EconomicsAssumptions, type EconomicsFigures } from "@/domains/practice-economics";
 import { useFlag } from "@/lib/live/client";
 import { ACCOUNTS_ENABLED } from "@/lib/config/launch";
 import { AccountMenu } from "@/components/workspace/AccountMenu";
@@ -58,13 +59,16 @@ import { SetupPlan } from "../world/SetupPlan";
 import { SavedScenarios } from "../world/SavedScenarios";
 import type { ArchitectLive } from "./live";
 import { PracticeMap } from "./PracticeMap";
+import { PracticeConstellation } from "./PracticeConstellation";
+import { DomainInspector, FoundationSwap, PracticeSummary, type VersionRow } from "./StudioParts";
+import type { JourneyStageId } from "@/domains/architect/world/practice-map";
 import { PracticeSentence, bucketFor } from "./PracticeSentence";
 import { ProductInspector } from "./ProductInspector";
 import { PracticeFuture } from "./PracticeFuture";
 import { PracticeVersions, type VersionView } from "./PracticeVersions";
 import { assignLaneColors } from "./lane-colors";
 
-type Detail = "setups" | "numbers" | "plan" | "profile" | null;
+type Detail = "setups" | "numbers" | "plan" | "profile" | "matrix" | null;
 
 const STARTING_PROFILE: PracticeProfile = {
   roles: ["therapist"],
@@ -118,6 +122,7 @@ export function PracticeStudio({ live }: { live: ArchitectLive }) {
   const [draftProfile, setDraftProfile] = useState<PracticeProfile>(STARTING_PROFILE);
   const [selectedLane, setSelectedLane] = useState<string | null>(null);
   const [selectedStation, setSelectedStation] = useState<WorldObjectId | null>(null);
+  const [selectedDomain, setSelectedDomain] = useState<JourneyStageId | null>(null);
   const [preview, setPreview] = useState<ArchitectureMove | null>(null);
   const [undo, setUndo] = useState<{ label: string; assignments: ToolAssignment[]; economics?: EconomicsAssumptions; profile: PracticeProfile } | null>(null);
   const [baseline, setBaseline] = useState<{ figures: EconomicsFigures; cause: string } | null>(null);
@@ -189,6 +194,36 @@ export function PracticeStudio({ live }: { live: ArchitectLive }) {
       return move ? [{ version, map: derivePracticeMap(move.project, metadataMap), moveId: move.id }] : [];
     });
   }, [decision, deferredProject, ctx, metadataMap]);
+
+  // The signature move: the same practice on a different foundation.
+  const foundationOptions = useMemo(() => {
+    if (!deferredProject || !ready || !map || !model || map.lanes[0]?.role !== "foundation") return [];
+    const slug = map.lanes[0].slug;
+    return replacementMoves(deferredProject, ctx, slug, deferredProject.updatedAt, 5)
+      .filter((m) => m.kind === "replace")
+      .map((move) => {
+        const after = derivePracticeMap(move.project, metadataMap);
+        const lead = after.lanes.find((l) => move.adds.includes(l.slug)) ?? after.lanes[0];
+        return {
+          move,
+          consequences: consequencesOf(model, derivePracticeModel(move.project, metadataMap)),
+          diff: diffPracticeMaps(map, after),
+          name: move.adds.map((a) => displayMap.get(a)?.name ?? a).join(" + "),
+          color: assignLaneColors(colorsRef.current, [...map.lanes.map((l) => l.slug), ...move.adds])[lead?.slug ?? move.adds[0]] ?? "#4F5D66",
+        };
+      });
+  }, [deferredProject, ready, map, model, ctx, metadataMap, displayMap]);
+
+  const versionRows = useMemo<VersionRow[]>(
+    () =>
+      decision
+        ? versionViews.map((v) => {
+            const alt = decision.alternatives.find((a) => a.id === v.version.alternativeId)!;
+            return { id: v.moveId, label: v.version.label, products: v.version.products.map((p) => p.name), monthlyCents: alt.objectives.knownMonthlyCents, unpriced: alt.objectives.unpricedCount, isCurrent: v.version.isCurrent };
+          })
+        : [],
+    [decision, versionViews]
+  );
 
   // Saved projects from before automatic coverage: fill what each chosen product already covers.
   const applicable = useMemo(
@@ -282,6 +317,16 @@ export function PracticeStudio({ live }: { live: ArchitectLive }) {
     [project, map, metadataMap, markBaseline, completeOnboarding, setEconomics]
   );
 
+  const previewFill = () => {
+    if (!project) return;
+    const move = fillOpenMove(project, ctx, new Date().toISOString());
+    if (move) {
+      setSelectedLane(null);
+      setSelectedDomain(null);
+      setPreview(move);
+    } else setProfileNote({ text: "Nothing in the catalog carries what is open while keeping your products. Open the part to choose.", fill: false });
+  };
+
   const undoLast = () => {
     if (!undo) return;
     completeOnboarding(undo.profile);
@@ -346,8 +391,14 @@ export function PracticeStudio({ live }: { live: ArchitectLive }) {
   const shownMap = previewMap && diff ? { ...rawShown, lanes: orderLikeBefore(map.lanes.map((l) => l.slug), rawShown.lanes, diff.lanesAdded) } : rawShown;
   const leaving = diff ? map.lanes.filter((l) => diff.lanesRemoved.includes(l.slug)) : [];
   const lane = selectedLane ? (map.lanes.find((l) => l.slug === selectedLane) ?? null) : null;
-  const figures = model?.economics.status === "complete" ? model.economics.figures : null;
-  const carried = map.counts.supported + map.counts.partial;
+  const shownModel = previewModel ?? model;
+  const foundationLine = shownMap.lanes[0]?.role === "foundation" ? shownModel?.cost.lines.find((l) => l.productSlug === shownMap.lanes[0].slug) : undefined;
+  const shownFigures = shownModel?.economics.status === "complete" ? shownModel.economics.figures : null;
+  const mobileSummary =
+    firstRun || !shownModel
+      ? null
+      : `${formatDollars(shownModel.cost.knownMonthlyCents)}/mo software${shownFigures ? ` · ${formatDollars(shownFigures.annual.operatingProfitCents)}/yr operating profit` : ""}`;
+  const foundationPrice = !foundationLine ? null : foundationLine.monthlyCents === null ? "price not published" : `${formatDollars(foundationLine.monthlyCents)}/mo`;
 
   if (detail) {
     return (
@@ -357,7 +408,7 @@ export function PracticeStudio({ live }: { live: ArchitectLive }) {
             <ArrowLeft className="h-3.5 w-3.5" /> Your practice
           </button>
           <span className="text-[13px] text-label-secondary">
-            {detail === "setups" ? "Every complete setup" : detail === "numbers" ? "The full financial model" : detail === "plan" ? "Launch plan" : "Every detail of your practice"}
+            {detail === "matrix" ? "Coverage matrix" : detail === "setups" ? "Every complete setup" : detail === "numbers" ? "The full financial model" : detail === "plan" ? "Launch plan" : "Every detail of your practice"}
           </span>
         </div>
         {checkoutCancelled && detail === "numbers" && (
@@ -399,6 +450,46 @@ export function PracticeStudio({ live }: { live: ArchitectLive }) {
             {ACCOUNTS_ENABLED && renderScenarios()}
           </>
         )}
+        {detail === "matrix" && (
+          <div className="mx-auto max-w-[1600px] px-4 py-6 sm:px-5">
+            <h2 className="font-display text-[30px] text-label-primary">Coverage matrix</h2>
+            <p className="mb-6 mt-1 max-w-3xl text-[15px] text-label-secondary">
+              Every product once, as a band across the parts of the practice it carries: solid in full, hatched partly, a thin rail where it passes a part another product carries, a ring where it could carry something it is not used for.
+            </p>
+            <PracticeMap
+              map={map}
+              colors={colors}
+              displayMap={displayMap}
+              onSelectLane={(slug) => {
+                setDetail(null);
+                setSelectedLane(slug);
+              }}
+              onSelectStation={(id) => {
+                setDetail(null);
+                setSelectedStation(id as WorldObjectId);
+              }}
+            />
+            {decision && versionViews.length > 1 && (
+              <div className="mt-12">
+                <h3 className="mb-4 font-display text-[24px] text-label-primary">Versions, side by side</h3>
+                <PracticeVersions
+                  views={versionViews}
+                  decision={decision}
+                  colors={colors}
+                  previewingId={null}
+                  onPreview={(view) => {
+                    const move = versionMove(project, ctx, decision, view.version.alternativeId, view.version.label, new Date().toISOString());
+                    if (move) {
+                      setDetail(null);
+                      setPreview(move);
+                    }
+                  }}
+                  onOpenAll={() => setDetail("setups")}
+                />
+              </div>
+            )}
+          </div>
+        )}
         {detail === "plan" && <SetupPlan project={project} world={world} cost={model?.cost ?? null} displayMap={displayMap} onSetTaskStatus={setTaskStatus} />}
         {detail === "profile" && (
           <PracticeOnboarding
@@ -438,7 +529,6 @@ export function PracticeStudio({ live }: { live: ArchitectLive }) {
 
   return (
     <div className="min-h-[calc(100vh-4rem)] bg-canvas pb-32">
-      <h1 className="sr-only">Practice Architect: {firstRun ? "describe your practice" : project.name}</h1>
 
       {/* Notices */}
       {(ACCOUNTS_ENABLED || recovery || (saveStatus === "error" && saveError)) && (
@@ -462,11 +552,23 @@ export function PracticeStudio({ live }: { live: ArchitectLive }) {
         </div>
       )}
 
-      {/* The practice, in one sentence ------------------------------------ */}
-      <section className="mx-auto max-w-[1440px] px-5 pt-8 sm:pt-12">
-        <p className="text-[12px] font-medium uppercase tracking-[0.14em] text-label-tertiary">Practice Architect</p>
-        <div className="mt-3 max-w-[64rem]">
-          <PracticeSentence profile={firstRun ? draftProfile : project.profile} onChange={firstRun ? setDraftProfile : changeProfile} />
+      {/* The practice -------------------------------------------------------- */}
+      <section className="relative mx-auto max-w-[1440px] px-5 pt-8 sm:pt-12">
+        <p className="text-[12px] font-medium uppercase tracking-[0.22em] text-label-tertiary">Practice Architect</p>
+        <div className="mt-3 grid gap-6 lg:grid-cols-[minmax(0,1fr)_19rem] lg:items-end">
+          <div>
+            <h1 className="font-display text-[40px] leading-[1.02] tracking-[-0.02em] text-label-primary sm:text-[56px] lg:text-[68px]">
+              {firstRun ? "Design your practice." : "Your practice, as one system."}
+            </h1>
+            <div className="mt-4 max-w-[52rem]">
+              <PracticeSentence size="md" profile={firstRun ? draftProfile : project.profile} onChange={firstRun ? setDraftProfile : changeProfile} />
+            </div>
+          </div>
+          <div className="hidden border-l border-label-primary/30 pl-5 lg:block">
+            <p className="font-display text-[17px] italic leading-snug text-label-secondary">
+              Every underlined word changes the practice. Every line below is a real relationship between a product and the work it carries.
+            </p>
+          </div>
         </div>
         {firstRun ? (
           <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-3">
@@ -481,9 +583,7 @@ export function PracticeStudio({ live }: { live: ArchitectLive }) {
                 {ready ? "Compose my practice" : "Loading the catalog"}
               </button>
             )}
-            <p className="max-w-md text-[14px] text-label-secondary">
-              Change any underlined word. HeyPsych composes the products that carry everything below, priced for your practice. Nothing is bought or shared.
-            </p>
+            <p className="max-w-md text-[14px] text-label-secondary">HeyPsych composes the products that carry all of it, priced for your practice. Nothing is bought or shared.</p>
           </div>
         ) : (
           <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-label-secondary">
@@ -509,22 +609,13 @@ export function PracticeStudio({ live }: { live: ArchitectLive }) {
         )}
       </section>
 
-      {/* The map ----------------------------------------------------------- */}
-      <section ref={mapRef} aria-label="How your practice runs" className="mx-auto mt-10 scroll-mt-20 max-w-[1440px] px-4 sm:px-5">
+      <section ref={mapRef} aria-label="Your practice" className="mx-auto mt-8 max-w-[1440px] scroll-mt-20 px-4 sm:px-5">
         {error && <p role="alert" className="mb-3 text-[14px] text-negative">We could not load the product catalog. Your practice is saved; try reloading the page.</p>}
         {(undo || profileNote) && !preview && (
           <div role="status" className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-[14px] text-label-primary">
             {profileNote ? <span>{profileNote.text}</span> : <span>Changed: {undo!.label}.</span>}
             {profileNote?.fill && ready && (
-              <button
-                type="button"
-                onClick={() => {
-                  const move = fillOpenMove(project, ctx, new Date().toISOString());
-                  if (move) setPreview(move);
-                  else setProfileNote({ text: "Nothing in the catalog carries what is open while keeping your products. Choose each open part yourself.", fill: false });
-                }}
-                className="rounded-full bg-label-primary px-3.5 py-1.5 text-[13px] font-medium text-white hover:bg-accent"
-              >
+              <button type="button" onClick={previewFill} className="rounded-full bg-label-primary px-3.5 py-1.5 text-[13px] font-medium text-white hover:bg-accent">
                 Carry what is open
               </button>
             )}
@@ -541,103 +632,87 @@ export function PracticeStudio({ live }: { live: ArchitectLive }) {
           </p>
         )}
 
-        <div>
-          <PracticeMap
-            map={shownMap}
-            colors={colors}
-            displayMap={displayMap}
-            diff={preview ? diff : null}
-            leaving={preview ? leaving : []}
-            selectedLane={selectedLane}
-            selectedStation={selectedStation}
-            onSelectLane={(slug) => {
-              if (firstRun || (preview && !map.lanes.some((l) => l.slug === slug))) return;
-              setSelectedStation(null);
-              setSelectedLane(slug);
-              trackArchitectEvent("architect_product_drawer_open", { productSlug: slug });
-            }}
-            onSelectStation={(id) => {
-              if (firstRun) completeOnboarding(draftProfile);
-              setPreview(null);
-              setSelectedLane(null);
-              setSelectedStation(id as WorldObjectId);
-            }}
-          />
-        </div>
-
-        {/* The next decision, when something is open */}
-        {!firstRun && !preview && !profileNote && ready && map.counts.open > 0 && map.counts.products > 0 && (
-          <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 border-l-2 border-negative-600 pl-4">
-            <p className="text-[15px] text-label-primary">
-              <span className="font-semibold">Next decision.</span> Nothing carries{" "}
-              {map.stations.filter((s) => s.state === "open").map((s) => `“${s.outcome.toLowerCase()}”`).join(" or ")} yet.
-            </p>
-            <button
-              type="button"
-              onClick={() => {
-                const move = fillOpenMove(project, ctx, new Date().toISOString());
-                if (move) setPreview(move);
-                else setProfileNote({ text: "Nothing in the catalog carries what is open while keeping your products. Choose each open part on the map.", fill: false });
+        <div className={`grid grid-cols-1 gap-8 lg:items-start ${firstRun ? "" : "lg:grid-cols-[minmax(0,1fr)_22rem]"}`}>
+          <div className="min-w-0">
+            <PracticeConstellation
+              map={shownMap}
+              colors={colors}
+              displayMap={displayMap}
+              diff={preview ? diff : null}
+              leaving={preview ? leaving : []}
+              empty={firstRun}
+              foundationPrice={foundationPrice}
+              summary={mobileSummary}
+              selectedDomain={selectedDomain}
+              selectedProduct={selectedLane}
+              onSelectDomain={(id) => {
+                if (firstRun) return;
+                setPreview(null);
+                setSelectedLane(null);
+                setSelectedStation(null);
+                setSelectedDomain(id);
               }}
-              className="rounded-full bg-label-primary px-3.5 py-1.5 text-[13px] font-medium text-white hover:bg-accent"
-            >
-              See what would carry it
-            </button>
-          </div>
-        )}
-
-        {/* What it adds up to */}
-        {!firstRun && model && (
-          <p className="mt-8 max-w-5xl text-[18px] leading-relaxed text-label-primary sm:text-[21px]">
-            {map.counts.products === 0 ? (
-              <>Nothing carries this practice yet. {draftOn && ready && <InlineAction onClick={() => compose(project.profile)}>Compose it</InlineAction>} or choose any part above.</>
-            ) : (
-              <>
-                <strong className="font-semibold">{plural(map.counts.products, "product")}</strong> {map.counts.products === 1 ? "carries" : "carry"} {carried} of the {map.counts.stations} things this practice does
-                {map.counts.open > 0 && <span className="text-negative-700"> ({map.counts.open} still open)</span>}, for{" "}
-                <strong className="font-semibold tabular-nums">{formatDollars(model.cost.knownMonthlyCents)} a month</strong>
-                {model.cost.isIncomplete && <span className="text-label-secondary"> plus {plural(model.cost.unknownCount + model.cost.quoteCount, "price")} not published</span>}
-                .{" "}
-                {figures && (
-                  <>
-                    At a full caseload it earns <strong className="font-semibold tabular-nums">{formatDollars(figures.annual.operatingProfitCents)} a year</strong> before your own pay
-                    {figures.breakEven.sessionsPerWeek !== null && <> and breaks even at {formatSessions(figures.breakEven.sessionsPerWeek)} sessions a week</>}.
-                    {model.economics.status === "complete" && model.economics.examples.length > 0 && <span className="text-label-secondary"> Example figures until you enter yours.</span>}
-                  </>
-                )}
-              </>
+              onSelectProduct={(slug) => {
+                if (firstRun || preview) return;
+                setSelectedDomain(null);
+                setSelectedStation(null);
+                setSelectedLane(slug);
+                trackArchitectEvent("architect_product_drawer_open", { productSlug: slug });
+              }}
+              onChangeFoundation={() => document.getElementById("foundations")?.scrollIntoView({ block: "center", behavior: "smooth" })}
+            />
+            {!firstRun && foundationOptions.length > 0 && (
+              <div className="mt-6">
+                <FoundationSwap
+                  current={map.lanes[0]?.name ?? ""}
+                  options={foundationOptions}
+                  previewingId={preview?.id ?? null}
+                  onPreview={(move) => {
+                    setSelectedLane(null);
+                    setSelectedDomain(null);
+                    setPreview(move);
+                    trackArchitectEvent("architect_replacement_preview", { productSlug: map.lanes[0]?.slug, source: "foundation" });
+                  }}
+                />
+              </div>
             )}
+          </div>
+          {!firstRun && model && (
+            <div className="min-w-0 lg:sticky lg:top-24">
+              <PracticeSummary
+                map={shownMap}
+                model={previewModel ?? model}
+                preview={preview}
+                consequences={consequences}
+                versions={versionRows}
+                previewingId={preview?.id ?? null}
+                onPreviewVersion={(id) => {
+                  const view = versionViews.find((v) => v.moveId === id);
+                  if (!view || !decision) return;
+                  const move = versionMove(project, ctx, decision, view.version.alternativeId, view.version.label, new Date().toISOString());
+                  if (move) {
+                    setSelectedLane(null);
+                    setSelectedDomain(null);
+                    setPreview(move);
+                  }
+                }}
+                onFillOpen={ready && map.counts.products > 0 ? previewFill : null}
+                onOpenFuture={() => document.getElementById("future")?.scrollIntoView({ behavior: "smooth" })}
+              />
+            </div>
+          )}
+        </div>
+        {!firstRun && map.counts.products === 0 && draftOn && ready && (
+          <p className="mt-6 text-center text-[16px] text-label-primary">
+            Nothing carries this practice yet. <InlineAction onClick={() => compose(project.profile)}>Compose it</InlineAction>, or open any part to choose.
           </p>
         )}
       </section>
 
-      {/* Other versions ----------------------------------------------------- */}
-      {!firstRun && decision && versionViews.length > 1 && (
-        <section aria-labelledby="versions" className="mx-auto mt-16 max-w-[1440px] px-4 sm:px-5">
-          <h2 id="versions" className="font-display text-[26px] leading-tight text-label-primary sm:text-[30px]">Other ways to build it</h2>
-          <p className="mb-5 mt-1 max-w-2xl text-[15px] text-label-secondary">Complete versions of this practice the setup optimizer found, each best at something. Choose one to see it on your map.</p>
-          <PracticeVersions
-            views={versionViews}
-            decision={decision}
-            colors={colors}
-            previewingId={preview?.id ?? null}
-            onPreview={(view) => {
-              const move = versionMove(project, ctx, decision, view.version.alternativeId, view.version.label, new Date().toISOString());
-              if (move) {
-                setSelectedLane(null);
-                setSelectedStation(null);
-                setPreview(move);
-              }
-            }}
-            onOpenAll={() => setDetail("setups")}
-          />
-        </section>
-      )}
-
       {/* The first two years ------------------------------------------------ */}
       {!firstRun && model && (
-        <section aria-labelledby="future" className="mx-auto mt-16 max-w-[1440px] px-4 sm:px-5">
-          <h2 id="future" className="font-display text-[26px] leading-tight text-label-primary sm:text-[30px]">Its first two years</h2>
+        <section aria-labelledby="future" className="mx-auto mt-20 max-w-[1440px] scroll-mt-20 px-4 sm:px-5">
+          <h2 id="future" className="font-display text-[30px] leading-tight text-label-primary sm:text-[38px]">Its first two years</h2>
           <div className="mt-4">
             <PracticeFuture
               model={model}
@@ -655,16 +730,21 @@ export function PracticeStudio({ live }: { live: ArchitectLive }) {
         </section>
       )}
 
-      {/* Deeper ------------------------------------------------------------- */}
+      {/* Level 3: the intelligence underneath -------------------------------- */}
       {!firstRun && (
-        <nav aria-label="Go deeper" className="mx-auto mt-16 max-w-[1440px] border-t border-separator px-4 pt-6 sm:px-5">
-          <ul className="flex flex-wrap gap-x-8 gap-y-3 text-[15px]">
+        <section aria-labelledby="underneath" className="mx-auto mt-20 max-w-[1440px] px-4 sm:px-5">
+          <h2 id="underneath" className="font-display text-[30px] leading-tight text-label-primary sm:text-[38px]">Underneath</h2>
+          <p className="mt-1 max-w-2xl text-[15px] text-label-secondary">The precise intelligence behind the practice above, for when you want every detail.</p>
+          <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <li><DeepLink onClick={() => setDetail("matrix")} title="Coverage matrix" note="Every product against every part of the practice, with partial and doubled coverage" /></li>
+            <li><DeepLink onClick={() => setDetail("setups")} title="Every complete setup" note={decision ? `${decision.search.setupsFound.toLocaleString("en-US")} evaluated by the optimizer, ${decision.search.frontierSize} unbeaten` : "The optimizer's complete results"} /></li>
+            <li><DeepLink onClick={() => setDetail("numbers")} title="Full financial model" note="Every assumption, editable, with the sources of each figure" /></li>
             <li><DeepLink onClick={() => setDetail("plan")} title="Launch plan" note="What to set up, in order" /></li>
-            <li><DeepLink onClick={() => setDetail("numbers")} title="Full financial model" note="Every assumption, editable" /></li>
-            <li><DeepLink onClick={() => setDetail("setups")} title="Compare every setup" note="The optimizer's complete results" /></li>
-            <li><a href="/blueprint" className="group block"><span className="font-medium text-label-primary group-hover:underline">Launch Blueprint</span><span className="block text-[13px] text-label-secondary">The written report</span></a></li>
           </ul>
-        </nav>
+          <p className="mt-4 text-[13px] text-label-secondary">
+            Or read it as a report: <a href="/blueprint" className="font-medium text-label-primary underline underline-offset-2">the Launch Blueprint</a>.
+          </p>
+        </section>
       )}
 
       {/* A change, previewed ------------------------------------------------ */}
@@ -688,6 +768,23 @@ export function PracticeStudio({ live }: { live: ArchitectLive }) {
       )}
 
       {/* Inspectors ---------------------------------------------------------- */}
+      {selectedDomain && !preview && (
+        <DomainInspector
+          stageId={selectedDomain}
+          map={map}
+          colors={colors}
+          displayMap={displayMap}
+          onSelectProduct={(slug) => {
+            setSelectedDomain(null);
+            setSelectedLane(slug);
+          }}
+          onSelectOutcome={(id) => {
+            setSelectedDomain(null);
+            setSelectedStation(id as WorldObjectId);
+          }}
+          onClose={() => setSelectedDomain(null)}
+        />
+      )}
       {lane && model && !preview && (
         <ProductInspector
           lane={lane}
@@ -783,9 +880,10 @@ function InlineAction({ onClick, children }: { onClick: () => void; children: Re
 
 function DeepLink({ onClick, title, note }: { onClick: () => void; title: string; note: string }) {
   return (
-    <button type="button" onClick={onClick} className="group block text-left">
-      <span className="font-medium text-label-primary group-hover:underline">{title}</span>
-      <span className="block text-[13px] text-label-secondary">{note}</span>
+    <button type="button" onClick={onClick} className="group block h-full w-full rounded-[1.5rem] border border-[rgba(120,104,76,0.16)] bg-[#FFFDF9] p-5 text-left transition-colors hover:border-label-tertiary">
+      <span className="block font-display text-[21px] text-label-primary">{title}</span>
+      <span className="mt-1 block text-[13px] leading-snug text-label-secondary">{note}</span>
+      <span aria-hidden className="mt-3 block text-[13px] font-medium text-label-primary group-hover:translate-x-0.5">Open →</span>
     </button>
   );
 }
