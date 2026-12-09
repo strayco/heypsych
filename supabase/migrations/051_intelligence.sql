@@ -1,4 +1,4 @@
--- 050: Intelligence foundry. Candidate updates (the asset contract in
+-- 051: Intelligence foundry. Candidate updates (the asset contract in
 -- src/domains/intelligence/asset.ts), their append-only review history,
 -- and anonymous daily counts of knowledge gaps shown to clinicians.
 -- Additive and safe to re-run. No existing table is touched.

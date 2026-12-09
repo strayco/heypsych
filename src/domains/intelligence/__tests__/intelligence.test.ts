@@ -57,7 +57,7 @@ describe("detectKnowledgeGaps on the live catalog", () => {
     // Ranked
     for (let i = 1; i < run.gaps.length; i++) expect(run.gaps[i - 1].priority).toBeGreaterThanOrEqual(run.gaps[i].priority);
     // A price the record holds under a key the schema does not read is unknown to the product.
-    expect(run.gaps.map((g) => g.id)).toContain("pricing-unknown:mentalyc");
+    expect(run.gaps.map((g) => g.id)).toContain("pricing-unknown:zoom-for-healthcare");
     expect(run.timings).toHaveLength(REPRESENTATIVE_PRACTICES.length);
     expect(run.timings.every((t) => !t.truncated)).toBe(true);
   });

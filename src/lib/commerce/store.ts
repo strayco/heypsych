@@ -5,7 +5,7 @@
  * Every state change is a conditional update, so replays, duplicate
  * deliveries and out-of-order events are safe: a paid order never regresses,
  * a refunded payment is never re-granted, and an expiry never overrides a
- * payment. Tables are created by supabase/migrations/048_commerce.sql, with
+ * payment. Tables are created by supabase/migrations/049_commerce.sql, with
  * the same SQL as a fallback bootstrap (pattern of src/lib/live/store.ts).
  */
 
@@ -56,7 +56,7 @@ export function isOrderId(value: unknown): value is string {
 let schemaPromise: Promise<void> | null = null;
 
 /**
- * Fallback bootstrap for environments where migration 048 hasn't run.
+ * Fallback bootstrap for environments where migration 049 hasn't run.
  * Lock-free check first; DDL serialised across processes by an advisory lock.
  */
 export function ensureCommerceSchema(): Promise<void> {

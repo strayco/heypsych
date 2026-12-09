@@ -28,7 +28,7 @@ unsellable until activation (`docs/active/COMMERCE.md`).
 
 | Piece | Where |
 |---|---|
-| Tables (migration 049, RLS on, no policies) | `supabase/migrations/049_accounts_workspace.sql`, bootstrap `src/lib/account/schema-sql.ts` |
+| Tables (migration 050, RLS on, no policies) | `supabase/migrations/050_accounts_workspace.sql`, bootstrap `src/lib/account/schema-sql.ts` |
 | Accounts, tokens, sessions, audit | `src/lib/account/{store,tokens,session,email}.ts` |
 | Practices, revisions, scenarios, analyses, export | `src/lib/workspace/store.ts`, shapes in `src/lib/workspace/types.ts` |
 | Entitlements (one place) | `src/lib/commerce/entitlements.ts` |

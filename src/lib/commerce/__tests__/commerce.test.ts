@@ -161,7 +161,7 @@ describe("product registry and checkout gating", () => {
 
 describe("schema", () => {
   it("the migration and the bootstrap SQL are identical", () => {
-    const migration = readFileSync(path.join(process.cwd(), "supabase/migrations/048_commerce.sql"), "utf8");
+    const migration = readFileSync(path.join(process.cwd(), "supabase/migrations/049_commerce.sql"), "utf8");
     const body = migration.split("begin;")[1].split("commit;")[0];
     const norm = (s: string) => s.replace(/\s+/g, " ").trim();
     expect(norm(body)).toBe(norm(COMMERCE_SCHEMA_SQL));

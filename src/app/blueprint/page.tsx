@@ -15,13 +15,14 @@ import { BlueprintReport } from "@/components/blueprint/BlueprintReport";
 import { BlueprintDemo } from "@/components/blueprint/BlueprintDemo";
 import { BLUEPRINT_CONTENTS } from "@/domains/blueprint/offer";
 import { PrintButton } from "@/components/blueprint/PrintButton";
+import { COMMERCE_UI_ENABLED } from "@/lib/config/launch";
 
 const canonical = `${siteConfig.url}/blueprint`;
 
 export const metadata: Metadata = {
   title: "Practice Launch Blueprint | Model Your Mental Health Practice",
   description:
-    "See whether your therapy or psychiatry practice works before you open it: technology costs, revenue, break-even, startup capital and a 24-month cash plan. $49, one time.",
+    `See whether your therapy or psychiatry practice works before you open it: technology costs, revenue, break-even, startup capital and a 24-month cash plan.${COMMERCE_UI_ENABLED ? " $49, one time." : ""}`,
   alternates: { canonical },
   openGraph: {
     images: ["/images/og/heypsych.png"],
@@ -68,16 +69,15 @@ const FAQ = [
   },
   {
     q: "What information do you collect?",
-    a: "Only your practice's business configuration and assumptions, plus the email Stripe collects for the receipt. No client or patient information is asked for or accepted.",
+    a: COMMERCE_UI_ENABLED
+      ? "Only your practice's business configuration and assumptions, plus the email Stripe collects for the receipt. No client or patient information is asked for or accepted."
+      : "Practice Architect keeps your practice in your browser; HeyPsych receives only anonymous usage counts. No client or patient information is asked for or accepted.",
   },
   {
     q: "Is this financial or legal advice?",
     a: "No. It is a planning model to take to your accountant, attorney or lender. Compliance items such as BAAs and EPCS are listed as checks for you to complete, never as established.",
   },
-  {
-    q: "What if it isn't useful?",
-    a: "Email hello@heypsych.com within 14 days for a full refund.",
-  },
+  ...(COMMERCE_UI_ENABLED ? [{ q: "What if it isn't useful?", a: "Email hello@heypsych.com within 14 days for a full refund." }] : []),
 ];
 
 export default async function BlueprintPage() {
@@ -104,11 +104,11 @@ export default async function BlueprintPage() {
         </h1>
         <p className="mt-4 max-w-2xl text-[18px] leading-relaxed text-label-secondary">
           Choose your tools, enter how you will be paid, and see revenue, break-even and startup cash move as you change anything.
-          Then take it all away as one professional report.
+          {COMMERCE_UI_ENABLED ? " Then take it all away as one professional report." : " Below is the complete report HeyPsych works out for a fictional practice."}
         </p>
         <div className="mt-6 flex flex-wrap items-center gap-3">
           <Link href="/architect?step=numbers" className="inline-flex min-h-11 items-center gap-2 rounded-full bg-label-primary px-5 text-[15px] font-medium text-white hover:bg-accent">
-            Model my practice, free <ArrowRight className="h-4 w-4" />
+            Model my practice <ArrowRight className="h-4 w-4" />
           </Link>
           <a href="#sample" className="inline-flex min-h-11 items-center rounded-full border border-separator bg-surface px-5 text-[15px] font-medium text-label-primary">
             Read a sample report
@@ -120,7 +120,7 @@ export default async function BlueprintPage() {
         <BlueprintDemo base={SAMPLE_ECONOMICS} costByHeadcount={costByHeadcount} />
       </section>
 
-      <section aria-labelledby="inside-title" className="mx-auto grid max-w-6xl gap-8 px-4 pb-14 sm:px-6 lg:grid-cols-2 print:hidden">
+      <section aria-labelledby="inside-title" className={`mx-auto grid max-w-6xl gap-8 px-4 pb-14 sm:px-6 print:hidden ${COMMERCE_UI_ENABLED ? "lg:grid-cols-2" : ""}`}>
         <div>
           <h2 id="inside-title" className="font-display text-[30px] leading-tight tracking-[-0.01em] text-label-primary">
             What the report contains
@@ -134,9 +134,12 @@ export default async function BlueprintPage() {
             ))}
           </ul>
           <p className="mt-4 text-[14px] text-label-tertiary">
-            Built from your practice as it is when you buy, with a record of the model and catalog versions, so it stays explainable after prices change.
+            {COMMERCE_UI_ENABLED
+              ? "Built from your practice as it is when you buy, with a record of the model and catalog versions, so it stays explainable after prices change."
+              : "Every figure comes from the same model you use in Practice Architect, with the date each price was checked."}
           </p>
         </div>
+        {COMMERCE_UI_ENABLED && (
         <div className="space-y-3">
           {OFFERS.map((o) => (
             <div key={o.name} className={`rounded-2xl border p-4 ${o.available ? "border-separator bg-surface" : "border-dashed border-separator bg-transparent"}`}>
@@ -153,6 +156,7 @@ export default async function BlueprintPage() {
             Already bought one? <Link href="/blueprint/recover" className="text-label-primary underline underline-offset-2">Get your link again</Link>.
           </p>
         </div>
+        )}
       </section>
 
       <section aria-labelledby="faq-title" className="mx-auto max-w-6xl px-4 pb-14 sm:px-6 print:hidden">

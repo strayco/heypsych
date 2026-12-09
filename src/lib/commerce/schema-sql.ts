@@ -1,5 +1,5 @@
 /**
- * Commerce tables. Identical to supabase/migrations/048_commerce.sql (a
+ * Commerce tables. Identical to supabase/migrations/049_commerce.sql (a
  * test checks they match). Additive only; RLS on with no public policies,
  * so only the server's direct connection can read or write them.
  */

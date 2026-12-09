@@ -56,7 +56,7 @@ against production.
 
    A page that blocks automated reading is left for a human and is never
    validated automatically.
-5. **Queue** (`scripts/foundry/submit.ts`, migration 050). A candidate a
+5. **Queue** (`scripts/foundry/submit.ts`, migration 051). A candidate a
    reviewer has acted on is never overwritten.
 6. **Review** (`/hp-ctrl-8k3m9x/review`, `src/lib/foundry/review.ts`). The
    page lists gaps first, then candidates with their evidence, failed checks,

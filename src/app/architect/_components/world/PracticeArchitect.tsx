@@ -44,15 +44,18 @@ import { AccountMenu } from "@/components/workspace/AccountMenu";
 import { ConflictBanner } from "@/components/workspace/ConflictBanner";
 import { useWorkspace } from "@/components/workspace/useWorkspace";
 import { scenarioPayload } from "@/domains/decision/scenario";
+import { ACCOUNTS_ENABLED } from "@/lib/config/launch";
 import type { EconomicsAssumptions } from "@/domains/practice-economics/schema";
 import { PracticePulse } from "./PracticePulse";
 import { derivePracticeModel } from "@/domains/architect/services/practice-model";
 import { draftPracticeStack } from "@/domains/architect/services/draft-stack-service";
+import { previewSelectionCost, type SelectionPlan } from "@/domains/architect/services/selection-preview";
 import { trackArchitectEvent } from "@/domains/architect/analytics";
 import { markFirstInteraction } from "@/components/path/analytics";
 import { useFlag, useVariant } from "@/lib/live/client";
 import type { ExperimentState, FlagState } from "@/lib/live/config";
 import { COPY, EXPERIMENTS } from "@/lib/live/registry";
+import type { PublicConsensus } from "@/domains/consensus/public";
 
 /** Live (Admin-managed) nonclinical settings, resolved on the server. */
 export interface ArchitectLive {
@@ -62,10 +65,13 @@ export interface ArchitectLive {
   draftCta: ExperimentState;
   draftTitle: string;
   draftBody: string;
+  /** Approved HeyPsych Consensus Scores by product slug (display only; never affects ranking or cost). */
+  consensus: Record<string, PublicConsensus>;
 }
 
 const LIVE_DEFAULTS: ArchitectLive = {
   catalogVersion: "0",
+  consensus: {},
   draftFlag: { enabled: true, rollout: 100 },
   ledgerFlag: { enabled: true, rollout: 100 },
   draftCta: { active: false, variants: EXPERIMENTS[0].variants.map((v) => ({ ...v })) },
@@ -187,7 +193,7 @@ export function PracticeArchitect({ live = LIVE_DEFAULTS }: { live?: ArchitectLi
   // Saved scenarios, on Setups and Numbers. Built here so both perspectives
   // share one list and one way of opening a scenario.
   const scenarios =
-    project && model ? (
+    ACCOUNTS_ENABLED && project && model ? (
       <SavedScenarios
         workspace={workspace}
         metadataMap={metadataMap}
@@ -263,14 +269,19 @@ export function PracticeArchitect({ live = LIVE_DEFAULTS }: { live?: ArchitectLi
   }, [project, world, metadataMap, applicableCapabilities, extendCoverage]);
 
   // --- Actions ------------------------------------------------------------
-  const handleSelectProduct = useCallback(
-    (option: ProductOption) => {
-      if (!selectedObject) return;
+  /**
+   * What choosing `option` on the selected function does: the assignment and
+   * the draft suggestion it replaces. The selection and the inspector's cost
+   * preview both use this, so the preview is exactly what the choice does.
+   */
+  const planSelection = useCallback(
+    (option: ProductOption): (SelectionPlan & { additional: CapabilityId[] }) | null => {
+      if (!selectedObject || !project) return null;
 
       // Bind to the capabilities this object represents that the product
       // actually covers. A product never claims coverage it lacks.
       const requested = option.coversRequested.map((c) => c.capabilityId);
-      if (requested.length === 0 || !project) return;
+      if (requested.length === 0) return null;
 
       // ...and to the other open functions it handles as a built-in feature,
       // so choosing an all-in-one tool resolves everything it takes care of.
@@ -281,29 +292,52 @@ export function PracticeArchitect({ live = LIVE_DEFAULTS }: { live?: ArchitectLi
         applicable: applicableCapabilities,
         claimed: new Set(requested),
       });
-      const capabilityIds = [...requested, ...additional];
 
       // Replacing a draft suggestion with a different tool is a refinement.
       const replaced = selectedObject.assignments.find((a) => a.suggested && a.productSlug !== option.productSlug);
+      return {
+        additional,
+        replaced: replaced ? { productSlug: replaced.productSlug, capabilityIds: selectedObject.definition.capabilityIds } : null,
+        assignment: {
+          productSlug: option.productSlug,
+          productName: option.productName,
+          capabilityIds: [...requested, ...additional],
+          source: "selected",
+          // The clinician chose it, so it is no longer a "Draft my practice" suggestion.
+          suggested: false,
+          quotedMonthlyCents: option.cost.minMonthlyCents,
+          // An unresolved evidence question stays attached to the choice.
+          needsReview: option.uncertainties.length > 0,
+          reviewReason: option.uncertainties[0]?.reason,
+        },
+      };
+    },
+    [selectedObject, project, metadataMap, applicableCapabilities]
+  );
+
+  /** Net change to the whole stack's monthly total if `option` is chosen. */
+  const previewSelection = useCallback(
+    (option: ProductOption) => {
+      const plan = planSelection(option);
+      if (!plan || !project || !fingerprint || metadataMap.size === 0) return null;
+      return previewSelectionCost(project, plan, fingerprint, metadataMap);
+    },
+    [planSelection, project, fingerprint, metadataMap]
+  );
+
+  const handleSelectProduct = useCallback(
+    (option: ProductOption) => {
+      const plan = planSelection(option);
+      if (!plan || !selectedObject) return;
+      const { additional, replaced } = plan;
       trackArchitectEvent(replaced ? "architect_product_replace" : "architect_product_add", {
         productSlug: option.productSlug,
         previousProductSlug: replaced?.productSlug,
-        capabilityId: requested[0],
+        capabilityId: option.coversRequested[0]?.capabilityId,
       });
-      if (replaced) removeProductFromCapabilities(replaced.productSlug, selectedObject.definition.capabilityIds);
+      if (replaced) removeProductFromCapabilities(replaced.productSlug, replaced.capabilityIds);
 
-      assignProduct({
-        productSlug: option.productSlug,
-        productName: option.productName,
-        capabilityIds,
-        source: "selected",
-        // The clinician chose it, so it is no longer a "Draft my practice" suggestion.
-        suggested: false,
-        quotedMonthlyCents: option.cost.minMonthlyCents,
-        // An unresolved evidence question stays attached to the choice.
-        needsReview: option.uncertainties.length > 0,
-        reviewReason: option.uncertainties[0]?.reason,
-      });
+      assignProduct(plan.assignment);
 
       // Every object this choice resolves plays the install animation.
       recentlyInstalled.current = [
@@ -318,7 +352,7 @@ export function PracticeArchitect({ live = LIVE_DEFAULTS }: { live?: ArchitectLi
           .map((o) => o.definition.objectId) ?? []),
       ];
     },
-    [selectedObject, assignProduct, removeProductFromCapabilities, project, metadataMap, applicableCapabilities, world]
+    [planSelection, selectedObject, assignProduct, removeProductFromCapabilities, world]
   );
 
   // Removing a product from an object removes it from that object's
@@ -441,7 +475,7 @@ export function PracticeArchitect({ live = LIVE_DEFAULTS }: { live?: ArchitectLi
       <>
         {/* A clinician on a new device signs in here instead of describing
             their practice again; the saved practice then loads. */}
-        {!editingProfile && (
+        {ACCOUNTS_ENABLED && !editingProfile && (
           <div className="mx-auto flex max-w-[1600px] items-center justify-end gap-3 px-5 pt-3 text-[13px] text-label-secondary">
             {!account && <span>Already saved a practice?</span>}
             <AccountMenu account={account} syncState={syncState} syncMessage={syncMessage} onSignedOut={refreshAccount} />
@@ -531,7 +565,7 @@ export function PracticeArchitect({ live = LIVE_DEFAULTS }: { live?: ArchitectLi
               </HeaderButton>
             )}
 
-            <AccountMenu account={account} syncState={syncState} syncMessage={syncMessage} onSignedOut={refreshAccount} />
+            {ACCOUNTS_ENABLED && <AccountMenu account={account} syncState={syncState} syncMessage={syncMessage} onSignedOut={refreshAccount} />}
             <HeaderButton
               onClick={saveNow}
               icon={
@@ -567,7 +601,7 @@ export function PracticeArchitect({ live = LIVE_DEFAULTS }: { live?: ArchitectLi
           </div>
         </div>
 
-        <ConflictBanner conflict={conflict} onKeepLocal={keepLocal} onKeepServer={keepServer} />
+        {ACCOUNTS_ENABLED && <ConflictBanner conflict={conflict} onKeepLocal={keepLocal} onKeepServer={keepServer} />}
         {saveStatus === "error" && saveError && (
           <p
             role="alert"
@@ -661,7 +695,7 @@ export function PracticeArchitect({ live = LIVE_DEFAULTS }: { live?: ArchitectLi
               replaceAssignments(assignments);
             }}
             onSave={
-              workspace.can.scenarios
+              ACCOUNTS_ENABLED && workspace.can.scenarios
                 ? async (decision, name) => {
                     if (!decision.selected) return;
                     const saved = { ...project, assignments: decision.selected.assignments };
@@ -770,10 +804,12 @@ export function PracticeArchitect({ live = LIVE_DEFAULTS }: { live?: ArchitectLi
         fingerprint={fingerprint}
         metadataMap={metadataMap}
         displayMap={displayMap}
+        consensus={live.consensus}
         isLoadingProducts={isInitialLoading}
         assignedSlugs={assignedSlugs}
         onClose={() => setSelectedObjectId(null)}
         onSelectProduct={handleSelectProduct}
+        previewSelection={previewSelection}
         onRemoveProduct={handleRemoveProduct}
         objectNamesByProduct={objectNamesByProduct}
         onMarkHandledElsewhere={handleMarkHandledElsewhere}

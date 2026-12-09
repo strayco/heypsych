@@ -1,6 +1,6 @@
 /**
  * Accounts and workspace tables. Identical to
- * supabase/migrations/049_accounts_workspace.sql (a test checks they match).
+ * supabase/migrations/050_accounts_workspace.sql (a test checks they match).
  * Additive only; RLS on with no public policies, so only the server's direct
  * connection can read or write them (D-019).
  *

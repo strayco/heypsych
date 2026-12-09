@@ -170,5 +170,5 @@ Checkout is off in production until these are done. Details:
 | I7 | HeyPsych Stripe account and keys | BLOCKED | Founder. The Stripe CLI on the Mac is a different business. |
 | I8 | Refund and access terms; `/terms` and `/privacy` purchase language | BLOCKED | Founder and legal approval |
 | I9 | Sales tax decision | BLOCKED | Founder |
-| I10 | Migration 048, webhook endpoint, Vercel env | BLOCKED | Founder (COMMERCE.md "Activation") |
+| I10 | Migration 049, webhook endpoint, Vercel env | BLOCKED | Founder (COMMERCE.md "Activation") |
 | I11 | Test-mode purchase on a preview, then one live purchase and refund | NOT TESTED | After I7–I10 |

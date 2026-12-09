@@ -35,6 +35,8 @@ import type { ArchitectProductDisplay } from "@/domains/architect/services/archi
 import { explainCostChange, type CostChangeExplanation } from "@/domains/architect/services/cost-explanation";
 import type { ProjectCostSummary } from "@/domains/architect/services/project-summary-service";
 import { BlueprintOffer } from "@/components/blueprint/BlueprintOffer";
+import { COMMERCE_UI_ENABLED } from "@/lib/config/launch";
+import Link from "next/link";
 
 // ============================================================================
 // FIELDS
@@ -553,7 +555,17 @@ export function EconomicsPanel({
       )}
       <aside className="space-y-4 pb-20 lg:sticky lg:top-36 lg:pb-0" aria-label="Results">
         <ResultCard result={result} changes={changes} softwareWhy={softwareWhy} />
-        <BlueprintOffer project={{ ...project, economics }} surface="architect-economics" />
+        {COMMERCE_UI_ENABLED ? (
+          <BlueprintOffer project={{ ...project, economics }} surface="architect-economics" />
+        ) : (
+          <p className="px-1 text-[14px] text-label-secondary">
+            Your setup plan is in <strong className="font-medium text-label-primary">Plan</strong>, ready to print.{" "}
+            <Link href="/blueprint#sample" className="font-medium text-label-primary underline underline-offset-2">
+              See a sample practice report
+            </Link>
+            .
+          </p>
+        )}
       </aside>
     </div>
   );

@@ -1,5 +1,5 @@
 /**
- * Foundry tables. Identical to supabase/migrations/050_intelligence.sql
+ * Foundry tables. Identical to supabase/migrations/051_intelligence.sql
  * (a test keeps them in step). Private: RLS on, no policies.
  */
 

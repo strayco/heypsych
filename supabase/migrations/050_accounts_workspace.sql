@@ -1,4 +1,4 @@
--- 049: Professional accounts and workspace (D-019). Accounts with email
+-- 050: Professional accounts and workspace (D-019). Accounts with email
 -- magic-link sign-in, sessions, saved practices with revision history,
 -- scenarios, entitlements, subscriptions, workspace analyses and an audit log.
 -- Additive and safe to re-run. No existing table is touched.

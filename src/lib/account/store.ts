@@ -2,7 +2,7 @@
  * Accounts store: accounts, sign-in tokens, sessions and the audit log, in
  * the existing Postgres (direct connection). Server only.
  *
- * Tables come from supabase/migrations/049_accounts_workspace.sql, with the
+ * Tables come from supabase/migrations/050_accounts_workspace.sql, with the
  * same SQL as a fallback bootstrap (pattern of src/lib/commerce/store.ts).
  */
 

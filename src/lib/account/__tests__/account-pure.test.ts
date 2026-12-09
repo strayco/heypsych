@@ -82,7 +82,7 @@ describe("entitlements (pure)", () => {
 
 describe("schema", () => {
   it("the migration and the bootstrap SQL are identical", () => {
-    const migration = readFileSync(path.join(process.cwd(), "supabase/migrations/049_accounts_workspace.sql"), "utf8");
+    const migration = readFileSync(path.join(process.cwd(), "supabase/migrations/050_accounts_workspace.sql"), "utf8");
     const body = migration.split("begin;")[1].split("commit;")[0];
     const norm = (s: string) => s.replace(/\s+/g, " ").trim();
     expect(norm(body)).toBe(norm(ACCOUNTS_SCHEMA_SQL));

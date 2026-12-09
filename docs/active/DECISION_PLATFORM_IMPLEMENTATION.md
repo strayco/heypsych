@@ -278,6 +278,13 @@ Patient safety policy and clinician product-ranking policy remain separate.
 - **D-012:** Initial persistence remains anonymous and local unless a later
   phase explicitly approves accounts, cloud storage, consent, retention, and
   deletion behavior.
+- **D-013 (2026-11-20, founder instruction):** The HeyPsych Consensus Score
+  (0-100, review consensus for five pilot clinician products) may display on
+  tool profiles, curated comparisons and Practice Architect option cards. It
+  summarises independent review sources, is shown with its own evidence
+  confidence, is withheld when evidence is insufficient, and is display-only:
+  it never enters fit tiers, candidate selection, ordering, cost or
+  explanations. D-011 is unchanged for Architect fit.
 
 - **D-013 (2026-12-08, supersedes D-012 for purchases only):** A paid
   Launch Blueprint stores, server-side, the practice snapshot it is built
@@ -705,7 +712,7 @@ active_slice: "Professional V1: practice economics + paid Launch Blueprint"
 phase_status: "built and verified locally; not live"
 next_action: >-
   Founder: commerce activation (COMMERCE.md "Activation"; now also
-  migrations 049 and 050, ACCOUNT_FROM_EMAIL, Billing Portal settings) and a
+  migrations 050 and 051, ACCOUNT_FROM_EMAIL, Billing Portal settings) and a
   decision on what HeyPsych Professional includes before it is sold.
   Engineering: fold approved live revisions into the reviewed data files
   (and fix the three V4 records that use `starting_price`), extend the
@@ -846,6 +853,7 @@ drift_or_blockers:
   - "Clinician catalog is 24 decision-set products on disk (21 in Architect after excluding Headway/Grow/SonderMind). 877 other V4 product files and 56 orphan comparisons were deleted."
   - "User instruction (delete tools people are not deciding between) takes precedence over preserving unused clinician-tool URLs. Retired public slugs 308 to /tools/for-clinicians."
   - "Physical-device testing and visual regression snapshots are outstanding."
+  - "Consensus Score (D-013), 2026-11-20: engine consensus-v2 (src/domains/consensus), Admin /hp-ctrl-8k3m9x/consensus, public reads via getPublicConsensus, post-publish page warming (src/lib/live/warm.ts). Migration 049 required. No score published: G2/Capterra/GetApp/Software Advice terms bar storing or using their ratings (Derived Data) without written permission; TrustRadius limits use to personal/internal, non-commercial; Trustpilot aggregated data needs a partner licence. Publication blocked until permissions or licensed sources exist."
 ```
 
 ### Practice Architect 3.0 — "The Living Practice" (in progress, 2026-10-22)
@@ -1951,7 +1959,7 @@ eligibility, fit, cost, draft and setup-plan engines.
   print). 14 sections. The server catalog is defined once
   (`architect-catalog.ts`), shared with the products API.
 - **Commerce** `src/lib/commerce/`, `/api/blueprint/{checkout,orders,recover}`,
-  `/api/stripe/webhook`, migration 048, admin `/hp-ctrl-8k3m9x/orders`,
+  `/api/stripe/webhook`, migration 049, admin `/hp-ctrl-8k3m9x/orders`,
   `scripts/dev/stripe-mock.mjs`. Off unless `COMMERCE_ENABLED` and keys.
 - **Pages**: `/blueprint` (live demo on a fictional practice with
   server-priced seats, offers, FAQ, full sample report; in the static
@@ -2051,7 +2059,7 @@ Decisions D-019 to D-022. Accounts: `docs/active/ACCOUNTS.md`. Foundry:
 `docs/active/FOUNDRY.md`. Commerce activation: `docs/active/COMMERCE.md`.
 
 - **Accounts and persistence:**
-  - Email magic-link accounts on our Postgres (migration 049).
+  - Email magic-link accounts on our Postgres (migration 050).
   - Owner-scoped practices with 20 revisions, scenarios, current analyses, export and delete.
   - Sync in `usePracticeProject` (import, adopt, push, 409 conflict with both versions).
   - Centralized entitlements (`account.sync`, `professional.workspace`, `professional.analysis`, `blueprint.report`).

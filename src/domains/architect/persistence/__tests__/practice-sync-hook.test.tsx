@@ -5,6 +5,10 @@
  */
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+// These tests cover signed-in sync, so accounts are switched on here. In the
+// shipped build they stay off until NEXT_PUBLIC_ACCOUNTS_ENABLED=true.
+vi.mock("@/lib/config/launch", () => ({ ACCOUNTS_ENABLED: true, COMMERCE_UI_ENABLED: false, GAP_SIGNALS_ENABLED: false, closedService: () => null }));
 import { usePracticeProject } from "@/app/architect/_components/world/usePracticeProject";
 import { createProject, type PracticeProject } from "@/domains/architect/schemas/practice-project";
 import { PRACTICE_LINK_KEY } from "../sync";

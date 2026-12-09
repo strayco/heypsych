@@ -45,7 +45,7 @@ checkout amount and the order's expected amount together.
    after the response. A customer is never charged twice for a report they
    have bought.
 
-Tables (migration `supabase/migrations/048_commerce.sql`, RLS on and no
+Tables (migration `supabase/migrations/049_commerce.sql`, RLS on and no
 policies): `hp_orders`, `hp_stripe_events`, `hp_entitlements`, `hp_reports`,
 `hp_refunded_payments`.
 
@@ -60,7 +60,7 @@ Admin: `/hp-ctrl-8k3m9x/orders` (recent orders, last error, "Retry report").
    `TERMS_REQUIRE_FOUNDER_APPROVAL = false` in `products.ts`. Add purchase and
    payment-processor language to `/terms` and `/privacy` (legal review).
 3. **Decide on sales tax** (Stripe Tax is not enabled).
-4. **Apply migration 048** to the production database.
+4. **Apply migration 049** to the production database.
 5. **Webhook endpoint** in Stripe: `https://heypsych.com/api/stripe/webhook`
    (canonical, non-www: Stripe does not follow redirects on POST). Events:
    - `checkout.session.completed`
@@ -133,7 +133,7 @@ Activation adds to the steps above:
 - Subscribe the webhook endpoint to the five subscription and invoice events.
 - Decide tax for recurring charges.
 - Approve the recurring terms (renewal, cancellation, refunds).
-- Apply migration 049.
+- Apply migration 050.
 
 Local mock: `scripts/dev/stripe-mock.mjs` supports subscription Checkout
 (`/pay/<id>` sends subscription.created, invoice.paid and

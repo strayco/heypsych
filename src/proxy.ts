@@ -3,6 +3,7 @@ import type { NextRequest } from 'next/server';
 import { maybeTrackAIBot } from '@/lib/analytics/ai-telemetry';
 import { resolveTreatmentAlias } from '@/lib/treatments/treatment-aliases.generated';
 import { entitySlugExists, isResourceToolStub } from '@/lib/entities/entity-slugs.generated';
+import { closedService } from '@/lib/config/launch';
 
 /**
  * Proxy (Next.js 16's name for middleware) for request handling.
@@ -18,6 +19,17 @@ import { entitySlugExists, isResourceToolStub } from '@/lib/entities/entity-slug
 export function proxy(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
   const searchParams = request.nextUrl.searchParams;
+
+  // ==========================================================================
+  // SERVICES NOT YET ACTIVATED (accounts, checkout, gap signals)
+  // ==========================================================================
+  // Closed here, before any route code (or database bootstrap) runs.
+  if (closedService(pathname)) {
+    if (pathname.startsWith('/api/')) {
+      return NextResponse.json({ error: 'Not available' }, { status: 404, headers: { 'Cache-Control': 'no-store' } });
+    }
+    return NextResponse.rewrite(new URL('/_not-found', request.url), { status: 404 });
+  }
 
   // ==========================================================================
   // LEGACY CLINICIAN REDIRECTS (V3 → V4 Migration)
@@ -182,5 +194,18 @@ export const config = {
     '/tools/openevidence',
     '/tools/for-clinicians/:path+',
     '/llms.txt',
+    // Services not yet activated (see closedService in lib/config/launch.ts).
+    '/api/account/:path*',
+    '/api/account',
+    '/api/workspace/:path*',
+    '/api/billing/:path*',
+    '/account',
+    '/account/:path*',
+    '/api/blueprint/:path*',
+    '/api/stripe/:path*',
+    '/blueprint/r/:path*',
+    '/blueprint/thanks',
+    '/blueprint/recover',
+    '/api/intelligence/:path*',
   ],
 };

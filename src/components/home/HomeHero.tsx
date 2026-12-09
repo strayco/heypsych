@@ -65,7 +65,7 @@ export function HomeHero({ subtitle = "Find the support you need. Or build the p
               world="clinician"
               href="/architect"
               title="For my practice"
-              description="Build a practice that works beautifully, from day one."
+              description="Compare complete setups and see your revenue and break-even before you commit."
               action="Build my practice"
             >
               <ClinicianWorldScene />

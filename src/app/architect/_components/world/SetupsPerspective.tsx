@@ -12,6 +12,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { gapIdFor } from "@/domains/intelligence/ids";
 import { reportGapsSeen } from "@/domains/intelligence/client";
+import { GAP_SIGNALS_ENABLED } from "@/lib/config/launch";
 import { Check } from "lucide-react";
 import { neededFunctions, type ArchitecturePriorities } from "@/domains/architect/engines/architecture-optimizer";
 import { fitFloorText } from "@/domains/architect/engines/architecture-optimizer";
@@ -86,7 +87,7 @@ export function SetupsPerspective({
   // Tell the foundry which knowledge gaps limited this comparison: catalog
   // identifiers only (product slugs), never anything about the practice.
   useEffect(() => {
-    if (!decision) return;
+    if (!decision || !GAP_SIGNALS_ENABLED) return;
     const ids = new Set<string>();
     for (const a of decision.alternatives.slice(0, VISIBLE)) {
       for (const p of a.products) if (p.monthlyCents === null) ids.add(gapIdFor.price(p.slug, p.requiresQuote));

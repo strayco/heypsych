@@ -73,19 +73,20 @@ describe("validateCandidate", () => {
   });
 
   it("downstream: an unknown per-clinician price becoming known shows its monthly cost", async () => {
-    const base = await ClinicianToolService.getBaseTool("mentalyc");
+    // Zoom for Healthcare: per-host product whose record has no usable price.
+    const base = await ClinicianToolService.getBaseTool("zoom-for-healthcare");
     const c = await candidate({
-      id: "cand_test-mentalyc",
-      entity: { kind: "clinician-product", slug: "mentalyc" },
+      id: "cand_test-zoom",
+      entity: { kind: "clinician-product", slug: "zoom-for-healthcare" },
       existingValue: null,
-      proposedValue: 1999,
-      overlay: { pricing: { ...base!.pricing, starting_price_cents: 1999 } },
-      changeKind: "correction",
-      sources: [{ url: "https://example.test/p", retrievedAt: "2026-12-09T00:00:00Z", quote: '"price": "19.99"', publisher: "Vendor", usage: "public-facts-cited" }],
+      proposedValue: 1599,
+      overlay: { pricing: { ...base!.pricing, starting_price_cents: 1599 } },
+      changeKind: "new-information",
+      sources: [{ url: "https://example.test/p", retrievedAt: "2026-12-09T00:00:00Z", quote: "$15.99/month/host", publisher: "Vendor", usage: "public-facts-cited" }],
     });
-    const out = await validateCandidate(c, { base, fetcher: page('<p>"price": "19.99"</p>') });
+    const out = await validateCandidate(c, { base, fetcher: page("<p>$15.99/month/host</p>") });
     expect(out.state).toBe("validated");
-    expect(out.candidate.checks.find((k) => k.check === "impact")?.detail).toContain("$19.99/month for 1 clinician");
+    expect(out.candidate.checks.find((k) => k.check === "impact")?.detail).toContain("$15.99/month for 1 clinician");
     expect(out.candidate.downstream?.monthlyDeltaCents.one).toBeNull(); // unknown before, so no delta
   });
 
@@ -132,9 +133,9 @@ describe("classifyChange", () => {
   });
 });
 
-describe("migration 050", () => {
+describe("migration 051", () => {
   it("matches the bootstrap SQL", () => {
-    const migration = fs.readFileSync(path.join(process.cwd(), "supabase/migrations/050_intelligence.sql"), "utf8");
+    const migration = fs.readFileSync(path.join(process.cwd(), "supabase/migrations/051_intelligence.sql"), "utf8");
     expect(migration).toContain(FOUNDRY_SCHEMA_SQL.trim());
   });
 });

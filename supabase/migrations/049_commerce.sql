@@ -1,4 +1,4 @@
--- 048: Commerce (Practice Launch Blueprint). Orders, Stripe webhook events,
+-- 049: Commerce (Practice Launch Blueprint). Orders, Stripe webhook events,
 -- entitlements, generated reports, and refunds that arrived before their
 -- order. Additive and safe to re-run. No existing table is touched.
 --

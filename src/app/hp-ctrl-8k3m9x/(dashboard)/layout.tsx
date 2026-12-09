@@ -39,6 +39,7 @@ const NAV_ITEMS = [
   { href: "/hp-ctrl-8k3m9x/orders", label: "Orders", icon: Receipt },
   { href: "/hp-ctrl-8k3m9x/review", label: "Intelligence review", icon: ClipboardCheck },
   { href: "/hp-ctrl-8k3m9x/accounts", label: "Accounts", icon: Users },
+  { href: "/hp-ctrl-8k3m9x/consensus", label: "Consensus Score", icon: BarChart3 },
   { href: "/hp-ctrl-8k3m9x/catalog", label: "Catalog", icon: FileText },
   { href: "/hp-ctrl-8k3m9x/leads", label: "Leads", icon: Users },
   { href: "/hp-ctrl-8k3m9x/content", label: "Content", icon: FileText }, // TODO: Build page
