@@ -2159,6 +2159,92 @@ with production `main` (Consensus Score, Architect hotfix).
   - native journey and egress check pass (0 outbound connections, no model host);
   - Numbers shows no sign-in or purchase control.
 
+### Practice Architect V2 — the Practice Map (2026-12-09, after 4f88f89e)
+
+Founder brief: replace the administrative Architect (Office room, checklist,
+ledger, four tabs) with a designed experience of the practice itself. No
+engine rewritten; one engine defect fixed (below).
+
+- **Central object: the Practice Map** (`src/domains/architect/world/practice-map.ts`,
+  rendered by `src/app/architect/_components/studio/PracticeMap.tsx`).
+  Columns are what the practice accomplishes, grouped by journey stage
+  (Being found, Welcoming a client, Delivering care, Getting paid, Running
+  the practice; every world object once, as an outcome). Each product is
+  one lane, drawn once, as a band across the outcomes it carries: solid =
+  full (core/strong), hatched = partial (partial, add-on, or no mapped
+  strength), rail = passes an outcome another product carries, ring = could
+  carry it but is not used for it. Open outcomes are dashed columns; two
+  carriers = "Carried twice". Foundation = carries 3+ outcomes. Phone: the
+  same structure vertical, products as rails beside the journey.
+- **Configurator sentence** (`PracticeSentence.tsx`): "A solo therapy
+  practice, just starting out, seeing clients in person and by video, paid
+  by clients and insurance, offering therapy." Every underlined word is a
+  control. First run is this one screen plus "Compose my practice" (the
+  optimizer's best-balanced complete setup, placed as suggestions; gated by
+  the existing `architect.draft-stack` flag). Later changes rewrite the
+  profile; example economics follow the profile and confirmed values stay
+  (`followProfile`, practice-economics/examples.ts). New outcomes that
+  appear are named, with "Carry what is open" (optimizer, current products
+  kept).
+- **Moves, previewed on the map** (`services/architecture-moves.ts`):
+  replace a product (optimizer with every other product as a hard
+  constraint), remove it, another version, compose, fill what is open. A
+  preview draws the proposed practice with what joins, what leaves (ghosted
+  under its replacement), outcomes that would open, thinner or fuller
+  support, and one sentence of consequences from the derived model (software,
+  unpublished prices, products, operating profit). "Make this change" /
+  "Keep my practice"; every change has one-step Undo.
+- **Product inspector** (`ProductInspector.tsx`): role, what it carries,
+  cost at this headcount with basis and check date, recorded connections to
+  each other product (unknown stated as unknown), what else it could carry,
+  open questions, replacement options with their consequences, then
+  capabilities, limits, provenance and sources one disclosure down. An
+  outcome opens the existing per-function ObjectInspector.
+- **Other ways to build it** (`PracticeVersions.tsx`): the decision
+  artifact's best-balanced setup plus each setup the optimizer labelled best
+  on one objective, de-duplicated, as thumbnails in the map's grammar.
+- **Its first two years** (`PracticeFuture.tsx`): the engine's 24-month
+  cumulative cash line, first month in the black, payback, break-even;
+  clinicians, sessions, fees and missed sessions directly adjustable, drawn
+  against the line before the change.
+- One step down, not tabs: every setup (SetupsPerspective), the full
+  financial model (EconomicsPanel), the launch plan (SetupPlan), every
+  profile detail (PracticeOnboarding). Removed: PracticeArchitect,
+  PracticeScene, WorldList, PracticeChecklist, PlanLedger, PracticePulse,
+  object-order.
+
+**Engine defect found and fixed:** the cost engine ignored paid add-ons a
+practice relies on, while the optimizer counted them, so a setup showed
+$169/mo in Setups and $159/mo after applying it. `calculateProjectCost` now
+adds add-ons the assignment carries (an add-on without a published price
+makes the line unknown). The versions test asserts equality between the
+decision's figure and the applied practice's cost for every version.
+
+**Verified by execution (founder's Mac, dev server):**
+- `src/domains/architect/__tests__/practice-map.test.ts` (14 tests, real
+  catalog): journey covers every object once; one lane per product; station
+  states; decisions; diff (removal opens what only it carried, a profile
+  change makes the team station appear); replacements keep other products;
+  versions equal the decision's setups and costs; fill keeps products;
+  consequences are the engines' figures; followProfile; add-on costing.
+- Full unit suite: 108 files, 2,054 passed, 59 skipped (DB-backed suites
+  without a test DB), 0 failed. `tsc` clean. ESLint 0 problems on changed
+  files.
+- `scripts/verify/studio-journey.mjs` (screenshots in
+  `Claude outputs/2026-12-09-v2-practice-map/`): first run, compose, inspect,
+  replace and remove previews, version preview and apply, add a clinician,
+  station inspector, full model, every setup, phone. 0 page errors.
+- `scripts/verify/studio-axe.mjs`: axe WCAG 2.0–2.2 A/AA 0 violations and no
+  horizontal overflow at 1440 and 390 (first run, composed, product sheet,
+  preview).
+- `scripts/verify/native-runtime-e2e.mjs` updated to the new journey; all
+  steps pass on the dev server (egress recorder needs `next start`).
+
+**Not done / out of date:** `scripts/verify/compounding-cycle-e2e.mjs` still
+drives the V1 tabs and needs accounts on; rewrite when accounts are
+activated. The public technology landscape built on the same map model is
+not started.
+
 <!-- END IMPLEMENTATION STATE -->
 
 ## Supabase egress fix (2026-10-26)

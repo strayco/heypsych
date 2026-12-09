@@ -49,31 +49,30 @@ await step("blueprint page + demo", async () => {
   await page.waitForSelector("text=One more associate");
 });
 await step("clinician tool profile", async () => { await page.goto(`${BASE}/tools/for-clinicians`, { waitUntil: "networkidle" }); });
-await step("architect onboarding → office", async () => {
+await step("architect: describe → compose", async () => {
   await page.goto(`${BASE}/architect`, { waitUntil: "networkidle" });
-  await page.getByRole("button", { name: "Therapists" }).click();
-  await page.getByRole("button", { name: "Starting a new practice" }).click();
-  await page.getByRole("button", { name: "Continue" }).click();
-  await page.getByRole("button", { name: /Solo/ }).click();
-  await page.selectOption("select", "CA");
-  await page.getByRole("button", { name: /Hybrid/ }).click();
-  await page.getByRole("button", { name: "Both private pay and insurance" }).click();
-  await page.getByRole("button", { name: "Continue" }).click();
-  await page.getByRole("button", { name: "Individual psychotherapy" }).click();
-  await page.getByRole("button", { name: "Build my practice" }).click();
-  await page.getByRole("button", { name: "Draft my practice" }).click();
+  await page.getByRole("button", { name: /Who pays/ }).click();
+  await page.getByRole("button", { name: "clients and insurance" }).click();
+  await page.getByRole("button", { name: "Compose my practice" }).click();
+  await page.waitForSelector("text=Other ways to build it");
 });
-await step("setups → apply", async () => {
-  await page.getByRole("button", { name: "Setups", exact: true }).click();
+await step("architect: replace the foundation → make the change", async () => {
+  await page.getByRole("button", { name: /carries \d+ outcome/ }).first().click();
+  await page.getByRole("dialog").getByRole("button", { name: /^Replace with|^Remove/ }).first().click();
+  await page.getByRole("button", { name: "Make this change" }).click();
+});
+await step("architect: every setup", async () => {
+  await page.getByRole("button", { name: /Compare every setup/ }).click();
   await page.waitForSelector("text=not beaten on every count");
-  await page.getByRole("button", { name: "Use this setup" }).click();
+  await page.getByRole("button", { name: "Your practice" }).click();
 });
 await step("server paths with I/O (products API, gap counter)", async () => {
   await page.request.get(`${BASE}/api/architect/products?limit=100`);
   await page.request.post(`${BASE}/api/intelligence/gaps-seen`, { headers: { origin: BASE }, data: { gapIds: ["pricing-unknown:mentalyc"] } });
 });
-await step("your numbers → edit", async () => {
-  await page.getByRole("button", { name: "Numbers", exact: true }).click();
+await step("architect: add a clinician → the full model", async () => {
+  await page.getByRole("button", { name: "More clinicians" }).click();
+  await page.getByRole("button", { name: /Full financial model/ }).click();
   await page.waitForSelector("text=A year at full caseload");
 });
 await browser.close();

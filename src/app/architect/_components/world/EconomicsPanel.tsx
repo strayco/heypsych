@@ -560,7 +560,7 @@ export function EconomicsPanel({
           <BlueprintOffer project={{ ...project, economics }} surface="architect-economics" />
         ) : (
           <p className="px-1 text-[14px] text-label-secondary">
-            Your setup plan is in <strong className="font-medium text-label-primary">Plan</strong>, ready to print.{" "}
+            Your launch plan is one step down from your practice, ready to print.{" "}
             <Link href="/blueprint#sample" className="font-medium text-label-primary underline underline-offset-2">
               See a sample practice report
             </Link>

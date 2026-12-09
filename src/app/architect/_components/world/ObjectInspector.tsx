@@ -159,7 +159,7 @@ export function ObjectInspector({
           role="dialog"
           aria-label={object.definition.name}
           tabIndex={-1}
-          className="fixed bottom-0 right-0 top-32 z-40 flex w-full max-w-[26rem] flex-col border-l border-separator bg-surface shadow-floating focus:outline-none md:max-w-[24rem]"
+          className="fixed bottom-0 right-0 top-16 z-40 flex w-full max-w-[26rem] flex-col border-l border-separator bg-surface shadow-floating focus:outline-none md:max-w-[24rem]"
           initial={reduceMotion ? false : { x: 24, opacity: 0 }}
           animate={{ x: 0, opacity: 1 }}
           exit={reduceMotion ? { opacity: 0 } : { x: 24, opacity: 0 }}

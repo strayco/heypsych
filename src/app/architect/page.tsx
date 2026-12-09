@@ -9,7 +9,7 @@
 
 import { Metadata } from "next";
 import { siteConfig } from "@/lib/config/site";
-import { PracticeArchitect } from "./_components/world/PracticeArchitect";
+import { PracticeStudio } from "./_components/studio/PracticeStudio";
 import { getLiveConfig, getLiveTools, getPublicConsensus } from "@/lib/live/state";
 
 const canonicalUrl = `${siteConfig.url}/architect`;
@@ -51,7 +51,7 @@ export const metadata: Metadata = {
 export default async function ArchitectPage() {
   const [tools, config, consensus] = await Promise.all([getLiveTools(), getLiveConfig(), getPublicConsensus()]);
   return (
-    <PracticeArchitect
+    <PracticeStudio
       live={{
         catalogVersion: tools.version,
         draftFlag: config.flags["architect.draft-stack"],

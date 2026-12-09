@@ -116,3 +116,81 @@ export function exampleAssumptions(profile: PracticeProfile): EconomicsAssumptio
     confirmed: [],
   };
 }
+
+/**
+ * The practice profile changed (size, payment, delivery, stage): example
+ * values follow it, values the clinician set or confirmed stay exactly as
+ * they are. Clinicians the clinician confirmed are resized to the profile's
+ * headcount by adding or removing non-owner clinicians, so the economics
+ * and the software are priced for one headcount.
+ */
+export function followProfile(current: EconomicsAssumptions, profile: PracticeProfile): EconomicsAssumptions {
+  const example = exampleAssumptions(profile);
+  const confirmed = new Set(current.confirmed);
+  const next: EconomicsAssumptions = { ...current };
+  const fromExample = <K extends keyof EconomicsAssumptions>(key: K) => {
+    next[key] = example[key];
+  };
+
+  if (!confirmed.has("clinicians")) fromExample("clinicians");
+  else {
+    const target = Math.min(200, Math.max(1, headcountFromProfile(profile)));
+    next.clinicians = resizeClinicians(current.clinicians, target);
+  }
+  if (!confirmed.has("payers")) fromExample("payers");
+  if (!confirmed.has("attendance")) {
+    fromExample("noShowRate");
+    fromExample("lateFee");
+  }
+  if (!confirmed.has("billing")) {
+    fromExample("billingServiceRate");
+    fromExample("cardProcessingRate");
+  }
+  const fixed = { ...current.fixedMonthly };
+  for (const key of Object.keys(fixed) as (keyof typeof fixed)[]) {
+    if (!confirmed.has(key)) fixed[key] = example.fixedMonthly[key];
+  }
+  next.fixedMonthly = fixed;
+  if (!confirmed.has("startup")) fromExample("startupCosts");
+  if (!confirmed.has("reserve")) fromExample("reserveMonths");
+  if (!confirmed.has("ramp")) {
+    fromExample("rampMonths");
+    fromExample("startingCaseloadShare");
+  }
+  if (!confirmed.has("ownerIncome")) fromExample("ownerTargetAnnualCents");
+  return next;
+}
+
+/** Add or remove non-owner clinicians until the total is `target` (owners stay). */
+function resizeClinicians(groups: EconomicsAssumptions["clinicians"], target: number): EconomicsAssumptions["clinicians"] {
+  const total = groups.reduce((t, g) => t + g.count, 0);
+  if (total === target) return groups;
+  if (target > total) {
+    const template = groups.find((g) => g.pay.kind !== "owner");
+    if (template) return groups.map((g) => (g === template ? { ...g, count: g.count + (target - total) } : g));
+    const owner = groups[0];
+    return [
+      ...groups,
+      {
+        id: "associates",
+        label: "Associate clinicians",
+        count: target - total,
+        sessionsPerWeek: owner?.sessionsPerWeek ?? 25,
+        weeksPerYear: owner?.weeksPerYear ?? 46,
+        pay: { kind: "percent-of-collections" as const, rate: 0.6 },
+      },
+    ];
+  }
+  let remove = total - target;
+  const out: EconomicsAssumptions["clinicians"] = [];
+  for (const g of [...groups].reverse()) {
+    if (remove > 0 && g.pay.kind !== "owner") {
+      const take = Math.min(remove, g.count);
+      remove -= take;
+      if (g.count - take > 0) out.unshift({ ...g, count: g.count - take });
+      continue;
+    }
+    out.unshift(g);
+  }
+  return out.length ? out : groups.slice(0, 1);
+}

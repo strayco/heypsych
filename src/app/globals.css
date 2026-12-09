@@ -1010,3 +1010,13 @@ select {
 
 /* Your Path print root is only shown while printing. */
 @media screen { [data-print-root] { display: none; } }
+
+/* Practice Map: a product's band grows from where its run starts. */
+@keyframes laneIn {
+  from { opacity: 0; transform: scaleX(0.35); transform-origin: left center; }
+  to { opacity: 1; transform: scaleX(1); transform-origin: left center; }
+}
+@keyframes sheetIn {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}

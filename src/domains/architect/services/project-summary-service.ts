@@ -93,7 +93,27 @@ export function calculateProjectCost(
     // Use the low end of the range: an estimate that overstates cost is as
     // misleading as one that understates it, and min is the figure vendors
     // publish.
-    const monthlyCents = cost.minMonthlyCents;
+    let monthlyCents = cost.minMonthlyCents;
+
+    // Paid add-ons the practice relies on: a capability this product carries
+    // here only as an add-on is paid for, exactly as the setup optimizer
+    // counts it. An add-on without a published price makes the line unknown,
+    // never cheaper.
+    const carried = new Set(
+      project.assignments.filter((a) => a.productSlug === assignment.productSlug).flatMap((a) => a.capabilityIds)
+    );
+    const addons = (metadata?.capabilities ?? []).filter((c) => c.requiresAddon && carried.has(c.capabilityId));
+    let addonNote: string | undefined;
+    if (addons.length > 0 && monthlyCents !== null && !cost.requiresQuote) {
+      if (addons.some((c) => c.addonPriceCents === undefined)) {
+        monthlyCents = null;
+        addonNote = "Relies on a paid add-on without a published price";
+      } else {
+        const extra = addons.reduce((t, c) => t + (c.addonPriceCents ?? 0), 0);
+        monthlyCents += extra;
+        addonNote = `Includes $${Math.round(extra / 100)}/mo in paid add-ons`;
+      }
+    }
 
     if (cost.requiresQuote) {
       quoteCount++;
@@ -109,6 +129,7 @@ export function calculateProjectCost(
     if (cost.notes) {
       assumptions.add(cost.notes);
     }
+    if (addonNote) assumptions.add(`${assignment.productName}: ${addonNote.toLowerCase()}`);
 
     lines.push({
       productSlug: assignment.productSlug,
@@ -117,7 +138,7 @@ export function calculateProjectCost(
       priceDisplayText: cost.priceDisplayText,
       requiresQuote: cost.requiresQuote,
       isEstimate: cost.isEstimate,
-      note: cost.notes,
+      note: [cost.notes, addonNote].filter((n) => !!n).join(". ") || undefined,
       basis: cost.basis,
     });
   }
