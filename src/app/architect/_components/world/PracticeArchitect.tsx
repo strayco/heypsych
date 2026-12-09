@@ -15,7 +15,6 @@ import {
   Pencil,
   RotateCcw,
   Save,
-  Scale,
   Sparkles,
 } from "lucide-react";
 import { useArchitectProducts } from "@/domains/architect/hooks/useArchitectProducts";
@@ -24,10 +23,6 @@ import { deriveWorldState } from "@/domains/architect/world/world-state";
 import {
   type WorldObjectId,
 } from "@/domains/architect/world/object-registry";
-import {
-  calculateProjectCost,
-  formatProjectCost,
-} from "@/domains/architect/services/project-summary-service";
 import type { ProductOption } from "@/domains/architect/services/capability-recommendation-service";
 import {
   gapFillCapabilities,
@@ -43,7 +38,15 @@ import { numberById, numberObjects } from "./object-order";
 import { SetupPlan } from "./SetupPlan";
 import { PlanLedger } from "./PlanLedger";
 import { EconomicsPanel } from "./EconomicsPanel";
-import { SetupComparison } from "./SetupComparison";
+import { SetupsPerspective } from "./SetupsPerspective";
+import { SavedScenarios } from "./SavedScenarios";
+import { AccountMenu } from "@/components/workspace/AccountMenu";
+import { ConflictBanner } from "@/components/workspace/ConflictBanner";
+import { useWorkspace } from "@/components/workspace/useWorkspace";
+import { scenarioPayload } from "@/domains/decision/scenario";
+import type { EconomicsAssumptions } from "@/domains/practice-economics/schema";
+import { PracticePulse } from "./PracticePulse";
+import { derivePracticeModel } from "@/domains/architect/services/practice-model";
 import { draftPracticeStack } from "@/domains/architect/services/draft-stack-service";
 import { trackArchitectEvent } from "@/domains/architect/analytics";
 import { markFirstInteraction } from "@/components/path/analytics";
@@ -73,7 +76,7 @@ import { WorldList } from "./WorldList";
 import { usePracticeProject } from "./usePracticeProject";
 
 type ViewMode = "world" | "list";
-type Step = "blueprint" | "numbers" | "plan";
+type Step = "blueprint" | "setups" | "numbers" | "plan";
 
 export function PracticeArchitect({ live = LIVE_DEFAULTS }: { live?: ArchitectLive }) {
   const draftOn = useFlag(live.draftFlag, "architect.draft-stack");
@@ -101,7 +104,17 @@ export function PracticeArchitect({ live = LIVE_DEFAULTS }: { live?: ArchitectLi
     replaceAssignments,
     saveNow,
     reset,
-  } = usePracticeProject();
+    syncState,
+    syncMessage,
+    practiceId,
+    account,
+    entitlements,
+    conflict,
+    keepLocal,
+    keepServer,
+    refreshAccount,
+  } = usePracticeProject({ catalogVersion: live.catalogVersion });
+  const workspace = useWorkspace({ practiceId, account, entitlements });
 
   const { metadataMap, displayMap, isInitialLoading, error } =
     useArchitectProducts(live.catalogVersion);
@@ -129,13 +142,17 @@ export function PracticeArchitect({ live = LIVE_DEFAULTS }: { live?: ArchitectLi
   // Deep links: /architect?step=numbers (from the Blueprint page) and the
   // return from a cancelled checkout. Read after mount, so hydration matches.
   const [checkoutCancelled, setCheckoutCancelled] = useState(false);
-  const [compareOpen, setCompareOpen] = useState(false);
   // The assignments before a whole setup was applied, for one-step undo.
-  const [setupNote, setSetupNote] = useState<{ label: string; previous: ToolAssignment[] } | null>(null);
+  const [setupNote, setSetupNote] = useState<{
+    label: string;
+    previous: ToolAssignment[];
+    previousEconomics?: EconomicsAssumptions;
+  } | null>(null);
+  const [scenarioNote, setScenarioNote] = useState<string | null>(null);
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const requested = params.get("step");
-    if (requested === "numbers" || requested === "plan") setStep(requested);
+    if (requested === "numbers" || requested === "plan" || requested === "setups") setStep(requested);
     if (params.get("blueprint") === "cancelled") {
       setStep("numbers");
       setCheckoutCancelled(true);
@@ -145,9 +162,16 @@ export function PracticeArchitect({ live = LIVE_DEFAULTS }: { live?: ArchitectLi
   const recentlyInstalled = useRef<WorldObjectId[]>([]);
 
   // --- Derived state ------------------------------------------------------
+  // One derived model for every perspective (one headcount, one software
+  // total). Before the catalog loads, recommendations still need a
+  // fingerprint, so it falls back to the profile alone.
+  const model = useMemo(
+    () => (project && metadataMap.size > 0 ? derivePracticeModel(project, metadataMap) : null),
+    [project, metadataMap]
+  );
   const fingerprint = useMemo(
-    () => (project ? profileToFingerprint(project.profile) : null),
-    [project]
+    () => model?.fingerprint ?? (project ? profileToFingerprint(project.profile) : null),
+    [model, project]
   );
 
   const world = useMemo(
@@ -158,13 +182,34 @@ export function PracticeArchitect({ live = LIVE_DEFAULTS }: { live?: ArchitectLi
   // Costing an assignment against an empty catalog yields "$0 + 1 unpriced",
   // which reads as a real total rather than as a page that has not finished
   // loading. No figure is shown until there is something to price it against.
-  const costSummary = useMemo(
-    () =>
-      project && fingerprint && metadataMap.size > 0
-        ? calculateProjectCost(project, fingerprint, metadataMap)
-        : null,
-    [project, fingerprint, metadataMap]
-  );
+  const costSummary = model?.cost ?? null;
+
+  // Saved scenarios, on Setups and Numbers. Built here so both perspectives
+  // share one list and one way of opening a scenario.
+  const scenarios =
+    project && model ? (
+      <SavedScenarios
+        workspace={workspace}
+        metadataMap={metadataMap}
+        catalogVersion={live.catalogVersion}
+        onOpen={(scenarioProject, name) => {
+          setSetupNote({ label: `"${name}"`, previous: project.assignments, previousEconomics: project.economics });
+          replaceAssignments(scenarioProject.assignments);
+          if (scenarioProject.economics) setEconomics(scenarioProject.economics);
+        }}
+        onSaveCurrent={async () => {
+          const name = `Tools and numbers, ${new Date().toLocaleDateString("en-US", { month: "short", day: "numeric" })}`;
+          const r = await workspace.saveScenario({
+            kind: "combined",
+            name,
+            project,
+            decision: scenarioPayload(model, live.catalogVersion),
+            catalogVersion: live.catalogVersion,
+          });
+          setScenarioNote(r.ok ? `Saved "${name}" as a scenario.` : r.error ?? "Could not save the scenario.");
+        }}
+      />
+    ) : null;
 
   const assignedSlugs = useMemo(
     () => project?.assignments.map((a) => a.productSlug) ?? [],
@@ -393,6 +438,15 @@ export function PracticeArchitect({ live = LIVE_DEFAULTS }: { live?: ArchitectLi
 
   if (!project.onboardingComplete || editingProfile) {
     return (
+      <>
+        {/* A clinician on a new device signs in here instead of describing
+            their practice again; the saved practice then loads. */}
+        {!editingProfile && (
+          <div className="mx-auto flex max-w-[1600px] items-center justify-end gap-3 px-5 pt-3 text-[13px] text-label-secondary">
+            {!account && <span>Already saved a practice?</span>}
+            <AccountMenu account={account} syncState={syncState} syncMessage={syncMessage} onSignedOut={refreshAccount} />
+          </div>
+        )}
       <PracticeOnboarding
         initialProfile={project.profile}
         onComplete={(profile) => {
@@ -400,6 +454,7 @@ export function PracticeArchitect({ live = LIVE_DEFAULTS }: { live?: ArchitectLi
           setEditingProfile(false);
         }}
       />
+      </>
     );
   }
 
@@ -412,12 +467,7 @@ export function PracticeArchitect({ live = LIVE_DEFAULTS }: { live?: ArchitectLi
             <h1 className="truncate text-base font-semibold text-label-primary">
               {project.name}
             </h1>
-            <p className="text-xs text-label-tertiary">
-              {world.resolvedCount} of {world.applicableCount} decisions made
-              {costSummary && costSummary.lines.length > 0 && (
-                <> · {formatProjectCost(costSummary)}</>
-              )}
-            </p>
+
           </div>
 
           {/* The two remaining steps of the journey. Step one, the profile,
@@ -429,9 +479,10 @@ export function PracticeArchitect({ live = LIVE_DEFAULTS }: { live?: ArchitectLi
           >
             {(
               [
-                ["blueprint", "Your tools"],
-                ["numbers", "Your numbers"],
-                ["plan", "Your setup plan"],
+                ["blueprint", "Office"],
+                ["setups", "Setups"],
+                ["numbers", "Numbers"],
+                ["plan", "Plan"],
               ] as const
             ).map(([id, label]) => (
               <button
@@ -455,16 +506,6 @@ export function PracticeArchitect({ live = LIVE_DEFAULTS }: { live?: ArchitectLi
                 Draft the rest
               </HeaderButton>
             )}
-            <HeaderButton
-              id="compare-setups-trigger"
-              onClick={() => {
-                setCompareOpen(true);
-                trackArchitectEvent("architect_setup_compare_open", { productsCount: project.assignments.length });
-              }}
-              icon={<Scale className="h-3.5 w-3.5" />}
-            >
-              Compare setups
-            </HeaderButton>
             <HeaderButton
               onClick={() => setEditingProfile(true)}
               icon={<Pencil className="h-3.5 w-3.5" />}
@@ -490,6 +531,7 @@ export function PracticeArchitect({ live = LIVE_DEFAULTS }: { live?: ArchitectLi
               </HeaderButton>
             )}
 
+            <AccountMenu account={account} syncState={syncState} syncMessage={syncMessage} onSignedOut={refreshAccount} />
             <HeaderButton
               onClick={saveNow}
               icon={
@@ -525,6 +567,7 @@ export function PracticeArchitect({ live = LIVE_DEFAULTS }: { live?: ArchitectLi
           </div>
         </div>
 
+        <ConflictBanner conflict={conflict} onKeepLocal={keepLocal} onKeepServer={keepServer} />
         {saveStatus === "error" && saveError && (
           <p
             role="alert"
@@ -577,6 +620,7 @@ export function PracticeArchitect({ live = LIVE_DEFAULTS }: { live?: ArchitectLi
               type="button"
               onClick={() => {
                 replaceAssignments(setupNote.previous);
+                if (setupNote.previousEconomics) setEconomics(setupNote.previousEconomics);
                 setSetupNote(null);
               }}
               className="rounded-full border border-separator bg-surface px-3 py-1 text-[13px] font-medium hover:bg-fill-quaternary"
@@ -590,8 +634,51 @@ export function PracticeArchitect({ live = LIVE_DEFAULTS }: { live?: ArchitectLi
             Checkout was cancelled and nothing was charged. Your practice and numbers are saved here.
           </p>
         )}
+        {scenarioNote && (
+          <p role="status" className="mx-auto mt-4 max-w-[1600px] px-5 text-[14px] text-label-primary">
+            {scenarioNote}
+          </p>
+        )}
+        {step !== "numbers" && model && <PracticePulse model={model} world={world} onOpen={setStep} />}
         {step === "numbers" ? (
-          <EconomicsPanel project={project} metadataMap={metadataMap} displayMap={displayMap} onChange={setEconomics} />
+          model ? (
+            <>
+              <EconomicsPanel project={project} model={model} displayMap={displayMap} onChange={setEconomics} />
+              <div className="mx-auto max-w-[1600px] px-2 pb-8 sm:px-5">{scenarios}</div>
+            </>
+          ) : (
+            <p className="mx-auto max-w-[1600px] px-5 py-6 text-[14px] text-label-secondary">Loading the catalog…</p>
+          )
+        ) : step === "setups" ? (
+          <>
+          <SetupsPerspective
+            project={project}
+            metadataMap={metadataMap}
+            displayMap={displayMap}
+            catalogVersion={live.catalogVersion}
+            onApply={(assignments, label) => {
+              setSetupNote({ label, previous: project.assignments });
+              replaceAssignments(assignments);
+            }}
+            onSave={
+              workspace.can.scenarios
+                ? async (decision, name) => {
+                    if (!decision.selected) return;
+                    const saved = { ...project, assignments: decision.selected.assignments };
+                    const r = await workspace.saveScenario({
+                      kind: "architecture",
+                      name,
+                      project: saved,
+                      decision: scenarioPayload(derivePracticeModel(saved, metadataMap), live.catalogVersion, decision),
+                      catalogVersion: live.catalogVersion,
+                    });
+                    setScenarioNote(r.ok ? `Saved "${name}" as a scenario.` : r.error ?? "Could not save the scenario.");
+                  }
+                : undefined
+            }
+          />
+          <div className="mx-auto max-w-[1600px] px-2 pb-8 sm:px-5">{scenarios}</div>
+          </>
         ) : step === "plan" ? (
           <SetupPlan
             project={project}
@@ -677,19 +764,6 @@ export function PracticeArchitect({ live = LIVE_DEFAULTS }: { live?: ArchitectLi
           />
         )}
       </div>
-
-      <SetupComparison
-        open={compareOpen}
-        onOpenChange={setCompareOpen}
-        project={project}
-        metadataMap={metadataMap}
-        displayMap={displayMap}
-        onApply={(assignments, label) => {
-          setSetupNote({ label, previous: project.assignments });
-          replaceAssignments(assignments);
-          setCompareOpen(false);
-        }}
-      />
 
       <ObjectInspector
         object={step === "blueprint" ? selectedObject : null}

@@ -10,7 +10,7 @@ yet") until the founder completes the activation steps below.
 |---|---|---|
 | Public intelligence (site, Practice Architect tools and numbers) | Free | Live |
 | Practice Launch Blueprint | $49 one time | Built; off until activation |
-| HeyPsych Professional (saved scenarios across devices, price monitoring) | $39/mo or $390/yr (hypothesis) | `available: false`: the recurring value does not exist yet |
+| HeyPsych Professional (unlimited saved practices, scenarios, current analyses) | $39/mo or $390/yr (hypothesis) | Lifecycle built and tested; `available: false` until activation (see "Subscription") |
 | HeyPsych Practice (organizations) | $149/mo (hypothesis) | `available: false`: no organization features |
 
 Registry: `src/lib/commerce/products.ts`. Changing a price there changes the
@@ -96,3 +96,47 @@ where the customer returns before the webhook. `/mock/refund/<id>` and
 
 DB-backed tests: `COMMERCE_TEST_DB=postgres://<user>@localhost/<db> npx vitest run src/lib/commerce`
 (localhost only).
+
+## Subscription (HeyPsych Professional)
+
+Built and tested end to end with signed events (local database and a Stripe
+stand-in). **Not sellable:** checkout answers 503 until all three hold:
+- `getCommerceStatus()` is enabled;
+- `COMMERCE_SUBSCRIPTIONS_ENABLED=true`;
+- `heypsych-professional` is flipped to `available: true` in
+  `src/lib/commerce/products.ts`. That is a code change the founder approves.
+
+How it works:
+1. `POST /api/billing/checkout {interval}` (signed in) opens a Stripe
+   Checkout in `mode=subscription`. The price comes from the registry ($39/mo
+   or $390/yr, recurring `price_data`). It sends `client_reference_id`, plus
+   `subscription_data.metadata.account_id`, set to the account id. An account
+   that already has a live subscription gets 409.
+2. Webhook events set `hp_subscriptions`:
+   - `customer.subscription.created`, `customer.subscription.updated`,
+     `customer.subscription.deleted`;
+   - `invoice.paid`, `invoice.payment_failed` (latest invoice status);
+   - `checkout.session.completed` with mode=subscription (links the customer).
+
+   Updates are applied in Stripe's `created` order per subscription, so a
+   late older event or a replay never overwrites newer state. Duplicates are
+   no-ops.
+3. Entitlements derive from the stored status: active or trialing; past_due
+   until the paid period ends.
+4. `POST /api/billing/portal` opens Stripe's Billing Portal for the account's
+   own customer, where the clinician updates their card or cancels.
+   Configure the portal to cancel at period end. Access then continues until
+   `customer.subscription.deleted`.
+
+Activation adds to the steps above:
+- Create the Billing Portal configuration (cancel at period end).
+- Subscribe the webhook endpoint to the five subscription and invoice events.
+- Decide tax for recurring charges.
+- Approve the recurring terms (renewal, cancellation, refunds).
+- Apply migration 049.
+
+Local mock: `scripts/dev/stripe-mock.mjs` supports subscription Checkout
+(`/pay/<id>` sends subscription.created, invoice.paid and
+checkout.session.completed), `/v1/billing_portal/sessions` with a cancel link,
+and `POST /mock/subscription/<sub>/(past_due|renew|delete)`.
+

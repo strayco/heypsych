@@ -48,6 +48,8 @@ import {
 } from "@/domains/practice-economics";
 import { assumptionsFor, clinicianHeadcount, technologyCostFor } from "@/domains/practice-economics/bridge";
 import { explainCostChange } from "@/domains/architect/services/cost-explanation";
+import { EQUAL_PRIORITIES, fitFloorText } from "@/domains/architect/engines/architecture-optimizer";
+import { buildArchitectureDecision, type ArchitectureDecision } from "@/domains/decision/architecture-decision";
 import {
   BLUEPRINT_METHODOLOGY_VERSION,
   type Block,
@@ -691,6 +693,40 @@ function procurementSection(
   };
 }
 
+function setupsSection(decision: ArchitectureDecision): BlueprintSection | null {
+  if (decision.alternatives.length === 0) return null;
+  const top = decision.alternatives.slice(0, 4);
+  const rows: Cell[][] = top.map((a) => [
+    { text: a.products.map((p) => p.name).join(" + "), strong: a.isCurrent },
+    a.isCurrent ? "Your setup" : a.labels.join(", ") || "—",
+    `${dollars(a.objectives.knownMonthlyCents)}${a.objectives.unpricedCount ? ` + ${a.objectives.unpricedCount} unpriced` : ""}`,
+    String(a.objectives.vendorCount),
+    `${a.coverage.full} of ${a.coverage.needed}`,
+    fitFloorText(a.objectives.fitFloor),
+    a.isCurrent ? "—" : a.tradeoffs.join("; ") || "Same on every count",
+  ]);
+  const blocks: Block[] = [
+    {
+      type: "table",
+      columns: [
+        { label: "Setup" },
+        { label: "Why it is shown" },
+        { label: "Software / month", align: "right" },
+        { label: "Vendors", align: "right" },
+        { label: "Fully covered", align: "right" },
+        { label: "Fit" },
+        { label: "Against your setup" },
+      ],
+      rows,
+      note: `${decision.search.claim} Shown: the top ${top.length} of ${decision.search.frontierSize} setups that no other beats on every count, at equal priorities.`,
+    },
+  ];
+  if (decision.current?.beatenOnEveryCount) {
+    blocks.push({ type: "callout", tone: "caution", title: "A setup beats yours on every count", text: "At least one complete setup is as good as your current tools on cost, vendors, coverage, fit and known prices, and better on one. Compare them in Practice Architect before you sign." });
+  }
+  return { id: "setups", title: "Complete setups compared", intro: "Your tools as a whole, against the other complete setups for this practice.", blocks };
+}
+
 // ============================================================================
 // COMPOSER
 // ============================================================================
@@ -810,6 +846,17 @@ export function composeBlueprint(params: ComposeBlueprintParams): BlueprintDocum
   });
   sections.push(practiceSection(project, assumptions));
   sections.push(architectureSection(objects, costBySlug, displayMap));
+  const setups = setupsSection(
+    buildArchitectureDecision({
+      project,
+      metadataMap,
+      displayMap,
+      catalogVersion: params.catalogVersion,
+      now: params.generatedAt,
+      priorities: EQUAL_PRIORITIES,
+    })
+  );
+  if (setups) sections.push(setups);
   const alternatives = alternativesSection(contexts, alternativesBySlug, costBySlug, displayMap);
   if (alternatives) sections.push(alternatives);
   sections.push(technologySection(summary, displayMap, headcount));

@@ -21,6 +21,17 @@
  *   POST /mock/expire/:id           sends checkout.session.expired
  *   POST /mock/refund/:id           sends charge.refunded (full) for a paid session
  *   POST /mock/resend/:id           re-sends the last event for a session (duplicate delivery)
+ *
+ * Subscriptions (HeyPsych Professional)
+ *   POST /v1/checkout/sessions with mode=subscription; /pay/:id then sends
+ *        customer.subscription.created (active), invoice.paid and
+ *        checkout.session.completed (mode=subscription).
+ *   POST /v1/billing_portal/sessions → url /portal/:id
+ *   GET  /portal/:id                portal page with a cancel link
+ *   GET  /portal/:id/cancel         sets cancel_at_period_end, sends customer.subscription.updated
+ *   POST /mock/subscription/:sub/(past_due|renew|delete)
+ *        past_due sends invoice.payment_failed + customer.subscription.updated(past_due);
+ *        renew sends invoice.paid + updated(active, next period); delete sends customer.subscription.deleted
  */
 
 import http from "node:http";
@@ -36,6 +47,8 @@ if (!SECRET) {
 }
 
 const sessions = new Map();
+const subscriptions = new Map();
+const portals = new Map();
 const byIdempotencyKey = new Map();
 const lastEvent = new Map();
 const rand = (n = 14) => crypto.randomBytes(n).toString("base64url").replace(/[^A-Za-z0-9]/g, "").slice(0, n);
@@ -148,6 +161,11 @@ const server = http.createServer(async (req, res) => {
       success_url: p.success_url,
       cancel_url: p.cancel_url,
       livemode: false,
+      customer: p.customer ?? null,
+      customer_email: p.customer_email ?? null,
+      subscription: null,
+      subscription_data: p.subscription_data ?? null,
+      recurring_interval: item?.price_data?.recurring?.interval ?? null,
     };
     sessions.set(id, session);
     if (idem) byIdempotencyKey.set(idem, id);
@@ -164,7 +182,28 @@ const server = http.createServer(async (req, res) => {
   if (req.method === "GET" && pay) {
     const s = sessions.get(pay[1]);
     if (!s) return stripeError(res, 404, "No such session");
-    if (s.status === "open") {
+    if (s.status === "open" && s.mode === "subscription") {
+      s.status = "complete";
+      s.payment_status = "paid";
+      s.customer = s.customer || `cus_test_${rand(14)}`;
+      s.customer_details = { email: s.customer_email || "buyer@example.test" };
+      const sub = {
+        id: `sub_test_${rand(14)}`,
+        object: "subscription",
+        customer: s.customer,
+        status: "active",
+        cancel_at_period_end: false,
+        metadata: s.subscription_data?.metadata ?? {},
+        items: { data: [{ current_period_end: Math.floor(Date.now() / 1000) + 30 * 86400, price: { recurring: { interval: s.recurring_interval || "month" } } }] },
+      };
+      subscriptions.set(sub.id, sub);
+      s.subscription = sub.id;
+      if (url.searchParams.get("webhook") !== "0") {
+        await deliver("customer.subscription.created", sub);
+        await deliver("invoice.paid", { id: `in_test_${rand(14)}`, object: "invoice", subscription: sub.id, status: "paid" });
+        await deliver("checkout.session.completed", s);
+      }
+    } else if (s.status === "open") {
       s.status = "complete";
       s.payment_status = "paid";
       s.payment_intent = `pi_test_${rand(24)}`;
@@ -173,6 +212,51 @@ const server = http.createServer(async (req, res) => {
     }
     res.writeHead(303, { Location: s.success_url });
     return res.end();
+  }
+
+  if (req.method === "POST" && path === "/v1/billing_portal/sessions") {
+    const p = parseForm(await readBody(req));
+    if (!/^cus_/.test(p.customer || "")) return stripeError(res, 400, "No such customer");
+    const id = `bps_test_${rand(14)}`;
+    portals.set(id, { customer: p.customer, return_url: p.return_url });
+    return send(res, 200, { id, object: "billing_portal.session", url: `http://localhost:${PORT}/portal/${id}`, return_url: p.return_url });
+  }
+
+  const portal = path.match(/^\/portal\/(bps_[A-Za-z0-9_]+)(\/cancel)?$/);
+  if (req.method === "GET" && portal) {
+    const session = portals.get(portal[1]);
+    if (!session) return stripeError(res, 404, "No such portal session");
+    const sub = [...subscriptions.values()].find((x) => x.customer === session.customer && x.status !== "canceled");
+    if (portal[2] && sub) {
+      sub.cancel_at_period_end = true;
+      await deliver("customer.subscription.updated", sub);
+      res.writeHead(303, { Location: session.return_url });
+      return res.end();
+    }
+    res.writeHead(200, { "Content-Type": "text/html" });
+    return res.end(`<!doctype html><title>Mock billing portal</title><h1>Mock billing portal</h1><p>Customer ${session.customer}</p>${
+      sub ? `<p>Subscription ${sub.id}: ${sub.status}${sub.cancel_at_period_end ? " (cancels at period end)" : ""}</p><p><a href="/portal/${portal[1]}/cancel">Cancel at period end</a></p>` : "<p>No subscription.</p>"
+    }<p><a href="${session.return_url}">Return</a></p>`);
+  }
+
+  const subMock = path.match(/^\/mock\/subscription\/(sub_[A-Za-z0-9_]+)\/(past_due|renew|delete)$/);
+  if (req.method === "POST" && subMock) {
+    const sub = subscriptions.get(subMock[1]);
+    if (!sub) return stripeError(res, 404, "No such subscription");
+    const action = subMock[2];
+    if (action === "past_due") {
+      sub.status = "past_due";
+      await deliver("invoice.payment_failed", { id: `in_test_${rand(14)}`, object: "invoice", subscription: sub.id, status: "open" });
+      return send(res, 200, { status: await deliver("customer.subscription.updated", sub) });
+    }
+    if (action === "renew") {
+      sub.status = "active";
+      sub.items.data[0].current_period_end += 30 * 86400;
+      await deliver("invoice.paid", { id: `in_test_${rand(14)}`, object: "invoice", subscription: sub.id, status: "paid" });
+      return send(res, 200, { status: await deliver("customer.subscription.updated", sub) });
+    }
+    sub.status = "canceled";
+    return send(res, 200, { status: await deliver("customer.subscription.deleted", sub) });
   }
 
   const cancel = path.match(/^\/cancel\/(cs_[A-Za-z0-9_]+)$/);

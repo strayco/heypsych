@@ -14,7 +14,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Minus, Plus, Trash2 } from "lucide-react";
 import type { PracticeProject } from "@/domains/architect/schemas/practice-project";
-import type { ProductArchitectureMetadata } from "@/domains/architect/schemas/product-metadata";
 import {
   ASSUMPTION_LABELS,
   computeEconomics,
@@ -29,7 +28,7 @@ import {
   type EconomicsFigures,
   type Payer,
 } from "@/domains/practice-economics";
-import { assumptionsFor, clinicianHeadcount, technologyCostFor } from "@/domains/practice-economics/bridge";
+import type { DerivedPracticeModel } from "@/domains/architect/services/practice-model";
 import { headcountFromProfile } from "@/domains/practice-economics/examples";
 import { trackArchitectEvent } from "@/domains/architect/analytics";
 import type { ArchitectProductDisplay } from "@/domains/architect/services/architect-product-service";
@@ -229,19 +228,20 @@ function describeChanges(prev: EconomicsFigures, next: EconomicsFigures): Change
 
 export function EconomicsPanel({
   project,
-  metadataMap,
+  model,
   displayMap,
   onChange,
 }: {
   project: PracticeProject;
-  metadataMap: Map<string, ProductArchitectureMetadata>;
+  /** The derived practice model, computed once by Practice Architect. */
+  model: DerivedPracticeModel;
   displayMap: Map<string, ArchitectProductDisplay>;
   onChange: (economics: EconomicsAssumptions) => void;
 }) {
-  const economics = useMemo(() => assumptionsFor(project), [project]);
-  const headcount = clinicianHeadcount(economics);
-  const tech = useMemo(() => technologyCostFor(project, metadataMap, headcount), [project, metadataMap, headcount]);
-  const result = useMemo(() => computeEconomics(economics, tech.technology), [economics, tech]);
+  const economics = model.assumptions;
+  const headcount = model.headcount;
+  const tech = useMemo(() => ({ summary: model.cost, technology: model.technology }), [model]);
+  const result = model.economics;
 
   // What the clinician's last edit changed. Recomputations they did not
   // cause (the catalog finishing loading, a published price) update the

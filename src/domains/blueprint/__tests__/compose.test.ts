@@ -40,6 +40,7 @@ describe("composeBlueprint", () => {
       "summary",
       "practice",
       "architecture",
+      "setups",
       "alternatives",
       "technology",
       "economics",

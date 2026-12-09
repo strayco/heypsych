@@ -133,6 +133,10 @@ export interface CheckoutSession {
   customer_details?: { email?: string | null } | null;
   customer_email?: string | null;
   livemode?: boolean;
+  /** "payment" for the Blueprint, "subscription" for Professional. */
+  mode?: "payment" | "subscription" | "setup";
+  customer?: string | { id: string } | null;
+  subscription?: string | { id: string } | null;
 }
 
 const SESSION_ID = /^cs_[A-Za-z0-9_]{1,250}$/;
@@ -149,6 +153,19 @@ export function retrieveCheckoutSession(id: string): Promise<CheckoutSession> {
     return Promise.reject(new StripeApiError("Invalid Checkout Session id", 400, "invalid_request_error"));
   }
   return stripeRequest<CheckoutSession>("GET", `/v1/checkout/sessions/${id}`);
+}
+
+export interface BillingPortalSession {
+  id: string;
+  url: string;
+}
+
+/** A Stripe Billing Portal session where the customer manages or cancels. */
+export function createBillingPortalSession(customer: string, returnUrl: string): Promise<BillingPortalSession> {
+  if (!/^cus_[A-Za-z0-9_]{1,250}$/.test(customer)) {
+    return Promise.reject(new StripeApiError("Invalid customer id", 400, "invalid_request_error"));
+  }
+  return stripeRequest<BillingPortalSession>("POST", "/v1/billing_portal/sessions", { customer, return_url: returnUrl });
 }
 
 export function paymentIntentId(session: Pick<CheckoutSession, "payment_intent">): string | null {

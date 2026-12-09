@@ -10,7 +10,7 @@
  */
 
 import { z } from "zod";
-import { CapabilityIdZ, type CapabilityId } from "./lifecycle";
+import { CapabilityIdZ } from "./lifecycle";
 import {
   PracticeTypeZ,
   PracticeSizeBucketZ,

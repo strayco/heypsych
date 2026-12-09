@@ -30,4 +30,12 @@ implementation state with evidence after implementation work. Treat
   do not add parallel calculations.
 - Unknown is never zero: missing prices and costs not entered are shown as
   unknown or excluded, never as $0.
+- AI-researched facts enter the product only through the foundry
+  (`docs/active/FOUNDRY.md`): a candidate with an exact source quote,
+  re-checked against the page by `scripts/foundry/validate.ts`, approved by a
+  person in `/hp-ctrl-8k3m9x/review`, published as a live revision with its
+  evidence file. Never edit a fact straight into production data from a
+  model's answer.
+- One derived practice model (`src/domains/architect/services/practice-model.ts`)
+  feeds every Architect perspective; one headcount prices software everywhere.
 

@@ -85,17 +85,36 @@ export function calculateProductCost(
     };
   }
 
-  // Handle freemium
+  // Handle freemium. A free tier is often not what a practice would use (a
+  // directory's free profile that never appears in search), so when a paid
+  // plan is published the estimate uses its starting price and says a free
+  // plan exists. Only a freemium product with no published paid price is $0.
   if (pricing.basis === "freemium" && pricing.freeTierAvailable) {
+    const paid = pricing.minPriceCents && pricing.minPriceCents > 0 ? pricing.minPriceCents : null;
     return {
       slug: productSlug,
-      minMonthlyCents: 0,
-      maxMonthlyCents: pricing.maxPriceCents ?? null,
+      minMonthlyCents: paid ?? 0,
+      maxMonthlyCents: pricing.maxPriceCents ?? paid ?? null,
       basis: "freemium",
       isEstimate: true,
       requiresQuote: false,
-      notes: "Free tier available; paid features additional",
+      notes: paid ? "Free plan available; estimate uses the lowest paid plan" : "Free tier available; paid features additional",
       priceDisplayText: priceDisplayText || "Free tier available",
+    };
+  }
+
+  // No recorded price: unknown, never $0. (A per-clinician product with no
+  // starting price was being priced at $0 × headcount.)
+  if (pricing.minPriceCents === undefined) {
+    return {
+      slug: productSlug,
+      minMonthlyCents: null,
+      maxMonthlyCents: null,
+      basis: "unknown",
+      isEstimate: false,
+      requiresQuote: false,
+      notes: "Price not published in our records",
+      priceDisplayText,
     };
   }
 

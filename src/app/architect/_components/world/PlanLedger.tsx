@@ -45,43 +45,16 @@ export function PlanLedger({
   const suggested = project.assignments.filter((a) => a.suggested);
   const toVerify = project.assignments.filter((a) => a.needsReview);
   const objectFor = (slug: string) => world.objects.find((o) => o.assignments.some((a) => a.productSlug === slug));
-  const percent = world.applicableCount ? Math.round((world.resolvedCount / world.applicableCount) * 100) : 0;
-  const pending = cost ? cost.unknownCount + cost.quoteCount : 0;
 
   return (
     <section aria-labelledby="ledger-title" className="border-separator bg-surface shadow-card-1 rounded-2xl border p-4">
       <h2 id="ledger-title" className="sr-only">
         Your plan so far
       </h2>
-      <div className="flex items-end justify-between gap-3">
-        <div>
-          <p className="text-label-tertiary text-[11px] font-semibold tracking-[0.08em] uppercase">Monthly</p>
-          <p className="text-label-primary text-[28px] leading-none font-semibold tabular-nums">
-            {cost && cost.lines.length > 0 && !(cost.knownMonthlyCents === 0 && pending > 0) ? money(cost.knownMonthlyCents) : "—"}
-          </p>
-          {pending > 0 && <p className="text-label-tertiary mt-1 text-[12px]">+ {pending} priced on request</p>}
-          {cost?.hasEstimatedLines && <p className="text-label-tertiary text-[12px]">Includes estimates</p>}
-        </div>
-        <div className="text-right">
-          <p className="text-label-tertiary text-[11px] font-semibold tracking-[0.08em] uppercase">Decided</p>
-          <p className="text-label-primary text-[17px] font-semibold tabular-nums">
-            {world.resolvedCount}/{world.applicableCount}
-          </p>
-        </div>
-      </div>
-      <div
-        className="bg-fill-tertiary mt-3 h-1.5 overflow-hidden rounded-full"
-        role="progressbar"
-        aria-label="Functions decided"
-        aria-valuemin={0}
-        aria-valuemax={world.applicableCount}
-        aria-valuenow={world.resolvedCount}
-      >
-        <div className="bg-positive h-full rounded-full transition-[width] duration-500 motion-reduce:transition-none" style={{ width: `${percent}%` }} />
-      </div>
-
+      {/* Totals and progress are in the practice summary above the room. */}
+      <p className="text-label-primary text-[15px] font-semibold">Your tools</p>
       {cost && cost.lines.length > 0 && (
-        <ul className="border-separator mt-4 space-y-1.5 border-t pt-3">
+        <ul className="mt-2 space-y-1.5">
           {cost.lines.map((line) => {
             const assignment = project.assignments.find((a) => a.productSlug === line.productSlug);
             const object = objectFor(line.productSlug);

@@ -8,7 +8,9 @@
  *
  * Subscribe the endpoint to: checkout.session.completed,
  * checkout.session.async_payment_succeeded, checkout.session.async_payment_failed,
- * checkout.session.expired, charge.refunded.
+ * checkout.session.expired, charge.refunded, customer.subscription.created,
+ * customer.subscription.updated, customer.subscription.deleted, invoice.paid,
+ * invoice.payment_failed.
  */
 
 import { NextRequest, NextResponse } from "next/server";

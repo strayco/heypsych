@@ -28,8 +28,6 @@ import {
 import { evaluateEligibility } from "./eligibility-engine";
 import { getCapabilityRelevance } from "./relevance-engine";
 import { calculateFitScore, type ProductFitInput } from "./fit-engine";
-import { calculateStackCoverage } from "./coverage-engine";
-import { analyzeOverlaps } from "./overlap-engine";
 import { analyzeProductPair } from "./compatibility-engine";
 
 export type ProductMetadataMap = Map<string, ProductArchitectureMetadata>;

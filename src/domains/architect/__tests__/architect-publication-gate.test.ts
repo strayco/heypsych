@@ -3,7 +3,7 @@
 
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { ArchitectProductService } from "../services/architect-product-service";
-import { ClinicianToolService, isToolPublishable } from "@/lib/tools/clinician-tool-service";
+import { ClinicianToolService } from "@/lib/tools/clinician-tool-service";
 
 // Mock the ClinicianToolService
 vi.mock("@/lib/tools/clinician-tool-service", async () => {

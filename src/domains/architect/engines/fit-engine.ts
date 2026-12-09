@@ -13,12 +13,10 @@ import {
   type FitDimension,
   FIT_DIMENSION_WEIGHTS,
   type CapabilityId,
-  type RelevanceLevel,
   RELEVANCE_WEIGHTS,
   hasPrescribers,
   needsEPCS,
   isInsuranceHeavy,
-  isCashPayPrimary,
   getEffectiveProviderCount,
   CAPABILITY_STRENGTH_VALUES,
 } from "../schemas";

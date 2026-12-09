@@ -6,7 +6,6 @@
  */
 
 import {
-  type PracticeFingerprint,
   type PracticeStack,
   type ProductArchitectureMetadata,
   type CapabilityId,
@@ -65,17 +64,6 @@ function isClaimVerified(
 // CAPABILITY COVERAGE
 // ============================================================================
 
-/**
- * Calculate coverage status from numeric value
- */
-function getCoverageStatus(value: number, hasUnknown: boolean): CoverageStatus {
-  if (value === 0) {
-    return hasUnknown ? "unknown" : "missing";
-  }
-  if (value < 0.75) return "partial";
-  if (value < 0.9) return "covered";
-  return "strong";
-}
 
 /**
  * Calculate coverage for a single capability

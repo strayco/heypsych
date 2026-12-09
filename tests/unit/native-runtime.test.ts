@@ -99,6 +99,18 @@ describe("native runtime: no language-model inference in the customer product", 
     expect(offenders).toEqual([]);
   });
 
+  it("no package in the production dependency graph (lockfile, transitive) is a model SDK", () => {
+    // Structural, not textual: every non-dev package the lockfile resolves.
+    const lock = JSON.parse(fs.readFileSync(path.join(ROOT, "package-lock.json"), "utf8")) as {
+      packages: Record<string, { dev?: boolean; devOptional?: boolean }>;
+    };
+    const prod = Object.entries(lock.packages)
+      .filter(([key, meta]) => key.startsWith("node_modules/") && !meta.dev && !meta.devOptional)
+      .map(([key]) => key.slice(key.lastIndexOf("node_modules/") + "node_modules/".length));
+    expect(prod.length).toBeGreaterThan(50);
+    expect([...new Set(prod.filter((name) => MODEL_PACKAGES.some((re) => re.test(name))))]).toEqual([]);
+  });
+
   it("no runtime dependency is a model SDK", () => {
     const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, "package.json"), "utf8")) as { dependencies?: Record<string, string> };
     const deps = Object.keys(pkg.dependencies ?? {});

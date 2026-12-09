@@ -10,7 +10,6 @@ import {
   type StackPersistenceEnvelope,
   createPersistenceEnvelope,
   parsePersistenceEnvelope,
-  STACK_SCHEMA_VERSION,
   createEmptyStack,
 } from "../schemas";
 

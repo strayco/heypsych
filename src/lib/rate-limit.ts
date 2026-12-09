@@ -114,6 +114,12 @@ export const checkoutRateLimit = { get: () => getRateLimiter("checkout", 10, "1 
 // Blueprint link recovery: sends email, so strict (5 per hour per IP)
 export const recoveryRateLimit = { get: () => getRateLimiter("recovery", 5, "1 h") };
 
+// Account sign-in links: send email, so strict, with their own budget (8 per hour per IP)
+export const signInRateLimit = { get: () => getRateLimiter("sign-in", 8, "1 h") };
+
+// Anonymous knowledge-gap counts from comparisons (60 per hour per IP)
+export const gapSignalRateLimit = { get: () => getRateLimiter("gap-signal", 60, "1 h") };
+
 /**
  * Get client IP from request headers
  */

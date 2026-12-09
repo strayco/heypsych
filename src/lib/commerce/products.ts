@@ -78,7 +78,7 @@ export const COMMERCIAL_PRODUCTS: Record<CommercialProductId, CommercialProduct>
     terms: "Not yet offered.",
     available: false,
     unavailableReason:
-      "Not offered yet: accounts, cross-device saved scenarios and price monitoring are not built, so there is no ongoing value to charge for.",
+      "Not offered yet: sales stay off until the founder approves the offer and terms and HeyPsych's own Stripe account is configured.",
   },
   "heypsych-practice": {
     id: "heypsych-practice",
@@ -97,6 +97,14 @@ export const COMMERCIAL_PRODUCTS: Record<CommercialProductId, CommercialProduct>
 
 export function getCommercialProduct(id: string): CommercialProduct | null {
   return (COMMERCIAL_PRODUCTS as Record<string, CommercialProduct>)[id] ?? null;
+}
+
+export const PROFESSIONAL_PRODUCT = COMMERCIAL_PRODUCTS["heypsych-professional"];
+
+export function subscriptionPrice(product: CommercialProduct, interval: "month" | "year"): CommercialPrice {
+  const price = product.prices.find((p) => p.interval === interval);
+  if (!price) throw new Error(`${product.id} has no ${interval} price`);
+  return price;
 }
 
 export function oneTimePrice(product: CommercialProduct): CommercialPrice {
@@ -148,3 +156,19 @@ export function getCommerceStatus(env: Env = process.env): CommerceStatus {
   }
   return { enabled: true, mode };
 }
+
+/**
+ * Whether Professional subscriptions may be sold. Off unless checkout is
+ * enabled and configured, COMMERCE_SUBSCRIPTIONS_ENABLED is "true", and the
+ * registry marks the product available (a deliberate code change).
+ */
+export function getSubscriptionStatus(env: Env = process.env, product: CommercialProduct = PROFESSIONAL_PRODUCT): CommerceStatus {
+  const base = getCommerceStatus(env);
+  if (!base.enabled) return base;
+  if (env.COMMERCE_SUBSCRIPTIONS_ENABLED !== "true") {
+    return { enabled: false, mode: base.mode, reason: "Subscriptions are switched off (COMMERCE_SUBSCRIPTIONS_ENABLED is not \"true\")." };
+  }
+  if (!product.available) return { enabled: false, mode: base.mode, reason: product.unavailableReason ?? "Not offered yet." };
+  return base;
+}
+

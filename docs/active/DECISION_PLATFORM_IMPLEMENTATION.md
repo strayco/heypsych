@@ -310,6 +310,43 @@ Patient safety policy and clinician product-ranking policy remain separate.
   remove a setup. An unknown price never earns cost credit or the "lowest
   cost" label. Commercial fields are not inputs.
 
+- **D-019 (2026-12-08, supersedes D-012 for authenticated professional
+  business information only):** A clinician may sign in with an emailed
+  single-use link (no password). For signed-in accounts HeyPsych stores, in
+  its own Postgres: the account email; hashed sign-in and session secrets;
+  saved practices (the validated `PracticeProjectZ` JSON) with the last 20
+  revisions; named scenarios (a practice snapshot plus an optional decision
+  artifact); current analyses generated in the workspace; entitlement grants;
+  Stripe subscription state; and an audit log of account, entitlement and
+  billing events. Retention: until the clinician deletes it; sign-in links
+  expire after 15 minutes, sessions after 30 days. Export: `GET
+  /api/account/export` returns everything as JSON. Deletion: `DELETE
+  /api/account` (typed email confirmation) hard-deletes the account and all
+  of the above except the audit entry recording the deletion; Blueprint
+  orders are kept for accounting and were never linked to the account.
+  Guests stay anonymous and local, exactly as before. No patient data: no
+  schema has a column for it, and practice JSON is validated before storage.
+  Nothing in an account is sent to an external AI system.
+- **D-020 (2026-12-09):** The intelligence foundry is the only path from AI
+  research to product facts. A candidate carries an exact quote from the
+  vendor's own page; `scripts/foundry/validate.ts` re-fetches the page and
+  rejects a missing quote; a person approves in `/hp-ctrl-8k3m9x/review`
+  (clinical-tier candidates need a board reviewer id); approval publishes a
+  live revision and commits an evidence file under `data/intelligence/`.
+  A source that blocks automated reading needs a written human override.
+  Corrections are never labelled vendor changes.
+- **D-021 (2026-12-09, supersedes D-018's search space and objectives):**
+  Setups are "useful": every tool alone covers a function or alone brings a
+  needed capability to full coverage. Objectives are counts and tiers only
+  (known cost, unpriced tools, vendors, capabilities fully covered, fit tier
+  of the weakest tool); the weighted strength mean and 0–100 fit average are
+  retired as false precision. Every result states its search outcome
+  (exhaustive, exhaustive within the vendor limit, budget-limited,
+  infeasible, nothing to cover).
+- **D-022 (2026-12-09):** One derived practice model
+  (`services/practice-model.ts`) and one headcount (the financial model's
+  clinicians) price software in every Architect perspective.
+
 Supersede a decision by adding a new dated decision. Do not rewrite decision
 history.
 
@@ -659,19 +696,21 @@ Recommended default when a choice is needed for non-production planning:
 
 <!-- BEGIN IMPLEMENTATION STATE -->
 ```yaml
-state_version: 35
-last_verified_at: "2026-12-08"
-verified_commit: "56ce7d0 + uncommitted Professional V1 work (see section below)"
+state_version: 36
+last_verified_at: "2026-12-09"
+verified_commit: "ffe5cd4 + execution cycle 02 (see section below)"
 
 active_phase: 6
 active_slice: "Professional V1: practice economics + paid Launch Blueprint"
 phase_status: "built and verified locally; not live"
 next_action: >-
-  Engineering: professional accounts + server-side saved practices and
-  scenarios (the recurring value HeyPsych Professional needs before it can be
-  sold; requires a founder decision superseding D-012 for free users).
-  Founder: commerce activation (docs/active/COMMERCE.md "Activation"). Do not
-  rebuild the Architect, the economics engine or the optimizer.
+  Founder: commerce activation (COMMERCE.md "Activation"; now also
+  migrations 049 and 050, ACCOUNT_FROM_EMAIL, Billing Portal settings) and a
+  decision on what HeyPsych Professional includes before it is sold.
+  Engineering: fold approved live revisions into the reviewed data files
+  (and fix the three V4 records that use `starting_price`), extend the
+  foundry to capability and integration research (the queue's top gaps), and
+  add a scheduled re-verification run. Do not rebuild the engines.
 
 pre_existing_changes:
   - "AGENTS.md (discovery pointer)"
@@ -791,7 +830,9 @@ decisions_added:
   - "Workspace consolidation: Keep separate (docs/active/decisions/WORKSPACE_CONSOLIDATION_DECISION.md)"
 
 drift_or_blockers:
-  - "HeyPsych Professional ($39/mo) is still not sellable: saved scenarios across devices need accounts and server-side practice storage, which D-012 keeps local-only until the founder decides otherwise."
+  - "HeyPsych Professional ($39/mo) is technically complete (accounts, sync, scenarios with change detection, current analyses, subscription lifecycle, entitlements) but deliberately not sellable: no HeyPsych Stripe account, and the founder has not confirmed the offer."
+  - "V4 records for Mentalyc, Upheal and Zoom store prices under `starting_price`, which the schema drops; until fixed in the data files, only a published live revision supplies their price."
+  - "Foundry gap detection outside Next read the committed snapshot, not published revisions (fixed in src/lib/live/state.ts: direct read when no data cache exists)."
   - "No catalog record has a setup/implementation fee, so software setup costs are not modeled (unknown, not $0)."
   - "Commerce is off until activation: no HeyPsych Stripe account or keys; the Stripe CLI on the founder's Mac is a different business (not used)."
   - "Refund/access terms (14-day refund, non-expiring link) and /terms + /privacy purchase language need founder and legal approval (TERMS_REQUIRE_FOUNDER_APPROVAL)."
@@ -2003,6 +2044,85 @@ existing recommendation engine (eligibility, fit, cost, coverage).
 subscription); AI-assisted pricing/capability research pipeline and review
 queue (foundry) beyond the existing Admin live updates and catalog review;
 machine API.
+
+### Execution cycle 02 — persistence, foundry, compounding loop (2026-12-09, after ffe5cd4)
+
+Decisions D-019 to D-022. Accounts: `docs/active/ACCOUNTS.md`. Foundry:
+`docs/active/FOUNDRY.md`. Commerce activation: `docs/active/COMMERCE.md`.
+
+- **Accounts and persistence:**
+  - Email magic-link accounts on our Postgres (migration 049).
+  - Owner-scoped practices with 20 revisions, scenarios, current analyses, export and delete.
+  - Sync in `usePracticeProject` (import, adopt, push, 409 conflict with both versions).
+  - Centralized entitlements (`account.sync`, `professional.workspace`, `professional.analysis`, `blueprint.report`).
+  - Subscription lifecycle (checkout, webhooks with ordering, billing portal), kept unsellable.
+- **Foundry and gap loop:**
+  - Asset contract (`src/domains/intelligence/asset.ts`) and native gap detection with explainable priority factors (`gaps.ts`).
+  - Anonymous gap-encounter counts (`/api/intelligence/gaps-seen`, gap ids only).
+  - Runner `scripts/foundry/*` (opportunities, draft, validate with page re-fetch and exact quote, submit, approve).
+  - Review queue `/hp-ctrl-8k3m9x/review` (approve, correct, reject, override with note, rollback, clinical board gate) publishing through `src/lib/live`.
+  - Evidence files in `data/intelligence/evidence/`.
+- **Optimizer (D-021):**
+  - "Useful setup" search space (depth upgrades included), discrete objectives, search outcome and claim.
+  - Bitmask search: 8–28 ms for solo to 12-clinician practices.
+  - Benchmarks in the test file.
+  - Brute-force equality re-proven for the new space.
+- **Decision artifact:** `src/domains/decision/architecture-decision.ts` (objective, constraints, preferences, alternatives with trade-offs, unknowns, selection, explanation, versions). Consumed by:
+  - Setups;
+  - the Blueprint's new "Complete setups compared" section;
+  - saved scenarios (`scenario.ts`, with a snapshot and `changesSince`).
+- **Experience:**
+  - Architect is four perspectives (Office, Setups, Numbers, Plan).
+  - A practice summary on each shows what the last change moved.
+  - One derived model (D-022).
+  - The Compare dialog was removed, along with duplicated totals in the ledger and header.
+  - Sign-in is offered on onboarding for a returning clinician.
+- **Runtime boundary:**
+  - Lockfile production graph check.
+  - Production-server egress recorder (`scripts/verify/egress-guard.cjs`, `native-runtime-e2e.mjs`), with a load marker and a negative control.
+
+**Defects found by running it, fixed:**
+- Unknown per-clinician price costed at $0 (cost engine).
+- Freemium priced at an unused free tier.
+- Session expiry interval overflow (every sign-in would fail; caught by fork A's tests).
+- Edits lost when leaving the page inside the autosave debounce (sign-in link race; now flushed on pagehide, visibilitychange and unmount, with a regression test).
+- No sign-in on onboarding for a second device.
+- Foundry read the snapshot instead of published revisions outside Next.
+- Unknown-price setups ranked first under "Lower cost" (cycle 01).
+- An egress recorder that could pass while not recording.
+- `getEstimatedMonthlyCost` treated unknown as zero.
+- 17 shipped-code lint warnings (dead code, unused imports); a test that asserted nothing.
+
+**Verified by execution:**
+- Full unit suite with all three DB-backed suites: 104 files, 2,025 passed, 2 skipped, 0 failed. `tsc` clean. ESLint: 0 errors and 0 warnings across all 104 changed or new files.
+- Production build exit 0, 1,320 pages.
+- Native runtime on `next start`, real workflows: one outbound host (localhost Postgres). No model-provider connection; no model host in `.next/server` or `.next/static`. A negative control (`api.openai.com.invalid`) is flagged at the fetch, TLS and TCP layers.
+- Real foundry run, reproduced 2026-12-09 against the vendors' own pages:
+  - 6 validated (Mentalyc price, Upheal price/plan, TherapyDen correction $30→$45, TheraPlatform re-verified, GoodTherapy pricing URL, Mentalyc integration slug).
+  - 1 rejected (Zoom for Healthcare: quote not on the page).
+  - 1 needs a human (GoodTherapy price: HTTP 403 to automated reading).
+- End-to-end compounding cycle (`scripts/verify/compounding-cycle-e2e.mjs`, dev server and local DB, screenshots in `Claude outputs/2026-12-09-cycle-02/`). All 13 steps pass with no page errors:
+  1. Guest practice.
+  2. Account by email link and import.
+  3. Top setup applied and Upheal (recommended AI scribe, price unknown) added.
+  4. Numbers.
+  5. Professional granted by an audited admin grant.
+  6. Scenario saved.
+  7. Blueprint bought and delivered.
+  8. Phone signs in and loads the practice and scenario.
+  9. Reviewer approves Upheal (quote matched) and TherapyDen.
+  10. The scenario reports "Since you saved it: Upheal now has a published price ($39/mo); operating profit −$468/yr."
+  11. The Office ledger shows "unknown → $39/mo".
+  12. The purchased Blueprint is byte-identical.
+  13. A Professional current analysis shows Upheal at $39.
+- After publication, the gap queue (now reading published revisions) no longer lists Upheal or TherapyDen. "Heard ↔ TheraNest: no integration on record" rose 48 → 53 on recorded encounters: the next research target.
+- axe WCAG A/AA: 0 violations on all four perspectives at 1440 and 390.
+
+**Not done / blocked:**
+- Real Stripe, Resend and Supabase.
+- Migrations 049 and 050 not applied outside local DBs.
+- Folding approved revisions into data files; capability and integration research automation; scheduled re-verification.
+- Admin review UI rendered only via screenshots of one item.
 
 <!-- END IMPLEMENTATION STATE -->
 

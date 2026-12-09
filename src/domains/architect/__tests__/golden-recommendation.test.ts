@@ -12,6 +12,7 @@
 
 import { describe, it, expect } from "vitest";
 import { generateRecommendation } from "../engines/recommendation-engine";
+import { evaluateEligibility } from "../engines/eligibility-engine";
 import {
   SOLO_THERAPIST_CASH,
   SOLO_PSYCHIATRIST,
@@ -168,7 +169,7 @@ describe("Golden Tests: Deterministic Ordering", () => {
 
     // All runs should produce identical order
     const firstRun = results[0];
-    results.forEach((run, index) => {
+    results.forEach((run) => {
       expect(run).toEqual(firstRun);
     });
   });
@@ -243,14 +244,10 @@ describe("Golden Tests: Hard Exclusions", () => {
   it("should include state-restricted products for practices in allowed states", () => {
     const products = createStandardProductCatalog();
 
-    // SOLO_PSYCHIATRIST is in CA
-    const result = generateRecommendation({
-      fingerprint: SOLO_PSYCHIATRIST,
-      availableProducts: products,
-    });
-
-    // ehr-california-only should be available for CA
-    // (Whether it's recommended depends on fit score)
+    // SOLO_PSYCHIATRIST is in CA. Whether the CA-only EHR is recommended
+    // depends on fit; what must hold is that no state rule excludes it.
+    const product = products.find((p) => p.productSlug === "ehr-california-only")!;
+    expect(evaluateEligibility(product, SOLO_PSYCHIATRIST).exclusions.filter((e) => e.policy === "state")).toEqual([]);
   });
 });
 

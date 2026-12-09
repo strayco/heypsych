@@ -95,6 +95,17 @@ async function read(kinds: LiveKind[], cached: () => Promise<LiveRow[]>): Promis
     const rows = await cached();
     return { rows, version: liveVersion(rows), source: "database" };
   } catch (error) {
+    // Outside the Next runtime (foundry scripts, tests) there is no data
+    // cache. Read the published rows directly rather than the committed
+    // snapshot, so internal tools see what the product serves.
+    if (error instanceof Error && /incrementalCache missing/i.test(error.message)) {
+      try {
+        const rows = await query(kinds);
+        return { rows, version: liveVersion(rows), source: "database" };
+      } catch {
+        // fall through to the snapshot below
+      }
+    }
     breakerUntil = Date.now() + BREAKER_MS;
     console.error("[live] store unavailable, using snapshot:", error instanceof Error ? error.message : error);
     return snapshot(kinds);

@@ -251,8 +251,8 @@ export function getEstimatedMonthlyCost(state: PracticeStateV2): number | null {
     }
   }
 
-  // Return total even with unknowns, but flag it
-  return total;
+  // An unknown price is not $0: the total is unknown.
+  return hasUnknown ? null : total;
 }
 
 /**

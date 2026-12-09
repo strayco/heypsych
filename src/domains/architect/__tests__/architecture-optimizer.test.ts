@@ -6,10 +6,11 @@ import { describe, expect, it } from "vitest";
 import { loadArchitectCatalog } from "../services/architect-catalog";
 import { profileToFingerprint } from "../adapters/profile-to-fingerprint";
 import { createProject, type PracticeProfile, type PracticeProject } from "../schemas/practice-project";
+import { recommendProductsForCapabilities } from "../services/capability-recommendation-service";
 import {
   bestOn,
   dominates,
-  evaluateProductSet,
+  neededFunctions,
   optimizeArchitecture,
   paretoFrontier,
   rankByPriorities,
@@ -34,10 +35,10 @@ async function setup(project: PracticeProject) {
 }
 
 const obj = (o: Partial<ArchitectureObjectives>): ArchitectureObjectives => ({
-  knownMonthlyCents: 0, unpricedCount: 0, vendorCount: 1, coverageDepth: 1, fit: 50, ...o,
+  knownMonthlyCents: 0, unpricedCount: 0, vendorCount: 1, fullCoverage: 10, fitFloor: 2, ...o,
 });
 const cand = (id: string, o: Partial<ArchitectureObjectives>): ArchitectureCandidate => ({
-  id, products: [], objectives: obj(o), coverage: { covered: 1, needed: 1 }, integrations: { recorded: 0, pairs: 0, links: [] }, openQuestions: 0,
+  id, products: [], objectives: obj(o), coverage: { covered: 1, full: 1, needed: 1 }, integrations: { recorded: 0, pairs: 0, links: [] }, openQuestions: 0,
 });
 
 describe("Pareto dominance (hand cases)", () => {
@@ -78,29 +79,37 @@ describe.each([
   ["solo therapist", SOLO],
   ["solo prescriber", PRESCRIBER],
 ])("optimizeArchitecture on the live catalog: %s", (_label, project) => {
-  it("finds exactly the irredundant complete setups a brute force finds (≤3 vendors)", async () => {
+  it("finds exactly the useful complete setups a brute force finds (≤3 vendors)", async () => {
     const { products, fingerprint } = await setup(project);
-    const result = optimizeArchitecture({ project, fingerprint, products, maxVendors: 3, nodeBudget: 1_000_000 });
+    const result = optimizeArchitecture({ project, fingerprint, products, maxVendors: 3, nodeBudget: 2_000_000 });
     expect(result.truncated).toBe(false);
 
-    // Independent brute force: what each product covers alone, then every subset.
-    const slugs = [...new Set(products.map((p) => p.metadata.productSlug))].sort();
-    const all = result.needed.map((n) => n.name).filter((n) => !result.uncoverable.some((u) => u.name === n));
-    const coverOf = new Map<string, Set<string>>();
-    for (const s of slugs) {
-      const e = evaluateProductSet({ project, fingerprint, products }, [s]);
-      if (e.products.length === 0) continue; // ineligible or covers nothing needed
-      const covered = new Set(all.filter((n) => !e.uncovered.includes(n)));
-      if (covered.size > 0) coverOf.set(s, covered);
+    // Independent brute force over every subset of eligible products, using
+    // the engine's coverage data directly (not the optimizer's search).
+    const functions = neededFunctions(project);
+    const needed = [...new Set(functions.flatMap((f) => f.capabilityIds))];
+    const rec = recommendProductsForCapabilities({ capabilityIds: needed, fingerprint, products, alternativeCount: 0 });
+    const eligible = [rec.recommended, ...rec.alternatives, ...rec.others].filter((o): o is NonNullable<typeof o> => !!o);
+    const STRENGTH: Record<string, number> = { core: 1, strong: 0.8, partial: 0.5, addon: 0.35 };
+    const val = new Map<string, Map<string, number>>();
+    for (const o of eligible) {
+      val.set(o.productSlug, new Map(o.coversRequested.map((c) => [c.capabilityId, c.requiresAddon ? STRENGTH.addon : STRENGTH[c.strength] ?? 0])));
     }
-    const usable = [...coverOf.keys()];
-    const covers = (set: string[]) => {
-      const u = new Set(set.flatMap((s) => [...coverOf.get(s)!]));
-      return all.every((n) => u.has(n));
-    };
+    const v = (slug: string, c: string) => val.get(slug)?.get(c) ?? 0;
+    const coversFn = (slug: string, i: number) => functions[i].capabilityIds.some((c) => v(slug, c) > 0);
+    const usable = eligible.map((o) => o.productSlug).filter((s) => functions.some((_, i) => coversFn(s, i))).sort();
+    const coverable = functions.map((_, i) => i).filter((i) => usable.some((s) => coversFn(s, i)));
+    const isComplete = (set: string[]) => coverable.every((i) => set.some((s) => coversFn(s, i)));
+    const isFull = (slug: string, c: string) => v(slug, c) >= STRENGTH.strong;
+    const isUseful = (set: string[]) =>
+      set.every(
+        (s) =>
+          coverable.some((i) => coversFn(s, i) && !set.some((t) => t !== s && coversFn(t, i))) ||
+          needed.some((c) => isFull(s, c) && !set.some((t) => t !== s && isFull(t, c)))
+      );
     const expected: string[] = [];
     const visit = (start: number, set: string[]) => {
-      if (set.length > 0 && covers(set) && set.every((s) => !covers(set.filter((x) => x !== s)))) expected.push([...set].sort().join("+"));
+      if (set.length > 0 && isComplete(set) && isUseful(set)) expected.push([...set].sort().join("+"));
       if (set.length === 3) return;
       for (let i = start; i < usable.length; i++) visit(i + 1, [...set, usable[i]]);
     };
@@ -180,5 +189,68 @@ describe("constraints", () => {
     expect(optimizeArchitecture({ project: SOLO, fingerprint, products: withCommercial })).toEqual(
       optimizeArchitecture({ project: SOLO, fingerprint, products })
     );
+  });
+});
+
+describe("search outcomes state exactly what was proven", () => {
+  it("exhaustive within the vendor limit when larger useful setups exist", async () => {
+    const { products, fingerprint } = await setup(SOLO);
+    const r = optimizeArchitecture({ project: SOLO, fingerprint, products, maxVendors: 3 });
+    expect(r.outcome).toBe("exhaustive-within-vendor-limit");
+    expect(r.claim).toContain("up to 3 tools");
+  });
+
+  it("budget-limited says so and never claims completeness", async () => {
+    const { products, fingerprint } = await setup(SOLO);
+    const r = optimizeArchitecture({ project: SOLO, fingerprint, products, nodeBudget: 5 });
+    expect(r.truncated).toBe(true);
+    expect(r.outcome).toBe("budget-limited");
+    expect(r.claim).toContain("other setups may exist");
+  });
+
+  it("infeasible within a vendor limit too small to cover everything", async () => {
+    const { products, fingerprint } = await setup(SOLO);
+    const r = optimizeArchitecture({ project: SOLO, fingerprint, products, maxVendors: 1 });
+    expect(r.candidates).toHaveLength(0);
+    expect(r.outcome).toBe("infeasible-within-vendor-limit");
+  });
+
+  it("nothing to cover when every function is left out", async () => {
+    const { products, fingerprint } = await setup(SOLO);
+    const all = neededFunctions(SOLO).map((f) => f.objectId);
+    const r = optimizeArchitecture({ project: SOLO, fingerprint, products, exclude: all });
+    expect(r.outcome).toBe("nothing-to-cover");
+  });
+
+  it("depth upgrades appear, and each one brings a capability to full coverage", async () => {
+    const { products, fingerprint } = await setup(SOLO);
+    const r = optimizeArchitecture({ project: SOLO, fingerprint, products });
+    // Some setup includes a tool that covers no function on its own.
+    const withUpgrade = r.candidates.find((c) =>
+      c.products.some((p) => p.functions.every((f) => c.products.some((q) => q !== p && q.functions.includes(f))))
+    );
+    expect(withUpgrade).toBeTruthy();
+    // Deepest full coverage on the frontier beats the best minimal cover's.
+    const minimal = optimizeArchitecture({ project: SOLO, fingerprint, products, maxVendors: Math.min(...r.candidates.map((c) => c.objectives.vendorCount)) });
+    expect(Math.max(...r.frontier.map((c) => c.objectives.fullCoverage))).toBeGreaterThanOrEqual(Math.max(...minimal.frontier.map((c) => c.objectives.fullCoverage)));
+  });
+});
+
+describe("benchmarks across practice sizes (recorded, bounded)", () => {
+  const SHAPES: [string, PracticeProject][] = [
+    ["solo therapist", SOLO],
+    ["solo prescriber", PRESCRIBER],
+    ["group of 4, insurance", practice({ roles: ["therapist", "psychologist"], stage: "established", size: "2-5", providerCount: 4, states: ["TX"], delivery: "hybrid", payment: "insurance", services: ["psychotherapy", "psychological-testing", "group-therapy"] })],
+    ["group of 12, therapy + psychiatry", practice({ roles: ["therapist", "psychiatrist", "psychiatric-np", "administrator", "biller"], stage: "expanding", size: "11-25", providerCount: 12, states: ["NY", "NJ"], delivery: "hybrid", payment: "both", services: ["psychotherapy", "medication-management", "group-therapy", "outcome-measurement", "couples-family-therapy"], prescribing: "controlled" })],
+  ];
+  it.each(SHAPES)("%s: completes within budget in under a second", async (_label, project) => {
+    const { products, fingerprint } = await setup(project);
+    const t = performance.now();
+    const r = optimizeArchitecture({ project, fingerprint, products });
+    const ms = performance.now() - t;
+    console.log(`[bench] ${_label}: needed ${r.needed.length}, explored ${r.explored}, setups ${r.candidates.length}, frontier ${r.frontier.length}, ${r.outcome}, ${ms.toFixed(1)} ms`);
+    expect(r.truncated).toBe(false);
+    expect(ms).toBeLessThan(1_000);
+    expect(r.frontier.length).toBeGreaterThan(0);
   });
 });

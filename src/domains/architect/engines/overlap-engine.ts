@@ -22,7 +22,7 @@ import {
   CAPABILITY_REGISTRY,
   isStrongCoverage,
 } from "../schemas";
-import { getCapabilityRelevance, type RelevanceResult } from "./relevance-engine";
+import { getCapabilityRelevance } from "./relevance-engine";
 
 export type ProductMetadataMap = Map<string, ProductArchitectureMetadata>;
 
@@ -110,19 +110,6 @@ const INTENTIONAL_OVERLAP_CAPABILITIES: Set<CapabilityId> = new Set([
   "forms-e-signature", // Forms often overlap between systems
 ]);
 
-/**
- * Known complementary product category pairs
- * These product types are designed to work together
- */
-const COMPLEMENTARY_PAIRS: Array<{ categoryA: string; categoryB: string }> = [
-  { categoryA: "ehr", categoryB: "ai-scribe" },
-  { categoryA: "ehr", categoryB: "telehealth" },
-  { categoryA: "ehr", categoryB: "billing-rcm" },
-  { categoryA: "practice-management", categoryB: "ai-scribe" },
-  { categoryA: "practice-management", categoryB: "telehealth" },
-  { categoryA: "billing", categoryB: "clearinghouse" },
-  { categoryA: "billing", categoryB: "credentialing" },
-];
 
 // ============================================================================
 // OVERLAP CLASSIFICATION
@@ -140,9 +127,7 @@ function classifyProductPairOverlap(
     isCoreForB: boolean;
   }>,
   uniqueToA: Array<{ capabilityId: CapabilityId; strength: CapabilityStrength; isCore: boolean }>,
-  uniqueToB: Array<{ capabilityId: CapabilityId; strength: CapabilityStrength; isCore: boolean }>,
-  metadataA: ProductArchitectureMetadata | undefined,
-  metadataB: ProductArchitectureMetadata | undefined
+  uniqueToB: Array<{ capabilityId: CapabilityId; strength: CapabilityStrength; isCore: boolean }>
 ): { classification: OverlapClassification; explanation: string } {
   const sharedCount = sharedCapabilities.length;
   const uniqueACount = uniqueToA.length;
@@ -488,9 +473,7 @@ export function analyzeProductPairOverlaps(
       const { classification, explanation } = classifyProductPairOverlap(
         sharedCapabilities,
         uniqueToA,
-        uniqueToB,
-        metadataA,
-        metadataB
+        uniqueToB
       );
 
       // Calculate potential savings

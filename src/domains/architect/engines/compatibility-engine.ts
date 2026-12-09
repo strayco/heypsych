@@ -10,7 +10,6 @@ import {
   type ProductArchitectureMetadata,
   type CompatibilityAssessment,
   type CompatibilityStatus,
-  type ProvenanceStatus,
 } from "../schemas";
 
 export type ProductMetadataMap = Map<string, ProductArchitectureMetadata>;

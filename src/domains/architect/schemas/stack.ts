@@ -6,7 +6,7 @@
  */
 
 import { z } from "zod";
-import { PracticeFingerprintZ, type PracticeFingerprint } from "./fingerprint";
+import { PracticeFingerprintZ } from "./fingerprint";
 import { CapabilityIdZ, type CapabilityId } from "./lifecycle";
 
 // ============================================================================

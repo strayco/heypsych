@@ -10,7 +10,6 @@ import {
   ProductArchitectureMetadataZ,
   type ProductArchitectureMetadata,
   type ProductArchitectureMetadataInput,
-  type ProductCapability,
   type ProductCapabilityInput,
   type ProductIntegration,
   type ProductIntegrationInput,

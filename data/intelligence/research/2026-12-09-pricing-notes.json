@@ -1,0 +1,366 @@
+{
+  "researcher": "ai-agent",
+  "notes": [
+    {
+      "id": "cand_mentalyc-starting-price-2026-12",
+      "domain": "pricing",
+      "slug": "mentalyc",
+      "attribute": "pricing.starting_price_cents",
+      "proposedValue": 1999,
+      "changeKind": "correction",
+      "sources": [
+        {
+          "url": "https://www.mentalyc.com/pricing",
+          "retrievedAt": "2026-12-09T00:05:00Z",
+          "quote": "\"name\": \"Mini Plan (Monthly)\", \"price\": \"19.99\"",
+          "publisher": "Mentalyc (structured data on its pricing page)",
+          "usage": "public-facts-cited"
+        },
+        {
+          "url": "https://www.mentalyc.com/pricing",
+          "retrievedAt": "2026-12-09T00:05:00Z",
+          "quote": "40 notes per month",
+          "publisher": "Mentalyc",
+          "usage": "public-facts-cited"
+        }
+      ],
+      "set": {
+        "pricing": {
+          "starting_price_cents": 1999,
+          "starting_price_display": "From $19.99/month (Mini, 40 notes); $14.99/month billed annually"
+        }
+      },
+      "uncertainty": [
+        "Per clinician on the Solo Practice tab; group practice pricing is on a separate tab and was not read."
+      ],
+      "contradictions": [
+        "The record stored this price under a key the schema does not read (\"starting_price\"), so Architect showed it as unknown; its display text said 10 notes, the page says 40."
+      ],
+      "gapId": "pricing-unknown:mentalyc"
+    },
+    {
+      "id": "cand_upheal-pricing-2026-12",
+      "domain": "pricing",
+      "slug": "upheal",
+      "attribute": "pricing.starting_price_display",
+      "proposedValue": "Free plan; AI Notes $39/month",
+      "changeKind": "real-world-change",
+      "sources": [
+        {
+          "url": "https://www.upheal.io/pricing",
+          "retrievedAt": "2026-12-09T00:05:00Z",
+          "quote": "$39/ month",
+          "publisher": "Upheal",
+          "usage": "public-facts-cited"
+        },
+        {
+          "url": "https://www.upheal.io/pricing",
+          "retrievedAt": "2026-12-09T00:05:00Z",
+          "quote": "Flat monthly fee, unlimited sessions",
+          "publisher": "Upheal",
+          "usage": "public-facts-cited"
+        }
+      ],
+      "set": {
+        "pricing": {
+          "model": "per-provider-month",
+          "starting_price_cents": 3900,
+          "starting_price_display": "Free plan; AI Notes $39/month",
+          "free_tier": true,
+          "tiers": [
+            {
+              "name": "Free",
+              "price": "$0/month",
+              "price_cents": 0,
+              "description": "Notes from text, dictation and uploads only; individual therapy only."
+            },
+            {
+              "name": "AI Notes",
+              "price": "$39/month",
+              "price_cents": 3900,
+              "description": "Flat monthly fee, unlimited sessions: video, audio, dictation and uploads; couples and families."
+            }
+          ]
+        }
+      },
+      "uncertainty": [
+        "Group practices are priced per seat via sales; only the solo plans are public."
+      ],
+      "contradictions": [
+        "Our record (checked 2026-09-15) said \"Free or $1/session (capped at $69/mo)\"; the page now lists a $39 flat monthly plan."
+      ],
+      "gapId": "pricing-unknown:upheal"
+    },
+    {
+      "id": "cand_therapyden-premium-price-2026-12",
+      "domain": "pricing",
+      "slug": "therapyden",
+      "attribute": "pricing.starting_price_cents",
+      "proposedValue": 4500,
+      "changeKind": "correction",
+      "sources": [
+        {
+          "url": "https://www.therapyden.com/premium-benefits",
+          "retrievedAt": "2026-12-09T00:05:00Z",
+          "quote": "Pay only $45 per month.",
+          "publisher": "TherapyDen",
+          "usage": "public-facts-cited"
+        }
+      ],
+      "set": {
+        "pricing": {
+          "starting_price_cents": 4500,
+          "starting_price_display": "Free; Premium $45/month",
+          "tiers": [
+            {
+              "name": "Free",
+              "price": "Free",
+              "price_cents": 0,
+              "description": "Profile page; not shown in directory search; one state."
+            },
+            {
+              "name": "Premium",
+              "price": "$45/month",
+              "price_cents": 4500,
+              "description": "Appears in search, multiple states, group listings."
+            }
+          ]
+        }
+      },
+      "uncertainty": [
+        "The $30 on record was never checked by HeyPsych, so we cannot say when the price changed."
+      ],
+      "gapId": "pricing-stale:therapyden"
+    },
+    {
+      "id": "cand_theraplatform-reverify-2026-12",
+      "domain": "pricing",
+      "slug": "theraplatform",
+      "attribute": "pricing.starting_price_cents",
+      "proposedValue": 3900,
+      "changeKind": "no-change",
+      "sources": [
+        {
+          "url": "https://www.theraplatform.com/pricing",
+          "retrievedAt": "2026-12-09T00:05:00Z",
+          "quote": "Basic $ 39",
+          "publisher": "TheraPlatform",
+          "usage": "public-facts-cited"
+        },
+        {
+          "url": "https://www.theraplatform.com/pricing",
+          "retrievedAt": "2026-12-09T00:05:00Z",
+          "quote": "no setup fee, cancel anytime",
+          "publisher": "TheraPlatform",
+          "usage": "public-facts-cited"
+        }
+      ],
+      "set": {
+        "pricing": {}
+      },
+      "uncertainty": [
+        "A 50% early-bird discount for three months is shown; the record keeps the regular price."
+      ],
+      "gapId": "pricing-stale:theraplatform"
+    },
+    {
+      "id": "cand_goodtherapy-reverify-2026-12",
+      "domain": "pricing",
+      "slug": "goodtherapy",
+      "attribute": "pricing.starting_price_cents",
+      "proposedValue": 3095,
+      "changeKind": "no-change",
+      "sources": [
+        {
+          "url": "https://www.goodtherapy.org/join-therapist-directory-membership",
+          "retrievedAt": "2026-12-09T00:05:00Z",
+          "quote": "Directory Listing $30.95 /mo",
+          "publisher": "GoodTherapy",
+          "usage": "public-facts-cited"
+        }
+      ],
+      "set": {
+        "pricing": {}
+      },
+      "gapId": "pricing-stale:goodtherapy"
+    },
+    {
+      "id": "cand_goodtherapy-pricing-url-2026-12",
+      "domain": "pricing",
+      "slug": "goodtherapy",
+      "attribute": "pricing_url",
+      "proposedValue": "https://www.goodtherapy.org/join-therapist-directory-membership",
+      "changeKind": "correction",
+      "sources": [
+        {
+          "url": "https://www.goodtherapy.org/join-therapist-directory-membership",
+          "retrievedAt": "2026-12-09T00:05:00Z",
+          "quote": "Choose the membership that fits your practice",
+          "publisher": "GoodTherapy",
+          "usage": "public-facts-cited"
+        }
+      ],
+      "set": {
+        "pricing_url": "https://www.goodtherapy.org/join-therapist-directory-membership"
+      },
+      "uncertainty": [
+        "The recorded URL (\u2026-membership.html) returned HTTP 404 on 2026-12-09."
+      ]
+    },
+    {
+      "id": "cand_zoom-healthcare-price-2026-12",
+      "domain": "pricing",
+      "slug": "zoom-for-healthcare",
+      "attribute": "pricing.starting_price_cents",
+      "proposedValue": 1600,
+      "changeKind": "new-information",
+      "sources": [
+        {
+          "url": "https://www.zoom.com/en/industry/healthcare/",
+          "retrievedAt": "2026-12-09T00:05:00Z",
+          "quote": "$16/month per host",
+          "publisher": "Zoom",
+          "usage": "public-facts-cited"
+        }
+      ],
+      "set": {
+        "pricing": {
+          "starting_price_cents": 1600
+        }
+      },
+      "uncertainty": [
+        "Restates the price already in our display text; Zoom's healthcare page shows only \"Plans & Pricing\" and the product page returns 404."
+      ],
+      "gapId": "pricing-unknown:zoom-for-healthcare"
+    },
+    {
+      "id": "cand_mentalyc-valant-integration-2026-12",
+      "domain": "integration",
+      "slug": "mentalyc",
+      "attribute": "integrations",
+      "proposedValue": [
+        {
+          "name": "TherapyNotes",
+          "slug": "therapynotes",
+          "category": "ehr",
+          "integration_type": "native",
+          "verified": true
+        },
+        {
+          "name": "ICANotes",
+          "slug": "icanotes",
+          "category": "ehr",
+          "integration_type": "native",
+          "verified": true
+        },
+        {
+          "name": "TheraNest",
+          "slug": "theranest",
+          "category": "ehr",
+          "integration_type": "native",
+          "verified": true
+        },
+        {
+          "name": "Valant EHR Suite",
+          "slug": "valant-ehr-suite",
+          "category": "ehr",
+          "integration_type": "native",
+          "verified": true
+        },
+        {
+          "name": "SimplePractice",
+          "slug": "simplepractice",
+          "category": "ehr",
+          "integration_type": "api",
+          "verified": true,
+          "notes": "One-click autofill via Chrome Extension"
+        },
+        {
+          "name": "Jane App",
+          "slug": "jane-app",
+          "category": "ehr",
+          "integration_type": "api",
+          "verified": true
+        },
+        {
+          "name": "TheraBill",
+          "slug": "therabill",
+          "category": "billing",
+          "integration_type": "native",
+          "verified": true
+        }
+      ],
+      "changeKind": "correction",
+      "riskTier": "decision-support",
+      "sources": [
+        {
+          "url": "https://www.mentalyc.com/pricing",
+          "retrievedAt": "2026-12-09T00:05:00Z",
+          "quote": "Works alongside the EHR you already use",
+          "publisher": "Mentalyc",
+          "usage": "public-facts-cited"
+        }
+      ],
+      "set": {
+        "integrations": [
+          {
+            "name": "TherapyNotes",
+            "slug": "therapynotes",
+            "category": "ehr",
+            "integration_type": "native",
+            "verified": true
+          },
+          {
+            "name": "ICANotes",
+            "slug": "icanotes",
+            "category": "ehr",
+            "integration_type": "native",
+            "verified": true
+          },
+          {
+            "name": "TheraNest",
+            "slug": "theranest",
+            "category": "ehr",
+            "integration_type": "native",
+            "verified": true
+          },
+          {
+            "name": "Valant EHR Suite",
+            "slug": "valant-ehr-suite",
+            "category": "ehr",
+            "integration_type": "native",
+            "verified": true
+          },
+          {
+            "name": "SimplePractice",
+            "slug": "simplepractice",
+            "category": "ehr",
+            "integration_type": "api",
+            "verified": true,
+            "notes": "One-click autofill via Chrome Extension"
+          },
+          {
+            "name": "Jane App",
+            "slug": "jane-app",
+            "category": "ehr",
+            "integration_type": "api",
+            "verified": true
+          },
+          {
+            "name": "TheraBill",
+            "slug": "therabill",
+            "category": "billing",
+            "integration_type": "native",
+            "verified": true
+          }
+        ]
+      },
+      "uncertainty": [
+        "The page lists Valant among EHRs Mentalyc works alongside; the transfer method (one-click copy) is not a documented API."
+      ],
+      "contradictions": [
+        "Our record links the integration to the retired slug \"valant\", so it never connected to Valant EHR Suite."
+      ]
+    }
+  ]
+}

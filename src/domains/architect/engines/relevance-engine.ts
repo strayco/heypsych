@@ -13,7 +13,6 @@ import {
   needsEPCS,
   isInsuranceHeavy,
   isCashPayPrimary,
-  CAPABILITY_REGISTRY,
   getAllCapabilitiesOrdered,
 } from "../schemas";
 

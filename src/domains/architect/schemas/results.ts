@@ -6,7 +6,7 @@
  */
 
 import { z } from "zod";
-import { CapabilityIdZ, type CapabilityId, type LifecycleStageId } from "./lifecycle";
+import { type CapabilityId, type LifecycleStageId } from "./lifecycle";
 import { type CapabilityStrength, type ProvenanceStatus } from "./product-metadata";
 import { type RelevanceLevel } from "./stack";
 
