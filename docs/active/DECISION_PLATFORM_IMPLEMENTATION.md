@@ -2132,6 +2132,33 @@ Decisions D-019 to D-022. Accounts: `docs/active/ACCOUNTS.md`. Foundry:
 - Folding approved revisions into data files; capability and integration research automation; scheduled re-verification.
 - Admin review UI rendered only via screenshots of one item.
 
+### V1 public launch (2026-12-09)
+
+Founder directive: launch the account-independent product now; Stripe,
+email and accounts are activated later. Release `40b26c6f` = cycle 02 merged
+with production `main` (Consensus Score, Architect hotfix).
+
+- **Closed until switched on** (`src/lib/config/launch.ts`, gate in `src/proxy.ts`):
+  - accounts, workspace and billing;
+  - checkout, orders, report links, recovery and the Stripe webhook;
+  - gap signals.
+
+  Endpoints return 404 before route code or any database bootstrap runs.
+  The interface hides sign-in, sync, scenarios and purchase. `/blueprint`
+  is the live demo and sample report, with no price shown. Switches and
+  steps are in COMMERCE.md "Switches".
+- **Open:** Practice Architect (Office, Setups, Numbers, Plan), the
+  optimizer, economics, explanations, the Blueprint demo and sample, and
+  all public content.
+- Migrations renumbered after main's 048: 049 commerce, 050 accounts, 051
+  intelligence. None are needed for V1; no production schema change ships.
+- **Verified before deploy:**
+  - unit suite 2,040 passed, 0 failed; `tsc` clean;
+  - prebuild validators pass; production build 1,319 pages;
+  - on `next start`: 13 closed endpoints return 404 and public pages 200;
+  - native journey and egress check pass (0 outbound connections, no model host);
+  - Numbers shows no sign-in or purchase control.
+
 <!-- END IMPLEMENTATION STATE -->
 
 ## Supabase egress fix (2026-10-26)

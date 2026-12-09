@@ -51,6 +51,22 @@ policies): `hp_orders`, `hp_stripe_events`, `hp_entitlements`, `hp_reports`,
 
 Admin: `/hp-ctrl-8k3m9x/orders` (recent orders, last error, "Retry report").
 
+## Switches (V1 ships with all of these off)
+
+Set in Vercel → Project → Settings → Environment Variables (Production),
+then redeploy. `NEXT_PUBLIC_*` values are fixed at build time.
+
+| To open | Set | Also needs |
+|---|---|---|
+| Blueprint checkout | `COMMERCE_ENABLED=true` and `NEXT_PUBLIC_COMMERCE_ENABLED=true` | Steps 1–7 below; migration 049 |
+| Accounts, sync, scenarios, analyses | `NEXT_PUBLIC_ACCOUNTS_ENABLED=true` | Migration 050; `RESEND_API_KEY`, `ACCOUNT_FROM_EMAIL`; Upstash for rate limits |
+| Professional subscription | `COMMERCE_SUBSCRIPTIONS_ENABLED=true` and `available: true` for `heypsych-professional` in `src/lib/commerce/products.ts` | Accounts and checkout open; Stripe Billing Portal configured with cancel at period end |
+| Anonymous knowledge-gap counts | `NEXT_PUBLIC_GAP_SIGNALS_ENABLED=true` | Migration 051 |
+
+While a switch is off, its endpoints return 404 from `src/proxy.ts` before
+any route code or database bootstrap runs, and the interface hides the
+feature (`src/lib/config/launch.ts`).
+
 ## Activation (founder)
 
 1. **Stripe account for HeyPsych.** The Stripe CLI on the founder's Mac is
