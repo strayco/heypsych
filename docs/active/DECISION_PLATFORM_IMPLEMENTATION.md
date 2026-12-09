@@ -279,6 +279,37 @@ Patient safety policy and clinician product-ranking policy remain separate.
   phase explicitly approves accounts, cloud storage, consent, retention, and
   deletion behavior.
 
+- **D-013 (2026-12-08, supersedes D-012 for purchases only):** A paid
+  Launch Blueprint stores, server-side, the practice snapshot it is built
+  from (business configuration and assumptions only; no patient data can be
+  represented), the generated report, and the purchase email Stripe
+  collects. Guest checkout; access by private HMAC link plus email recovery.
+  Free Architect use stays anonymous and local.
+- **D-014 (2026-12-08):** Deterministic computation is the numerical
+  authority. Practice money is computed only by
+  `src/domains/practice-economics`; the Blueprint's text is fixed templates
+  filled with computed values and catalog records. No LLM writes report
+  content in V1 (no provider key or transmission policy exists).
+- **D-015 (2026-12-08):** Recurring subscriptions (Professional, Practice)
+  are defined but not offered until their ongoing value is operational.
+- **D-016 (2026-12-08):** Unknown is never zero in the economics model:
+  costs not entered and unpriced tools are excluded and listed; example
+  starting values are labelled until the clinician confirms them, and are
+  not benchmarks.
+
+- **D-017 (2026-12-08, supersedes Phase 7's optional runtime LLM parsing):**
+  No language-model inference in the customer product. AI is used upstream
+  (research, data, engineering, review preparation); its output ships only
+  as validated, versioned assets. Enforced by `tests/unit/native-runtime.test.ts`
+  (no model SDK import, model API host or model API key in `src/`, no model
+  SDK in `dependencies`).
+- **D-018 (2026-12-08):** Complete-setup comparisons come only from
+  `engines/architecture-optimizer.ts`: exact irredundant set-cover
+  enumeration and a Pareto frontier over known cost, unpriced tools,
+  vendors, coverage depth and fit. Priorities reorder the frontier and never
+  remove a setup. An unknown price never earns cost credit or the "lowest
+  cost" label. Commercial fields are not inputs.
+
 Supersede a decision by adding a new dated decision. Do not rewrite decision
 history.
 
@@ -628,18 +659,19 @@ Recommended default when a choice is needed for non-production planning:
 
 <!-- BEGIN IMPLEMENTATION STATE -->
 ```yaml
-state_version: 33
-last_verified_at: "2026-11-19"
-verified_commit: "fb170bda6922431865e7a65db32f4a199fa219d0"
+state_version: 35
+last_verified_at: "2026-12-08"
+verified_commit: "56ce7d0 + uncommitted Professional V1 work (see section below)"
 
 active_phase: 6
-active_slice: "complete"
-phase_status: "complete"
+active_slice: "Professional V1: practice economics + paid Launch Blueprint"
+phase_status: "built and verified locally; not live"
 next_action: >-
-  Clinician catalog is 24 decision-set products (21 in Architect after
-  excluding insurance panels). Remaining: clinical review of EPCS/BAA
-  claims, physical-device QA, visual regression snapshots, and Phase 7
-  Architect session analytics. Do not rebuild the Architect.
+  Engineering: professional accounts + server-side saved practices and
+  scenarios (the recurring value HeyPsych Professional needs before it can be
+  sold; requires a founder decision superseding D-012 for free users).
+  Founder: commerce activation (docs/active/COMMERCE.md "Activation"). Do not
+  rebuild the Architect, the economics engine or the optimizer.
 
 pre_existing_changes:
   - "AGENTS.md (discovery pointer)"
@@ -759,6 +791,13 @@ decisions_added:
   - "Workspace consolidation: Keep separate (docs/active/decisions/WORKSPACE_CONSOLIDATION_DECISION.md)"
 
 drift_or_blockers:
+  - "HeyPsych Professional ($39/mo) is still not sellable: saved scenarios across devices need accounts and server-side practice storage, which D-012 keeps local-only until the founder decides otherwise."
+  - "No catalog record has a setup/implementation fee, so software setup costs are not modeled (unknown, not $0)."
+  - "Commerce is off until activation: no HeyPsych Stripe account or keys; the Stripe CLI on the founder's Mac is a different business (not used)."
+  - "Refund/access terms (14-day refund, non-expiring link) and /terms + /privacy purchase language need founder and legal approval (TERMS_REQUIRE_FOUNDER_APPROVAL)."
+  - "Sales tax on the $49 Blueprint is undecided; Stripe Tax is not enabled."
+  - "Stripe acceptance of the checkout `integration_identifier` parameter is unverified until the first real test-mode call."
+  - "Pre-existing bug fixed 2026-12-08: a 'handled elsewhere' decision on malpractice cover (insurance_frame) failed PracticeProjectZ, so reload silently dropped it and checkout would have rejected the practice."
   - "Clinical owner and initial launch jurisdiction require authority decision."
   - "Product, editorial, privacy, and commercial owners require assignment."
   - "0 Architect products have reviewed-complete capability maps."
@@ -1845,6 +1884,125 @@ Summary: `FINAL_RELEASE.md`; operations: `RAPID_UPDATES.md`; gates:
 - Open: clinical review (unassigned); 102 medication records lack
   boxed-warning text; condition/treatment `<main>` not server-rendered (also
   on fb170bd); not deployed.
+
+### Professional V1 — practice economics and the paid Launch Blueprint (2026-12-08, uncommitted)
+
+Operations and activation: `docs/active/COMMERCE.md`. Decisions D-013–D-016.
+No existing engine rewritten (D-001): the Blueprint composes the existing
+eligibility, fit, cost, draft and setup-plan engines.
+
+- **Economics engine** `src/domains/practice-economics/` (pure, integer
+  cents): clinician groups (owner / split / per-session / salary), payer mix
+  with collection rates and payment lag, no-shows and late fees, billing and
+  card fees, fixed costs, startup items, ramp-up, reserve, owner target →
+  annual statement, per-clinician contribution, break-even, 24-month cash
+  projection, startup capital, sensitivity (re-runs the engine),
+  counterfactuals (`compareFigures`, `withAddedClinicians`). Technology cost
+  is derived from Architect assignments at the model's headcount
+  (`bridge.ts`), so adding clinicians reprices per-seat tools.
+- **Living Practice Model**: optional `economics` on `PracticeProjectZ`
+  (additive). Architect gains **Your numbers** (`EconomicsPanel.tsx`): live
+  results, "your last change" causality line (edits only), example vs. your
+  values, phone result bar. Tabs renamed "Your tools / Your numbers / Your
+  setup plan".
+- **Report fabric** `src/domains/blueprint/` (`types.ts` block model,
+  `compose.ts`, `sample.ts`, `input.ts`) + `BlueprintReport.tsx` (screen and
+  print). 14 sections. The server catalog is defined once
+  (`architect-catalog.ts`), shared with the products API.
+- **Commerce** `src/lib/commerce/`, `/api/blueprint/{checkout,orders,recover}`,
+  `/api/stripe/webhook`, migration 048, admin `/hp-ctrl-8k3m9x/orders`,
+  `scripts/dev/stripe-mock.mjs`. Off unless `COMMERCE_ENABLED` and keys.
+- **Pages**: `/blueprint` (live demo on a fictional practice with
+  server-priced seats, offers, FAQ, full sample report; in the static
+  sitemap), `/blueprint/r/[orderId]`, `/blueprint/thanks`,
+  `/blueprint/recover` (noindex, robots-disallowed). Links from
+  `/for-clinicians` and the footer.
+
+**Verified by execution (founder's Mac, 2026-12-08):**
+- Economics golden cases worked by hand (solo private pay; group with
+  insurance lag, ramp, split, salary): 27 tests, including exact monthly cash
+  lines. Composer against the live catalog: 6 tests.
+- `npx vitest run --exclude='**/psychTrail/**'` with `COMMERCE_TEST_DB`:
+  90 files, 1,909 passed, 2 skipped. `npx tsc --noEmit` clean. ESLint 0
+  errors on all touched paths.
+- Local purchase on `next dev` + local Postgres + Stripe stand-in, in the
+  browser: onboarding → draft → Your numbers → edit (profit +$10,057 shown
+  as the cause) → checkout → signed webhook → fulfilled report showing the
+  same $127,873. DB: order fulfilled, event processed, entitlement granted,
+  report with 14 sections and versions.
+- Failure paths: wrong key 404 and no leak; forged signature 400;
+  duplicate delivery no-op; cross-site checkout 403; recovery identical for
+  unknown and known email; refund revokes access and a replayed completion
+  does not re-grant; return-before-webhook confirmed by server-side session
+  lookup.
+- axe (WCAG 2.0–2.2 A/AA) 0 violations, no horizontal overflow, at 1440 and
+  390: `/blueprint`, a purchased report, `/blueprint/recover`,
+  `/for-clinicians`, Architect Your numbers (0 console errors).
+
+**Not verified:** real Stripe and Resend (no HeyPsych account or keys);
+admin orders page not rendered; physical devices and screen readers.
+
+### Native intelligence — setup optimizer, explanations, runtime boundary (2026-12-08, uncommitted)
+
+Decisions D-017, D-018. No engine rewritten: the optimizer composes the
+existing recommendation engine (eligibility, fit, cost, coverage).
+
+- **Architecture optimizer** `src/domains/architect/engines/architecture-optimizer.ts`:
+  needed functions (applicable, internal, not decided) → one run of
+  `recommendProductsForCapabilities` → exact enumeration of irredundant covers
+  (branch on the function with fewest candidates; each cover once; node
+  budget with an honest `truncated` flag) → five objectives → Pareto frontier.
+  `rankByPriorities`, `bestOn`, `evaluateProductSet` (current tools on the
+  same objectives), `assignmentsForSetup`. Constraints: keep chosen tools,
+  max vendors, leave functions out of a comparison (saved decisions
+  untouched). Solo-therapist run: 152 setups, 14 on the frontier, under 10 ms.
+- **Compare setups** (`SetupComparison.tsx`, Architect header): priorities
+  as toggles; function chips; frontier list with "Lowest cost / Fewest vendors /
+  Deepest coverage / Best fit" labels; detail against current tools
+  (software, unknown prices, vendors, capabilities, fit, operating profit
+  from Your numbers, per-function now vs. this setup, recorded connections,
+  open questions); "Use this setup" with one-step Undo; notes when the
+  current setup is beaten on every count.
+- **Explanations** `src/domains/architect/services/cost-explanation.ts`:
+  product-level cost change with pricing basis and check date, used in Your
+  numbers ("Why software changed"), the public demo, the Blueprint's "Add
+  one clinician" scenario and the comparison.
+- **Runtime boundary** `tests/unit/native-runtime.test.ts`. Audit: no model
+  SDK, API host or key anywhere in `src/` or `dependencies` (the only
+  matches are AI-crawler referrer/bot detection).
+- **Report quality**: alternatives ranked for everything a tool does in the
+  practice (role = catalog category); sample practice uses the optimizer's
+  top fully priced setup (TheraNest + GoodTherapy; no open functions, no
+  duplicate spend); grammar, duplicated notes and no-change scenario fixed.
+
+**Verified by execution:**
+- Optimizer: 16 tests, including exact equality with an independent brute
+  force over every product subset (≤3 vendors) for two practice shapes;
+  frontier non-dominance and every excluded setup dominated; unknown price
+  never ranks first on cost; must-include; handled-elsewhere; commercial
+  fields cannot change the result.
+- Explanations: 4 tests with exact sentences and deltas.
+- Integration (`snapshot-integrity.test.ts`): a published live overlay
+  (+$10 per clinician on the sample's main tool) reaches the catalog, cost
+  (+$10 × headcount), operating profit (−$120 × headcount a year) and a new
+  Blueprint (catalog v2); the stored purchased report is byte-identical
+  (catalog v1). An invalid overlay is rejected and the reviewed price kept.
+- Full unit suite: 94 files, 1,935 passed, 2 skipped. `tsc` clean. ESLint 0
+  errors, 0 warnings in new files.
+- Browser (dev server, local data): open Compare setups → priorities and
+  function chips re-rank in 18–31 ms → apply TheraNest + TherapyDen (office,
+  ledger and cost update to $29/mo) → Undo restores $35/mo. Your numbers:
+  adding a clinician shows "Software rises by $35 a month because 1 tool is
+  priced per clinician …; ICANotes +$35/mo".
+- axe WCAG A/AA: comparison dialog 0 violations at 1440 and 390; Escape
+  returns focus to "Compare setups"; no console errors. Fixed during review:
+  unknown-price setup ranked first under "Lower cost"; phone layout
+  overlap; focus loss on close.
+
+**Not done:** accounts and cross-device persistence (blocks the
+subscription); AI-assisted pricing/capability research pipeline and review
+queue (foundry) beyond the existing Admin live updates and catalog review;
+machine API.
 
 <!-- END IMPLEMENTATION STATE -->
 

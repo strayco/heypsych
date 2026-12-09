@@ -13,6 +13,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { CapabilityId } from "@/domains/architect/schemas/lifecycle";
+import type { EconomicsAssumptions } from "@/domains/practice-economics/schema";
 import type { CoverageExtension } from "@/domains/architect/world/coverage";
 import {
   createProject,
@@ -68,6 +69,12 @@ export interface UsePracticeProjectResult {
   confirmSuggestion: (productSlug: string) => void;
   /** Accept the current price as the one the clinician has seen. */
   acknowledgePrice: (productSlug: string, monthlyCents: number | null) => void;
+
+  /** Replace the practice's financial assumptions. */
+  setEconomics: (economics: EconomicsAssumptions) => void;
+
+  /** Replace every tool assignment at once (apply or undo a complete setup). */
+  replaceAssignments: (assignments: ToolAssignment[]) => void;
 
   /** Force an immediate save, for an explicit Save action. */
   saveNow: () => void;
@@ -199,7 +206,7 @@ export function usePracticeProject(): UsePracticeProjectResult {
         // Assigning a product supersedes any "not needed" decision on the
         // capabilities it now covers.
         const decisions = prev.decisions.filter(
-          (d) => !assignment.capabilityIds.includes(d.capabilityId)
+          (d) => !(assignment.capabilityIds as string[]).includes(d.capabilityId)
         );
 
         return { ...prev, assignments, decisions };
@@ -360,6 +367,14 @@ export function usePracticeProject(): UsePracticeProjectResult {
     }));
   }, [mutate]);
 
+  const setEconomics = useCallback((economics: EconomicsAssumptions) => {
+    mutate((prev) => ({ ...prev, economics }));
+  }, [mutate]);
+
+  const replaceAssignments = useCallback((assignments: ToolAssignment[]) => {
+    mutate((prev) => ({ ...prev, assignments }));
+  }, [mutate]);
+
   const confirmSuggestions = useCallback(() => {
     mutate((prev) => ({
       ...prev,
@@ -388,6 +403,8 @@ export function usePracticeProject(): UsePracticeProjectResult {
     confirmSuggestions,
     confirmSuggestion,
     acknowledgePrice,
+    setEconomics,
+    replaceAssignments,
     saveNow,
     reset,
   };

@@ -15,6 +15,7 @@ import {
   Pencil,
   RotateCcw,
   Save,
+  Scale,
   Sparkles,
 } from "lucide-react";
 import { useArchitectProducts } from "@/domains/architect/hooks/useArchitectProducts";
@@ -33,6 +34,7 @@ import {
   reconcileCoverage,
 } from "@/domains/architect/world/coverage";
 import type { CapabilityId } from "@/domains/architect/schemas/lifecycle";
+import type { ToolAssignment } from "@/domains/architect/schemas/practice-project";
 import { ObjectInspector } from "./ObjectInspector";
 import { PracticeOnboarding } from "./PracticeOnboarding";
 import { PracticeScene } from "./PracticeScene";
@@ -40,6 +42,8 @@ import { PracticeChecklist } from "./PracticeChecklist";
 import { numberById, numberObjects } from "./object-order";
 import { SetupPlan } from "./SetupPlan";
 import { PlanLedger } from "./PlanLedger";
+import { EconomicsPanel } from "./EconomicsPanel";
+import { SetupComparison } from "./SetupComparison";
 import { draftPracticeStack } from "@/domains/architect/services/draft-stack-service";
 import { trackArchitectEvent } from "@/domains/architect/analytics";
 import { markFirstInteraction } from "@/components/path/analytics";
@@ -69,7 +73,7 @@ import { WorldList } from "./WorldList";
 import { usePracticeProject } from "./usePracticeProject";
 
 type ViewMode = "world" | "list";
-type Step = "blueprint" | "plan";
+type Step = "blueprint" | "numbers" | "plan";
 
 export function PracticeArchitect({ live = LIVE_DEFAULTS }: { live?: ArchitectLive }) {
   const draftOn = useFlag(live.draftFlag, "architect.draft-stack");
@@ -93,6 +97,8 @@ export function PracticeArchitect({ live = LIVE_DEFAULTS }: { live?: ArchitectLi
     confirmSuggestions,
     confirmSuggestion,
     acknowledgePrice,
+    setEconomics,
+    replaceAssignments,
     saveNow,
     reset,
   } = usePracticeProject();
@@ -120,6 +126,21 @@ export function PracticeArchitect({ live = LIVE_DEFAULTS }: { live?: ArchitectLi
   }, []);
 
   const [step, setStep] = useState<Step>("blueprint");
+  // Deep links: /architect?step=numbers (from the Blueprint page) and the
+  // return from a cancelled checkout. Read after mount, so hydration matches.
+  const [checkoutCancelled, setCheckoutCancelled] = useState(false);
+  const [compareOpen, setCompareOpen] = useState(false);
+  // The assignments before a whole setup was applied, for one-step undo.
+  const [setupNote, setSetupNote] = useState<{ label: string; previous: ToolAssignment[] } | null>(null);
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const requested = params.get("step");
+    if (requested === "numbers" || requested === "plan") setStep(requested);
+    if (params.get("blueprint") === "cancelled") {
+      setStep("numbers");
+      setCheckoutCancelled(true);
+    }
+  }, []);
   const [editingProfile, setEditingProfile] = useState(false);
   const recentlyInstalled = useRef<WorldObjectId[]>([]);
 
@@ -387,7 +408,7 @@ export function PracticeArchitect({ live = LIVE_DEFAULTS }: { live?: ArchitectLi
       {/* Header ------------------------------------------------------- */}
       <header className="sticky top-16 z-30 border-b border-separator bg-canvas/90 backdrop-blur">
         <div className="mx-auto flex max-w-[1600px] flex-wrap items-center gap-x-5 gap-y-2 px-5 py-3">
-          <div className="min-w-0 flex-1">
+          <div className="min-w-0 basis-full sm:flex-1 sm:basis-0">
             <h1 className="truncate text-base font-semibold text-label-primary">
               {project.name}
             </h1>
@@ -404,11 +425,12 @@ export function PracticeArchitect({ live = LIVE_DEFAULTS }: { live?: ArchitectLi
               than worked through again. */}
           <nav
             aria-label="Practice Architect steps"
-            className="flex rounded-lg bg-fill-quaternary p-0.5"
+            className="order-last flex w-full rounded-lg bg-fill-quaternary p-0.5 sm:order-none sm:w-auto"
           >
             {(
               [
-                ["blueprint", "Your blueprint"],
+                ["blueprint", "Your tools"],
+                ["numbers", "Your numbers"],
                 ["plan", "Your setup plan"],
               ] as const
             ).map(([id, label]) => (
@@ -416,7 +438,7 @@ export function PracticeArchitect({ live = LIVE_DEFAULTS }: { live?: ArchitectLi
                 key={id}
                 onClick={() => setStep(id)}
                 aria-current={step === id ? "step" : undefined}
-                className={`rounded-[7px] px-3 py-1.5 text-xs font-medium transition-colors ${
+                className={`flex-1 rounded-[7px] px-3 py-1.5 text-xs font-medium transition-colors sm:flex-none ${
                   step === id
                     ? "bg-surface text-label-primary shadow-sm"
                     : "text-label-secondary hover:text-label-primary"
@@ -427,12 +449,22 @@ export function PracticeArchitect({ live = LIVE_DEFAULTS }: { live?: ArchitectLi
             ))}
           </nav>
 
-          <div className="flex items-center gap-1.5">
+          <div className="flex flex-wrap items-center gap-1.5">
             {draftOn && draftable > 0 && project.assignments.length > 0 && (
               <HeaderButton onClick={handleDraft} icon={<Sparkles className="h-3.5 w-3.5" />}>
                 Draft the rest
               </HeaderButton>
             )}
+            <HeaderButton
+              id="compare-setups-trigger"
+              onClick={() => {
+                setCompareOpen(true);
+                trackArchitectEvent("architect_setup_compare_open", { productsCount: project.assignments.length });
+              }}
+              icon={<Scale className="h-3.5 w-3.5" />}
+            >
+              Compare setups
+            </HeaderButton>
             <HeaderButton
               onClick={() => setEditingProfile(true)}
               icon={<Pencil className="h-3.5 w-3.5" />}
@@ -538,7 +570,29 @@ export function PracticeArchitect({ live = LIVE_DEFAULTS }: { live?: ArchitectLi
           </p>
         )}
 
-        {step === "plan" ? (
+        {setupNote && (
+          <div role="status" className="mx-auto mt-4 flex max-w-[1600px] flex-wrap items-center gap-3 px-5 text-[14px] text-label-primary">
+            <span>Now using {setupNote.label}. Costs, your numbers and the setup plan have updated.</span>
+            <button
+              type="button"
+              onClick={() => {
+                replaceAssignments(setupNote.previous);
+                setSetupNote(null);
+              }}
+              className="rounded-full border border-separator bg-surface px-3 py-1 text-[13px] font-medium hover:bg-fill-quaternary"
+            >
+              Undo
+            </button>
+          </div>
+        )}
+        {checkoutCancelled && step === "numbers" && (
+          <p role="status" className="mx-auto mt-4 max-w-[1600px] px-5 text-[14px] text-label-secondary">
+            Checkout was cancelled and nothing was charged. Your practice and numbers are saved here.
+          </p>
+        )}
+        {step === "numbers" ? (
+          <EconomicsPanel project={project} metadataMap={metadataMap} displayMap={displayMap} onChange={setEconomics} />
+        ) : step === "plan" ? (
           <SetupPlan
             project={project}
             world={world}
@@ -624,6 +678,19 @@ export function PracticeArchitect({ live = LIVE_DEFAULTS }: { live?: ArchitectLi
         )}
       </div>
 
+      <SetupComparison
+        open={compareOpen}
+        onOpenChange={setCompareOpen}
+        project={project}
+        metadataMap={metadataMap}
+        displayMap={displayMap}
+        onApply={(assignments, label) => {
+          setSetupNote({ label, previous: project.assignments });
+          replaceAssignments(assignments);
+          setCompareOpen(false);
+        }}
+      />
+
       <ObjectInspector
         object={step === "blueprint" ? selectedObject : null}
         fingerprint={fingerprint}
@@ -655,13 +722,16 @@ function HeaderButton({
   onClick,
   icon,
   children,
+  id,
 }: {
   onClick: () => void;
   icon: React.ReactNode;
   children: React.ReactNode;
+  id?: string;
 }) {
   return (
     <button
+      id={id}
       onClick={onClick}
       className="inline-flex items-center gap-1.5 rounded-lg border border-separator bg-surface px-2.5 py-1.5 text-xs font-medium text-label-secondary transition-colors hover:bg-fill-quaternary"
     >

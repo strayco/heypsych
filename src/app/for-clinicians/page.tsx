@@ -107,6 +107,7 @@ export default function ForCliniciansPage() {
         object="clinician"
         description="Treatment information, condition reference, assessments, and patient education, free to use. And Practice Architect, for designing the practice itself."
       >
+        <div className="flex flex-wrap gap-3">
         <Link
           href="/architect"
           className="group inline-flex items-center gap-2 rounded-full bg-label-primary px-5 py-3 text-[15px] font-medium text-white transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
@@ -114,6 +115,13 @@ export default function ForCliniciansPage() {
           Build my practice
           <span aria-hidden="true" className="transition-transform group-hover:translate-x-0.5">→</span>
         </Link>
+        <Link
+          href="/blueprint"
+          className="inline-flex items-center gap-2 rounded-full border border-separator bg-surface px-5 py-3 text-[15px] font-medium text-label-primary transition-colors hover:bg-fill-quaternary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
+        >
+          Will my practice work? See the numbers
+        </Link>
+        </div>
       </PageIntro>
 
       {/* Resources Grid */}

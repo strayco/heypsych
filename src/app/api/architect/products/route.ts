@@ -8,43 +8,13 @@ import { NextResponse, type NextRequest } from "next/server";
 import { ArchitectProductService, type ArchitectProductDisplay } from "@/domains/architect/services";
 import type { ProductArchitectureMetadata } from "@/domains/architect/schemas";
 import { ClinicianToolService } from "@/lib/tools/clinician-tool-service";
-import { ARCHITECT_EXCLUDED_SLUGS } from "@/lib/tools/practice-grade-catalog";
+import { isOfferedInArchitect } from "@/domains/architect/services/architect-catalog";
 
 // Maximum products per request to prevent payload bloat
 const MAX_LIMIT = 100;
 const DEFAULT_LIMIT = 50;
 
-// Categories to exclude from Practice Architect (platforms are handled elsewhere on site)
-const EXCLUDED_CATEGORIES = new Set([
-  "provider-network-virtual-care", // Platforms like Alma, BetterHelp, Headway, Grow Therapy
-  "malpractice-insurance", // Cover is arranged with an insurer (the external insurance_frame object)
-  "credentialing-workforce", // Continuing education, not practice software
-]);
-
-// Specific slugs to exclude (patient-facing platforms in other categories)
-// These are platforms where clinicians work FOR the platform, not tools they BUY
-const EXCLUDED_SLUGS = new Set([
-  // Patient-facing telehealth platforms
-  "talkspace-psychiatry",
-  "cerebral",
-  "brightside-health",
-  "teladoc-health",
-  "mdlive",
-  "doctor-on-demand",
-  "plushcare",
-  "k-health",
-  "amazon-one-medical",
-  "circle-medical",
-  "galileo",
-  "carbon-health-virtual-care",
-  "sesame",
-  "healthtap",
-  "amwell",
-  "telemynd",
-  "foresight-mental-health",
-  "included-health-virtual-care",
-]);
-
+// What Architect offers is defined once, shared with the Launch Blueprint.
 // In development, clear caches on each request to ensure fresh data
 // This prevents stale data when editing tool files or allowlists
 const isDev = process.env.NODE_ENV === "development";
@@ -87,12 +57,7 @@ export async function GET(request: NextRequest): Promise<NextResponse<ArchitectP
     for (const [slug, metadata] of metadataMap) {
       const display = displayMap.get(slug);
       if (display) {
-        // Exclude platform categories (handled elsewhere on site)
-        if (EXCLUDED_CATEGORIES.has(display.category)) {
-          continue;
-        }
-        // Exclude specific patient-facing platform slugs
-        if (EXCLUDED_SLUGS.has(slug) || ARCHITECT_EXCLUDED_SLUGS.has(slug)) {
+        if (!isOfferedInArchitect(slug, display)) {
           continue;
         }
         // Filter by capability if specified

@@ -27,6 +27,8 @@ export interface ProjectCostLine {
   requiresQuote: boolean;
   isEstimate: boolean;
   note?: string;
+  /** Pricing basis from the cost engine (e.g. "per-provider-month"), for explanations. */
+  basis: string;
 }
 
 export interface ProjectCostSummary {
@@ -116,6 +118,7 @@ export function calculateProjectCost(
       requiresQuote: cost.requiresQuote,
       isEstimate: cost.isEstimate,
       note: cost.notes,
+      basis: cost.basis,
     });
   }
 

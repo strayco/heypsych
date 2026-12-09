@@ -54,6 +54,7 @@ const CATEGORY_LABELS: Record<string, string> = {
   "analytics-reporting": "Analytics & Reporting",
   "care-coordination-referrals": "Care Coordination",
   "malpractice-insurance": "Malpractice Insurance",
+  "marketing-patient-acquisition": "Directories & Marketing",
 };
 
 /**

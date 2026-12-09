@@ -28,6 +28,7 @@ export function Footer() {
         { name: "Support & Crisis", href: "/resources/support-community" },
         { name: "For Clinicians", href: "/for-clinicians" },
         { name: "Practice Architect", href: "/architect" },
+        { name: "Launch Blueprint", href: "/blueprint" },
       ],
     },
     {

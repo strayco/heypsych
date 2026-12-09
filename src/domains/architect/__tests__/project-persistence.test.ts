@@ -172,3 +172,17 @@ describe("v2 migration", () => {
     expect(migrateLegacyV2State({ version: 2, solutions: [] }, params)).toBeNull();
   });
 });
+
+describe("external object decisions (malpractice cover)", () => {
+  it("a handled-elsewhere decision on insurance_frame passes the project schema", async () => {
+    const { PracticeProjectZ, createProject } = await import("../schemas/practice-project");
+    const base = createProject({ id: "p", now: "2026-12-08T00:00:00.000Z" });
+    const project = {
+      ...base,
+      decisions: [{ capabilityId: "insurance_frame", decision: "handled-elsewhere", note: "Insurer", decidedAt: base.createdAt }],
+    };
+    const parsed = PracticeProjectZ.safeParse(project);
+    expect(parsed.success).toBe(true);
+    expect(parsed.data?.decisions).toHaveLength(1);
+  });
+});

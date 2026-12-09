@@ -79,7 +79,17 @@ type ArchitectEvent =
   | "architect_blueprint_complete"
   // Session
   | "architect_session_complete"
-  | "architect_help_click";
+  | "architect_help_click"
+  // Economics and the paid Launch Blueprint. Counts and surfaces only: no
+  // practice financial values are ever sent.
+  | "architect_economics_open"
+  | "architect_setup_compare_open"
+  | "architect_setup_applied"
+  | "architect_economics_edit"
+  | "blueprint_sample_view"
+  | "blueprint_checkout_start"
+  | "blueprint_checkout_unavailable"
+  | "blueprint_report_view";
 
 interface ArchitectEventProperties {
   // Entry & mode

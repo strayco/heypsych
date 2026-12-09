@@ -23,6 +23,7 @@ import {
   USStateZ,
 } from "./fingerprint";
 import { CapabilityIdZ, type CapabilityId } from "./lifecycle";
+import { EconomicsAssumptionsZ } from "@/domains/practice-economics/schema";
 
 // ============================================================================
 // PRACTICE PROFILE
@@ -235,8 +236,16 @@ export type ToolAssignment = z.infer<typeof ToolAssignmentZ>;
 /**
  * A capability the user has explicitly resolved without assigning a product.
  */
+/**
+ * Objects resolved outside practice software (malpractice cover) carry no
+ * capabilities, so their decision is keyed by the object id. Listed here so
+ * the decision survives validation on reload and at checkout; keep in step
+ * with `isExternal` objects in world/object-registry.ts.
+ */
+export const ExternalObjectKeyZ = z.enum(["insurance_frame"]);
+
 export const CapabilityDecisionZ = z.object({
-  capabilityId: CapabilityIdZ,
+  capabilityId: z.union([CapabilityIdZ, ExternalObjectKeyZ]),
   decision: z.enum(["not-needed", "handled-elsewhere", "deferred"]),
   /** Free-text provider name when handled elsewhere. */
   note: z.string().optional(),
@@ -294,6 +303,14 @@ export const PracticeProjectZ = z.object({
 
   /** Whether onboarding has been completed at least once. */
   onboardingComplete: z.boolean().default(false),
+
+  /**
+   * The practice's financial assumptions (Living Practice Model). Optional
+   * and additive: absent until the clinician opens the economics view, and
+   * older builds strip it while keeping everything else. Technology cost is
+   * never stored here; it is derived from `assignments`.
+   */
+  economics: EconomicsAssumptionsZ.optional(),
 });
 
 export type PracticeProject = z.infer<typeof PracticeProjectZ>;

@@ -305,7 +305,7 @@ export class SitemapGenerator {
    * Generate static pages sitemap
    */
   async generateStaticSitemap(): Promise<string> {
-    const staticPaths = ['/', '/about', '/privacy', '/terms'];
+    const staticPaths = ['/', '/about', '/privacy', '/terms', '/blueprint'];
 
     const urls = generateStaticSitemapUrls(staticPaths, this.options);
     return generateSitemapXml(urls, this.options);

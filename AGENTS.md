@@ -18,3 +18,16 @@ editing.
 Revalidate its Current Repository Snapshot against live code and update its
 implementation state with evidence after implementation work. Treat
 `docs/archive/**` as historical context, never current truth.
+
+## Product invariants (enforced)
+
+- No language-model inference in the customer product (D-017). AI works
+  upstream; `tests/unit/native-runtime.test.ts` fails on any model SDK,
+  model API host or model API key in `src/`.
+- Practice money is computed only by `src/domains/practice-economics`;
+  complete-setup comparisons only by
+  `src/domains/architect/engines/architecture-optimizer.ts`. Extend these;
+  do not add parallel calculations.
+- Unknown is never zero: missing prices and costs not entered are shown as
+  unknown or excluded, never as $0.
+

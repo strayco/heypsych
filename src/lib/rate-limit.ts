@@ -108,6 +108,12 @@ export const demoRequestRateLimit = { get: () => getRateLimiter("demo", 5, "1 h"
 // Lead capture: Moderate restriction (10 per hour per IP)
 export const leadCaptureRateLimit = { get: () => getRateLimiter("leads", 10, "1 h") };
 
+// Blueprint checkout: starting a Stripe Checkout Session (10 per hour per IP)
+export const checkoutRateLimit = { get: () => getRateLimiter("checkout", 10, "1 h") };
+
+// Blueprint link recovery: sends email, so strict (5 per hour per IP)
+export const recoveryRateLimit = { get: () => getRateLimiter("recovery", 5, "1 h") };
+
 /**
  * Get client IP from request headers
  */

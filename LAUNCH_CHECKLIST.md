@@ -153,3 +153,22 @@ and §12.2.
 | H5 | E-prescribing claims disclosed | PASS | Existing "unverified" EPCS headline and detail on profiles and in Architect (17 products mention e-prescribing) |
 | H6 | Delivery models disclosed | PASS | Architect flags "Supported delivery models have not been verified" under "Verify before you sign" |
 | H7 | Integrations disclosed as unverified where unverified | NOT TESTED | 3 products have integrations not marked verified; the profile display of that flag wasn't checked |
+
+## I. Paid Launch Blueprint (added 8 December 2026)
+
+Checkout is off in production until these are done. Details:
+`docs/active/COMMERCE.md`.
+
+| # | Item | Status | Evidence / what's needed |
+|---|---|---|---|
+| I1 | Economics engine correct | PASS | 27 hand-computed golden tests (`src/domains/practice-economics/__tests__`), including monthly cash lines with ramp-up and insurance lag |
+| I2 | Report built only from engines and records | PASS | Composer tests against the live catalog (`src/domains/blueprint/__tests__`); no compliance claims; an invalid model yields no numbers |
+| I3 | Payment confirmed server-side only | PASS | Signed webhook or a server-side Checkout Session lookup; forged signature returns 400; checks amount, currency and session id |
+| I4 | Duplicate, out-of-order and refund events | PASS | Duplicate delivery is a no-op; refund revokes access; a replayed completion after a refund doesn't re-grant; DB-backed tests |
+| I5 | Delivery and recovery | PASS | Local browser purchase delivered the report; a paid order without a report is rebuilt on view; email recovery gives the same response for any email |
+| I6 | Accessibility | PASS | axe 0 violations at 1440 and 390 on the new pages and Architect's "Your numbers" |
+| I7 | HeyPsych Stripe account and keys | BLOCKED | Founder. The Stripe CLI on the Mac is a different business. |
+| I8 | Refund and access terms; `/terms` and `/privacy` purchase language | BLOCKED | Founder and legal approval |
+| I9 | Sales tax decision | BLOCKED | Founder |
+| I10 | Migration 048, webhook endpoint, Vercel env | BLOCKED | Founder (COMMERCE.md "Activation") |
+| I11 | Test-mode purchase on a preview, then one live purchase and refund | NOT TESTED | After I7–I10 |
