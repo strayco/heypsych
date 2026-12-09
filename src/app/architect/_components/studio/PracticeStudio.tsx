@@ -565,6 +565,27 @@ export function PracticeStudio({ live }: { live: ArchitectLive }) {
           />
         </div>
 
+        {/* The next decision, when something is open */}
+        {!firstRun && !preview && !profileNote && ready && map.counts.open > 0 && map.counts.products > 0 && (
+          <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 border-l-2 border-negative-600 pl-4">
+            <p className="text-[15px] text-label-primary">
+              <span className="font-semibold">Next decision.</span> Nothing carries{" "}
+              {map.stations.filter((s) => s.state === "open").map((s) => `“${s.outcome.toLowerCase()}”`).join(" or ")} yet.
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                const move = fillOpenMove(project, ctx, new Date().toISOString());
+                if (move) setPreview(move);
+                else setProfileNote({ text: "Nothing in the catalog carries what is open while keeping your products. Choose each open part on the map.", fill: false });
+              }}
+              className="rounded-full bg-label-primary px-3.5 py-1.5 text-[13px] font-medium text-white hover:bg-accent"
+            >
+              See what would carry it
+            </button>
+          </div>
+        )}
+
         {/* What it adds up to */}
         {!firstRun && model && (
           <p className="mt-8 max-w-5xl text-[18px] leading-relaxed text-label-primary sm:text-[21px]">

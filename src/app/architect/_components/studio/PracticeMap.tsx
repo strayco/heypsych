@@ -129,6 +129,7 @@ function HorizontalMap({ map, colors, displayMap, diff, leaving = [], selectedLa
             style={{ gridColumn: `${start + 2} / span ${stage.stations.length}` }}
           >
             <h3 className="font-display text-[19px] leading-tight text-label-primary">{stage.name}</h3>
+            <StageState stations={stage.stations} />
           </div>
         );
       })}
@@ -336,7 +337,10 @@ function VerticalMap({ map, colors, displayMap, diff, leaving = [], selectedLane
             <li key={stage.id}>
               <div className="flex">
                 {rails(first, true)}
-                <h3 className="pb-1 pl-2 pt-4 font-display text-[18px] text-label-primary">{stage.name}</h3>
+                <div className="flex items-baseline gap-3 pb-1 pl-2 pt-4">
+                  <h3 className="font-display text-[18px] text-label-primary">{stage.name}</h3>
+                  <StageState stations={stage.stations} />
+                </div>
               </div>
               <ul>
                 {stage.stations.map((s) => {
@@ -367,6 +371,33 @@ function VerticalMap({ map, colors, displayMap, diff, leaving = [], selectedLane
         })}
       </ol>
     </div>
+  );
+}
+
+/**
+ * A stage at a glance: one mark per outcome in it. Filled = carried in full,
+ * half = partly, dashed ring = open, short rule = handled outside software or
+ * not needed. The same states the columns show, read before the columns.
+ */
+function StageState({ stations }: { stations: MapStation[] }) {
+  const words = { supported: "carried", partial: "partly carried", open: "open", elsewhere: "handled outside software", "not-needed": "not needed", external: "with an insurer" } as const;
+  const counts = new Map<string, number>();
+  for (const s of stations) counts.set(words[s.state], (counts.get(words[s.state]) ?? 0) + 1);
+  const label = [...counts].map(([w, n]) => `${n} ${w}`).join(", ");
+  return (
+    <span role="img" aria-label={label} title={label} className="mt-1.5 flex items-center gap-1.5">
+      {stations.map((s) =>
+        s.state === "supported" ? (
+          <span key={s.objectId} className="h-2 w-2 rounded-full bg-label-primary" />
+        ) : s.state === "partial" ? (
+          <span key={s.objectId} className="h-2 w-2 rounded-full border-[1.5px] border-label-primary" style={{ backgroundImage: "linear-gradient(90deg, var(--color-label-primary) 50%, transparent 50%)" }} />
+        ) : s.state === "open" ? (
+          <span key={s.objectId} className="h-2 w-2 rounded-full border-[1.5px] border-dashed border-negative-600" />
+        ) : (
+          <span key={s.objectId} className="h-[1.5px] w-2 bg-label-quaternary" />
+        )
+      )}
+    </span>
   );
 }
 
