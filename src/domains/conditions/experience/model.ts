@@ -7,6 +7,8 @@
  * a page should help someone recognise what to ask about, not diagnose them.
  */
 
+import { classificationFact, classificationOf } from "@/domains/conditions/classification";
+
 export interface Frequency {
   /** "children", "adults" */
   group: string;
@@ -153,7 +155,9 @@ export function frequencies(prevalence: string | null): Frequency[] {
   if (!prevalence) return [];
   const out: Frequency[] = [];
   const re = /(\d+(?:\.\d+)?)\s*%\s+of\s+([a-z][a-z -]*?)(?=\s+(?:and|worldwide|in|globally|will|have|are|experience)\b|[,.;)]|$)/gi;
-  for (const match of prevalence.matchAll(re)) {
+  // Records also state rates as natural frequencies: "about 5 in 100 children".
+  const natural = /(\d+(?:\.\d+)?)\s+in\s+100\s+([a-z][a-z -]*?)(?=\s+(?:and|worldwide|in|globally|will|have|are|experience)\b|[,.;)]|$)/gi;
+  for (const match of [...prevalence.matchAll(re), ...prevalence.matchAll(natural)]) {
     const percent = Number(match[1]);
     if (!(percent > 0 && percent <= 100)) continue;
     const group = match[2].trim().replace(/^(the|all)\s+/i, "");
@@ -218,10 +222,8 @@ export function buildConditionExperience(
     seekHelp && { id: "help", label: "Get checked if", value: firstSentence(seekHelp, 140)!, href: "#get-help" },
   ].filter((g): g is { id: string; label: string; value: string; href: string } => Boolean(g));
 
-  const facts = [
-    typeof metadata.dsm5_code === "string" && metadata.dsm5_code ? `DSM-5 ${metadata.dsm5_code}` : null,
-    typeof metadata.icd10_code === "string" && metadata.icd10_code ? `ICD-10 ${metadata.icd10_code}` : null,
-  ].filter((f): f is string => Boolean(f));
+  const classification = classificationOf(metadata);
+  const facts = [classification.dsm5 ? `DSM-5 ${classification.dsm5}` : null, classificationFact(classification)].filter((f): f is string => Boolean(f));
 
   const aliases = Array.isArray(metadata.aliases) ? (metadata.aliases as unknown[]) : [];
   const shortName =

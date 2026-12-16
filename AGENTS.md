@@ -38,4 +38,14 @@ implementation state with evidence after implementation work. Treat
   model's answer.
 - One derived practice model (`src/domains/architect/services/practice-model.ts`)
   feeds every Architect perspective; one headcount prices software everywhere.
+- No paid editorial placement: sponsorship appears only in units marked
+  "Sponsored", apart from lists, comparisons, search and Practice Architect.
+  `tests/unit/editorial-independence.test.ts` fails on copy that promises
+  otherwise.
+- Visual intelligence: substantive pages explain through the primitives in
+  `src/components/visual/`, filled by adapters in `src/domains/visual/` from
+  structured records, never hand-drawn diagrams or generic art standing in
+  for information (`docs/active/design/VISUAL_INTELLIGENCE.md`).
+- Diagnostic codes are ICD-10-CM and are read only through
+  `src/domains/conditions/classification.ts`.
 

@@ -11,6 +11,7 @@
  */
 
 import type { Entity } from '@/lib/types/database';
+import { classificationOf, ICD_SYSTEM } from "@/domains/conditions/classification";
 
 /**
  * Convert a condition entity to Markdown
@@ -39,10 +40,11 @@ export function conditionToMarkdown(entity: Entity): string {
   }
 
   // Medical codes
-  if (metadata.dsm5_code || metadata.icd10_code) {
+  const classification = classificationOf(metadata);
+  if (classification.dsm5 || classification.text) {
     markdown += `## Diagnostic Codes\n\n`;
-    if (metadata.dsm5_code) markdown += `- **DSM-5**: ${metadata.dsm5_code}\n`;
-    if (metadata.icd10_code) markdown += `- **ICD-10**: ${metadata.icd10_code}\n`;
+    if (classification.dsm5) markdown += `- **DSM-5**: ${classification.dsm5}\n`;
+    if (classification.text) markdown += `- **${ICD_SYSTEM}**: ${classification.text}\n`;
     markdown += `\n`;
   }
 

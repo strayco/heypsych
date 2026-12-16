@@ -286,7 +286,7 @@ export function generateMedicalConditionSchema(
   if (conditionData.code && conditionData.codeSystem) {
     schema.code = {
       '@type': 'MedicalCode',
-      code: conditionData.code,
+      codeValue: conditionData.code,
       codingSystem: conditionData.codeSystem,
     };
   }

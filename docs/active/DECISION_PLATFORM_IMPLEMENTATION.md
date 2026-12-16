@@ -2598,6 +2598,46 @@ foundry for facts) are unchanged.
 
 **Not deployed.** Production stays on `02d69c97` until the founder approves the direction.
 
+### Release readiness: independence, classification, visual intelligence, one cost engine (2026-12-16, same branch)
+
+The founder approved the visual renaissance as the foundation. The private
+preview is pushed (Vercel preview, behind Vercel sign-in). Four issues had to
+be resolved before production was recommended.
+
+**Editorial independence:**
+- `/tools/claim` is now a free corrections page: a correction needs a public source, the exact words are checked, a person approves, and the source is shown. It lists what no one can buy and points to the sponsorship policy.
+- Removed from it: the $299 and $699 tiers, "Featured in category listings", "Priority in incomplete data situations", a paid "Verified" badge, and vendor features that do not exist (analytics dashboard, buyer-intent reports, marketplace participation).
+- `/tools/become-a-partner` no longer offers "sponsored positions within search results", which do not exist and would be paid placement inside a ranking. "Featured Placement" is now a labelled sponsor unit kept apart from lists.
+- `tests/unit/editorial-independence.test.ts` fails on any such promise in shipped copy. It was proven by planting the old phrases.
+
+**ADHD classification and its consumers:**
+- `data/conditions/attention-learning/attention-deficit-hyperactivity-disorder.json`:
+  - `icd10_code` goes from F90.2 (combined presentation) to F90 (the ICD-10-CM category, F90.0 to F90.9).
+  - The top-level `dsm5_code` 314.01 is removed: no single DSM-5 code fits ADHD as a whole, and presentations keep their own codes.
+  - The change is recorded in `editorial.corrections`. Condition records are editorial content under the medical review board; the foundry handles only product records.
+- The consumer audit found three defects that affected every condition:
+  - The codes are ICD-10-CM but were labelled ICD-10 (WHO).
+  - The knowledge-graph `sameAs` links to the WHO browser stripped the dot ("F902"), and CM codes are not in that browser.
+  - JSON-LD `MedicalCode` used a non-schema.org `code` property, and emitted descriptive sentences ("F32.x (single episode), F33.x (recurrent)") as codes.
+- Every consumer now reads `src/domains/conditions/classification.ts`: JSON-LD, metadata keywords, page facts, clinical-detail display and the Markdown export. JSON-LD carries only valid codes, as `codeValue`, labelled ICD-10-CM. The WHO link is gone.
+- `src/domains/conditions/__tests__/classification.test.ts` covers every record and guards against coding a condition as one of its own presentations; ADHD was the only one.
+
+**Visual intelligence** (permanent principle; `docs/active/design/VISUAL_INTELLIGENCE.md`, `AGENTS.md`):
+- Shapes are in `src/domains/visual/schema.ts`. Adapters in `src/domains/visual/` fill them from records. Primitives are in `src/components/visual/`: `Pathway`, `ClusterMap`, `StageRail`, `ComparisonMatrix`, `DotFigure`.
+- Conditions:
+  - A diagram of how the signs group replaces the generic picture.
+  - Rates read as natural frequencies (the parser now reads "5 in 100" as well as "5%").
+  - Ages appear on a rail and assessment as a pathway.
+  - "How the usual first choices compare" is a matrix of kind, FDA approval for this use, onset, delivery and the commonest side effects with rates. Every gap says so.
+- Treatments: "How it compares" puts the treatment beside the usual first choices for its main use.
+- `/find-support`: the guided start as a journey.
+- Architect: "The first two years, month by month" is now visible. While a choice is considered, it draws that version against the plan ("Opening takes about $6,000 (now about $12,000)").
+- `src/domains/visual/__tests__/condition-visuals.test.ts` runs every adapter over every record.
+
+**One cost engine:** <!-- filled in when the pricing work is integrated -->
+
+**Verification:** <!-- filled in after the final runs -->
+
 <!-- END IMPLEMENTATION STATE -->
 
 ## Supabase egress fix (2026-10-26)

@@ -141,9 +141,10 @@ export class SchemaUtils {
    * Build a MedicalCode schema object
    */
   static buildMedicalCode(code: string, codingSystem: string): Record<string, any> {
+    // schema.org MedicalCode carries the code in `codeValue` (from CategoryCode); `code` is not a property of it.
     return {
       '@type': 'MedicalCode',
-      code,
+      codeValue: code,
       codingSystem
     };
   }

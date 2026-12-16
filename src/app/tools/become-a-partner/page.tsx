@@ -7,7 +7,6 @@ import {
   Star,
   Users,
   Target,
-  BarChart,
   Shield,
   Mail,
   CheckCircle,
@@ -103,23 +102,18 @@ export default function BecomeAPartnerPage() {
                   <Star className="h-6 w-6 text-accent" />
                 </div>
                 <div>
-                  <h3 className="font-semibold text-label-primary">Featured Placement</h3>
+                  <h3 className="font-semibold text-label-primary">A labelled sponsor unit</h3>
                   <p className="mt-1 text-sm text-label-secondary">
-                    Prominent visibility on the tools landing page and relevant category pages.
-                    Ideal for brand awareness and high-intent discovery.
+                    One unit marked &ldquo;Sponsored&rdquo;, shown apart from our lists on the tools landing page or a category page. It is never placed inside a list, a comparison or search results.
                   </p>
                   <ul className="mt-3 space-y-1 text-sm text-label-tertiary">
                     <li className="flex items-center gap-2">
                       <CheckCircle className="h-4 w-4 text-positive" />
-                      <span>Tools directory homepage</span>
+                      <span>Tools landing page</span>
                     </li>
                     <li className="flex items-center gap-2">
                       <CheckCircle className="h-4 w-4 text-positive" />
-                      <span>Audience landing pages (clinicians/patients)</span>
-                    </li>
-                    <li className="flex items-center gap-2">
-                      <CheckCircle className="h-4 w-4 text-positive" />
-                      <span>Category hub pages</span>
+                      <span>Category pages</span>
                     </li>
                   </ul>
                 </div>
@@ -151,30 +145,6 @@ export default function BecomeAPartnerPage() {
               </div>
             </div>
 
-            <div className="rounded-xl border border-separator bg-canvas p-6">
-              <div className="flex items-start gap-4">
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-positive/10">
-                  <BarChart className="h-6 w-6 text-positive" />
-                </div>
-                <div>
-                  <h3 className="font-semibold text-label-primary">Search Results</h3>
-                  <p className="mt-1 text-sm text-label-secondary">
-                    Appear in sponsored positions within search results for relevant queries.
-                    Connect with users actively searching for solutions.
-                  </p>
-                  <ul className="mt-3 space-y-1 text-sm text-label-tertiary">
-                    <li className="flex items-center gap-2">
-                      <CheckCircle className="h-4 w-4 text-positive" />
-                      <span>High-intent user traffic</span>
-                    </li>
-                    <li className="flex items-center gap-2">
-                      <CheckCircle className="h-4 w-4 text-positive" />
-                      <span>Category and workflow targeting</span>
-                    </li>
-                  </ul>
-                </div>
-              </div>
-            </div>
           </div>
         </div>
       </section>
@@ -225,6 +195,7 @@ export default function BecomeAPartnerPage() {
                   <li>- Clinical review outcomes or ratings</li>
                   <li>- Privacy grades or evidence assessments</li>
                   <li>- Organic search ranking or recommendations</li>
+                  <li>- Site search results or Practice Architect suggestions</li>
                   <li>- Tool comparisons or editorial content</li>
                 </ul>
               </div>

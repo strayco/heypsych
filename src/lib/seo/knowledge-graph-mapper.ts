@@ -662,12 +662,9 @@ export function getConditionSameAsLinks(entity: Entity): string[] | null {
     links.push(`http://snomed.info/id/${snomedCode}`);
   }
 
-  // 4. ICD-10 (if available)
-  const icd10Code = entity.metadata?.icd10_code;
-  if (icd10Code && typeof icd10Code === 'string') {
-    // Link to WHO ICD browser
-    links.push(`https://icd.who.int/browse10/2019/en#/${icd10Code.replace('.', '')}`);
-  }
+  // No ICD browser link: the records' codes are ICD-10-CM, which the WHO's
+  // ICD-10 browser does not hold (F90.2, F40.00), and a code page is not the
+  // condition itself. The code is in the JSON-LD `code` property instead.
 
   return links.length > 0 ? links : null;
 }

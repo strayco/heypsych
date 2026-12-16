@@ -26,6 +26,9 @@ import { getEntityType, isTreatmentType } from "@/lib/utils/entity-type";
 import { loadTreatment, getAllTreatmentSlugs } from "@/lib/comparison/treatment-loader";
 import { treatmentV3ToEntity } from "@/lib/comparison/treatment-entity-adapter";
 import { TreatmentReference } from "@/components/reference/TreatmentReference";
+import { getTreatmentsForCondition } from "@/domains/treatments/experience/treatments-for-condition";
+import { comparisonCandidates, firstChoiceComparison } from "@/domains/visual/condition-visuals";
+import { loadTreatmentFacts } from "@/domains/visual/treatment-facts";
 import { buildTreatmentExperience, feelJourney } from "@/domains/treatments/experience/model";
 
 // Generate static params for ALL treatments
@@ -132,8 +135,18 @@ export default async function TreatmentPage({ params }: { params: Promise<{ slug
   // layout rather than failing.
   let intro: React.ReactNode = undefined;
   try {
-    buildTreatmentExperience(treatment);
-    intro = <TreatmentReference treatment={treatment} />;
+    const x = buildTreatmentExperience(treatment);
+    // How it compares with the usual first choices for its main use (approved first), on what the records hold.
+    const main = x.uses.find((u) => u.fdaApproved && u.hasPage) ?? x.uses.find((u) => u.hasPage && !u.offLabel);
+    let comparison = null;
+    if (main) {
+      const list = await getTreatmentsForCondition(main.slug);
+      const self = treatment.identity?.slug ?? slug;
+      const picks = [...new Set([self, ...comparisonCandidates(list).map((t) => t.slug)])];
+      comparison = firstChoiceComparison(main.name, list, await loadTreatmentFacts(picks), self);
+      if (comparison && comparison.rows.length < 2) comparison = null;
+    }
+    intro = <TreatmentReference treatment={treatment} comparison={comparison} comparedFor={main?.name ?? null} />;
   } catch (error) {
     console.error("[TreatmentPage] Experience failed; using the original layout:", slug, error);
   }

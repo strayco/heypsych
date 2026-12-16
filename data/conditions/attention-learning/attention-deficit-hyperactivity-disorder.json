@@ -4,8 +4,7 @@
   "type": "condition",
   "metadata": {
     "category": "attention-learning",
-    "dsm5_code": "314.01",
-    "icd10_code": "F90.2",
+    "icd10_code": "F90",
     "aliases": [
       "ADHD",
       "ADD",
@@ -532,7 +531,27 @@
     ],
     "reviewBoard": "official",
     "lastReviewed": "2025-11-24",
-    "lastUpdated": "2025-11-24"
+    "lastUpdated": "2026-12-16",
+    "corrections": [
+      {
+        "date": "2026-12-16",
+        "fields": [
+          "metadata.icd10_code",
+          "metadata.dsm5_code"
+        ],
+        "from": {
+          "icd10_code": "F90.2",
+          "dsm5_code": "314.01"
+        },
+        "to": {
+          "icd10_code": "F90",
+          "dsm5_code": null
+        },
+        "reason": "This record covers ADHD in all its presentations. F90.2 and 314.01 code the combined presentation only. ICD-10-CM category F90 (Attention-deficit hyperactivity disorders) covers F90.0 to F90.9; each presentation keeps its own code under content.specifiers.presentation. There is no single DSM-5 code for ADHD as a whole.",
+        "source": "ICD-10-CM Tabular List of Diseases and Injuries, category F90; DSM-5 ADHD presentation codes",
+        "directedBy": "Founder (psychiatrist), editorial correction instruction of 2026-12-16"
+      }
+    ]
   },
   "ui": {
     "layout": "3x3",

@@ -9,6 +9,7 @@ import type { Entity } from '@/lib/types/database';
 import { SchemaBuilder, SchemaUtils } from '../schema-builder';
 import { SITE_CONFIG } from '../config';
 import { getConditionSameAsLinks } from '../knowledge-graph-mapper';
+import { classificationOf, ICD_SYSTEM } from "@/domains/conditions/classification";
 
 export function buildMedicalConditionSchema(entity: Entity): Record<string, any> {
   const builder = new SchemaBuilder()
@@ -98,20 +99,10 @@ function extractAlternateNames(entity: Entity): string[] | null {
 }
 
 function extractMedicalCodes(entity: Entity): Record<string, any>[] | null {
-  const codes: Record<string, any>[] = [];
-
-  // ICD-10 code
-  const icd10 = entity.data?.icd10_code || entity.metadata?.icd10_code;
-  if (icd10) {
-    codes.push(SchemaUtils.buildMedicalCode(icd10, 'ICD-10'));
-  }
-
-  // DSM-5 code
-  const dsm5 = entity.data?.dsm5_code || entity.metadata?.dsm5_code;
-  if (dsm5) {
-    codes.push(SchemaUtils.buildMedicalCode(dsm5, 'DSM-5'));
-  }
-
+  // Only real codes reach structured data; a record's descriptive wording stays on the page.
+  const c = classificationOf({ ...(entity.data ?? {}), ...(entity.metadata ?? {}) } as Record<string, unknown>);
+  const codes: Record<string, any>[] = c.codes.map((code) => SchemaUtils.buildMedicalCode(code, ICD_SYSTEM));
+  if (c.dsm5) codes.push(SchemaUtils.buildMedicalCode(c.dsm5, 'DSM-5'));
   return codes.length > 0 ? codes : null;
 }
 

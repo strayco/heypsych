@@ -13,6 +13,7 @@ import type { Entity } from '@/lib/types/database';
 import { MetadataGenerator } from '../metadata-generator';
 import { needsCrisisWarning } from '../config';
 import { renderedTitleLength } from '../title';
+import { classificationOf, ICD_SYSTEM } from "@/domains/conditions/classification";
 
 export class ConditionMetadataGenerator extends MetadataGenerator {
   async generate(entity: Entity): Promise<Metadata> {
@@ -103,13 +104,10 @@ export class ConditionMetadataGenerator extends MetadataGenerator {
       }
     });
 
-    // Add diagnostic codes
-    if (entity.data?.dsm5_code) {
-      baseKeywords.push(`DSM-5 ${entity.data.dsm5_code}`);
-    }
-    if (entity.data?.icd10_code) {
-      baseKeywords.push(`ICD-10 ${entity.data.icd10_code}`);
-    }
+    // Add diagnostic codes (real codes only, labelled with their system)
+    const classification = classificationOf({ ...(entity.data ?? {}), ...(entity.metadata ?? {}) } as Record<string, unknown>);
+    if (classification.dsm5) baseKeywords.push(`DSM-5 ${classification.dsm5}`);
+    for (const code of classification.codes) baseKeywords.push(`${ICD_SYSTEM} ${code}`);
 
     // Add abbreviations
     const abbrev = this.extractAbbreviation(entity.name);

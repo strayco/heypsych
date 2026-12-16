@@ -21,6 +21,8 @@ import { treatmentFacts } from "@/domains/path/facts";
 import { featureFlags } from "@/lib/config/feature-flags";
 import { Waves, toneFor } from "@/components/illustrations/Waves";
 import { ReferenceTabs, type ReferenceTab } from "./ReferenceTabs";
+import { ComparisonMatrix } from "@/components/visual/ComparisonMatrix";
+import type { Matrix } from "@/domains/visual/schema";
 
 const HUBS: Record<string, { label: string; href: string }> = {
   medication: { label: "Medications", href: "/treatments/medications" },
@@ -62,7 +64,7 @@ function PanelHead({ title, intro }: { title: string; intro?: string | null }) {
   );
 }
 
-export function TreatmentReference({ treatment }: { treatment: TreatmentV3 }) {
+export function TreatmentReference({ treatment, comparison = null, comparedFor = null }: { treatment: TreatmentV3; /** Built on the server: this treatment beside the usual first choices for its main use. */ comparison?: Matrix | null; comparedFor?: string | null }) {
   const x = buildTreatmentExperience(treatment);
   const modality = treatment.taxonomy?.modality ?? "medication";
   const hub = HUBS[modality] ?? { label: "Treatments", href: "/treatments" };
@@ -189,6 +191,22 @@ export function TreatmentReference({ treatment }: { treatment: TreatmentV3 }) {
               </a>
               , any time (US).
             </p>
+          </div>
+        </div>
+      ),
+    });
+  }
+
+  if (comparison && comparedFor) {
+    tabs.splice(1, 0, {
+      id: "compare",
+      label: "How it compares",
+      icon: "treatment",
+      panel: (
+        <div>
+          <PanelHead title="How it compares" intro={`${plainName} beside the usual first choices for ${comparedFor.toLowerCase()}, on what each treatment’s record holds. A comparison, not a recommendation.`} />
+          <div className="mt-8">
+            <ComparisonMatrix caption={comparison.caption} columns={comparison.columns} rows={comparison.rows} note={comparison.note} />
           </div>
         </div>
       ),

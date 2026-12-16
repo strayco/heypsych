@@ -1,398 +1,139 @@
 /**
- * Vendor Claim Page
+ * For vendors: keeping a product's profile accurate.
  *
- * Entry point for vendors to claim and manage their product profiles.
- * Part of the vendor capture strategy.
+ * Free, and evidence-based: a correction goes through the foundry's
+ * process for product facts (a public source, the exact words checked
+ * against it, a person's approval, the source shown on the profile). Nothing a vendor pays
+ * for changes a list's order, a comparison, a fit score, a review or what
+ * Practice Architect suggests. See the sponsorship policy.
  *
  * URL: /tools/claim
  */
 
 import { Metadata } from "next";
 import Link from "next/link";
-import {
-  ArrowRight,
-  CheckCircle2,
-  Shield,
-  BarChart3,
-  MessageSquare,
-  Star,
-  Users,
-  TrendingUp,
-} from "lucide-react";
+import { ArrowRight, Check, Mail, X } from "lucide-react";
 import { siteConfig } from "@/lib/config/site";
+import { DirectoryIntro } from "@/components/directory/DirectoryIntro";
+import { Pathway } from "@/components/visual/Pathway";
+import type { PathwayStep } from "@/domains/visual/schema";
 
 export const metadata: Metadata = {
-  title: "Claim Your Product Profile | Vendor Portal",
-  description: "Claim and manage your mental health software product on HeyPsych. Update your listing, respond to buyer inquiries, and reach practices actively evaluating your category.",
-  keywords: [
-    "vendor portal",
-    "claim product listing",
-    "software vendor",
-    "mental health software vendor",
-    "product profile",
-  ],
+  title: "Correct your product's profile | For software vendors",
+  description:
+    "Vendors can correct their product's HeyPsych profile for free, with a public source for each fact. Paying never changes rankings, comparisons, reviews or recommendations.",
   alternates: {
     canonical: `${siteConfig.url}/tools/claim`,
   },
-  robots: {
-    index: true,
-    follow: true,
+  robots: { index: true, follow: true },
+  openGraph: {
+    title: "Correct your product's profile on HeyPsych",
+    description: "Free corrections, each checked against a public source. Rankings and reviews are not for sale.",
+    url: `${siteConfig.url}/tools/claim`,
+    images: ["/images/og/heypsych.png?v=20261216"],
   },
 };
 
-const BENEFITS = [
-  {
-    icon: CheckCircle2,
-    title: "Verified Profile",
-    description: "Get a verified badge that shows buyers your information is accurate and up-to-date.",
-  },
-  {
-    icon: BarChart3,
-    title: "Analytics Dashboard",
-    description: "See how many practices are viewing and comparing your product.",
-  },
-  {
-    icon: MessageSquare,
-    title: "Respond to Inquiries",
-    description: "Receive and respond to demo requests and buyer questions directly.",
-  },
-  {
-    icon: Shield,
-    title: "Data Accuracy",
-    description: "Ensure your pricing, features, and integrations are correctly represented.",
-  },
-  {
-    icon: TrendingUp,
-    title: "Competitive Insights",
-    description: "Understand how you compare to competitors in buyer evaluations.",
-  },
-  {
-    icon: Users,
-    title: "Reach Active Buyers",
-    description: "Connect with practices actively researching your category.",
-  },
+/** How a correction reaches a profile: the evidence process every fact goes through. */
+const STEPS: PathwayStep[] = [
+  { id: "send", title: "You send the fact and where it is published", detail: "A price, plan, integration, compliance document or feature, with a link to the page that states it." },
+  { id: "check", title: "We check the source says it", detail: "The exact words are recorded and checked against the page before anything changes." },
+  { id: "approve", title: "A person approves it", detail: "Every change is reviewed by a person before it is published. Nothing is published automatically." },
+  { id: "publish", title: "The profile updates, source shown", detail: "Readers can see where each fact comes from and when it was last checked." },
 ];
 
-const CLAIM_TIERS = [
-  {
-    name: "Claimed",
-    price: "Free",
-    description: "Verify and maintain your product information",
-    features: [
-      "Edit your product profile",
-      "Verify pricing and features",
-      "Add integrations",
-      "Basic profile views",
-      "Respond to direct inquiries",
-    ],
-    cta: "Claim Profile",
-    ctaStyle: "border border-separator bg-canvas text-label-primary hover:border-evergreen-600/30",
-  },
-  {
-    name: "Verified",
-    price: "$299/mo",
-    description: "Enhanced visibility and buyer intelligence",
-    features: [
-      "Everything in Claimed",
-      '"Verified" badge on profile',
-      "Priority in incomplete data situations",
-      "Detailed analytics dashboard",
-      "Competitive comparison data",
-      "Monthly buyer intent report",
-    ],
-    cta: "Get Verified",
-    ctaStyle: "bg-evergreen-700 text-white hover:bg-evergreen-800",
-    popular: true,
-  },
-  {
-    name: "Premium",
-    price: "$699/mo",
-    description: "Full buyer access and marketplace participation",
-    features: [
-      "Everything in Verified",
-      "Featured in category listings",
-      "Direct demo request routing",
-      "Buyer qualification data",
-      "Marketplace participation",
-      "Custom reporting",
-      "Dedicated support",
-    ],
-    cta: "Go Premium",
-    ctaStyle: "bg-accent text-white hover:bg-accent-hover",
-  },
+const CAN = [
+  "Correct prices, plans and what each plan includes, with the page that states them",
+  "Add integrations, compliance documents (such as a BAA or SOC 2 report) and new features",
+  "Tell us about a product we do not list yet",
+  "Point out anything on your profile that is wrong or out of date",
+];
+
+const CANNOT = [
+  "A place in our lists, comparisons or search results",
+  "A better fit, review or recommendation, in the directory or in Practice Architect",
+  "A “Featured”, “Verified” or “Recommended” label",
+  "Removal of accurate information, including trade-offs",
 ];
 
 export default function VendorClaimPage() {
+  const mail = `mailto:${siteConfig.email}?subject=${encodeURIComponent("Product profile correction")}`;
   return (
-    <div className="min-h-screen bg-canvas">
-      {/* Hero */}
-      <section className="relative overflow-hidden border-b border-separator bg-surface">
-        <div className="absolute inset-0" />
-        <div className="relative mx-auto max-w-[1320px] px-5 py-16 sm:px-8 sm:py-20">
-          <div className="text-center">
-            <div className="inline-flex items-center gap-2 rounded-full border border-evergreen-200 bg-evergreen-50 px-4 py-1.5 text-sm font-medium text-evergreen-700 mb-6">
-              <Star className="h-4 w-4" />
-              For Software Vendors
-            </div>
-
-            <h1 className="hp-title text-[40px] sm:text-[54px]">
-              Claim Your Product Profile
-            </h1>
-            <p className="mx-auto mt-4 max-w-2xl text-lg text-label-secondary">
-              Mental health practices use HeyPsych to research and compare software.
-              Make sure your product is accurately represented and reach active buyers.
-            </p>
-
-            <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-4">
-              <Link
-                href="#claim-form"
-                className="inline-flex items-center gap-2 rounded-full bg-evergreen-700 px-6 py-3 font-medium text-white hover:bg-evergreen-800 transition-colors"
-              >
-                Claim Your Profile
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-              <Link
-                href="/tools/for-clinicians"
-                className="inline-flex items-center gap-2 rounded-xl border border-separator bg-canvas px-6 py-3 font-medium text-label-primary hover:border-evergreen-600/30 transition-colors"
-              >
-                Browse Products
-              </Link>
-            </div>
-          </div>
+    <div className="bg-canvas">
+      <DirectoryIntro
+        title="Keep your product’s profile accurate"
+        tone="mist"
+        seed="vendors"
+        trail={[{ label: "Practice software", href: "/tools/for-clinicians" }]}
+        current="For vendors"
+        description="Every fact on a HeyPsych profile, from prices to BAA status, carries its source. If something about your product is wrong or out of date, send us the correction and where it is published. It is free."
+      >
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
+          <a href={mail} className="inline-flex items-center gap-2 rounded-full bg-evergreen-800 px-5 py-3 text-[15px] font-semibold text-white hover:bg-evergreen-900">
+            <Mail aria-hidden className="h-4 w-4" /> Email a correction
+          </a>
+          <span className="text-[14px] text-label-secondary">
+            or write to <span className="font-medium text-label-primary">{siteConfig.email}</span>
+          </span>
         </div>
-      </section>
+      </DirectoryIntro>
 
-      {/* Benefits */}
-      <section className="border-b border-separator bg-surface px-5 py-16 sm:px-8">
-        <div className="mx-auto max-w-[1320px]">
-          <h2 className="hp-heading text-center text-[28px] sm:text-[32px]">
-            Why Claim Your Profile?
+      <div className="mx-auto max-w-[1320px] px-5 pb-24 sm:px-8">
+        <section aria-labelledby="how-title" className="rounded-[28px] bg-white p-6 ring-1 ring-separator sm:p-9">
+          <h2 id="how-title" className="hp-title text-[28px] sm:text-[34px]">
+            How a correction reaches your profile
           </h2>
-          <p className="mx-auto mt-2 max-w-2xl text-center text-label-secondary">
-            Practices are comparing you to competitors right now. Make sure they see accurate information.
+          <p className="mt-2 max-w-[46rem] text-[15.5px] leading-relaxed text-label-secondary">The evidence process HeyPsych uses for product facts, whoever sends them.</p>
+          <div className="mt-8">
+            <Pathway steps={STEPS} label="How a correction reaches a product profile" />
+          </div>
+        </section>
+
+        <section aria-labelledby="independence-title" className="mt-6 grid gap-4 md:grid-cols-2">
+          <h2 id="independence-title" className="sr-only">
+            What a vendor can and cannot do
+          </h2>
+          <div className="rounded-[28px] bg-botanical-50 p-6 ring-1 ring-botanical-200 sm:p-8">
+            <h3 className="hp-heading text-[24px]">What you can do</h3>
+            <ul className="mt-4 space-y-3">
+              {CAN.map((c) => (
+                <li key={c} className="flex gap-3 text-[15px] leading-snug text-label-primary">
+                  <Check aria-hidden className="mt-0.5 h-5 w-5 shrink-0 text-evergreen-700" />
+                  {c}
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div className="rounded-[28px] bg-terracotta-50 p-6 ring-1 ring-terracotta-100 sm:p-8">
+            <h3 className="hp-heading text-[24px]">What no one can buy</h3>
+            <ul className="mt-4 space-y-3">
+              {CANNOT.map((c) => (
+                <li key={c} className="flex gap-3 text-[15px] leading-snug text-label-primary">
+                  <X aria-hidden className="mt-0.5 h-5 w-5 shrink-0 text-terracotta-700" />
+                  {c}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
+        <section aria-labelledby="sponsor-title" className="mt-6 rounded-[28px] bg-ivory p-6 ring-1 ring-ivory-deep sm:p-8">
+          <h2 id="sponsor-title" className="hp-heading text-[24px]">
+            Sponsorship is separate
+          </h2>
+          <p className="mt-2 max-w-[52rem] text-[15.5px] leading-relaxed text-label-secondary">
+            HeyPsych accepts sponsorship only in spaces marked “Sponsored”, kept apart from our lists, comparisons, search results and Practice Architect. Sponsorship never changes the order of listings, a fit, a review or a recommendation. Reviewers do not know who sponsors, and sponsorship cannot remove a negative review.
           </p>
-
-          <div className="mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
-            {BENEFITS.map((benefit, idx) => {
-              const Icon = benefit.icon;
-              return (
-                <div key={idx} className="rounded-xl border border-separator bg-canvas p-6">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-evergreen-50">
-                    <Icon className="h-5 w-5 text-evergreen-700" />
-                  </div>
-                  <h3 className="mt-4 font-semibold text-label-primary">{benefit.title}</h3>
-                  <p className="mt-2 text-sm text-label-secondary">{benefit.description}</p>
-                </div>
-              );
-            })}
+          <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-[15px] font-medium">
+            <Link href="/about/sponsorship-policy" className="inline-flex items-center gap-1.5 text-evergreen-800 underline decoration-evergreen-200 underline-offset-4 hover:decoration-evergreen-700">
+              Sponsorship and editorial independence policy <ArrowRight aria-hidden className="h-4 w-4" />
+            </Link>
+            <Link href="/tools/list-your-tool" className="inline-flex items-center gap-1.5 text-evergreen-800 underline decoration-evergreen-200 underline-offset-4 hover:decoration-evergreen-700">
+              Listing a new product <ArrowRight aria-hidden className="h-4 w-4" />
+            </Link>
           </div>
-        </div>
-      </section>
-
-      {/* Pricing Tiers */}
-      <section className="border-b border-separator bg-canvas px-5 py-16 sm:px-8">
-        <div className="mx-auto max-w-[1320px]">
-          <h2 className="hp-heading text-center text-[28px] sm:text-[32px]">
-            Choose Your Level
-          </h2>
-          <p className="mx-auto mt-2 max-w-2xl text-center text-label-secondary">
-            Start free with a claimed profile. Upgrade for enhanced visibility and buyer access.
-          </p>
-
-          <div className="mt-12 grid gap-8 lg:grid-cols-3">
-            {CLAIM_TIERS.map((tier) => (
-              <div
-                key={tier.name}
-                className={`relative rounded-2xl border ${
-                  tier.popular ? "border-evergreen-600 shadow-soft" : "border-separator"
-                } bg-surface p-6`}
-              >
-
-                <h3 className="text-xl font-semibold text-label-primary">{tier.name}</h3>
-                <div className="mt-2">
-                  <span className="text-3xl font-bold text-label-primary">{tier.price}</span>
-                  {tier.price !== "Free" && (
-                    <span className="text-label-tertiary"> / month</span>
-                  )}
-                </div>
-                <p className="mt-2 text-sm text-label-secondary">{tier.description}</p>
-
-                <ul className="mt-6 space-y-3">
-                  {tier.features.map((feature, idx) => (
-                    <li key={idx} className="flex items-start gap-2 text-sm">
-                      <CheckCircle2 className="h-4 w-4 text-success shrink-0 mt-0.5" />
-                      <span className="text-label-secondary">{feature}</span>
-                    </li>
-                  ))}
-                </ul>
-
-                <button
-                  className={`mt-6 w-full rounded-xl px-4 py-3 text-sm font-medium transition-colors ${tier.ctaStyle}`}
-                >
-                  {tier.cta}
-                </button>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Claim Form */}
-      <section id="claim-form" className="border-b border-separator bg-surface px-5 py-16 sm:px-8">
-        <div className="mx-auto max-w-2xl">
-          <h2 className="hp-heading text-center text-[28px] sm:text-[32px]">
-            Start Your Claim
-          </h2>
-          <p className="mx-auto mt-2 text-center text-label-secondary">
-            Tell us about your product and we'll get you set up.
-          </p>
-
-          <form className="mt-8 space-y-6">
-            <div>
-              <label htmlFor="product-name" className="block text-sm font-medium text-label-primary">
-                Product Name
-              </label>
-              <input
-                type="text"
-                id="product-name"
-                className="mt-1 block w-full rounded-lg border border-separator bg-canvas px-4 py-2.5 text-label-primary placeholder:text-label-quaternary focus:border-evergreen-600 focus:ring-1 focus:ring-treatment"
-                placeholder="e.g., SimplePractice"
-              />
-            </div>
-
-            <div>
-              <label htmlFor="company-name" className="block text-sm font-medium text-label-primary">
-                Company Name
-              </label>
-              <input
-                type="text"
-                id="company-name"
-                className="mt-1 block w-full rounded-lg border border-separator bg-canvas px-4 py-2.5 text-label-primary placeholder:text-label-quaternary focus:border-evergreen-600 focus:ring-1 focus:ring-treatment"
-                placeholder="e.g., SimplePractice LLC"
-              />
-            </div>
-
-            <div>
-              <label htmlFor="email" className="block text-sm font-medium text-label-primary">
-                Work Email
-              </label>
-              <input
-                type="email"
-                id="email"
-                className="mt-1 block w-full rounded-lg border border-separator bg-canvas px-4 py-2.5 text-label-primary placeholder:text-label-quaternary focus:border-evergreen-600 focus:ring-1 focus:ring-treatment"
-                placeholder="you@company.com"
-              />
-              <p className="mt-1 text-xs text-label-tertiary">
-                Must match your company domain for verification
-              </p>
-            </div>
-
-            <div>
-              <label htmlFor="role" className="block text-sm font-medium text-label-primary">
-                Your Role
-              </label>
-              <select
-                id="role"
-                className="mt-1 block w-full rounded-lg border border-separator bg-canvas px-4 py-2.5 text-label-primary focus:border-evergreen-600 focus:ring-1 focus:ring-treatment"
-              >
-                <option value="">Select your role...</option>
-                <option value="founder">Founder / CEO</option>
-                <option value="marketing">Marketing</option>
-                <option value="sales">Sales</option>
-                <option value="product">Product</option>
-                <option value="other">Other</option>
-              </select>
-            </div>
-
-            <div>
-              <label htmlFor="website" className="block text-sm font-medium text-label-primary">
-                Product Website
-              </label>
-              <input
-                type="url"
-                id="website"
-                className="mt-1 block w-full rounded-lg border border-separator bg-canvas px-4 py-2.5 text-label-primary placeholder:text-label-quaternary focus:border-evergreen-600 focus:ring-1 focus:ring-treatment"
-                placeholder="https://yourproduct.com"
-              />
-            </div>
-
-            <button
-              type="submit"
-              className="w-full rounded-full bg-evergreen-700 px-4 py-3 font-medium text-white hover:bg-evergreen-800 transition-colors"
-            >
-              Submit Claim Request
-            </button>
-
-            <p className="text-center text-xs text-label-tertiary">
-              By submitting, you agree to our{" "}
-              <Link href="/terms" className="text-evergreen-700 hover:underline">
-                Terms of Service
-              </Link>{" "}
-              and{" "}
-              <Link href="/privacy" className="text-evergreen-700 hover:underline">
-                Privacy Policy
-              </Link>
-            </p>
-          </form>
-        </div>
-      </section>
-
-      {/* FAQ */}
-      <section className="bg-canvas px-5 py-16 sm:px-8">
-        <div className="mx-auto max-w-3xl">
-          <h2 className="hp-heading text-center text-[28px] sm:text-[32px] mb-8">
-            Frequently Asked Questions
-          </h2>
-
-          <div className="space-y-4">
-            <details className="group rounded-[22px] bg-surface ring-1 ring-separator">
-              <summary className="flex cursor-pointer items-center justify-between p-4 font-medium text-label-primary">
-                How does the claim verification process work?
-                <span className="ml-2 text-label-tertiary group-open:rotate-180 transition-transform">▼</span>
-              </summary>
-              <div className="px-4 pb-4 text-label-secondary">
-                We verify claims through email domain verification and may request additional
-                documentation (like a LinkedIn profile showing your role at the company).
-                Verification typically takes 1-2 business days.
-              </div>
-            </details>
-
-            <details className="group rounded-[22px] bg-surface ring-1 ring-separator">
-              <summary className="flex cursor-pointer items-center justify-between p-4 font-medium text-label-primary">
-                What if my product isn't listed yet?
-                <span className="ml-2 text-label-tertiary group-open:rotate-180 transition-transform">▼</span>
-              </summary>
-              <div className="px-4 pb-4 text-label-secondary">
-                Submit a claim request with your product details, and we'll add your product to our
-                database. You'll be able to fill out your complete profile once verified.
-              </div>
-            </details>
-
-            <details className="group rounded-[22px] bg-surface ring-1 ring-separator">
-              <summary className="flex cursor-pointer items-center justify-between p-4 font-medium text-label-primary">
-                Can I edit my product information after claiming?
-                <span className="ml-2 text-label-tertiary group-open:rotate-180 transition-transform">▼</span>
-              </summary>
-              <div className="px-4 pb-4 text-label-secondary">
-                Yes! Claimed profiles can edit product information at any time. Changes are reviewed
-                to ensure accuracy and typically go live within 24 hours.
-              </div>
-            </details>
-
-            <details className="group rounded-[22px] bg-surface ring-1 ring-separator">
-              <summary className="flex cursor-pointer items-center justify-between p-4 font-medium text-label-primary">
-                Does paying for a tier affect my ranking or comparison results?
-                <span className="ml-2 text-label-tertiary group-open:rotate-180 transition-transform">▼</span>
-              </summary>
-              <div className="px-4 pb-4 text-label-secondary">
-                No. Comparison results and fit scores are determined by objective data only.
-                Paid tiers provide enhanced visibility (like featured placement in category listings)
-                but cannot influence how your product compares to others.
-              </div>
-            </details>
-          </div>
-        </div>
-      </section>
+        </section>
+      </div>
     </div>
   );
 }

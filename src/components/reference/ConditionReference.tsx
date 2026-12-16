@@ -14,7 +14,6 @@
 import Link from "next/link";
 import { ArrowRight, BookMarked, Check, LifeBuoy } from "lucide-react";
 import type { ConditionExperience as Model, Group } from "@/domains/conditions/experience/model";
-import { labelFor } from "@/domains/conditions/experience/model";
 import type { TreatmentForCondition } from "@/domains/treatments/experience/treatments-for-condition";
 import type { ConditionApps } from "@/lib/tools/apps-for-condition";
 import { SaveToPath } from "@/components/path/SaveToPath";
@@ -22,6 +21,13 @@ import type { ConditionFacts } from "@/domains/path";
 import { Waves, toneFor } from "@/components/illustrations/Waves";
 import { Illustration } from "@/components/illustrations/Illustration";
 import { ReferenceTabs, type ReferenceTab } from "./ReferenceTabs";
+import { ClusterMap } from "@/components/visual/ClusterMap";
+import { StageRail } from "@/components/visual/StageRail";
+import { Pathway } from "@/components/visual/Pathway";
+import { ComparisonMatrix } from "@/components/visual/ComparisonMatrix";
+import { DotFigure } from "@/components/visual/DotFigure";
+import { assessmentSteps, lifeStages, signClusters } from "@/domains/visual/condition-visuals";
+import type { Matrix } from "@/domains/visual/schema";
 
 export interface RelatedLink {
   name: string;
@@ -43,6 +49,8 @@ interface Props {
   lastReviewed?: string | null;
   sourceCount?: number;
   codes?: { icd10?: string; dsm5?: string };
+  /** The usual first choices compared on what their records hold (built on the server). */
+  comparison?: Matrix | null;
 }
 
 const str = (v: unknown): string | null => (typeof v === "string" && v.trim() ? v.trim() : null);
@@ -184,9 +192,10 @@ export function ConditionReference(props: Props) {
   const definition = str(aeo.what_is) ?? str(content.shortDefinition) ?? x.lede;
   const description = (content.description ?? {}) as Record<string, unknown>;
   const overview = typeof content.description === "string" ? content.description : str(description.overview);
-  const stages = content.developmental_stages && typeof content.developmental_stages === "object" ? (Object.entries(content.developmental_stages as Record<string, unknown>).map(([k, v]) => ({ id: k, label: labelFor(k), items: list(v) })).filter((s) => s.items.length > 0)) : [];
-  const evaluation = content.evaluation && typeof content.evaluation === "object" && !Array.isArray(content.evaluation) ? Object.entries(content.evaluation as Record<string, unknown>).map(([k, v]) => ({ id: k, label: labelFor(k), text: Array.isArray(v) ? list(v).join(", ") : str(v) })).filter((s): s is { id: string; label: string; text: string } => !!s.text) : [];
   const goals = list(content.treatment_goals);
+  const clusters = signClusters(x, 6, 3);
+  const ages = lifeStages(content);
+  const steps = assessmentSteps(content);
   // Plain-language facts the record states for readers: how common, when it starts.
   const plainFacts = [str(content.prevalence), str(content.age_of_onset)].filter((t): t is string => !!t && t.length < 220).join(" ");
   const tone = toneFor(category?.slug);
@@ -201,15 +210,16 @@ export function ConditionReference(props: Props) {
       panel: (
         <div>
           <div className="grid items-center gap-8 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-14">
-            <div className="relative overflow-hidden rounded-[28px] bg-ivory">
-              <Illustration id="understand" className="h-full w-full object-cover" sizes="(min-width: 1024px) 560px, 100vw" />
-              {x.frequencies[0] && (
-                <div className="absolute bottom-4 left-4 right-4 rounded-[18px] bg-white/92 px-4 py-3 shadow-elevated backdrop-blur sm:right-auto">
-                  <p className="text-[13px] text-label-secondary">How common</p>
-                  <p className="mt-0.5 text-[15px] font-semibold text-label-primary">{x.frequencies.map((f) => `About ${f.display} ${f.group}`).join(" · ")}</p>
-                </div>
-              )}
-            </div>
+            {/* The concept's structure, drawn from the record: how the signs group. */}
+            {clusters.length > 1 ? (
+              <div className="rounded-[28px] bg-white p-5 ring-1 ring-separator sm:p-6">
+                <ClusterMap hub={short ?? name} clusters={clusters} label={`How the signs of ${short ?? name} group`} moreHref="#common-signs" />
+              </div>
+            ) : (
+              <div className="relative overflow-hidden rounded-[28px] bg-ivory">
+                <Illustration id="understand" className="h-full w-full object-cover" sizes="(min-width: 1024px) 560px, 100vw" />
+              </div>
+            )}
             <div>
               <h2 className="hp-title text-[34px] sm:text-[44px]">What it can look like</h2>
               <p className="mt-4 text-[17px] leading-relaxed text-label-primary">
@@ -219,6 +229,13 @@ export function ConditionReference(props: Props) {
                 {plainFacts ? ` ${plainFacts}` : ""}
               </p>
               <p className="mt-3 text-[15px] leading-relaxed text-label-secondary">Only a clinician can make a diagnosis; this is to help you recognize what to ask about.</p>
+              {x.frequencies.some((f) => f.dots) && (
+                <div className="mt-5 space-y-3">
+                  {x.frequencies.filter((f) => f.dots).slice(0, 2).map((f) => (
+                    <DotFigure key={f.group} filled={f.dots!.filled} total={f.dots!.total} label={`About ${f.display} ${f.group}`} caption={`About ${f.display} ${f.group}`} />
+                  ))}
+                </div>
+              )}
               <div className="mt-6 flex flex-wrap gap-3">
                 {treatments.length > 0 && (
                   <a href="#treatment" className="inline-flex items-center gap-2 rounded-full bg-evergreen-800 px-5 py-3 text-[15px] font-semibold text-white hover:bg-evergreen-900">
@@ -232,7 +249,7 @@ export function ConditionReference(props: Props) {
               <JumpLinks
                 links={[
                   x.symptoms.length ? { href: "#common-signs", label: "Common signs" } : null,
-                  stages.length ? { href: "#across-ages", label: "Across ages" } : null,
+                  ages.length ? { href: "#across-ages", label: "Across ages" } : null,
                   x.impact.length ? { href: "#everyday-impact", label: "Everyday impact" } : null,
                 ].filter((l): l is { href: string; label: string } => !!l)}
               />
@@ -246,22 +263,12 @@ export function ConditionReference(props: Props) {
             </div>
           )}
 
-          {stages.length > 0 && (
+          {ages.length > 0 && (
             <div className="mt-14">
               <SubHeading id="across-ages">Across ages</SubHeading>
-              <ol className="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-                {stages.map((s, i) => (
-                  <li key={s.id} className="relative rounded-[22px] bg-white p-5 ring-1 ring-separator">
-                    <span className="hp-eyebrow">Stage {i + 1}</span>
-                    <p className="mt-1.5 text-[16px] font-semibold text-label-primary">{s.label}</p>
-                    <ul className="mt-2.5 space-y-2 text-[14px] leading-snug text-label-secondary">
-                      {s.items.slice(0, 3).map((item) => (
-                        <li key={item}>{item}</li>
-                      ))}
-                    </ul>
-                  </li>
-                ))}
-              </ol>
+              <div className="mt-6">
+                <StageRail stages={ages} label={`How ${short ?? name} can show at different ages`} />
+              </div>
             </div>
           )}
 
@@ -284,7 +291,7 @@ export function ConditionReference(props: Props) {
     });
   }
 
-  if (evaluation.length || x.whenToSeekHelp || x.warningSigns.length) {
+  if (steps.length || x.whenToSeekHelp || x.warningSigns.length) {
     tabs.push({
       id: "assessment",
       label: "Getting assessed",
@@ -317,21 +324,12 @@ export function ConditionReference(props: Props) {
             </Link>
           </div>
           <div>
-            {evaluation.length > 0 && (
+            {steps.length > 0 && (
               <>
                 <p className="hp-eyebrow">What an assessment usually involves</p>
-                <ol className="mt-4 space-y-0">
-                  {evaluation.map((s, i) => (
-                    <li key={s.id} className="relative flex gap-4 pb-6 last:pb-0">
-                      {i < evaluation.length - 1 && <span aria-hidden className="absolute left-[15px] top-9 h-[calc(100%-2.25rem)] w-px bg-separator-opaque" />}
-                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white text-[14px] font-semibold text-evergreen-800 ring-1 ring-evergreen-200">{i + 1}</span>
-                      <span>
-                        <span className="block text-[15.5px] font-semibold text-label-primary">{s.label}</span>
-                        <span className="mt-0.5 block text-[14.5px] leading-relaxed text-label-secondary">{s.text}</span>
-                      </span>
-                    </li>
-                  ))}
-                </ol>
+                <div className="mt-4">
+                  <Pathway steps={steps} label={`What an assessment for ${short ?? name} usually involves`} vertical />
+                </div>
               </>
             )}
             {confusedWith.length > 0 && (
@@ -411,6 +409,14 @@ export function ConditionReference(props: Props) {
               ))}
             </div>
           </div>
+          {props.comparison && (
+            <div className="mt-14">
+              <SubHeading id="first-choices">How the usual first choices compare</SubHeading>
+              <div className="mt-5">
+                <ComparisonMatrix caption={props.comparison.caption} columns={props.comparison.columns} rows={props.comparison.rows} note={props.comparison.note} />
+              </div>
+            </div>
+          )}
           {x.approaches.length > 0 && (
             <div className="mt-14">
               <SubHeading id="approaches">Approaches in detail</SubHeading>

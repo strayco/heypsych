@@ -27,6 +27,8 @@ import { buildConditionExperience } from "@/domains/conditions/experience/model"
 import { conditionFacts } from "@/domains/path/facts";
 import { SYMPTOM_REGISTRY } from "@/domains/symptoms/registry";
 import { getTreatmentsForCondition } from "@/domains/treatments/experience/treatments-for-condition";
+import { comparisonCandidates, firstChoiceComparison } from "@/domains/visual/condition-visuals";
+import { loadTreatmentFacts } from "@/domains/visual/treatment-facts";
 import { getAppsForCondition } from "@/lib/tools/apps-for-condition";
 import { getCategoryBySlug } from "@/lib/config/condition-categories";
 
@@ -185,13 +187,17 @@ export default async function ConditionPage({ params }: { params: Promise<{ slug
     const misdiagnosis = (content.misdiagnosis_explained ?? {}) as Record<string, unknown>;
     const editorial = ((entity as { editorial?: Record<string, unknown> }).editorial ?? {}) as Record<string, unknown>;
     const citations = Array.isArray(content.citations) ? content.citations : Array.isArray(content.references) ? content.references : [];
+    const treatments = await getTreatmentsForCondition(slug);
+    // The usual first choices, compared on what their records hold (structured, never scored).
+    const comparison = firstChoiceComparison(entity.name, treatments, await loadTreatmentFacts(comparisonCandidates(treatments).map((t) => t.slug)));
     intro = (
       <ConditionReference
         slug={slug}
         name={entity.name}
         experience={buildConditionExperience(entity.name, content, metadata)}
         content={content}
-        treatments={await getTreatmentsForCondition(slug)}
+        treatments={treatments}
+        comparison={comparison}
         apps={await getAppsForCondition(slug, categorySlug)}
         category={category ? { slug: category.slug, title: CATEGORY_SHORT[category.slug] ?? category.displayTitle, href: category.href } : undefined}
         pathFacts={featureFlags.pathWorkspace ? conditionFacts(content, (entity as { editorial?: unknown }).editorial) : null}
@@ -200,7 +206,6 @@ export default async function ConditionPage({ params }: { params: Promise<{ slug
         confusedWith={linkConditions(misdiagnosis.commonly_confused_with, slug)}
         lastReviewed={typeof editorial.lastReviewed === "string" ? editorial.lastReviewed : null}
         sourceCount={citations.length}
-        codes={{ icd10: typeof metadata.icd10_code === "string" ? metadata.icd10_code : undefined }}
       />
     );
   } catch (error) {

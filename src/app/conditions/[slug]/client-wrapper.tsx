@@ -51,6 +51,7 @@ import { MedicationsList } from "@/components/conditions/MedicationsList";
 import { getCategoryBySlug } from "@/lib/config/condition-categories";
 import { NextStepsSection } from "@/components/navigation";
 import type { NextStep } from "@/domains/navigation/types";
+import { classificationOf, ICD_SYSTEM } from "@/domains/conditions/classification";
 
 /** "Real-Life Stories" → "Illustrative stories": the records' narrative examples are composites, so their titles say so. */
 function illustrativeTitle(title: string): string {
@@ -1062,8 +1063,9 @@ export default function ConditionClientWrapper({ entity, nextSteps, intro }: Con
 
                     {/* DSM-5 and ICD-10 Codes */}
                     {(() => {
-                      const dsm5 = entity.metadata?.dsm5_code;
-                      const icd10 = entity.metadata?.icd10_code;
+                      const classification = classificationOf(entity.metadata as Record<string, unknown> | undefined);
+                      const dsm5 = classification.dsm5;
+                      const icd10 = classification.text;
 
                       return dsm5 || icd10 ? (
                         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -1076,7 +1078,7 @@ export default function ConditionClientWrapper({ entity, nextSteps, intro }: Con
 
                           {icd10 && (
                             <div className="rounded-lg border border-separator bg-surface p-3">
-                              <h4 className="mb-1 font-semibold text-label-primary">ICD-10 Code</h4>
+                              <h4 className="mb-1 font-semibold text-label-primary">{ICD_SYSTEM} code</h4>
                               <p className="font-mono text-sm text-label-secondary">{String(icd10)}</p>
                             </div>
                           )}

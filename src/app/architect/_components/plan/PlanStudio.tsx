@@ -725,6 +725,8 @@ export function PlanStudio({ live }: { live: ArchitectLive }) {
                   : null;
               })();
   const considered = option ? scenarios.get(option) : undefined;
+  // The considered version's own answers (same engines), for the month-by-month simulation.
+  const consideredAnswers = considered && !considered.stale ? (answerPractice(considered.after.project, considered.after.model, considered.after.map) as PracticeAnswers) : null;
   const opening = p.stage === "new" || p.stage === undefined;
   const software = answers.software;
   const softwareText = software.knownMaxMonthlyCents > software.knownMonthlyCents ? `${formatDollars(software.knownMonthlyCents)} to ${formatDollars(software.knownMaxMonthlyCents)}` : formatDollars(software.knownMonthlyCents);
@@ -883,15 +885,20 @@ export function PlanStudio({ live }: { live: ArchitectLive }) {
         )}
 
         {numbers && <section aria-label="What it means for you" className="mt-8">{numbers}</section>}
+        {/* The money over time, simulated by the economics engine. While a choice is being considered, its
+            version is drawn and the plan as it stands is the comparison, so the consequence is visible, not described. */}
         {opening && f && !answers.withheld && intentionId !== "choose-tool" && intentionId !== "software" && (
-          <details className="group mt-3 print:hidden">
-            <summary className="inline-flex cursor-pointer list-none items-center gap-2 rounded-full px-1 py-1 text-[14px] font-medium text-evergreen-700 [&::-webkit-details-marker]:hidden">
-              <ChevronDown aria-hidden className="h-4 w-4 transition-transform group-open:rotate-180" /> The first two years, month by month
-            </summary>
-            <div className="mt-4 rounded-[24px] bg-white p-5 ring-1 ring-separator">
-              <RunwaySection profile={p} answers={answers} ghost={null} showLabel={false} />
+          <section aria-labelledby="runway-title" className="mt-6 rounded-[24px] bg-white p-5 ring-1 ring-separator sm:p-6 print:hidden">
+            <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+              <h2 id="runway-title" data-heading="sans" className="text-[17px] font-semibold text-label-primary">
+                The first two years, month by month
+              </h2>
+              {consideredAnswers && considered && <p className="text-[13px] font-medium text-sky-800">If you {considered.phrase}, compared with your plan now</p>}
             </div>
-          </details>
+            <div className="mt-3">
+              <RunwaySection profile={consideredAnswers && considered ? considered.after.project.profile : p} answers={consideredAnswers ?? answers} ghost={consideredAnswers ? answers : null} showLabel={false} />
+            </div>
+          </section>
         )}
 
         {/* The practice, stage by stage ------------------------------------------------------ */}
