@@ -278,6 +278,29 @@ export type SetupTaskState = z.infer<typeof SetupTaskStateZ>;
 // PROJECT
 // ============================================================================
 
+// ============================================================================
+// THE PLAN: WHAT THE CLINICIAN INTENDS
+// ============================================================================
+
+/**
+ * The professional intention a practice was opened for. It decides which
+ * question the plan answers first, never what the engines compute.
+ */
+export const PlanIntentionZ = z.enum(["start", "leave-job", "add-clinician", "software"]);
+export type PlanIntention = z.infer<typeof PlanIntentionZ>;
+
+export const PracticePlanZ = z.object({
+  intention: PlanIntentionZ,
+  startedAt: z.string(),
+  /**
+   * The tools the practice uses today (software plan), kept as they were
+   * entered so every alternative is compared with what the clinician
+   * actually runs, even after they adopt a different setup.
+   */
+  current: z.array(ToolAssignmentZ).optional(),
+});
+export type PracticePlan = z.infer<typeof PracticePlanZ>;
+
 export const PRACTICE_PROJECT_VERSION = 3 as const;
 
 export const PracticeProjectZ = z.object({
@@ -311,6 +334,12 @@ export const PracticeProjectZ = z.object({
    * never stored here; it is derived from `assignments`.
    */
   economics: EconomicsAssumptionsZ.optional(),
+
+  /**
+   * The intention this practice is being planned for. Optional and
+   * additive: older builds strip it and keep everything else.
+   */
+  plan: PracticePlanZ.optional(),
 });
 
 export type PracticeProject = z.infer<typeof PracticeProjectZ>;

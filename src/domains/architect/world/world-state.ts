@@ -13,6 +13,7 @@
  * integration runs, or any compliance obligation is satisfied.
  */
 
+import { isCapabilityApplicable } from "../adapters/profile-to-fingerprint";
 import type { CapabilityId } from "../schemas/lifecycle";
 import type {
   PracticeProject,
@@ -84,7 +85,10 @@ function deriveObjectState(
   let handledElsewhere = 0;
   let notNeeded = 0;
 
-  for (const capabilityId of definition.capabilityIds) {
+  // Only the work this practice needs counts: a capability the relevance
+  // engine calls optional or irrelevant here never leaves a function open.
+  const needed = definition.capabilityIds.filter((c) => isCapabilityApplicable(c, project.profile));
+  for (const capabilityId of needed) {
     const assignments = getAssignmentsForCapability(project, capabilityId);
 
     if (assignments.length > 0) {

@@ -16,6 +16,7 @@ import {
   assignmentsForSetup,
   EQUAL_PRIORITIES,
   evaluateProductSet,
+  neededFunctions,
   optimizeArchitecture,
   rankByPriorities,
   type ArchitectureCandidate,
@@ -137,9 +138,11 @@ export function composeMove(project: PracticeProject, ctx: MoveContext, now: str
 
 /**
  * Carry what is open while keeping every product already in the practice:
- * the optimizer with the current products as a hard constraint.
+ * the optimizer with the current products as a hard constraint. `only`
+ * limits it to some functions (those a change has just opened), leaving
+ * anything open before as it was.
  */
-export function fillOpenMove(project: PracticeProject, ctx: MoveContext, now: string): ArchitectureMove | null {
+export function fillOpenMove(project: PracticeProject, ctx: MoveContext, now: string, only?: string[]): ArchitectureMove | null {
   const keep = currentSlugs(project);
   const result = optimizeArchitecture({
     project,
@@ -147,14 +150,29 @@ export function fillOpenMove(project: PracticeProject, ctx: MoveContext, now: st
     products: productsOf(ctx),
     mustInclude: keep,
     maxVendors: Math.min(7, keep.length + 3),
+    exclude: only ? neededFunctions(project).map((f) => f.objectId).filter((id) => !only.includes(id)) : undefined,
   });
   const ranked = rankByPriorities(result.frontier, EQUAL_PRIORITIES);
+  // Every current product keeps exactly what it carries; a product brought
+  // in takes only work nothing carries now. (Rebinding the whole setup would
+  // let a newcomer that also does a current product's job push it out.)
+  const carried = new Set(project.assignments.flatMap((a) => a.capabilityIds));
   for (const c of ranked) {
-    const move = moveFromCandidate(project, c, now, "compose", "");
-    if (move.adds.length === 0) continue;
+    const additions = assignmentsForSetup(c, now)
+      .filter((a) => !keep.includes(a.productSlug))
+      .map((a) => ({ ...a, capabilityIds: a.capabilityIds.filter((id) => !carried.has(id)) }))
+      .filter((a) => a.capabilityIds.length > 0);
+    if (additions.length === 0) continue;
     const name = (s: string) => ctx.displayMap.get(s)?.name ?? s;
-    move.label = `Add ${move.adds.map(name).join(" + ")} for what is open`;
-    return move;
+    const adds = additions.map((a) => a.productSlug);
+    return {
+      id: `compose:${c.id}`,
+      kind: "compose",
+      label: `Add ${adds.map(name).join(" + ")} for what is open`,
+      adds,
+      removes: [],
+      project: { ...project, assignments: [...project.assignments, ...additions] },
+    };
   }
   return null;
 }

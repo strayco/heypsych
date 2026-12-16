@@ -113,6 +113,8 @@ export interface MapStation {
   overlap: boolean;
   /** Applicable parts no product carries and no decision resolves. */
   missingParts: string[];
+  /** The same parts, as capability ids (for wording them in a sentence). */
+  missingCapabilityIds: CapabilityId[];
   /** Applicable parts carried only partly. */
   partialParts: string[];
   isExternal: boolean;
@@ -229,9 +231,8 @@ export function derivePracticeMap(
       }
 
       const carriers = carrierStrength.sort((a, b) => b.value - a.value || a.slug.localeCompare(b.slug)).map((c) => c.slug);
-      const missingParts = applicable
-        .filter((c) => !bestByCapability.has(c) && !decided.has(c))
-        .map((c) => getCapability(c).name);
+      const missingIds = applicable.filter((c) => !bestByCapability.has(c) && !decided.has(c));
+      const missingParts = missingIds.map((c) => getCapability(c).name);
       const partialParts = applicable.filter((c) => bestByCapability.get(c) === "partial").map((c) => getCapability(c).name);
 
       let state: StationState;
@@ -256,6 +257,7 @@ export function derivePracticeMap(
         carriers,
         overlap: carriers.length > 1,
         missingParts: carriers.length > 0 ? missingParts : [],
+        missingCapabilityIds: carriers.length > 0 ? missingIds : [],
         partialParts,
         isExternal: !!def.isExternal,
       };

@@ -409,17 +409,18 @@ export function isObjectApplicable(
   definition: WorldObjectDefinition,
   profile: PracticeProfile
 ): boolean {
+  // Malpractice cover and other functions arranged outside software carry
+  // no capabilities; every other function belongs only while some part of
+  // it is work this practice needs done.
+  if (definition.isExternal) return definition.applicabilityRule === "always";
+  const someWorkNeeded = definition.capabilityIds.some((id) => isCapabilityApplicable(id, profile));
   switch (definition.applicabilityRule) {
     case "always":
-      return true;
+    case "capability":
+      return someWorkNeeded;
 
     case "group":
-      return profile.size !== undefined && profile.size !== "solo";
-
-    case "capability":
-      return definition.capabilityIds.some((id) =>
-        isCapabilityApplicable(id, profile)
-      );
+      return profile.size !== undefined && profile.size !== "solo" && someWorkNeeded;
   }
 }
 

@@ -1,15 +1,12 @@
 // src/app/architect/page.tsx
-// Practice Architect — the illustrated practice world.
+// Practice Architect — a professional intention, the practice it implies, and
+// what every change would do to it.
 //
-// This was previously a gateway offering a choice between five partial
-// builders (/architect/build, /audit, /demo, /my-practice, /studio). Asking a
-// clinician to pick a mode before they had told us anything about their
-// practice was a decision we were making them make on our behalf. There is now
-// one experience, and the old routes redirect here (see next.config.ts).
+// One experience; the old builder routes redirect here (see next.config.ts).
 
 import { Metadata } from "next";
 import { siteConfig } from "@/lib/config/site";
-import { PracticeStudio } from "./_components/studio/PracticeStudio";
+import { PlanStudio } from "./_components/plan/PlanStudio";
 import { getLiveConfig, getLiveTools, getPublicConsensus } from "@/lib/live/state";
 
 const canonicalUrl = `${siteConfig.url}/architect`;
@@ -17,7 +14,7 @@ const canonicalUrl = `${siteConfig.url}/architect`;
 export const metadata: Metadata = {
   title: "Practice Architect™ | Build Your Mental Health Practice",
   description:
-    "Design your mental health practice and see it come to life. Tools matched to how you actually practise, with transparent pricing and the reasons behind every recommendation.",
+    "Plan a mental health practice before you commit: what it would earn, what it takes to open, the tools that run it, and what every change would do. Free, no account.",
   keywords: [
     "mental health EHR",
     "therapy practice software",
@@ -35,7 +32,7 @@ export const metadata: Metadata = {
     images: ["/images/og/heypsych.png"],
     title: "Practice Architect™ | Build Your Mental Health Practice",
     description:
-      "Design your practice and see it come to life. Tools matched to how you actually practise.",
+      "Plan your practice before you commit: what it would earn, what it takes to open, and what every change would do.",
     url: canonicalUrl,
     type: "website",
   },
@@ -51,7 +48,7 @@ export const metadata: Metadata = {
 export default async function ArchitectPage() {
   const [tools, config, consensus] = await Promise.all([getLiveTools(), getLiveConfig(), getPublicConsensus()]);
   return (
-    <PracticeStudio
+    <PlanStudio
       live={{
         catalogVersion: tools.version,
         draftFlag: config.flags["architect.draft-stack"],

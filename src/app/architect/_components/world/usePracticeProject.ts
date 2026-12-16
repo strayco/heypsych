@@ -108,6 +108,8 @@ export interface UsePracticeProjectResult {
 
   /** Replace every tool assignment at once (apply or undo a complete setup). */
   replaceAssignments: (assignments: ToolAssignment[]) => void;
+  /** Become another version of the practice in one step (profile, tools, numbers, plan). */
+  replacePractice: (next: Partial<Pick<PracticeProject, "profile" | "assignments" | "economics" | "decisions" | "plan" | "onboardingComplete" | "setupTasks">>) => void;
 
   /** Force an immediate save, for an explicit Save action. */
   saveNow: () => void;
@@ -656,6 +658,18 @@ export function usePracticeProject(options: UsePracticeProjectOptions = {}): Use
     mutate((prev) => ({ ...prev, assignments }));
   }, [mutate]);
 
+  /**
+   * Become another version of the practice in one step: adopting a "what
+   * if" changes its profile, numbers and tools together, and undo restores
+   * all of them together.
+   */
+  const replacePractice = useCallback(
+    (next: Partial<Pick<PracticeProject, "profile" | "assignments" | "economics" | "decisions" | "plan" | "onboardingComplete" | "setupTasks">>) => {
+      mutate((prev) => ({ ...prev, ...next }));
+    },
+    [mutate]
+  );
+
   const confirmSuggestions = useCallback(() => {
     mutate((prev) => ({
       ...prev,
@@ -686,6 +700,7 @@ export function usePracticeProject(options: UsePracticeProjectOptions = {}): Use
     acknowledgePrice,
     setEconomics,
     replaceAssignments,
+    replacePractice,
     saveNow,
     reset,
     syncState,

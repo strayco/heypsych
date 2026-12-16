@@ -57,6 +57,20 @@ const CATEGORY_LABELS: Record<SetupTaskCategory, string> = {
   migrate: "Move data",
 };
 
+/**
+ * Work that puts client information in a tool: records, notes, sessions,
+ * messages, intake, scheduling, measures, prescriptions, claims and
+ * payments. A directory listing or bookkeeping alone does not, so it gets
+ * no business associate agreement task.
+ */
+const CLIENT_DATA: ReadonlySet<string> = new Set([
+  "ehr-clinical-record", "clinical-documentation", "treatment-planning", "ai-documentation-scribe", "telehealth",
+  "secure-messaging", "patient-portal", "phone-contact-center", "intake", "forms-e-signature", "screening-triage",
+  "scheduling", "appointment-reminders", "waitlist-management", "assessments-mbc", "prescribing-erx", "epcs",
+  "billing-rcm", "claims-submission", "clearinghouse", "coding", "denial-management", "eligibility-verification",
+  "patient-payments", "patient-financing", "compliance-security", "clinical-supervision",
+]);
+
 export function describeCategory(category: SetupTaskCategory): string {
   return CATEGORY_LABELS[category];
 }
@@ -88,13 +102,15 @@ export function buildSetupPlan(
 
   // One product may cover several objects. Tasks are per product, not per
   // object, so a clinician is never told to sign up for the same tool twice.
-  const byProduct = new Map<string, { name: string; needsReview: boolean; reviewReason?: string }>();
+  const byProduct = new Map<string, { name: string; needsReview: boolean; reviewReason?: string; inUse: boolean; clientData: boolean }>();
   for (const assignment of project.assignments) {
     const existing = byProduct.get(assignment.productSlug);
     byProduct.set(assignment.productSlug, {
       name: assignment.productName,
       needsReview: existing?.needsReview || assignment.needsReview,
       reviewReason: existing?.reviewReason ?? assignment.reviewReason,
+      inUse: (existing?.inUse ?? true) && assignment.source === "existing",
+      clientData: (existing?.clientData ?? false) || assignment.capabilityIds.some((c) => CLIENT_DATA.has(c)),
     });
   }
 
@@ -117,6 +133,8 @@ export function buildSetupPlan(
       });
     }
 
+    // A tool the practice already runs needs no new account or setup.
+    if (product.inUse) continue;
     procure.push({
       taskId: `procure:${slug}`,
       category: "procure",
@@ -142,16 +160,18 @@ export function buildSetupPlan(
 
   // A BAA is a legal prerequisite rather than a product feature, so it is
   // listed as its own task against every tool that will touch client data.
-  const baa: SetupTask[] = [...byProduct].map(([slug, product]) => ({
-    taskId: `baa:${slug}`,
-    category: "verify" as const,
-    title: `Sign a business associate agreement with ${product.name}`,
-    detail:
-      "Required before the tool handles any client information. Signing it is between you and the vendor; we cannot confirm it for you.",
-    productName: product.name,
-    dependsOn: [`procure:${slug}`],
-    status: statusOf(`baa:${slug}`),
-  }));
+  const baa: SetupTask[] = [...byProduct]
+    .filter(([, product]) => product.clientData)
+    .map(([slug, product]) => ({
+      taskId: `baa:${slug}`,
+      category: "verify" as const,
+      title: product.inUse ? `Confirm a business associate agreement is in place with ${product.name}` : `Sign a business associate agreement with ${product.name}`,
+      detail:
+        "Required before the tool handles any client information. Signing it is between you and the vendor; we cannot confirm it for you.",
+      productName: product.name,
+      dependsOn: product.inUse ? [] : [`procure:${slug}`],
+      status: statusOf(`baa:${slug}`),
+    }));
 
   const migrate: SetupTask[] =
     project.profile.stage === "established" ||
@@ -163,7 +183,7 @@ export function buildSetupPlan(
             title: "Plan how existing records move across",
             detail:
               "Agree the export format and a cut-over date with both vendors, and keep the old system readable until you have checked the import.",
-            dependsOn: [...byProduct.keys()].map((s) => `configure:${s}`),
+            dependsOn: [...byProduct].filter(([, product]) => !product.inUse).map(([s]) => `configure:${s}`),
             status: statusOf("migrate:records"),
           },
         ]

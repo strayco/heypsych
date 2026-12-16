@@ -45,6 +45,8 @@ import worldStyles from "@/components/home/worlds/worlds.module.css";
 interface PracticeOnboardingProps {
   initialProfile: PracticeProfile;
   onComplete: (profile: PracticeProfile) => void;
+  /** The last step's button; "Build my practice" when first describing it. */
+  submitLabel?: string;
 }
 
 type StepId = "roles" | "shape" | "services" | "prescribing";
@@ -52,6 +54,7 @@ type StepId = "roles" | "shape" | "services" | "prescribing";
 export function PracticeOnboarding({
   initialProfile,
   onComplete,
+  submitLabel = "Build my practice",
 }: PracticeOnboardingProps) {
   const [profile, setProfile] = useState<PracticeProfile>(initialProfile);
   const [stepIndex, setStepIndex] = useState(0);
@@ -275,7 +278,7 @@ export function PracticeOnboarding({
           disabled={!canAdvance}
           className="inline-flex items-center gap-1.5 rounded-full bg-label-primary px-5 py-3 text-[15px] font-medium text-white transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-label-primary"
         >
-          {isLast ? "Build my practice" : "Continue"}
+          {isLast ? submitLabel : "Continue"}
           {isLast ? (
             <Check className="h-4 w-4" />
           ) : (

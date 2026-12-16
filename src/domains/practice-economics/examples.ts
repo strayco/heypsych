@@ -138,6 +138,16 @@ export function followProfile(current: EconomicsAssumptions, profile: PracticePr
     next.clinicians = resizeClinicians(current.clinicians, target);
   }
   if (!confirmed.has("payers")) fromExample("payers");
+  else if (!sameKinds(current.payers, example.payers)) {
+    // The practice is now paid differently (it started taking insurance, or
+    // stopped). The clinician's own rates are kept for the ways of paying
+    // that remain; the mix and any new payer are examples again.
+    next.payers = example.payers.map((p) => {
+      const mine = current.payers.find((c) => c.kind === p.kind);
+      return mine ? { ...mine, share: p.share } : p;
+    });
+    next.confirmed = current.confirmed.filter((k) => k !== "payers");
+  }
   if (!confirmed.has("attendance")) {
     fromExample("noShowRate");
     fromExample("lateFee");
@@ -159,6 +169,11 @@ export function followProfile(current: EconomicsAssumptions, profile: PracticePr
   }
   if (!confirmed.has("ownerIncome")) fromExample("ownerTargetAnnualCents");
   return next;
+}
+
+function sameKinds(a: Payer[], b: Payer[]): boolean {
+  const kinds = (list: Payer[]) => [...new Set(list.map((p) => p.kind))].sort().join("+");
+  return kinds(a) === kinds(b);
 }
 
 /** Add or remove non-owner clinicians until the total is `target` (owners stay). */

@@ -26,6 +26,7 @@ import type {
   Priority,
 } from "../schemas/fingerprint";
 import { createEmptyFingerprint } from "../schemas/fingerprint";
+import { getCapabilityRelevance } from "../engines/relevance-engine";
 import type { CapabilityId } from "../schemas/lifecycle";
 import type {
   PracticeProfile,
@@ -216,21 +217,42 @@ const SERVICE_GATED_CAPABILITIES: Partial<Record<CapabilityId, PracticeService[]
 };
 
 /**
- * Whether a capability applies to this practice at all.
+ * Relevance levels at which a capability is not part of the work a practice
+ * needs done. "Optional" and "irrelevant" are the relevance engine's own
+ * verdicts: a cash-pay practice does not need a clearinghouse, a solo
+ * practice does not need workforce management.
+ */
+const NOT_NEEDED: ReadonlySet<string> = new Set(["optional", "irrelevant"]);
+
+const fingerprints = new WeakMap<PracticeProfile, PracticeFingerprint>();
+function fingerprintOf(profile: PracticeProfile): PracticeFingerprint {
+  let fp = fingerprints.get(profile);
+  if (!fp) {
+    fp = profileToFingerprint(profile);
+    fingerprints.set(profile, fp);
+  }
+  return fp;
+}
+
+/**
+ * Whether a capability is part of the work this practice needs done.
  *
- * Returns true for any capability without a service gate; the relevance engine
- * decides how important it is.
+ * Two gates, both native: the services the practice delivers (no prescribing
+ * without medication management) and the relevance engine's verdict for this
+ * practice's shape (payment model, delivery, size, roles). Changing how the
+ * practice is paid or delivered therefore changes the work it needs, not
+ * only its numbers. Unanswered profile questions never hide a capability:
+ * the relevance engine falls back to its general rules.
  */
 export function isCapabilityApplicable(
   capabilityId: CapabilityId,
   profile: PracticeProfile
 ): boolean {
   const requiredServices = SERVICE_GATED_CAPABILITIES[capabilityId];
-  if (!requiredServices) return true;
-
   // Services unanswered: do not hide the capability, since hiding it would be
   // an assertion we cannot support.
-  if (profile.services.length === 0) return true;
-
-  return requiredServices.some((s) => profile.services.includes(s));
+  if (requiredServices && profile.services.length > 0 && !requiredServices.some((s) => profile.services.includes(s))) {
+    return false;
+  }
+  return !NOT_NEEDED.has(getCapabilityRelevance(capabilityId, fingerprintOf(profile)).level);
 }

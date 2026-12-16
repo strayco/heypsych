@@ -48,8 +48,8 @@ const RELEVANCE_RULES: RelevanceRule[] = [
   {
     capabilityId: "patient-acquisition",
     condition: () => true,
-    level: "optional",
-    reason: "Patient acquisition is useful but not essential for most practices",
+    level: "useful",
+    reason: "Practices of every size need new clients to find them",
   },
   {
     capabilityId: "referral-management",

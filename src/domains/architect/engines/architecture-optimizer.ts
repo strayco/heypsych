@@ -29,6 +29,7 @@
  * Pure and deterministic.
  */
 
+import { isCapabilityApplicable } from "../adapters/profile-to-fingerprint";
 import type { PracticeFingerprint } from "../schemas/fingerprint";
 import type { CapabilityId } from "../schemas/lifecycle";
 import { CAPABILITY_STRENGTH_VALUES, type CapabilityStrength, type ProductArchitectureMetadata } from "../schemas/product-metadata";
@@ -302,7 +303,7 @@ export function neededFunctions(project: PracticeProject) {
       // A function's needed capabilities exclude any the clinician resolved
       // without a product.
       capabilityIds: o.definition.capabilityIds.filter(
-        (c) => !project.decisions.some((d) => d.capabilityId === c)
+        (c) => isCapabilityApplicable(c, project.profile) && !project.decisions.some((d) => d.capabilityId === c)
       ),
     }))
     .filter((f) => f.capabilityIds.length > 0);

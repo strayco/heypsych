@@ -1,0 +1,104 @@
+"use client";
+
+/**
+ * The changes worth trying on the current practice, computed a little at a
+ * time so the practice itself paints first and the page never stalls on a
+ * phone: each "what if" is known by its phrase at once, then becomes a
+ * whole practice (optimizer, cost and economics engines) and an explained
+ * change, one per task.
+ */
+
+import { useEffect, useState } from "react";
+import type { PracticeProject } from "@/domains/architect/schemas/practice-project";
+import type { MoveContext } from "@/domains/architect/services/architecture-moves";
+import { EQUAL_PRIORITIES } from "@/domains/architect/engines/architecture-optimizer";
+import { buildArchitectureDecision, type ArchitectureDecision } from "@/domains/decision/architecture-decision";
+import {
+  explainChange,
+  planWhatIfs,
+  snapshotOf,
+  type PracticeChange,
+  type PracticeSnapshot,
+  type WhatIf,
+  type WhatIfKind,
+} from "@/domains/architect/plan";
+
+export interface WhatIfRow {
+  id: string;
+  kind: WhatIfKind;
+  phrase: string;
+  /** Present once computed. */
+  computed?: { whatIf: WhatIf; after: PracticeSnapshot; change: PracticeChange };
+}
+
+export interface WhatIfState {
+  key: string;
+  decision: ArchitectureDecision | null;
+  rows: WhatIfRow[];
+  pending: boolean;
+}
+
+const EMPTY: WhatIfState = { key: "", decision: null, rows: [], pending: true };
+
+export function useWhatIfs({
+  project,
+  before,
+  ctx,
+  catalogVersion,
+  compose,
+}: {
+  project: PracticeProject | null;
+  before: PracticeSnapshot | null;
+  ctx: MoveContext;
+  catalogVersion: string;
+  compose: boolean;
+}): WhatIfState {
+  const [state, setState] = useState<WhatIfState>(EMPTY);
+
+  useEffect(() => {
+    if (!project || !before || ctx.metadataMap.size === 0 || !project.onboardingComplete) return;
+    const key = `${project.id}:${project.updatedAt}:${catalogVersion}`;
+    // The practice changed: nothing computed for the old one may be applied.
+    setState((prev) => (prev.key === key ? prev : { key, decision: prev.decision, rows: [], pending: true }));
+    let cancelled = false;
+    const timers: number[] = [];
+    const later = (fn: () => void) => {
+      timers.push(window.setTimeout(() => !cancelled && fn(), 0));
+    };
+
+    later(() => {
+      const decision = buildArchitectureDecision({
+        project,
+        metadataMap: ctx.metadataMap,
+        displayMap: ctx.displayMap,
+        catalogVersion,
+        now: project.updatedAt,
+        priorities: EQUAL_PRIORITIES,
+      });
+      const plans = planWhatIfs({ project, ctx, decision, opts: { compose, now: project.updatedAt } });
+      let rows: WhatIfRow[] = plans.map((p) => ({ id: p.id, kind: p.kind, phrase: p.phrase }));
+      setState({ key, decision, rows, pending: plans.length > 0 });
+      const step = (i: number) => {
+        if (i >= plans.length) return;
+        later(() => {
+          const whatIf = plans[i].build();
+          const after = snapshotOf(whatIf.project, ctx.metadataMap);
+          const change = explainChange(before, after, whatIf.kind);
+          // A change that leaves the practice as it is (seeing clients only in
+          // person when nothing in the model depends on it) is not offered.
+          rows = change.isEmpty ? rows.filter((r) => r.id !== whatIf.id) : rows.map((r) => (r.id === whatIf.id ? { ...r, computed: { whatIf, after, change } } : r));
+          setState({ key, decision, rows, pending: i < plans.length - 1 });
+          step(i + 1);
+        });
+      };
+      step(0);
+    });
+
+    return () => {
+      cancelled = true;
+      timers.forEach((t) => window.clearTimeout(t));
+    };
+  }, [project, before, ctx, catalogVersion, compose]);
+
+  return state;
+}
