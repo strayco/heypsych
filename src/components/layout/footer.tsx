@@ -11,24 +11,26 @@ export function Footer() {
 
   const footerSections = [
     {
-      title: "Explore",
+      title: "Explore and plan",
+      links: [
+        { name: "The work of a practice", href: "/explore" },
+        { name: "Practice Architect", href: "/architect" },
+        { name: "Practice software", href: "/tools/for-clinicians" },
+        { name: "Launch Blueprint", href: "/blueprint" },
+        { name: "Clinical reference", href: "/for-clinicians" },
+      ],
+    },
+    {
+      title: "Reference",
       links: [
         { name: "Conditions", href: "/conditions" },
         { name: "Treatments", href: "/treatments" },
         { name: "Apps & Tools", href: "/tools" },
-        { name: "Find Care", href: "/psychiatrists" },
-      ],
-    },
-    {
-      title: "Resources",
-      links: [
         { name: "Learn", href: "/learn" },
-        { name: "Find Support", href: "/find-support" },
         { name: "Assessments", href: "/resources/assessments-screeners" },
+        { name: "Find Care", href: "/psychiatrists" },
+        { name: "Find Support", href: "/find-support" },
         { name: "Support & Crisis", href: "/resources/support-community" },
-        { name: "For Clinicians", href: "/for-clinicians" },
-        { name: "Practice Architect", href: "/architect" },
-        { name: "Launch Blueprint", href: "/blueprint" },
       ],
     },
     {

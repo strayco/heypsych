@@ -53,18 +53,20 @@ test.describe('Homepage: Two Worlds', () => {
 });
 
 test.describe('Primary Navigation', () => {
-  test('has Explore, For Clinicians, About, and search', async ({ page }) => {
+  test('has Explore, Architect, Reference, Find care, About, and search', async ({ page }) => {
     await page.goto('/');
     const header = page.locator('#site-header');
-    await expect(header.getByRole('link', { name: 'Explore' })).toHaveAttribute('href', '/browse');
-    await expect(header.getByRole('link', { name: 'For Clinicians' })).toHaveAttribute('href', '/architect');
+    await expect(header.getByRole('link', { name: 'Explore' })).toHaveAttribute('href', '/explore');
+    await expect(header.getByRole('link', { name: 'Architect' })).toHaveAttribute('href', '/architect');
+    await expect(header.getByRole('link', { name: 'Reference' })).toHaveAttribute('href', '/browse');
+    await expect(header.getByRole('link', { name: 'Find care' })).toHaveAttribute('href', '/psychiatrists');
     await expect(header.getByRole('link', { name: 'About' })).toHaveAttribute('href', '/about');
     await expect(header.getByRole('searchbox', { name: 'Search HeyPsych' })).toBeVisible();
   });
 
-  test('Explore lists every area of the site', async ({ page }) => {
+  test('Reference lists every area of the site', async ({ page }) => {
     await page.goto('/browse');
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Explore HeyPsych');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Reference');
     await expect(page.getByRole('link', { name: /^conditions/i }).first()).toHaveAttribute('href', '/conditions');
     await expect(page.getByRole('link', { name: /^practice architect/i }).first()).toHaveAttribute('href', '/architect');
   });

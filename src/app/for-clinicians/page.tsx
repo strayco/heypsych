@@ -121,6 +121,12 @@ export default function ForCliniciansPage() {
         >
           Will my practice work? See the numbers
         </Link>
+        <Link
+          href="/explore"
+          className="inline-flex items-center gap-2 rounded-full border border-separator bg-surface px-5 py-3 text-[15px] font-medium text-label-primary transition-colors hover:bg-fill-quaternary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
+        >
+          The work of a practice, and what does it
+        </Link>
         </div>
       </PageIntro>
 

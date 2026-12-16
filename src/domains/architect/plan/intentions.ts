@@ -21,6 +21,8 @@ export interface IntentionContract {
   stage: PracticeStage;
   /** The change that answers this intention directly, pinned open; null when the practice itself is the answer. */
   lead: "team:+1" | "tools:best" | null;
+  /** Scenarios compared from the start: an honest range for opening, the change itself for a change. */
+  compareFirst: string[];
 }
 
 export const INTENTIONS: IntentionContract[] = [
@@ -31,6 +33,7 @@ export const INTENTIONS: IntentionContract[] = [
     heading: "Your own practice",
     stage: "new",
     lead: null,
+    compareFirst: ["pace:slower"],
   },
   {
     id: "leave-job",
@@ -39,6 +42,7 @@ export const INTENTIONS: IntentionContract[] = [
     heading: "Leaving your job for your own practice",
     stage: "new",
     lead: null,
+    compareFirst: ["pace:slower"],
   },
   {
     id: "add-clinician",
@@ -47,6 +51,7 @@ export const INTENTIONS: IntentionContract[] = [
     heading: "Adding a clinician",
     stage: "expanding",
     lead: "team:+1",
+    compareFirst: ["team:+1"],
   },
   {
     id: "software",
@@ -55,6 +60,16 @@ export const INTENTIONS: IntentionContract[] = [
     heading: "Your practice’s software",
     stage: "updating",
     lead: "tools:best",
+    compareFirst: ["tools:best"],
+  },
+  {
+    id: "choose-tool",
+    title: "Choose or replace one tool",
+    promise: "Notes, scheduling, billing or another part of the work, compared against what you use now.",
+    heading: "Choosing a tool",
+    stage: "established",
+    lead: null,
+    compareFirst: ["option:1", "option:2"],
   },
 ];
 

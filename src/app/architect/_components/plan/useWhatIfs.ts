@@ -8,12 +8,13 @@
  * change, one per task.
  */
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { PracticeProject } from "@/domains/architect/schemas/practice-project";
 import type { MoveContext } from "@/domains/architect/services/architecture-moves";
 import { EQUAL_PRIORITIES } from "@/domains/architect/engines/architecture-optimizer";
 import { buildArchitectureDecision, type ArchitectureDecision } from "@/domains/decision/architecture-decision";
 import {
+  bestVersionId,
   explainChange,
   planWhatIfs,
   snapshotOf,
@@ -35,10 +36,12 @@ export interface WhatIfState {
   key: string;
   decision: ArchitectureDecision | null;
   rows: WhatIfRow[];
+  /** The rows worked out for the practice before its last change: for showing while they are worked out again, never for applying. */
+  previous: WhatIfRow[];
   pending: boolean;
 }
 
-const EMPTY: WhatIfState = { key: "", decision: null, rows: [], pending: true };
+const EMPTY: WhatIfState = { key: "", decision: null, rows: [], previous: [], pending: true };
 
 export function useWhatIfs({
   project,
@@ -46,20 +49,27 @@ export function useWhatIfs({
   ctx,
   catalogVersion,
   compose,
+  first = [],
 }: {
   project: PracticeProject | null;
   before: PracticeSnapshot | null;
   ctx: MoveContext;
   catalogVersion: string;
   compose: boolean;
+  /** What-ifs to work out before the others (the ones on screen); "tools:best" names the best-balanced tools. */
+  first?: string[];
 }): WhatIfState {
   const [state, setState] = useState<WhatIfState>(EMPTY);
+  const firstRef = useRef(first);
+  useEffect(() => {
+    firstRef.current = first;
+  });
 
   useEffect(() => {
     if (!project || !before || ctx.metadataMap.size === 0 || !project.onboardingComplete) return;
     const key = `${project.id}:${project.updatedAt}:${catalogVersion}`;
     // The practice changed: nothing computed for the old one may be applied.
-    setState((prev) => (prev.key === key ? prev : { key, decision: prev.decision, rows: [], pending: true }));
+    setState((prev) => (prev.key === key ? prev : { key, decision: prev.decision, rows: [], previous: prev.rows.some((r) => r.computed) ? prev.rows : prev.previous, pending: true }));
     let cancelled = false;
     const timers: number[] = [];
     const later = (fn: () => void) => {
@@ -75,9 +85,13 @@ export function useWhatIfs({
         now: project.updatedAt,
         priorities: EQUAL_PRIORITIES,
       });
-      const plans = planWhatIfs({ project, ctx, decision, opts: { compose, now: project.updatedAt } });
+      const best = bestVersionId(decision);
+      const wanted = new Set(firstRef.current.map((id) => (id === "tools:best" ? best : id)));
+      const all = planWhatIfs({ project, ctx, decision, opts: { compose, now: project.updatedAt } });
+      // The versions on screen are worked out first, so a comparison updates before the rest.
+      const plans = [...all.filter((p) => wanted.has(p.id)), ...all.filter((p) => !wanted.has(p.id))];
       let rows: WhatIfRow[] = plans.map((p) => ({ id: p.id, kind: p.kind, phrase: p.phrase }));
-      setState({ key, decision, rows, pending: plans.length > 0 });
+      setState((prev) => ({ key, decision, rows, previous: prev.previous, pending: plans.length > 0 }));
       const step = (i: number) => {
         if (i >= plans.length) return;
         later(() => {
@@ -87,7 +101,7 @@ export function useWhatIfs({
           // A change that leaves the practice as it is (seeing clients only in
           // person when nothing in the model depends on it) is not offered.
           rows = change.isEmpty ? rows.filter((r) => r.id !== whatIf.id) : rows.map((r) => (r.id === whatIf.id ? { ...r, computed: { whatIf, after, change } } : r));
-          setState({ key, decision, rows, pending: i < plans.length - 1 });
+          setState((prev) => ({ key, decision, rows, previous: prev.previous, pending: i < plans.length - 1 }));
           step(i + 1);
         });
       };

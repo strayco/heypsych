@@ -12,21 +12,21 @@ import { composeMove, fillOpenMove } from "../../services/architecture-moves";
 import { buildArchitectureDecision } from "@/domains/decision/architecture-decision";
 import { EQUAL_PRIORITIES } from "../../engines/architecture-optimizer";
 import { deriveWorldState } from "../../world/world-state";
+import { WORLD_OBJECTS } from "../../world/object-registry";
 import {
   answerPractice,
-  BRANCH_ORDER,
-  branchChanges,
-  branchOfWhatIf,
-  practiceBranches,
+  CHOOSABLE_JOBS,
+  compareScenarios,
   explainChange,
   generateWhatIfs,
   planWhatIfs,
   snapshotOf,
   startingProfile,
+  toolOptions,
   withHeadcount,
   withProfile,
 } from "..";
-import { compareWithSalary, confirmAssumption, computeEconomics, exampleAssumptions, followProfile } from "@/domains/practice-economics";
+import { compareWithSalary, confirmAssumption, computeEconomics, exampleAssumptions, firstYearOperatingCash, followProfile } from "@/domains/practice-economics";
 
 const NOW = "2026-12-15T00:00:00.000Z";
 const OPTS = { compose: true, now: NOW };
@@ -203,34 +203,86 @@ describe("numbers follow a change in how the practice is paid", () => {
   });
 });
 
-describe("the practice as a map", () => {
-  it("six branches, every function's work in exactly one, tools once each", async () => {
+describe("scenarios side by side", () => {
+  it("every column is the engines' own figures, row for row", async () => {
     const { c, project } = await composed();
-    const s = snapshotOf(project, c.metadataMap);
-    const answers = answerPractice(project, s.model, s.map);
-    const branches = practiceBranches(s, answers);
-    expect(branches.map((b) => b.id).sort()).toEqual([...BRANCH_ORDER].sort());
-    const work = branches.flatMap((b) => b.leaves.filter((l) => l.id.startsWith("work:")).map((l) => l.id));
-    expect(new Set(work).size).toBe(work.length);
-    expect(work.length).toBe(s.map.stations.length);
-    const tools = branches.find((b) => b.id === "tools")!.leaves;
-    expect(tools.map((l) => l.id)).toEqual(answers.roster.map((t) => `tool:${t.slug}`));
-    // Leaves name tools, never slugs.
-    for (const leaf of branches.flatMap((b) => b.leaves)) expect(leaf.value ?? "").not.toMatch(/^[a-z0-9-]+$/);
-  });
-
-  it("a change marks the branches it reaches, in words", async () => {
-    const { c, project } = await composed();
-    const before = snapshotOf(project, c.metadataMap);
+    const base = snapshotOf(project, c.metadataMap);
     const w = generateWhatIfs({ project, ctx: c, decision: null, opts: OPTS }).find((x) => x.id === "team:+1")!;
     const after = snapshotOf(w.project, c.metadataMap);
-    const deltas = branchChanges(explainChange(before, after, "team"), answerPractice(project, before.model, before.map), answerPractice(w.project, after.model, after.map));
-    expect(deltas.team).toMatch(/1 clinician more/);
-    expect(deltas.money).toMatch(/more a year$/);
-    for (const text of Object.values(deltas)) expect(text).not.toMatch(/[+−]\$/);
+    const rows = compareScenarios([base, after].map((s) => ({ snapshot: s, answers: answerPractice(s.project, s.model, s.map) })));
+    const fig = (s: typeof base) => (s.model.economics.status === "complete" ? s.model.economics.figures : null)!;
+    const byId = (id: string) => rows.find((r) => r.id === id)!;
+    expect(byId("profit").numbers).toEqual([fig(base).annual.operatingProfitCents, fig(after).annual.operatingProfitCents]);
+    expect(byId("revenue").numbers).toEqual([fig(base).annual.revenueCents, fig(after).annual.revenueCents]);
+    expect(byId("first-year").numbers).toEqual([firstYearOperatingCash(fig(base)), firstYearOperatingCash(fig(after))]);
+    // An associate is paid, and their pay is its own line, apart from other costs.
+    const pay = byId("clinician-pay");
+    expect(pay.numbers[0]).toBe(0);
+    expect(pay.numbers[1]).toBeGreaterThan(0);
+    expect((byId("other-costs").numbers[1] ?? 0) + (pay.numbers[1] ?? 0)).toBe(fig(after).annual.totalExpensesCents);
+    // Profit is revenue less every operating cost.
+    expect(fig(after).annual.revenueCents - fig(after).annual.totalExpensesCents).toBe(byId("profit").numbers[1]);
   });
 
-  it("every what-if grows from a branch", () => {
-    for (const k of ["payment", "delivery", "team", "service", "tools"] as const) expect(BRANCH_ORDER).toContain(branchOfWhatIf(k));
+  it("a slower start changes the first year, not a full one, and says so first", async () => {
+    const { c, project } = await composed();
+    const before = snapshotOf(project, c.metadataMap);
+    const slow = generateWhatIfs({ project, ctx: c, decision: null, opts: OPTS }).find((x) => x.id === "pace:slower");
+    expect(slow).toBeTruthy();
+    const after = snapshotOf(slow!.project, c.metadataMap);
+    const fb = before.model.economics.status === "complete" ? before.model.economics.figures : null;
+    const fa = after.model.economics.status === "complete" ? after.model.economics.figures : null;
+    expect(fa!.annual.operatingProfitCents).toBe(fb!.annual.operatingProfitCents);
+    expect(firstYearOperatingCash(fa!)).toBeLessThan(firstYearOperatingCash(fb!));
+    const change = explainChange(before, after, "pace");
+    expect(change.headline[0].text).toMatch(/less in the first 12 months$/);
+    expect(change.headline[0].tone).toBe("worse");
+    expect(change.lines.some((l) => l.topic === "money" && /first 12 months; a year at a full caseload is the same/.test(l.text))).toBe(true);
+  });
+
+  it("an established practice has no opening rows and no slower start to try", async () => {
+    const { c, project } = await composed({ stage: "established" });
+    const s = snapshotOf(project, c.metadataMap);
+    const rows = compareScenarios([{ snapshot: s, answers: answerPractice(project, s.model, s.map) }]);
+    expect(rows.some((r) => r.id === "to-open")).toBe(false);
+    expect(generateWhatIfs({ project, ctx: c, decision: null, opts: OPTS }).some((x) => x.id === "pace:slower")).toBe(false);
+  });
+});
+
+describe("choosing one tool", () => {
+  it("each option is the whole practice with it, and every other tool stays", async () => {
+    const { c, project } = await composed();
+    const { current, options } = toolOptions(project, c, "ai_scribe", NOW);
+    expect(options.length).toBeGreaterThan(0);
+    const others = new Set(project.assignments.map((a) => a.productSlug).filter((s) => !current.includes(s)));
+    for (const o of options) {
+      expect(o.project.assignments.some((a) => a.productSlug === o.slug)).toBe(true);
+      for (const slug of others) expect(o.project.assignments.some((a) => a.productSlug === slug)).toBe(true);
+      expect(current).not.toContain(o.slug);
+    }
+    expect(new Set(options.map((o) => o.slug)).size).toBe(options.length);
+  });
+
+  it("compares an added tool against a platform's replacement, and a replacement leaves nothing it did open", async () => {
+    const { c, project } = await composed({ roles: ["psychiatrist"], services: ["medication-management", "psychotherapy"], stage: "established" });
+    const open = (p: PracticeProject) => deriveWorldState(p).objects.filter((o) => o.state === "unconfigured").map((o) => o.definition.objectId);
+    for (const job of ["ai_scribe", "reception_calendar"] as const) {
+      const { current, options } = toolOptions(project, c, job, NOW);
+      for (const o of options) {
+        if (o.replaces.length) expect(o.replaces.every((slug) => current.includes(slug))).toBe(true);
+        for (const id of open(o.project)) expect(open(project), `${job} ${o.slug} opens ${id}`).toContain(id);
+      }
+      // The first two compared are one of each kind when both exist.
+      const kinds = new Set(options.map((o) => o.replaces.length > 0));
+      if (kinds.size === 2) expect(options[0].replaces.length > 0).not.toBe(options[1].replaces.length > 0);
+    }
+  });
+
+  it("offers only parts of the work this practice has", async () => {
+    const { project } = await composed();
+    const world = deriveWorldState(project);
+    const jobs = CHOOSABLE_JOBS.filter((id) => world.byId.has(id));
+    expect(jobs.length).toBeGreaterThan(3);
+    for (const id of jobs) expect(WORLD_OBJECTS[id].capabilityIds.some((cap) => isCapabilityApplicable(cap, project.profile))).toBe(true);
   });
 });

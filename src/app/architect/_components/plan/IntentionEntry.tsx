@@ -7,6 +7,7 @@
  */
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { ArrowRight, Loader2 } from "lucide-react";
 import type { ClinicalRole } from "@/domains/architect/schemas/fingerprint";
 import type { PlanIntention } from "@/domains/architect/schemas/practice-project";
@@ -61,6 +62,17 @@ export function IntentionEntry({ ready, failed = false, onChoose }: { ready: boo
         )}
         <p className="mt-9 max-w-[30rem] text-[13px] leading-relaxed text-label-tertiary">
           Every plan starts from example figures, marked as examples until you set your own. What you enter stays in this browser.
+        </p>
+        <p className="mt-4 max-w-[30rem] text-[13px] leading-relaxed text-label-tertiary">
+          Want to see the whole field first?{" "}
+          <Link href="/explore" className="font-medium text-label-secondary underline decoration-separator underline-offset-4 hover:text-label-primary">
+            Explore the work of a practice and what does it
+          </Link>
+          . Looking for care rather than running a practice?{" "}
+          <Link href="/browse" className="font-medium text-label-secondary underline decoration-separator underline-offset-4 hover:text-label-primary">
+            Start with conditions and treatments
+          </Link>
+          .
         </p>
       </div>
 

@@ -71,6 +71,7 @@ export function Roster({
           return (
             <li key={t.slug} className={isNew ? "plan-row-in" : undefined}>
               <button
+                data-print-keep
                 type="button"
                 onClick={() => onOpen(t.slug)}
                 className="group flex w-full items-center gap-3.5 py-3.5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas"

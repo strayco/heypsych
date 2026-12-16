@@ -188,7 +188,7 @@ export function PracticeHead({
                 )}
               </p>
               <p className="mt-3 max-w-[38rem] text-[15px] leading-relaxed text-label-secondary">
-                At a full caseload it would earn {approx(f.annual.operatingProfitCents, exampleCount > 0)} a year before tax, {formatDollars(Math.abs(salary.fullCaseloadGapCents))} {salary.fullCaseloadGapCents >= 0 ? "more" : "less"} than your salary. That compares the practice’s profit with your pay before self-employment tax and the benefits a job pays for; neither is included, so the real crossover comes later.
+                At a full caseload it would earn {approx(f.annual.operatingProfitCents, exampleCount > 0)} a year before tax, {approx(Math.abs(salary.fullCaseloadGapCents), exampleCount > 0)} {salary.fullCaseloadGapCents >= 0 ? "more" : "less"} than your salary. That compares the practice’s profit with your pay before self-employment tax and the benefits a job pays for; neither is included, so the real crossover comes later.
               </p>
               <SalaryField initial={salary.targetAnnualCents} onSet={onSalary} label="Your salary" />
             </>

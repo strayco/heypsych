@@ -16,8 +16,11 @@ const TOPICS: { id: ChangeTopic; label: string }[] = [
   { id: "steps", label: "What it takes" },
 ];
 
-export function ChangeStory({ change, compact = false }: { change: PracticeChange; compact?: boolean }) {
-  const groups = TOPICS.map((t) => ({ ...t, lines: change.lines.filter((l) => l.topic === t.id) })).filter((g) => g.lines.length > 0);
+export function ChangeStory({ change, compact = false, topics }: { change: PracticeChange; compact?: boolean; topics?: ChangeTopic[] }) {
+  const groups = TOPICS.filter((t) => !topics || topics.includes(t.id))
+    .map((t) => ({ ...t, lines: change.lines.filter((l) => l.topic === t.id) }))
+    .filter((g) => g.lines.length > 0);
+  if (groups.length === 0) return <p className="text-[14px] text-label-secondary">The work, the tools and the next steps stay the same; the difference is in the figures above.</p>;
   return (
     <dl className={compact ? "space-y-2.5" : "space-y-3"}>
       {groups.map((g) => (

@@ -20,7 +20,7 @@ import { assumptionsFor, clinicianHeadcount } from "@/domains/practice-economics
 import { withHeadcount } from "./intentions";
 import { withProfile, type TransitionOptions } from "./transition";
 
-export type WhatIfKind = "payment" | "delivery" | "team" | "service" | "tools";
+export type WhatIfKind = "payment" | "delivery" | "team" | "service" | "tools" | "pace";
 
 export interface WhatIf {
   /** Stable across recomputation: "payment:both", "team:+1", "tools:fewest-vendors". */
@@ -87,6 +87,8 @@ const SHORT: Record<string, string> = {
   "tools:best-fit": "Best-fitting tools",
   "tools:best-balance": "Best-balanced setup",
   "tools:fill-open": "Cover what is open",
+  "pace:slower": "If the caseload fills more slowly",
+  "pace:fewer": "If you hold a fifth fewer sessions",
 };
 
 /** A "what if" in two or three words, for the map. */
@@ -154,6 +156,21 @@ export function planWhatIfs({ project, ctx, decision, opts }: WhatIfInput): What
   if (opts.compose && project.assignments.length > 0) {
     add("tools:fill-open", "tools", "covered what is open", () => fillOpenMove(project, ctx, opts.now)?.project ?? null);
   }
+
+  // How sure the plan is: the same practice if the caseload fills more
+  // slowly, or holds fewer sessions, than planned. Alternative assumptions,
+  // labelled as such, never a probability.
+  const a = assumptionsFor(project);
+  if ((p.stage === "new" || p.stage === undefined) && a.rampMonths > 0) {
+    add("pace:slower", "pace", "filled the caseload more slowly", () => ({
+      ...project,
+      economics: { ...a, rampMonths: Math.min(24, Math.max(a.rampMonths + 3, Math.round(a.rampMonths * 1.5))), startingCaseloadShare: Math.round((a.startingCaseloadShare / 2) * 100) / 100 },
+    }));
+  }
+  add("pace:fewer", "pace", "held a fifth fewer sessions than planned", () => ({
+    ...project,
+    economics: { ...a, clinicians: a.clinicians.map((g) => ({ ...g, sessionsPerWeek: Math.round(g.sessionsPerWeek * 0.8 * 2) / 2 })) },
+  }));
   return out;
 }
 

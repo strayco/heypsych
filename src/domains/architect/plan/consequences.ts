@@ -19,7 +19,7 @@ import { derivePracticeModel, type DerivedPracticeModel } from "../services/prac
 import { WORLD_OBJECTS, type WorldObjectId } from "../world/object-registry";
 import { derivePracticeMap, type PracticeMap } from "../world/practice-map";
 import { deriveWorldState } from "../world/world-state";
-import { formatDollars, formatPercent, formatSessions, type AssumptionKey, type EconomicsFigures } from "@/domains/practice-economics";
+import { firstYearOperatingCash, formatDollars, formatPercent, formatSessions, type AssumptionKey, type EconomicsFigures } from "@/domains/practice-economics";
 import { capabilityPhrase, capitalize, list, plural, shortWorkName, workName, workTitle, workVerb } from "./language";
 import type { WhatIfKind } from "./what-ifs";
 
@@ -227,6 +227,14 @@ export function explainChange(before: PracticeSnapshot, after: PracticeSnapshot,
           : `Needs ${formatDollars(fa.startup.totalCents)} in cash to carry the change instead of ${formatDollars(fb.startup.totalCents)}${startupCause(before, after)}.`,
       });
     }
+    // How fast the caseload fills changes the first year, not a full one.
+    const firstYearDelta = firstYearOperatingCash(fa) - firstYearOperatingCash(fb);
+    if (kind === "pace" && Math.abs(firstYearDelta) >= 100) {
+      lines.push({
+        topic: "money",
+        text: `Brings in ${money(firstYearDelta)} ${firstYearDelta > 0 ? "more" : "less"} operating cash in the first 12 months${Math.abs(profitDelta) < 100 ? "; a year at a full caseload is the same" : ""}.`,
+      });
+    }
     const pbB = fb.startup.paybackMonth;
     const pbA = fa.startup.paybackMonth;
     if (pbB !== pbA && fa.startup.oneTimeCents > 0) {
@@ -235,7 +243,7 @@ export function explainChange(before: PracticeSnapshot, after: PracticeSnapshot,
         text: pbA === null ? "Setup costs are not repaid within two years." : pbB === null ? `Setup costs repaid by month ${pbA}.` : `Setup costs repaid by month ${pbA} instead of ${pbB}.`,
       });
     }
-    headline.push(...headlineFor(kind, { profitDelta, startDelta, beA, beB, softwareDelta, before, after, added, haveFigures: true }));
+    headline.push(...headlineFor(kind, { profitDelta, startDelta, beA, beB, softwareDelta, before, after, added, haveFigures: true, firstYearDelta, pbA, pbB }));
   }
   const unpricedNow = after.model.cost.unknownCount + after.model.cost.quoteCount;
   if (softwareDelta !== 0) {
@@ -356,6 +364,10 @@ function headlineFor(
     after: PracticeSnapshot;
     added: WorldObjectId[];
     haveFigures?: boolean;
+    /** Operating cash over the first 12 months, after minus before. */
+    firstYearDelta?: number;
+    pbA?: number | null;
+    pbB?: number | null;
   }
 ): ChangeFragment[] {
   const startup = (): ChangeFragment | null =>
@@ -376,6 +388,14 @@ function headlineFor(
   };
   const work = (): ChangeFragment | null =>
     d.added.length ? { text: `adds ${list(d.added.map((id) => shortWorkName(id, d.after.project.profile)))}`, tone: "neutral" } : null;
+  const firstYear = (): ChangeFragment | null =>
+    d.firstYearDelta !== undefined && Math.abs(d.firstYearDelta) >= 100
+      ? { text: `${money(d.firstYearDelta)} ${d.firstYearDelta > 0 ? "more" : "less"} in the first 12 months`, tone: d.firstYearDelta > 0 ? "better" : "worse" }
+      : null;
+  const payback = (): ChangeFragment | null =>
+    d.pbA !== undefined && d.pbB !== undefined && d.pbA !== d.pbB
+      ? { text: d.pbA === null ? "setup not repaid in two years" : `setup repaid by month ${d.pbA}`, tone: d.pbB === null || (d.pbA !== null && d.pbA < d.pbB) ? "better" : "worse" }
+      : null;
   const covered = (): ChangeFragment | null => {
     const open = (s: PracticeSnapshot) => s.map.counts.open;
     const delta = open(d.before) - open(d.after);
@@ -398,17 +418,20 @@ function headlineFor(
     delivery: [startup, breakEven, work],
     service: [work, software],
     tools: [vendors, covered, software],
+    pace: [payback, startup, breakEven],
     assumption: [breakEven],
     other: [breakEven, software],
   };
   const second = secondary[kind].map((f) => f()).find((f): f is ChangeFragment => !!f);
-  const first = year() ?? software() ?? work();
+  // A slower or faster start changes the first year, not a full one.
+  const first = (kind === "pace" ? firstYear() : null) ?? year() ?? software() ?? work();
   const order: Record<Kind, (() => ChangeFragment | null)[]> = {
     payment: [() => first, () => second ?? null],
     team: [() => first, () => second ?? null],
     delivery: [() => first, () => second ?? null],
     service: [() => first, () => second ?? null],
     tools: [() => first, () => second ?? null],
+    pace: [() => first, () => second ?? null],
     assumption: [() => first, () => second ?? null],
     other: [() => first, () => second ?? null],
   };

@@ -1,12 +1,12 @@
 /**
- * Explore (/browse)
+ * Reference (/browse)
  *
  * Every area of HeyPsych in one place, each shown with its object from the
  * Worlds — the same object that opens that section — so this page doubles as
- * a map of the site. Patient and family areas come first; clinician areas
- * follow. The two guided starts close the page for anyone still unsure.
+ * a map of the site. Areas are grouped by what someone comes to do, not by
+ * who they are. The two guided starts close the page for anyone still unsure.
  *
- * Header navigation "Explore" points here.
+ * Header navigation "Reference" points here.
  */
 
 import type { Metadata } from "next";
@@ -18,9 +18,10 @@ import {
 } from "@/components/home/worlds/DiscoveryObjects";
 
 export const metadata: Metadata = {
-  title: "Explore",
+  title: "Reference",
   description:
-    "Explore HeyPsych: mental health conditions, symptoms, treatments, apps and tools, care, support communities, guides, and tools for clinicians.",
+    "The HeyPsych reference: mental health conditions, symptoms, treatments, apps and tools, care, support communities and guides, and the work of running a practice.",
+  alternates: { canonical: "/browse" },
 };
 
 interface Area {
@@ -30,7 +31,7 @@ interface Area {
   object: DiscoveryObjectId;
 }
 
-const FOR_YOU: Area[] = [
+const UNDERSTAND: Area[] = [
   {
     name: "Conditions",
     href: "/conditions",
@@ -50,6 +51,15 @@ const FOR_YOU: Area[] = [
     object: "treatments",
   },
   {
+    name: "Learn",
+    href: "/learn",
+    description: "Short, plain-language guides and research explained.",
+    object: "reading",
+  },
+];
+
+const CARE: Area[] = [
+  {
     name: "Apps & Tools",
     href: "/tools",
     description: "Online therapy, psychiatry and apps, matched to what you need and how you'd pay.",
@@ -67,19 +77,19 @@ const FOR_YOU: Area[] = [
     description: "Helplines, organizations, and groups, including for families.",
     object: "armchair",
   },
-  {
-    name: "Learn",
-    href: "/learn",
-    description: "Short, plain-language guides and research explained.",
-    object: "reading",
-  },
 ];
 
-const FOR_CLINICIANS: Area[] = [
+const PRACTICE: Area[] = [
+  {
+    name: "The work of a practice",
+    href: "/explore",
+    description: "Every part of running a practice, and the software that does each part.",
+    object: "clinician",
+  },
   {
     name: "Practice Architect",
     href: "/architect",
-    description: "Design your practice and see the tools it needs.",
+    description: "Work out a decision: opening, leaving a job, adding a clinician, or choosing a tool.",
     object: "clinician",
   },
   {
@@ -136,24 +146,31 @@ export default function BrowsePage() {
   return (
     <div className="bg-canvas min-h-screen">
       <PageIntro
-        title="Explore HeyPsych"
+        title="Reference"
         description="Everything on HeyPsych, in one place. Start anywhere: each area links to the others when it helps."
       />
 
       <div className="px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
         <div className="mx-auto max-w-6xl">
-          <section aria-labelledby="explore-you">
-            <h2 id="explore-you" className="text-label-primary text-[26px] sm:text-[30px]">
-              For you and the people you care about
+          <section aria-labelledby="explore-understand">
+            <h2 id="explore-understand" className="text-label-primary text-[26px] sm:text-[30px]">
+              Understand what is going on
             </h2>
-            <AreaGrid areas={FOR_YOU} />
+            <AreaGrid areas={UNDERSTAND} />
           </section>
 
-          <section aria-labelledby="explore-clinicians" className="mt-14 lg:mt-16">
-            <h2 id="explore-clinicians" className="text-label-primary text-[26px] sm:text-[30px]">
-              For mental health professionals
+          <section aria-labelledby="explore-care" className="mt-14 lg:mt-16">
+            <h2 id="explore-care" className="text-label-primary text-[26px] sm:text-[30px]">
+              Find care and support
             </h2>
-            <AreaGrid areas={FOR_CLINICIANS} />
+            <AreaGrid areas={CARE} />
+          </section>
+
+          <section aria-labelledby="explore-practice" className="mt-14 lg:mt-16">
+            <h2 id="explore-practice" className="text-label-primary text-[26px] sm:text-[30px]">
+              Run a practice
+            </h2>
+            <AreaGrid areas={PRACTICE} />
           </section>
 
           <section

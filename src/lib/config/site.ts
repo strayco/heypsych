@@ -6,14 +6,15 @@ export const siteConfig = {
   url: process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000",
   email: "hello@heypsych.com",
 
-  // Navigation V2 - Audience-first navigation
-  // The two decision products are entered from the homepage worlds; the
-  // header stays minimal: a way to explore, Practice Architect for clinicians,
-  // About, and search (rendered as the header's search control).
+  // Navigation V3 - one product family on one foundation, by what people
+  // come to do rather than who they are: Explore the work of a practice and
+  // what does it, Architect a decision, look things up in the Reference, find
+  // care. Search is rendered as the header's search control.
   navigationInverted: [
-    { name: "Explore", href: "/browse", icon: "compass" },
-    { name: "Apps", href: "/tools", icon: "smartphone" },
-    { name: "For Clinicians", href: "/architect", icon: "stethoscope", audience: "clinician" },
+    { name: "Explore", href: "/explore", icon: "compass" },
+    { name: "Architect", href: "/architect", icon: "stethoscope" },
+    { name: "Reference", href: "/browse", icon: "book-open" },
+    { name: "Find care", href: "/psychiatrists", icon: "map-pin" },
     { name: "About", href: "/about", icon: "info" },
   ],
 

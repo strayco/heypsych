@@ -1,26 +1,24 @@
 "use client";
 
 /**
- * Practice Architect: a professional intention, the practice it implies,
- * and what every change would do to it.
+ * Practice Architect: a decision, worked out.
  *
- * The clinician says what they are deciding. The practice opens already
- * worked out: what it would earn, where it covers its costs, what opening
- * takes, the tools that run it and what happens next. Beside it, the
- * changes worth trying, each computed in full before it is touched; choosing
- * one shows the practice as it would become (the current one as a ghost),
- * and one more step makes it so, with undo.
+ * The clinician says what they are deciding. The decision sheet opens with
+ * the answer for their practice, then the practice as planned beside the
+ * versions of it they are weighing (an honest range for opening, the change
+ * itself for a change, the options for one tool), in the terms a practice's
+ * books use, then what each version changes, the details, and the plan.
+ * Their situation sits beside it: every assumption, marked as theirs or an
+ * example, editable in place. The sheet prints.
  *
- * Orchestration only. What the practice needs, the tools, the money and the
- * explanations all come from the domain: the plan module (intentions,
- * transitions, what-ifs, consequences, answers) over the relevance engine,
- * the architecture optimizer, the cost and economics engines and the setup
- * plan. The detailed views (the full model, every setup, the coverage
- * detail, the setup plan, a tool, a function) open over the plan.
+ * Orchestration only. Needs, tools, money, comparisons and explanations all
+ * come from the domain: the plan module over the relevance engine, the
+ * architecture optimizer, the recommendation engine, the cost and economics
+ * engines and the setup plan.
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Loader2 } from "lucide-react";
+import { Printer } from "lucide-react";
 import { useArchitectProducts } from "@/domains/architect/hooks/useArchitectProducts";
 import type { ClinicalRole } from "@/domains/architect/schemas/fingerprint";
 import type { CapabilityId } from "@/domains/architect/schemas/lifecycle";
@@ -34,25 +32,28 @@ import type { ProductOption } from "@/domains/architect/services/capability-reco
 import { previewSelectionCost, type SelectionPlan } from "@/domains/architect/services/selection-preview";
 import {
   answerPractice,
-  BRANCH_ORDER,
-  branchChanges,
-  branchOfWhatIf,
-  practiceBranches,
-  ROLE_CHOICES,
-  type BranchId,
-  type BranchLeaf,
   bestVersionId,
+  bucketFor,
+  CHOOSABLE_JOBS,
+  choiceRows,
+  compareScenarios,
   explainChange,
   intention as intentionOf,
+  shortWhatIf,
   snapshotOf,
   startingProfile,
+  toolOptions,
   withHeadcount,
   withProfile,
+  workName,
+  type PracticeAnswers,
+  type PracticeChange,
+  type PracticeSnapshot,
   type WhatIfKind,
 } from "@/domains/architect/plan";
 import { trackArchitectEvent } from "@/domains/architect/analytics";
 import { markFirstInteraction } from "@/components/path/analytics";
-import { confirmAssumption, type EconomicsAssumptions } from "@/domains/practice-economics";
+import { confirmAssumption, formatDollars, type EconomicsAssumptions } from "@/domains/practice-economics";
 import { useFlag } from "@/lib/live/client";
 import { usePracticeProject } from "../world/usePracticeProject";
 import { ObjectInspector } from "../world/ObjectInspector";
@@ -65,15 +66,14 @@ import { ProductInspector } from "../studio/ProductInspector";
 import { assignLaneColors } from "../studio/lane-colors";
 import type { ArchitectLive } from "../studio/live";
 import { IntentionEntry } from "./IntentionEntry";
-import { PracticeBody, PracticeHead, type SheetId } from "./PracticeView";
-import { WhatIfList } from "./WhatIfList";
-import { KeyNumbers } from "./KeyNumbers";
+import { CapacitySection, ModelNote, PracticeHead, RunwaySection, StepsSection, ToolsSection, type SheetId } from "./PracticeView";
 import { DepthSheet } from "./DepthSheet";
 import { SoftwareIntake } from "./SoftwareIntake";
+import { ScenarioTable, type ScenarioHead } from "./ScenarioTable";
+import { ScenarioPicker, type PickerItem } from "./ScenarioPicker";
+import { SituationRail } from "./SituationRail";
+import { ChangeStory } from "./ChangeStory";
 import { useWhatIfs, type WhatIfRow } from "./useWhatIfs";
-import { PracticeCanvas } from "./map/PracticeCanvas";
-import { BranchDetail, FutureStory, FuturesList } from "./map/MapPanel";
-import { MobileMap, MobileSheet } from "./map/MobileMap";
 
 const ALL_OBJECT_CAPABILITIES: ReadonlySet<string> = new Set(Object.values(WORLD_OBJECTS).flatMap((o) => o.capabilityIds));
 
@@ -81,19 +81,6 @@ const sameTools = (a: ToolAssignment[], b: ToolAssignment[]) => {
   const key = (list: ToolAssignment[]) => [...new Set(list.map((x) => x.productSlug))].sort().join("+");
   return key(a) === key(b);
 };
-
-/** Below the desktop breakpoint the map becomes tiles and sheets. */
-function useIsPhone() {
-  const [phone, setPhone] = useState(false);
-  useEffect(() => {
-    const mq = window.matchMedia("(max-width: 1279px)");
-    setPhone(mq.matches);
-    const on = () => setPhone(mq.matches);
-    mq.addEventListener("change", on);
-    return () => mq.removeEventListener("change", on);
-  }, []);
-  return phone;
-}
 
 type Saved = Pick<PracticeProject, "profile" | "assignments" | "economics" | "decisions" | "plan">;
 
@@ -106,7 +93,33 @@ const SHEET_TITLES: Record<string, string> = {
   coverage: "Which tool does which part of the work",
   details: "The practice’s details",
   current: "Tools you already have",
+  compare: "Compare another version",
 };
+
+const GROUP_OF: Record<WhatIfKind, string> = {
+  payment: "How clients pay",
+  delivery: "How you see clients",
+  service: "What you offer",
+  team: "Who works here",
+  tools: "Which tools",
+  pace: "How sure it is",
+};
+
+const MAX_COMPARED = 3;
+
+interface Scenario {
+  id: string;
+  /** Figures from before the practice's last change, shown while it is worked out again. */
+  stale?: boolean;
+  kind: WhatIfKind | "option";
+  name: string;
+  phrase: string;
+  group: string;
+  detail?: string;
+  project: PracticeProject;
+  after: PracticeSnapshot;
+  change: PracticeChange;
+}
 
 function Loading() {
   return (
@@ -141,20 +154,16 @@ export function PlanStudio({ live }: { live: ArchitectLive }) {
   const ready = metadataMap.size > 0;
   const ctx = useMemo(() => ({ metadataMap, displayMap }), [metadataMap, displayMap]);
 
-  const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [adhoc, setAdhoc] = useState<{ phrase: string; kind: WhatIfKind | "other"; project: PracticeProject } | null>(null);
+  const [compared, setCompared] = useState<string[]>([]);
+  const [adhocs, setAdhocs] = useState<Record<string, { phrase: string; name: string; project: PracticeProject }>>({});
   const [history, setHistory] = useState<{ phrase: string; saved: Saved }[]>([]);
   const [lastChange, setLastChange] = useState<{ phrase: string } | null>(null);
-  const [sheet, setSheet] = useState<SheetId | null>(null);
+  const [sheet, setSheet] = useState<SheetId | "compare" | null>(null);
   const [station, setStation] = useState<WorldObjectId | null>(null);
   const [intakeNote, setIntakeNote] = useState<string | null>(null);
   const [checkoutCancelled, setCheckoutCancelled] = useState(false);
-  const [view, setView] = useState<"map" | "plan">("map");
-  const [focused, setFocused] = useState<BranchId | null>(null);
-  const [mobileOpen, setMobileOpen] = useState<BranchId | null>(null);
-  const isPhone = useIsPhone();
-  const leadShown = useRef<string | null>(null);
-  const pendingPlan = useRef<PlanIntention | null>(null);
+  const pendingPlan = useRef<{ id: PlanIntention; profile: Partial<PracticeProfile> } | null>(null);
+  const comparedFor = useRef<string | null>(null);
 
   // --- The plan and the practice ----------------------------------------------
   const active = !!project && project.onboardingComplete && ready;
@@ -166,40 +175,65 @@ export function PlanStudio({ live }: { live: ArchitectLive }) {
   const world = useMemo(() => (project ? deriveWorldState(project) : null), [project]);
   const now = project?.updatedAt ?? "";
 
-  const whatIfs = useWhatIfs({ project: active ? project : null, before, ctx, catalogVersion: live.catalogVersion, compose });
-  const leadId = contract.lead === "team:+1" ? "team:+1" : contract.lead === "tools:best" && (project?.plan?.current?.length ?? 0) > 0 ? bestVersionId(whatIfs.decision) : null;
+  const whatIfs = useWhatIfs({ project: active ? project : null, before, ctx, catalogVersion: live.catalogVersion, compose, first: compared });
 
-  // The intention's own question is answered on arrival: its change is shown,
-  // once per plan (remembered in this browser), and never over a change the
-  // clinician has already chosen.
+  // Choosing one tool: the part of the work, and the options for it.
+  const applicableJobs = useMemo(() => (world ? CHOOSABLE_JOBS.filter((id) => world.byId.has(id)) : []), [world]);
+  const job: WorldObjectId | null = intentionId === "choose-tool" ? ((project?.plan?.job as WorldObjectId | undefined) && applicableJobs.includes(project!.plan!.job as WorldObjectId) ? (project!.plan!.job as WorldObjectId) : (applicableJobs[0] ?? null)) : null;
+  const tools = useMemo(() => (intentionId === "choose-tool" && project && active && job ? toolOptions(project, ctx, job, project.updatedAt) : null), [intentionId, project, active, job, ctx]);
+
+  // Every version of the practice there is to compare.
+  const scenarios = useMemo(() => {
+    const out = new Map<string, Scenario>();
+    if (!before) return out;
+    const add = (r: WhatIfRow, stale: boolean) => {
+      if (!r.computed || out.has(r.id)) return;
+      out.set(r.id, { id: r.id, stale, kind: r.kind, name: shortWhatIf(r.id, r.phrase), phrase: r.phrase, group: GROUP_OF[r.kind], project: r.computed.whatIf.project, after: r.computed.after, change: r.computed.change });
+    };
+    for (const r of whatIfs.rows) add(r, false);
+    // While the practice is worked out again, a version on screen keeps its last figures, marked as such.
+    if (whatIfs.pending) for (const r of whatIfs.previous) add(r, true);
+    for (const o of tools?.options ?? []) {
+      const after = snapshotOf(o.project, metadataMap);
+      out.set(o.id, { id: o.id, kind: "option", name: o.name, phrase: o.phrase, group: "Options for this work", detail: o.reasons[0], project: o.project, after, change: explainChange(before, after, "tools") });
+    }
+    for (const [id, a] of Object.entries(adhocs)) {
+      const after = snapshotOf(a.project, metadataMap);
+      out.set(id, { id, kind: "tools", name: a.name, phrase: a.phrase, group: "From a tool’s page", project: a.project, after, change: explainChange(before, after, "tools") });
+    }
+    return out;
+  }, [before, whatIfs.rows, whatIfs.previous, whatIfs.pending, tools, adhocs, metadataMap]);
+
+  const resolve = useCallback((id: string) => (id === "tools:best" ? bestVersionId(whatIfs.decision) : id), [whatIfs.decision]);
+
+  // What the sheet compares on arrival: an honest range for opening, the change itself for a change.
+  const planKey = project ? `${project.id}:${project.plan?.startedAt ?? ""}:${job ?? ""}` : null;
   useEffect(() => {
-    if (!project || !leadId || selectedId || adhoc) return;
-    const key = `hp-architect-lead:${project.id}:${project.plan?.startedAt ?? ""}`;
-    if (leadShown.current === key) return;
-    try {
-      if (window.localStorage.getItem(key)) {
-        leadShown.current = key;
-        return;
-      }
-    } catch {
-      /* storage blocked: show it this visit */
-    }
-    if (!whatIfs.rows.some((r) => r.id === leadId && r.computed)) return;
-    leadShown.current = key;
-    try {
-      window.localStorage.setItem(key, "1");
-    } catch {
-      /* storage blocked */
-    }
-    setSelectedId(leadId);
-  }, [project, leadId, whatIfs.rows, selectedId, adhoc]);
+    if (!planKey || comparedFor.current === planKey || (whatIfs.pending && whatIfs.rows.length === 0)) return;
+    const live = (id: string) => {
+      const s = scenarios.get(resolve(id) ?? "");
+      return !!s && !s.stale;
+    };
+    const wanted = contract.compareFirst.filter((id) => resolve(id) !== null);
+    if (whatIfs.pending && !wanted.every(live)) return;
+    comparedFor.current = planKey;
+    setCompared(wanted.filter(live).slice(0, MAX_COMPARED));
+  }, [planKey, contract, resolve, scenarios, whatIfs.pending, whatIfs.rows.length]);
 
-  const selectedRow = whatIfs.rows.find((r) => r.id === selectedId && r.computed) ?? null;
-  const adhocAfter = useMemo(() => (adhoc && ready ? snapshotOf(adhoc.project, metadataMap) : null), [adhoc, ready, metadataMap]);
-  const adhocChange = useMemo(() => (adhoc && adhocAfter && before ? explainChange(before, adhocAfter, adhoc.kind) : null), [adhoc, adhocAfter, before]);
-  const previewAfter = selectedRow?.computed?.after ?? adhocAfter;
-  const previewPhrase = selectedRow ? selectedRow.phrase : adhoc ? adhoc.phrase : null;
-  const previewAnswers = useMemo(() => (previewAfter ? answerPractice(previewAfter.project, previewAfter.model, previewAfter.map) : null), [previewAfter]);
+  const columns = useMemo(() => {
+    if (!before || !answers) return [];
+    const extra = compared
+      .map((id) => scenarios.get(resolve(id) ?? ""))
+      .filter((s): s is Scenario => !!s)
+      .map((s) => ({ scenario: s, answers: answerPractice(s.after.project, s.after.model, s.after.map) as PracticeAnswers }));
+    return [{ scenario: null as Scenario | null, answers }, ...extra];
+  }, [before, answers, compared, scenarios, resolve]);
+  const rows = useMemo(() => {
+    if (!before) return [];
+    const figures = compareScenarios(columns.map((c) => ({ snapshot: c.scenario?.after ?? before, answers: c.answers })));
+    // Choosing one tool: how each column does that part of the work comes first.
+    return tools ? [...choiceRows(tools, columns.map((c) => c.scenario?.id ?? null)), ...figures] : figures;
+  }, [before, columns, tools]);
 
   // --- Changes ------------------------------------------------------------------
   const saveOf = (p: PracticeProject): Saved => ({ profile: p.profile, assignments: p.assignments, economics: p.economics, decisions: p.decisions, plan: p.plan });
@@ -210,29 +244,23 @@ export function PlanStudio({ live }: { live: ArchitectLive }) {
       setHistory((h) => [...h.slice(-11), { phrase, saved: saveOf(project) }]);
       replacePractice({ profile: next.profile, assignments: next.assignments, economics: next.economics, decisions: next.decisions });
       setLastChange({ phrase });
-      setSelectedId(null);
-      setAdhoc(null);
+      setAdhocs({});
+      comparedFor.current = null;
       markFirstInteraction("architect");
       trackArchitectEvent("architect_setup_applied", { source, productsCount: new Set(next.assignments.map((a) => a.productSlug)).size });
     },
     [project, replacePractice]
   );
 
-  const adoptRow = (row: WhatIfRow) => row.computed && become(row.phrase, row.computed.whatIf.project, `what-if:${row.kind}`);
-  const adoptPreview = () => {
-    if (selectedRow) adoptRow(selectedRow);
-    else if (adhoc) become(adhoc.phrase, adhoc.project, `inspector:${adhoc.kind}`);
-  };
-
   /** Record an edit before making it; rapid edits of the same kind are one step. */
   const lastEdit = useRef<{ phrase: string; at: number } | null>(null);
   const record = useCallback(
     (phrase: string) => {
       if (!project) return;
-      const now = Date.now();
-      const same = lastEdit.current && lastEdit.current.phrase === phrase && now - lastEdit.current.at < 2500;
+      const t = Date.now();
+      const same = lastEdit.current && lastEdit.current.phrase === phrase && t - lastEdit.current.at < 2500;
       if (!same) setHistory((h) => [...h.slice(-11), { phrase, saved: saveOf(project) }]);
-      lastEdit.current = { phrase, at: now };
+      lastEdit.current = { phrase, at: t };
       setLastChange({ phrase });
     },
     [project]
@@ -259,20 +287,23 @@ export function PlanStudio({ live }: { live: ArchitectLive }) {
     setHistory((h) => h.slice(0, -1));
     setLastChange(null);
     lastEdit.current = null;
+    comparedFor.current = null;
     trackArchitectEvent("architect_stack_undo", { source: "plan" });
   };
 
   const startPlan = useCallback(
-    (id: PlanIntention, role: ClinicalRole) => {
+    (id: PlanIntention, role: ClinicalRole, shape: Partial<PracticeProfile> = {}) => {
       if (!project) return;
       const stamp = new Date().toISOString();
-      const profile = startingProfile(id, role);
+      const profile = { ...startingProfile(id, role), ...shape };
       const base: PracticeProject = { ...project, profile, assignments: [], decisions: [], economics: undefined, setupTasks: [], onboardingComplete: true, plan: { intention: id, startedAt: stamp } };
       const composed = compose ? (composeMove(base, ctx, stamp)?.project ?? base) : base;
       replacePractice({ profile, assignments: composed.assignments, decisions: [], economics: undefined, setupTasks: [], onboardingComplete: true, plan: base.plan });
       setHistory([]);
       setLastChange(null);
-      setSelectedId(null);
+      setAdhocs({});
+      comparedFor.current = null;
+      window.scrollTo({ top: 0 });
       markFirstInteraction("architect");
       trackArchitectEvent("architect_blueprint_generated", { mode: "build-for-me", source: `plan:${id}`, productsCount: new Set(composed.assignments.map((a) => a.productSlug)).size });
     },
@@ -280,12 +311,13 @@ export function PlanStudio({ live }: { live: ArchitectLive }) {
   );
 
   const newPlan = () => {
-    if (!window.confirm("Start a new plan? This clears this practice and its numbers from this browser.")) return;
+    if (!window.confirm("Start a new decision? This clears this practice and its numbers from this browser.")) return;
     reset();
     setHistory([]);
     setLastChange(null);
-    setSelectedId(null);
-    setAdhoc(null);
+    setAdhocs({});
+    setCompared([]);
+    comparedFor.current = null;
     setSheet(null);
   };
 
@@ -304,7 +336,14 @@ export function PlanStudio({ live }: { live: ArchitectLive }) {
     become("changed the practice’s details", withProfile(project, profile, ctx, { compose, now: new Date().toISOString() }), "details");
   };
 
-  // The software plan: the tools the practice uses today.
+  const chooseJob = (id: WorldObjectId) => {
+    if (!project?.plan) return;
+    replacePractice({ plan: { ...project.plan, job: id } });
+    comparedFor.current = null;
+    trackArchitectEvent("architect_area_view", { source: `choose-tool:${id}` });
+  };
+
+  // The tools the practice uses today.
   const setCurrentTools = (slugs: string[]) => {
     if (!project) return;
     const stamp = new Date().toISOString();
@@ -329,7 +368,7 @@ export function PlanStudio({ live }: { live: ArchitectLive }) {
     const plan = { ...(project.plan ?? { intention: "software" as const, startedAt: stamp }), current };
     const adopted = (project.plan?.current?.length ?? 0) > 0 && !sameTools(project.assignments, project.plan?.current ?? []);
     if (adopted) {
-      // A setup has been applied since: this edits only what it is compared with.
+      // A version has been made the plan since: this edits only what it is compared with.
       replacePractice({ plan });
       return;
     }
@@ -337,8 +376,7 @@ export function PlanStudio({ live }: { live: ArchitectLive }) {
     replacePractice({ assignments, plan });
     setHistory([]);
     setLastChange(null);
-    setSelectedId(null);
-    leadShown.current = null;
+    comparedFor.current = null;
   };
 
   // --- Deep links, legacy projects, funnel -------------------------------------
@@ -351,19 +389,30 @@ export function PlanStudio({ live }: { live: ArchitectLive }) {
       setCheckoutCancelled(true);
     }
     const plan = params.get("plan");
-    if (plan === "start" || plan === "leave-job" || plan === "add-clinician" || plan === "software") {
-      pendingPlan.current = plan;
-      // Used once: a later "New plan" must not start it again.
-      params.delete("plan");
+    if (plan === "start" || plan === "leave-job" || plan === "add-clinician" || plan === "software" || plan === "choose-tool") {
+      // A practice shape carried from Explore, when there is one.
+      const shape: Partial<PracticeProfile> = {};
+      const size = params.get("size");
+      if (size === "group") Object.assign(shape, { size: bucketFor(3), providerCount: 3 });
+      const payment = params.get("payment");
+      if (payment === "cash" || payment === "both" || payment === "insurance") shape.payment = payment;
+      const delivery = params.get("delivery");
+      if (delivery === "in-person" || delivery === "hybrid" || delivery === "telehealth") shape.delivery = delivery;
+      const services = params.get("services");
+      if (services === "meds") Object.assign(shape, { roles: ["psychiatrist"], services: ["medication-management", "psychotherapy"] });
+      if (services === "testing") Object.assign(shape, { roles: ["psychologist"], services: ["psychotherapy", "psychological-testing"] });
+      pendingPlan.current = { id: plan, profile: shape };
+      // Used once: a later "New decision" must not start it again.
+      for (const k of ["plan", "size", "payment", "delivery", "services"]) params.delete(k);
       const rest = params.toString();
       window.history.replaceState(null, "", `${window.location.pathname}${rest ? `?${rest}` : ""}${window.location.hash}`);
     }
   }, []);
   useEffect(() => {
     if (!project || !ready || project.onboardingComplete || !pendingPlan.current) return;
-    const id = pendingPlan.current;
+    const p = pendingPlan.current;
     pendingPlan.current = null;
-    startPlan(id, "therapist");
+    startPlan(p.id, (p.profile.roles?.[0] as ClinicalRole | undefined) ?? "therapist", p.profile);
   }, [project, ready, startPlan]);
 
   // Saved practices from before automatic coverage: fill what each chosen product already covers.
@@ -438,6 +487,7 @@ export function PlanStudio({ live }: { live: ArchitectLive }) {
   }, [before]);
 
   const closeSheet = useCallback(() => setSheet(null), []);
+  const openSheet = useCallback((s: SheetId) => setSheet(s), []);
 
   // --- Render -------------------------------------------------------------------
   if (!isHydrated || !project) return <Loading />;
@@ -452,280 +502,259 @@ export function PlanStudio({ live }: { live: ArchitectLive }) {
   }
   if (!answers || !before || isInitialLoading) return <Loading />;
 
-  const shown = previewAnswers ?? answers;
-  const ghost = previewAnswers ? answers : null;
+  const decision = whatIfs.decision;
+  const toolsNote =
+    !decision || !decision.current || decision.search.setupsFound === 0
+      ? null
+      : decision.current.uncovered.length > 0
+        ? `HeyPsych compared ${decision.search.setupsFound.toLocaleString("en-US")} complete setups for this practice. This one leaves some work uncovered; complete ones can be compared above.`
+        : decision.current.beatenOnEveryCount
+          ? `HeyPsych compared ${decision.search.setupsFound.toLocaleString("en-US")} complete setups for this practice; at least one is as good on every count and better on one.`
+          : decision.alternatives[0]?.isCurrent
+            ? `The best balance of the ${decision.search.setupsFound.toLocaleString("en-US")} complete setups HeyPsych compared for this practice (cost, vendors, coverage, fit and known prices weighed equally).`
+            : `One of ${decision.search.setupsFound.toLocaleString("en-US")} complete setups HeyPsych compared for this practice; no other is better on every count.`;
+  const toolSlug = typeof sheet === "string" && sheet.startsWith("tool:") ? sheet.slice(5) : null;
+  const toolLane = toolSlug ? (before.map.lanes.find((l) => l.slug === toolSlug) ?? null) : null;
+  const current = (project.plan?.current ?? []).map((a) => ({ slug: a.productSlug, name: a.productName }));
+  const currentNames = current.length ? current.map((c) => c.name) : project.assignments.filter((a) => a.source === "existing").map((a) => a.productName);
+
+  const baseName =
+    intentionId === "add-clinician" ? "Your practice today" : intentionId === "software" || intentionId === "choose-tool" ? (current.length ? "What you use now" : "Starting setup") : "Your plan";
+  const heads: ScenarioHead[] = [{ id: "base", name: baseName, isBase: true }, ...columns.slice(1).map((c) => ({ id: c.scenario!.id, name: c.scenario!.name, isBase: false, stale: c.scenario!.stale }))];
+  const shown = new Set(columns.slice(1).map((c) => c.scenario!.id));
+  const pickerItems: PickerItem[] = [...scenarios.values()]
+    .filter((s) => !s.stale && !shown.has(s.id))
+    .map((s) => ({ id: s.id, label: s.name, group: s.group, headline: s.change.headline, detail: s.detail }));
+  const canAdd = shown.size < MAX_COMPARED && pickerItems.length > 0;
+  const useScenario = (id: string) => {
+    const s = scenarios.get(id);
+    if (s && !s.stale) become(s.phrase, s.project, `compare:${id}`);
+  };
+  const stopComparing = (id: string) => setCompared((c) => c.filter((x) => resolve(x) !== id));
+  const startComparing = (id: string) => setCompared((c) => [...c.filter((x) => resolve(x) !== id), id].slice(-MAX_COMPARED));
   const viewProps = {
     intention: heading,
-    profile: (previewAfter ?? before).project.profile,
-    answers: shown,
-    ghost,
-    previewPhrase,
+    profile: before.project.profile,
+    answers,
+    ghost: null,
+    previewPhrase: null,
     lastChange,
-    onAdoptPreview: adoptPreview,
-    onCancelPreview: () => {
-      setSelectedId(null);
-      setAdhoc(null);
-    },
+    onAdoptPreview: () => undefined,
+    onCancelPreview: () => undefined,
     onUndo: undo,
     onDismissChange: () => setLastChange(null),
     onSalary: setSalary,
-    onOpen: (s: SheetId) => setSheet(s),
+    onOpen: openSheet,
   };
-  // How the setup was found, said no more strongly than the search established.
-  const decision = whatIfs.decision;
-  const toolsNote =
-    !decision || !decision.current || previewPhrase || decision.search.setupsFound === 0
-      ? null
-      : decision.current.uncovered.length > 0
-        ? `HeyPsych compared ${decision.search.setupsFound.toLocaleString("en-US")} complete setups for this practice. This one leaves some work uncovered; complete ones are under What if.`
-        : decision.current.beatenOnEveryCount
-        ? `HeyPsych compared ${decision.search.setupsFound.toLocaleString("en-US")} complete setups for this practice; at least one is as good on every count and better on one. Compare every setup to see it.`
-        : decision.alternatives[0]?.isCurrent
-          ? `The best balance of the ${decision.search.setupsFound.toLocaleString("en-US")} complete setups HeyPsych compared for this practice (cost, vendors, coverage, fit and known prices weighed equally).`
-          : `One of ${decision.search.setupsFound.toLocaleString("en-US")} complete setups HeyPsych compared for this practice; no other is better on every count.`;
-  const toolSlug = sheet?.startsWith("tool:") ? sheet.slice(5) : null;
-  const toolLane = toolSlug ? (before.map.lanes.find((l) => l.slug === toolSlug) ?? null) : null;
-  const current = (project.plan?.current ?? []).map((a) => ({ slug: a.productSlug, name: a.productName }));
+  const printedOn = new Date().toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
 
-  // The map: the practice and its branches, as they are or as a chosen future would make them.
-  const shownSnapshot = previewAfter ?? before;
-  const mapBranches = practiceBranches(shownSnapshot, shown);
-  const mapGhost = previewAnswers ? practiceBranches(before, answers) : null;
-  const storyChange = selectedRow?.computed?.change ?? adhocChange ?? null;
-  const deltas: Partial<Record<BranchId, string>> = previewAnswers && storyChange ? branchChanges(storyChange, answers, previewAnswers) : {};
-  const futuresByBranch = BRANCH_ORDER.reduce(
-    (acc, id) => ({ ...acc, [id]: whatIfs.rows.filter((r) => branchOfWhatIf(r.kind) === id && r.computed) }),
-    {} as Record<BranchId, WhatIfRow[]>
-  );
-  const role = ROLE_CHOICES.find((r) => r.id === project.profile.roles[0])?.label;
-  const mapTitle = { eyebrow: heading.heading, title: shown.identity.title, facets: [...shown.identity.facets, ...(role ? [role] : [])] };
-  const selectFuture = (id: string | null) => {
-    setAdhoc(null);
-    setSelectedId(id);
-    if (id) trackArchitectEvent("architect_replacement_preview", { source: `what-if:${id}` });
-  };
-  const openLeaf = (leaf: BranchLeaf) => {
-    if (leaf.id.startsWith("tool:")) setSheet(`tool:${leaf.id.slice(5)}` as SheetId);
-    else if (leaf.id.startsWith("work:")) setStation(leaf.id.slice(5) as WorldObjectId);
-  };
-  const story =
-    previewAfter && storyChange && previewPhrase
-      ? { phrase: previewPhrase, change: storyChange, after: previewAfter }
-      : null;
-  const focusedBranch = focused ? mapBranches.find((b) => b.id === focused) ?? null : null;
-  const mobileBranch = mobileOpen ? mapBranches.find((b) => b.id === mobileOpen) ?? null : null;
+  // Choosing one tool: the answer, from the recommendation engine's fit and the economics engine's figures.
+  const choiceAnswer = (() => {
+    if (!tools) return null;
+    if (!tools.options.length) return "No other product in HeyPsych’s catalog does this for a practice like yours.";
+    const RANK = { strong: 3, good: 2, possible: 1, weak: 0 } as const;
+    const fitWord = (t: keyof typeof RANK) => ({ strong: "a strong", good: "a good", possible: "a possible", weak: "a weak" })[t];
+    const profitOf = (snap: PracticeSnapshot) => (snap.model.economics.status === "complete" ? snap.model.economics.figures.annual.operatingProfitCents : null);
+    const unpriced = (snap: PracticeSnapshot) => snap.model.cost.unknownCount + snap.model.cost.quoteCount;
+    const compared = tools.options.slice(0, 2);
+    const money = compared
+      .map((o) => {
+        const after = scenarios.get(o.id)?.after;
+        const a = after ? profitOf(after) : null;
+        const b = profitOf(before);
+        if (!after || a === null || b === null) return null;
+        if (unpriced(after) > unpriced(before)) return `${o.name}’s price is not published`;
+        const d = b - a;
+        return Math.abs(d) < 100 ? `${o.name} costs about the same` : `${o.name} ${d > 0 ? `costs ${formatDollars(d)} more` : `saves ${formatDollars(-d)}`} a year`;
+      })
+      .filter((x): x is string => !!x);
+    const moneyText = money.length ? ` ${money.join("; ")}, with everything else in the practice counted.` : "";
+    const how = (o: (typeof compared)[number]) => (o.replaces.length ? `in place of ${o.replaces.map((slug) => displayMap.get(slug)?.name ?? slug).join(" and ")}` : tools.current.length ? `beside ${tools.currentFit.map((f) => f.name).join(" and ")}` : "");
+    const options = compared.map((o) => `${o.name} (${fitWord(o.fitTier).replace(/^an? /, "")} fit${how(o) ? `, ${how(o)}` : ""})`).join(" and ");
+    if (tools.current.length === 0) return `The closest options for your practice: ${options}.${moneyText}`;
+    const top = [...tools.options].sort((a, b) => RANK[b.fitTier] - RANK[a.fitTier])[0];
+    const currentTier = Math.max(-1, ...tools.currentFit.map((f) => (f.fitTier ? RANK[f.fitTier] : -1)));
+    const names = tools.currentFit.map((f) => f.name).join(" and ");
+    const lead = RANK[top.fitTier] > currentTier ? `${top.name} fits this practice better than ${names}.` : `No alternative here fits better than ${names}.`;
+    return `${lead} Compared below: ${options}.${moneyText}`;
+  })();
 
   return (
-    <div className="bg-canvas">
-      <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-4 px-5 pt-5 text-[13px] text-label-tertiary sm:px-8">
-        <span className="min-w-0 truncate">
+    <div className="bg-canvas" data-decision-print>
+      <div className="mx-auto flex max-w-[1320px] items-center justify-between gap-4 px-5 pt-5 text-[13px] text-label-tertiary sm:px-8 print:hidden">
+        <span className="min-w-0">
           <span className="max-sm:hidden">
             Practice Architect <span aria-hidden>·</span>{" "}
           </span>
-          {saveStatus === "saving" ? "Saving…" : saveStatus === "error" ? "Not saved: this browser is blocking storage" : "Saved in this browser"}
+          {saveStatus === "saving" ? "Saving…" : saveStatus === "error" ? "Not saved: storage is blocked" : (
+            <>
+              Saved<span className="max-sm:hidden"> in this browser</span>
+            </>
+          )}
         </span>
-        <span className="flex items-center gap-2">
-          <span role="group" aria-label="View" className="inline-flex rounded-full bg-fill-quaternary p-0.5">
-            {(["map", "plan"] as const).map((v) => (
-              <button
-                key={v}
-                type="button"
-                aria-pressed={view === v}
-                onClick={() => setView(v)}
-                className={`rounded-full px-3.5 py-1 text-[13px] font-medium transition-colors ${view === v ? "bg-white text-label-primary shadow-subtle" : "text-label-secondary hover:text-label-primary"}`}
-              >
-                {v === "map" ? "Map" : "Plan"}
-              </button>
-            ))}
-          </span>
+        <span className="flex shrink-0 items-center gap-1 whitespace-nowrap">
+          <button type="button" onClick={() => window.print()} className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 font-medium text-label-secondary hover:bg-fill-quaternary hover:text-label-primary">
+            <Printer className="h-3.5 w-3.5" aria-hidden /> Print<span className="max-sm:hidden"> the decision</span>
+          </button>
           <button type="button" onClick={newPlan} className="rounded-full px-3 py-1.5 font-medium text-label-secondary hover:bg-fill-quaternary hover:text-label-primary">
-            New plan
+            New decision
           </button>
         </span>
       </div>
 
-      {view === "map" ? (
-        <div className="mx-auto max-w-[1440px] px-5 pb-20 pt-4 sm:px-8">
+      {/* On paper: what this is, when it was worked out, and what it is not. */}
+      <div className="mx-auto hidden max-w-[1320px] print:block print:pb-4">
+        <p className="text-[11px] uppercase tracking-[0.08em] text-label-tertiary">HeyPsych Practice Architect · decision sheet · {printedOn}</p>
+        <p className="mt-1 text-[11px] text-label-tertiary">A model, not a forecast. Figures marked as examples are HeyPsych’s, not yours. Worked out at heypsych.com/architect.</p>
+      </div>
+
+      <div className="mx-auto grid max-w-[1320px] grid-cols-[minmax(0,1fr)] gap-x-14 px-5 pb-24 pt-6 [grid-template-areas:'main'_'rail'] sm:px-8 lg:grid-cols-[minmax(0,1fr)_320px] lg:[grid-template-areas:'main_rail'] print:block print:px-0">
+        <div className="min-w-0 [grid-area:main]">
           {intentionId === "software" && (
-            <SoftwareIntake
-              displayMap={displayMap}
-              current={current}
-              note={intakeNote}
-              onAdd={(slug) => setCurrentTools([...current.map((c) => c.slug), slug])}
-              onRemove={(slug) => setCurrentTools(current.map((c) => c.slug).filter((s) => s !== slug))}
-            />
-          )}
-          {lastChange && !story && (
-            <div role="status" className="mb-4 flex items-center justify-between gap-3 rounded-full border border-separator bg-white/80 py-1.5 pl-5 pr-1.5 text-[13.5px] text-label-secondary shadow-subtle backdrop-blur">
-              <span className="truncate">You {lastChange.phrase}. Everything has been worked out again.</span>
-              <span className="flex shrink-0 items-center gap-1">
-                <button type="button" onClick={undo} className="rounded-full px-3 py-1 font-medium text-label-primary hover:bg-fill-quaternary">
-                  Undo
-                </button>
-                <button type="button" onClick={() => setLastChange(null)} aria-label="Dismiss" className="rounded-full px-2 py-1 text-label-tertiary hover:bg-fill-quaternary">
-                  ×
-                </button>
-              </span>
+            <div className="print:hidden">
+              <SoftwareIntake displayMap={displayMap} current={current} note={intakeNote} onAdd={(slug) => setCurrentTools([...current.map((c) => c.slug), slug])} onRemove={(slug) => setCurrentTools(current.map((c) => c.slug).filter((s) => s !== slug))} />
             </div>
           )}
 
-          {/* Desktop: the map, and beside it what is in focus. */}
-          <div className="hidden gap-6 xl:grid xl:grid-cols-[minmax(0,1fr)_380px] 2xl:grid-cols-[minmax(0,1fr)_400px]">
-            <PracticeCanvas
-              title={mapTitle}
-              branches={mapBranches}
-              ghostBranches={mapGhost}
-              answers={shown}
-              ghostAnswers={ghost}
-              deltas={deltas}
-              futures={futuresByBranch}
-              focused={focused}
-              selectedId={selectedId}
-              previewKey={story ? `${selectedId ?? adhoc?.phrase}` : null}
-              onFocus={(id) => {
-                setFocused(id);
-                if (id) trackArchitectEvent("architect_area_view", { source: `map:${id}` });
-              }}
-              onSelectFuture={selectFuture}
-              onOpenLeaf={openLeaf}
-              onEditDetails={() => setSheet("details")}
-              discMode={intentionId === "leave-job" && shown.salary ? "job" : "profit"}
-            />
-            <aside className="xl:sticky xl:top-24 xl:max-h-[calc(100vh-7rem)] xl:self-start xl:overflow-y-auto">
-              <div className="space-y-8 rounded-[28px] border border-separator/70 bg-white/70 p-6 shadow-[0_10px_30px_rgba(74,67,54,0.06)] backdrop-blur-xl">
-                {story && <FutureStory phrase={story.phrase} change={story.change} before={before} after={story.after} onApply={adoptPreview} onCancel={() => selectFuture(null)} />}
-                {focusedBranch ? (
-                  <div className={story ? "border-t border-separator pt-6" : ""}>
-                    <BranchDetail
-                      branch={focusedBranch}
-                      profile={shownSnapshot.project.profile}
-                      answers={shown}
-                      model={before.model}
-                      previewing={!!story}
-                      toolsNote={toolsNote}
-                      rows={futuresByBranch[focusedBranch.id] ?? []}
-                      pending={whatIfs.pending}
-                      selectedId={selectedId}
-                      onSelect={selectFuture}
-                      onOpen={(s) => setSheet(s)}
-                      onOpenLeaf={openLeaf}
-                      onEconomics={(next) => editNumbers(next, "changed a key number")}
-                      onClose={() => setFocused(null)}
-                    />
-                  </div>
-                ) : (
-                  !story && (
-                    <section aria-labelledby="map-futures">
-                      <h2 id="map-futures" className="font-display text-[26px] leading-tight text-label-primary">
-                        What if you…
-                      </h2>
-                      <p className="mb-5 mt-1 text-[13.5px] text-label-secondary">Each change is worked out for this practice before you choose it. Choose one to see the whole practice move.</p>
-                      <FuturesList rows={whatIfs.rows} pending={whatIfs.pending} selectedId={selectedId} leadId={leadId} onSelect={selectFuture} />
-                    </section>
-                  )
-                )}
+          {intentionId === "choose-tool" ? (
+            <div>
+              {lastChange && (
+                <div role="status" className="mb-6 flex items-center justify-between gap-3 border-b border-separator pb-3 text-[14px] text-label-secondary print:hidden">
+                  <p>You {lastChange.phrase}. Everything has been worked out again.</p>
+                  <button type="button" onClick={undo} className="rounded-full px-3 py-1.5 font-medium text-label-primary hover:bg-fill-quaternary">
+                    Undo
+                  </button>
+                </div>
+              )}
+              <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-label-tertiary">{heading.heading}</p>
+              <h1 className="mt-2 font-display text-[34px] leading-[1.08] tracking-[-0.015em] text-label-primary sm:text-[42px]">
+                {job ? `A tool for ${workName(job, project.profile)}` : "Choose a part of the work"}
+              </h1>
+              <p className="mt-2 text-[15px] text-label-secondary">
+                {answers.identity.title}, {answers.identity.facets.join(" · ").toLowerCase()}.{" "}
+                <button type="button" onClick={() => setSheet("details")} className="font-medium text-accent-700 underline decoration-accent-border underline-offset-4 print:hidden">
+                  Change
+                </button>
+              </p>
+              <div role="radiogroup" aria-label="Part of the work" className="mt-6 flex flex-wrap gap-2 print:hidden">
+                {applicableJobs.map((id) => (
+                  <button
+                    key={id}
+                    type="button"
+                    role="radio"
+                    aria-checked={id === job}
+                    onClick={() => chooseJob(id)}
+                    className={`rounded-full border px-3.5 py-1.5 text-[14px] transition-colors ${id === job ? "border-label-primary bg-label-primary text-white" : "border-separator bg-white text-label-primary hover:border-label-tertiary"}`}
+                  >
+                    {workName(id, project.profile).replace(/^./, (c) => c.toUpperCase())}
+                  </button>
+                ))}
               </div>
-            </aside>
-          </div>
-
-          {/* Phone: the practice, its branches as tiles, the futures to swipe. */}
-          <div className="xl:hidden">
-            <MobileMap
-              title={mapTitle}
-              branches={mapBranches}
-              answers={shown}
-              ghostAnswers={ghost}
-              deltas={deltas}
-              rows={whatIfs.rows}
-              selectedId={selectedId}
-              leadId={leadId}
-              onOpenBranch={(id) => setMobileOpen(id)}
-              onSelectFuture={selectFuture}
-              onEditDetails={() => setSheet("details")}
-              discMode={intentionId === "leave-job" && shown.salary ? "job" : "profit"}
-            />
-          </div>
-        </div>
-      ) : (
-      <div className="mx-auto grid max-w-[1320px] grid-cols-[minmax(0,1fr)] gap-x-16 px-5 pb-24 pt-6 [grid-template-areas:'head'_'rail'_'body'] sm:px-8 lg:grid-cols-[minmax(0,1fr)_minmax(340px,400px)] lg:[grid-template-areas:'head_rail'_'body_rail'] lg:[grid-template-rows:auto_1fr]">
-        <div className="[grid-area:head]">
-          {intentionId === "software" && (
-            <SoftwareIntake
-              displayMap={displayMap}
-              current={current}
-              note={intakeNote}
-              onAdd={(slug) => setCurrentTools([...current.map((c) => c.slug), slug])}
-              onRemove={(slug) => setCurrentTools(current.map((c) => c.slug).filter((s) => s !== slug))}
-            />
+              {tools && job && (
+                <p className="mt-6 max-w-[42rem] text-[16.5px] leading-relaxed text-label-primary">
+                  {tools.current.length ? (
+                    <>
+                      {current.length ? "Today" : "In the setup HeyPsych starts from,"} {tools.current.map((s) => displayMap.get(s)?.name ?? s).join(" and ")} {tools.current.length === 1 ? "does" : "do"} this.{" "}
+                    </>
+                  ) : (
+                    <>Nothing in {current.length ? "your tools" : "the setup HeyPsych starts from"} does this yet. </>
+                  )}
+                  {choiceAnswer}
+                </p>
+              )}
+              {!current.length && (
+                <p className="mt-3 text-[14px] text-label-secondary print:hidden">
+                  <button type="button" onClick={() => setSheet("current")} className="font-medium text-accent-700 underline decoration-accent-border underline-offset-4">
+                    Add the tools you use now
+                  </button>{" "}
+                  to compare against them rather than against the setup HeyPsych would start from.
+                </p>
+              )}
+            </div>
+          ) : (
+            <PracticeHead {...viewProps} />
           )}
-          <PracticeHead {...viewProps} />
+
+          {/* Side by side ---------------------------------------------------- */}
+          <section aria-labelledby="compare-title" className="mt-14">
+            <h2 id="compare-title" className="font-display text-[28px] leading-tight text-label-primary">
+              {columns.length > 1 ? "Side by side" : "The figures"}
+            </h2>
+            <p className="mt-1.5 max-w-[42rem] text-[14px] leading-relaxed text-label-secondary">
+              {columns.length > 1
+                ? "Each column is the whole practice worked out again: its work, its tools and its money."
+                : "Add a version of the practice to compare: another way of being paid, another clinician, other tools, or a slower start."}
+            </p>
+            <div className="mt-6">
+              <ScenarioTable heads={heads} rows={rows} onRemove={stopComparing} onUse={useScenario} onAdd={() => setSheet("compare")} canAdd={canAdd} />
+            </div>
+            <p className="mt-4 text-[12.5px] leading-relaxed text-label-tertiary">
+              A model, not a forecast. Not modeled: income and self-employment tax, benefits you would pay yourself, how fast demand fills, and the wait to be credentialed with insurers.
+            </p>
+          </section>
+
+          {/* What each version changes ------------------------------------------- */}
+          {columns.length > 1 && (
+            <section aria-labelledby="changes-title" className="mt-14">
+              <h2 id="changes-title" className="font-display text-[28px] leading-tight text-label-primary">
+                What each one changes
+              </h2>
+              <div className="mt-6 space-y-8">
+                {columns.slice(1).map((c) => (
+                  <div key={c.scenario!.id} className="border-t border-separator pt-5">
+                    <h3 data-heading="sans" className="text-[16px] font-semibold text-label-primary">
+                      If you {c.scenario!.phrase}
+                    </h3>
+                    {c.scenario!.change.headline.length > 0 && (
+                      <p className="mt-1 text-[14.5px] tabular-nums">
+                        {c.scenario!.change.headline.map((h, k) => (
+                          <span key={h.text} className={h.tone === "better" ? "text-positive-700" : h.tone === "worse" ? "text-negative-600" : "text-label-secondary"}>
+                            {k > 0 && <span className="text-label-quaternary"> · </span>}
+                            {h.text}
+                          </span>
+                        ))}
+                      </p>
+                    )}
+                    <div className="mt-3">
+                      {/* The money is in the table; a slower start is all money, so its story says it in words. */}
+                      <ChangeStory change={c.scenario!.change} compact topics={c.scenario!.kind === "pace" ? ["money", "unknowns", "steps"] : ["work", "tools", "unknowns", "steps"]} />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {/* The practice, in detail ----------------------------------------------- */}
+          <h2 className="mt-16 font-display text-[28px] leading-tight text-label-primary">{baseName === "Your plan" ? "Your plan, in detail" : `${baseName}, in detail`}</h2>
+          <div className="mt-8 space-y-14">
+            <CapacitySection answers={answers} ghost={null} />
+            <RunwaySection profile={before.project.profile} answers={answers} ghost={null} />
+            <ToolsSection profile={before.project.profile} answers={answers} ghost={null} onOpen={openSheet} toolsNote={toolsNote} />
+            <StepsSection profile={before.project.profile} answers={answers} onOpen={openSheet} />
+            <div className="border-t border-separator pt-4">
+              <ModelNote answers={answers} />
+            </div>
+          </div>
         </div>
 
-        <aside className="mt-12 space-y-12 [grid-area:rail] lg:sticky lg:top-24 lg:mt-0 lg:max-h-[calc(100vh-7rem)] lg:self-start lg:overflow-y-auto lg:pb-8 lg:pr-1">
-          <WhatIfList
-            rows={whatIfs.rows}
-            pending={whatIfs.pending}
-            selectedId={selectedId}
-            leadId={leadId}
-            before={before}
-            onSelect={selectFuture}
-            onAdopt={adoptRow}
-            pinned={adhoc && adhocAfter && adhocChange ? { phrase: adhoc.phrase, change: adhocChange, after: adhocAfter } : null}
-            onAdoptPinned={adoptPreview}
-            onDismissPinned={() => setAdhoc(null)}
-          />
+        <aside className="mt-14 [grid-area:rail] lg:sticky lg:top-24 lg:mt-0 lg:max-h-[calc(100vh-7rem)] lg:self-start lg:overflow-y-auto lg:pb-8 print:mt-10 print:max-h-none print:overflow-visible">
+          <SituationRail profile={before.project.profile} answers={answers} model={before.model} onNumbers={(next) => editNumbers(next, "changed a key number")} onOpen={openSheet} currentTools={currentNames} />
         </aside>
-
-        <div className="mt-12 [grid-area:body]">
-          <PracticeBody
-            {...viewProps}
-            toolsNote={toolsNote}
-            afterCapacity={<KeyNumbers model={before.model} onChange={(next: EconomicsAssumptions) => editNumbers(next, "changed a key number")} onOpenModel={() => setSheet("numbers")} disabled={!!previewPhrase} />}
-          />
-        </div>
       </div>
-      )}
-
-      {/* Phone sheets: a branch in full, and the story of a future. */}
-      {view === "map" && mobileBranch && (
-        <div className="xl:hidden">
-          <MobileSheet label={mobileBranch.title} onClose={() => setMobileOpen(null)}>
-            <BranchDetail
-              branch={mobileBranch}
-              profile={shownSnapshot.project.profile}
-              answers={shown}
-              model={before.model}
-              previewing={!!story}
-              toolsNote={toolsNote}
-              rows={futuresByBranch[mobileBranch.id] ?? []}
-              pending={whatIfs.pending}
-              selectedId={selectedId}
-              onSelect={(id) => {
-                setMobileOpen(null);
-                selectFuture(id);
-              }}
-              onOpen={(s) => {
-                setMobileOpen(null);
-                setSheet(s);
-              }}
-              onOpenLeaf={(leaf) => {
-                setMobileOpen(null);
-                openLeaf(leaf);
-              }}
-              onEconomics={(next) => editNumbers(next, "changed a key number")}
-              onClose={() => setMobileOpen(null)}
-            />
-          </MobileSheet>
-        </div>
-      )}
-      {view === "map" && story && isPhone && (
-        <MobileSheet label={`What if you ${story.phrase}`} onClose={() => selectFuture(null)} tall={false}>
-          <FutureStory phrase={story.phrase} change={story.change} before={before} after={story.after} onApply={adoptPreview} onCancel={() => selectFuture(null)} />
-        </MobileSheet>
-      )}
 
       {sheet && !toolSlug && (
         <DepthSheet title={SHEET_TITLES[sheet] ?? ""} onClose={closeSheet} wide={sheet === "coverage" || sheet === "setups"}>
+          {sheet === "compare" && (
+            <ScenarioPicker
+              items={pickerItems}
+              onPick={(id) => {
+                startComparing(id);
+                setSheet(null);
+                trackArchitectEvent("architect_setup_compare_open", { source: id });
+              }}
+            />
+          )}
           {sheet === "numbers" && (
             <>
               {checkoutCancelled && <p role="status" className="mb-4 text-[14px] text-label-secondary">Checkout was cancelled and nothing was charged. Your practice and numbers are saved here.</p>}
@@ -759,13 +788,7 @@ export function PlanStudio({ live }: { live: ArchitectLive }) {
           )}
           {sheet === "details" && <PracticeOnboarding initialProfile={project.profile} onComplete={changeDetails} submitLabel="Update my practice" />}
           {sheet === "current" && (
-            <SoftwareIntake
-              displayMap={displayMap}
-              current={current}
-              note={intakeNote}
-              onAdd={(slug) => setCurrentTools([...current.map((c) => c.slug), slug])}
-              onRemove={(slug) => setCurrentTools(current.map((c) => c.slug).filter((s) => s !== slug))}
-            />
+            <SoftwareIntake displayMap={displayMap} current={current} note={intakeNote} onAdd={(slug) => setCurrentTools([...current.map((c) => c.slug), slug])} onRemove={(slug) => setCurrentTools(current.map((c) => c.slug).filter((s) => s !== slug))} />
           )}
         </DepthSheet>
       )}
@@ -782,9 +805,10 @@ export function PlanStudio({ live }: { live: ArchitectLive }) {
           now={now}
           previewingId={null}
           onPreview={(move: ArchitectureMove) => {
+            const id = `adhoc:${move.id}`;
+            setAdhocs((a) => ({ ...a, [id]: { phrase: move.label.replace(/^./, (c) => c.toLowerCase()), name: move.label, project: move.project } }));
+            startComparing(id);
             setSheet(null);
-            setSelectedId(null);
-            setAdhoc({ phrase: move.label.replace(/^./, (c) => c.toLowerCase()), kind: "tools", project: move.project });
           }}
           onClose={closeSheet}
         />
@@ -832,13 +856,6 @@ export function PlanStudio({ live }: { live: ArchitectLive }) {
           trackArchitectEvent("architect_recommendation_accepted", { productSlug: slug, recommendationType: "primary" });
         }}
       />
-
-      {previewPhrase && (
-        <p className="sr-only" role="status" aria-live="polite">
-          Showing the practice if you {previewPhrase}.
-        </p>
-      )}
-      {whatIfs.pending && whatIfs.rows.length > 0 && <Loader2 className="sr-only" aria-hidden />}
     </div>
   );
 }

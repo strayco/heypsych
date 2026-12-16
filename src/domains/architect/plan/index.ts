@@ -8,4 +8,5 @@ export * from "./transition";
 export * from "./what-ifs";
 export * from "./consequences";
 export * from "./answers";
-export * from "./branches";
+export * from "./compare";
+export * from "./tool-options";

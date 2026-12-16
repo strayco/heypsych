@@ -144,44 +144,40 @@ describe('Sitemap Guide Integrity', () => {
 });
 
 describe('Robots.txt Integrity', () => {
-  describe('AI Crawler Support', () => {
-    const requiredCrawlers = [
-      'GPTBot',
-      'anthropic-ai',
-      'Claude-Web',
-      'OAI-SearchBot',
-      'PerplexityBot',
-    ];
+  type Rule = { userAgent?: string | string[]; allow?: string | string[]; disallow?: string | string[] };
+  const agents = (r: Rule) => (Array.isArray(r.userAgent) ? r.userAgent : [r.userAgent ?? '']);
+  const list = (v: string | string[] | undefined) => (Array.isArray(v) ? v : v ? [v] : []);
 
-    for (const crawler of requiredCrawlers) {
-      it(`should allow ${crawler}`, () => {
-        expect(robotsSource).toContain(crawler);
-        // Should have allow: "/" for these crawlers
-        expect(robotsSource).toMatch(new RegExp(`userAgent:\\s*["']${crawler}["'][^}]*allow`, 's'));
-      });
+  it('allows the AI crawlers by the tokens their vendors document', async () => {
+    const { default: robots } = await import('@/app/robots');
+    const rules = robots().rules as Rule[];
+    for (const crawler of ['GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'Claude-SearchBot', 'Claude-User', 'PerplexityBot', 'Perplexity-User', 'Google-Extended']) {
+      const group = rules.find((r) => agents(r).includes(crawler));
+      expect(group, crawler).toBeTruthy();
+      expect(list(group!.allow), crawler).toContain('/');
     }
   });
 
-  describe('Blocked Paths', () => {
-    it('should block /api/ from all crawlers', () => {
-      expect(robotsSource).toContain('"/api/"');
-    });
-
-    it('should block /debug from all crawlers', () => {
-      expect(robotsSource).toContain('"/debug"');
-    });
-
-    it('should block /test-env from all crawlers', () => {
-      expect(robotsSource).toContain('"/test-env"');
-    });
+  it('every group that allows crawling also keeps out the private paths (a named group ignores "*")', async () => {
+    const { default: robots, PRIVATE_PATHS } = await import('@/app/robots');
+    expect(PRIVATE_PATHS).toEqual(expect.arrayContaining(['/api/', '/debug', '/test-env', '/my-path', '/blueprint/r/']));
+    for (const rule of robots().rules as Rule[]) {
+      if (list(rule.disallow).includes('/')) continue;
+      for (const path of PRIVATE_PATHS) expect(list(rule.disallow), `${agents(rule).join(',')} ${path}`).toContain(path);
+    }
   });
 
-  describe('Sitemap Reference', () => {
-    it('should reference sitemap-index.xml (not sitemap.xml)', () => {
-      expect(robotsSource).toContain('sitemap-index.xml');
-      // Should NOT reference the old sitemap.xml
-      expect(robotsSource).not.toMatch(/sitemap:\s*["'][^"']*\/sitemap\.xml["']/);
-    });
+  it('blocks Common Crawl and does not publish the admin address', async () => {
+    const { default: robots } = await import('@/app/robots');
+    const rules = robots().rules as Rule[];
+    expect(list(rules.find((r) => agents(r).includes('CCBot'))?.disallow)).toContain('/');
+    expect(JSON.stringify(rules)).not.toContain('hp-ctrl');
+  });
+
+  it('references sitemap-index.xml (not sitemap.xml)', async () => {
+    const { default: robots } = await import('@/app/robots');
+    expect(robots().sitemap).toBe('https://heypsych.com/sitemap-index.xml');
+    expect(robotsSource).not.toMatch(/sitemap:\s*["'][^"']*\/sitemap\.xml["']/);
   });
 });
 

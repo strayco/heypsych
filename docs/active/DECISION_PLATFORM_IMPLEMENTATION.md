@@ -126,6 +126,10 @@ did not invalidate the structural conclusions below.
 
 ### Homepage and navigation
 
+- Revalidated 2026-12-15: the header is Explore (`/explore`), Architect,
+  Reference (`/browse`), Find care, About (`navigationInverted` in
+  `src/lib/config/site.ts`); see "Public release" in Implementation state.
+  The bullets below are the 2026-09-02 snapshot.
 - `src/components/home/AudienceGateway.tsx` already presents patient and
   clinician entry points.
 - `src/app/page.tsx` still follows the gateway with catalog-oriented search,
@@ -2324,6 +2328,75 @@ down.
 - `scripts/verify/native-runtime-e2e.mjs` on `next start` with the egress recorder: PASS, 0 model-provider connections, no bundle hits, no page errors.
 - `scripts/verify/plan-axe.mjs`: 0 WCAG A/AA violations and no overflow on 12 screens (desktop and phone: entry, map, preview, branch, full model, plan view).
 - `scripts/verify/plan-map.mjs` and `plan-journey.mjs`: 0 page errors. Screenshots are in `Claude outputs/2026-12-15-map/` and `2026-12-15-plan/`.
+
+### Public release — the decision sheet, Explore and Reference (2026-12-15)
+
+Founder directive ("Project Singularity — the living infrastructure of
+mental health"). It rejected the living map: a mind map, a central ring,
+floating badges and generic cards. It asked for one product family on one
+foundation (Explore, Architect, Reference), a real decision instrument
+adapted to intention, credible finance, a decision artifact usable outside
+the site, and discoverability fixes. This supersedes the living map above:
+`_components/plan/map/`, `plan/branches.ts`, `WhatIfList.tsx` and the
+map-era verify scripts (`plan-map`, `plan-journey`, `plan-axe`) are deleted.
+
+**Product family and navigation** (`src/lib/config/site.ts`, `footer.tsx`, `browse/page.tsx`):
+- The header reads Explore (`/explore`), Architect (`/architect`), Reference (`/browse`), Find care (`/psychiatrists`), About.
+- The footer is regrouped as Explore and plan, Reference, Company.
+- `/browse` is titled Reference. Its sections are grouped by what people come to do (understand, find care and support, run a practice), not by audience.
+- Every URL is kept. Cross-links run from `/tools/for-clinicians`, `/for-clinicians`, the homepage and the Architect entry.
+
+**Explore** (`src/app/explore/`, `src/domains/landscape/landscape.ts`):
+- The work of a practice in six domains: being found, starting care, staying in touch, delivering care, getting paid, running the practice.
+- Each part of the work names its specialists, counts the platforms that do it, and lists the products that do it only in part. Empty areas say so.
+- Platforms (work done fully in at least three of the four client-facing domains) appear once, in a footprint table.
+- Built from the same Architect catalog (34 products) as Architect. Prices come from the cost engine at one clinician. "Mark what applies" uses the relevance engine.
+- Insurance networks, licensure and malpractice cover appear only as other routes, never priced as $0.
+- Search: JSON-LD `CollectionPage` and a canonical URL; the page is in `sitemap-hubs`.
+
+**Architect: the decision sheet** (`PlanStudio.tsx`, `ScenarioTable.tsx`, `ScenarioPicker.tsx`, `SituationRail.tsx`):
+- *Layout:* the answer, then side by side (the plan as it stands beside up to three versions, each the whole practice worked out again), then what each version changes, then the plan in detail. The rail beside it shows the situation (every assumption, marked as example or entered, editable in place).
+- *Phone:* the plan against one version at a time.
+- *Comparing on arrival:*
+  - Opening or leaving a job: against a slower fill (`pace:slower`).
+  - Adding a clinician: against the change itself.
+  - Rethinking software: against the best-balanced setup.
+  - Choosing one tool: against two options.
+- *More versions* come from the picker (payment, delivery, services, team, tools, pace) or from a tool's inspector. "Make it my plan" adopts a version, with undo.
+- *Recalculating:* the versions on screen are worked out first. While the practice is worked out again they keep their last figures, dimmed, and cannot be adopted.
+- *Rows* (`plan/compare.ts`) are read from the engines:
+  - Booked and held sessions.
+  - Billed, collected, late-cancellation fees, revenue.
+  - Pay to other clinicians, apart from other operating costs.
+  - Operating profit and margin.
+  - When opening: operating cash in the first 12 months, cash to open, setup repaid by.
+  - Break-even, and the salary month when a salary is entered.
+  - Software, tools, and work not covered.
+  - A footnote names what is not modeled: income and self-employment tax, benefits, demand, and credentialing waits.
+- *Pace* (`what-ifs.ts`): "If the caseload fills more slowly" stretches the ramp; "If you hold a fifth fewer sessions" lowers the caseload. A slower start leads with first-year cash and payback, not "no change a year" (`consequences.ts`).
+- *Choosing one tool* (new intention `choose-tool`, `plan/tool-options.ts`):
+  - Parts of the work come from `CHOOSABLE_JOBS`, limited to those the practice has.
+  - Options come from the recommendation engine. Each is the whole practice with it: added beside the others, or, when the work sits inside a platform, in the platform's place, with any work that opens filled by the optimizer.
+  - The first two compared are one of each kind.
+  - Rows show which tool does the work, its fit, what it brings, its trade-off and what it replaces. The answer sentence states fit and yearly cost.
+- *From Explore:* `?plan=start&size&payment&delivery&services` shapes a new plan; it never overwrites a saved one.
+- *Print* ("Print the decision"): the sheet prints on its own, with the site chrome and controls hidden (`data-decision-print` rules in `globals.css`), a dated header and a not-a-forecast line.
+
+**Crawler policy** (`src/app/robots.ts`):
+- Each named group now repeats the private disallows. Under RFC 9309 a crawler matching a named group ignores `*`, so before this fix the AI groups could fetch `/api/`, `/my-path` and `/blueprint/r/`.
+- Tokens are updated from each vendor's documentation (December 2026): GPTBot, OAI-SearchBot, ChatGPT-User, ClaudeBot, Claude-SearchBot, Claude-User, PerplexityBot, Perplexity-User and Google-Extended. CCBot stays blocked.
+- The admin path is deliberately not listed.
+- Tests now check behaviour rather than source text.
+
+**Known limits (not implemented):**
+- Income tax, self-employment tax and benefits are named but not computed.
+- The decision artifact is the browser's print/PDF, not a generated file or a shareable link.
+- Example provenance is per assumption group.
+- Choose-a-tool fit depends on catalog metadata; many options rate alike.
+- Explore deep links shape only a new plan.
+- Stripe, accounts and transactional email are unchanged and stay deferred.
+
+**Verified by execution (local Postgres, never production):** see the evidence list directly below.
 
 <!-- END IMPLEMENTATION STATE -->
 

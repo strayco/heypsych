@@ -42,6 +42,12 @@ export function ClinicianHub({
           >
             Plan a whole practice in Practice Architect
           </Link>
+          <Link
+            href="/explore"
+            className="border-separator text-label-primary hover:bg-fill-quaternary rounded-full border px-4 py-2 text-[14px] font-medium"
+          >
+            See every part of the work and what does it
+          </Link>
         </div>
       </PageIntro>
 

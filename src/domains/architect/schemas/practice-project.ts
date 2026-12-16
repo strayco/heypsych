@@ -286,7 +286,7 @@ export type SetupTaskState = z.infer<typeof SetupTaskStateZ>;
  * The professional intention a practice was opened for. It decides which
  * question the plan answers first, never what the engines compute.
  */
-export const PlanIntentionZ = z.enum(["start", "leave-job", "add-clinician", "software"]);
+export const PlanIntentionZ = z.enum(["start", "leave-job", "add-clinician", "software", "choose-tool"]);
 export type PlanIntention = z.infer<typeof PlanIntentionZ>;
 
 export const PracticePlanZ = z.object({
@@ -298,6 +298,8 @@ export const PracticePlanZ = z.object({
    * actually runs, even after they adopt a different setup.
    */
   current: z.array(ToolAssignmentZ).optional(),
+  /** Choosing a tool: the part of the work being chosen for (a world object id). */
+  job: z.string().optional(),
 });
 export type PracticePlan = z.infer<typeof PracticePlanZ>;
 

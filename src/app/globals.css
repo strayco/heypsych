@@ -1008,6 +1008,22 @@ select {
 
 
 
+/* Practice Architect: the decision sheet prints on its own, without the
+   site around it or the controls in it. A control that carries content
+   (a tool's row) is marked data-print-keep. */
+@media print {
+  body:has([data-decision-print]) header:not([data-decision-print] *),
+  body:has([data-decision-print]) footer:not([data-decision-print] *),
+  body:has([data-decision-print]) .fixed { display: none !important; }
+  [data-decision-print] button:not([data-print-keep]),
+  [data-decision-print] form,
+  [data-decision-print] [role="radiogroup"],
+  [data-decision-print] [role="status"] { display: none !important; }
+  [data-decision-print] { background: #fff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  [data-decision-print] tr { break-inside: avoid; }
+  [data-decision-print] h2, [data-decision-print] h3 { break-after: avoid; }
+}
+
 /* Your Path print root is only shown while printing. */
 @media screen { [data-print-root] { display: none; } }
 
