@@ -10,7 +10,8 @@ import { Check, Minus } from "lucide-react";
 import type { MatrixCell, MatrixRow } from "@/domains/visual/schema";
 export type { MatrixCell, MatrixRow };
 
-function Cell({ cell }: { cell: MatrixCell }) {
+function Cell({ cell, onTint = false }: { cell: MatrixCell; /** On the highlighted row's tint, quiet text needs the darker grey to keep its contrast. */ onTint?: boolean }) {
+  const quiet = onTint ? "text-label-secondary" : "text-label-tertiary";
   switch (cell.kind) {
     case "yes":
       return (
@@ -22,14 +23,14 @@ function Cell({ cell }: { cell: MatrixCell }) {
     case "no":
       return (
         <span className="inline-flex items-start gap-1.5 text-label-secondary">
-          <Minus aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-label-tertiary" />
+          <Minus aria-hidden className={`mt-0.5 h-4 w-4 shrink-0 ${quiet}`} />
           <span>{cell.text ?? "No"}</span>
         </span>
       );
     case "na":
-      return <span className="text-label-tertiary">{cell.text ?? "Does not apply"}</span>;
+      return <span className={quiet}>{cell.text ?? "Does not apply"}</span>;
     case "unknown":
-      return <span className="italic text-label-tertiary">{cell.text ?? "Not in HeyPsych’s records"}</span>;
+      return <span className={`italic ${quiet}`}>{cell.text ?? "Not in HeyPsych’s records"}</span>;
     default:
       return <span className="text-label-primary">{cell.text}</span>;
   }
@@ -66,11 +67,11 @@ export function ComparisonMatrix({ caption, columns, rows, note }: { caption: st
                     <span className="font-semibold text-label-primary">{r.label}</span>
                   )}
                   {r.current && <span className="mt-0.5 block text-[12px] font-medium text-evergreen-800">This page</span>}
-                  {r.sub && <span className="mt-0.5 block text-[12.5px] text-label-tertiary">{r.sub}</span>}
+                  {r.sub && <span className={`mt-0.5 block text-[12.5px] ${r.current ? "text-label-secondary" : "text-label-tertiary"}`}>{r.sub}</span>}
                 </th>
                 {r.cells.map((cell, i) => (
                   <td key={i} className="px-4 py-3.5 leading-snug">
-                    <Cell cell={cell} />
+                    <Cell cell={cell} onTint={r.current} />
                   </td>
                 ))}
               </tr>
