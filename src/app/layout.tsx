@@ -14,7 +14,7 @@ export const viewport = {
   maximumScale: 5,
   userScalable: true,
   // Browser chrome (mobile address bar, PWA title bar) takes the paper tone.
-  themeColor: '#FAF9F6',
+  themeColor: '#FBF9F4',
 };
 
 export const metadata: Metadata = {
@@ -61,23 +61,23 @@ export const metadata: Metadata = {
   },
   // Icons. Every file is rendered from the one brand mark
   // (src/components/brand/Wordmark.tsx), so whichever one a browser or Google
-  // picks, it is the same cube. Google Search requires a square icon at a
+  // picks, it is the same two leaves. Google Search requires a square icon at a
   // multiple of 48px: the 48/96/192 PNGs satisfy that; the SVG keeps tabs
   // crisp on high-density screens; the .ico is the legacy fallback.
   // Version tag forces browsers to drop a cached old icon after a rebrand;
   // bump it whenever the icon files change.
   icons: {
     icon: [
-      { url: "/favicon.ico?v=20261027", sizes: "48x48" },
-      { url: "/favicon.svg?v=20261027", type: "image/svg+xml" },
-      { url: "/favicon-48x48.png?v=20261027", sizes: "48x48", type: "image/png" },
-      { url: "/favicon-96x96.png?v=20261027", sizes: "96x96", type: "image/png" },
-      { url: "/favicon-192x192.png?v=20261027", sizes: "192x192", type: "image/png" },
+      { url: "/favicon.ico?v=20261216", sizes: "48x48" },
+      { url: "/favicon.svg?v=20261216", type: "image/svg+xml" },
+      { url: "/favicon-48x48.png?v=20261216", sizes: "48x48", type: "image/png" },
+      { url: "/favicon-96x96.png?v=20261216", sizes: "96x96", type: "image/png" },
+      { url: "/favicon-192x192.png?v=20261216", sizes: "192x192", type: "image/png" },
     ],
-    apple: { url: "/apple-touch-icon.png?v=20261027", sizes: "180x180" },
-    shortcut: "/favicon.ico?v=20261027",
+    apple: { url: "/apple-touch-icon.png?v=20261216", sizes: "180x180" },
+    shortcut: "/favicon.ico?v=20261216",
   },
-  manifest: "/site.webmanifest?v=20261027",
+  manifest: "/site.webmanifest?v=20261216",
   applicationName: "HeyPsych",
   appleWebApp: { title: "HeyPsych", statusBarStyle: "default" },
 };

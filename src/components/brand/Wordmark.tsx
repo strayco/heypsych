@@ -1,71 +1,85 @@
 /**
  * HeyPsych brand mark and wordmark
  *
- * The mark is a single neutral cube, drawn in the same 2:1 isometric
- * projection and upper-left light as the Worlds: the top face catches the
- * light, the left face is mid-tone, the right face falls into shade. It is
- * proportioned to read as a true cube (vertical edge equal to the top edge),
- * and its tones are chosen to stay legible from a 16px browser tab to a large
- * social image, on light and dark backgrounds alike.
+ * The mark is two leaves from one root: a softer sage leaf turned outward
+ * and a deep evergreen leaf rising beside it. Growth, and someone growing
+ * alongside you. Each leaf is two cubic curves meeting at a point, with a
+ * clean gap between the leaves at the root so the pair reads as two forms
+ * from a 16px tab to a billboard. No outline, gradient, shadow or midrib:
+ * nothing that disappears at favicon size.
  *
- * This file is the single source of truth for the mark. Favicons, app icons,
- * public/logo*.svg, public/images/logo*.png, and the social images are all
- * rendered from these exact values (see docs/active/design/BRAND.md).
+ * This file is the single source of truth for the mark. Favicons, app
+ * icons, public/logo*.svg, public/images/logo*.png and the social image are
+ * all rendered from these exact paths and colours by scripts/brand
+ * (see docs/active/design/BRAND.md).
  */
 
-/** Brand mark face colours. Do not use elsewhere as UI colours. */
-export const BRAND_MARK_COLORS = {
-  top: "#E6E0D5",
-  left: "#B5AD9F",
-  right: "#7F776A",
+/** The two leaves in a 64 × 64 box, centred on (32, 32). */
+export const LEAF_PATHS = {
+  /** The sage leaf, turned outward to the left. */
+  sage: "M27.5 56.6 C13.3 53.8 5.5 41.2 6.5 21.2 C18.7 25.8 27.1 37.8 27.5 56.6 Z",
+  /** The evergreen leaf, rising to the right. */
+  evergreen: "M30.5 56.8 C28.3 35.8 36.9 18 54.1 7.2 C57.5 30.8 49.1 50.2 30.5 56.8 Z",
 } as const;
 
-/** Cube geometry in a 32 × 32 box. */
-const FACES = {
-  top: "16,2.25 29,8.75 16,15.25 3,8.75",
-  left: "3,8.75 16,15.25 16,29.75 3,23.25",
-  right: "16,15.25 29,8.75 29,23.25 16,29.75",
+/** Brand colours. The mark uses only these; the interface palette is in globals.css. */
+export const BRAND_COLORS = {
+  evergreen: "#1E5640",
+  sage: "#8AB98C",
+  /** The name, on light grounds. */
+  ink: "#17382B",
+  /** The evergreen leaf and the name on dark grounds. */
+  paleSage: "#E4EEDF",
+  ivory: "#F6F1E7",
+  charcoal: "#1F2522",
 } as const;
 
-export function BrandMark({ size = 28, className }: { size?: number; className?: string }) {
+export type MarkTone = "color" | "reverse" | "mono" | "mono-reverse";
+
+const TONE: Record<MarkTone, { sage: string; evergreen: string; name: string }> = {
+  color: { sage: BRAND_COLORS.sage, evergreen: BRAND_COLORS.evergreen, name: BRAND_COLORS.ink },
+  reverse: { sage: BRAND_COLORS.sage, evergreen: BRAND_COLORS.paleSage, name: BRAND_COLORS.paleSage },
+  mono: { sage: BRAND_COLORS.ink, evergreen: BRAND_COLORS.ink, name: BRAND_COLORS.ink },
+  "mono-reverse": { sage: "#FFFFFF", evergreen: "#FFFFFF", name: "#FFFFFF" },
+};
+
+export function BrandMark({ size = 28, tone = "color", className }: { size?: number; tone?: MarkTone; className?: string }) {
+  const t = TONE[tone];
   return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 32 32"
-      aria-hidden="true"
-      focusable="false"
-      className={className}
-    >
-      <polygon points={FACES.left} fill={BRAND_MARK_COLORS.left} />
-      <polygon points={FACES.right} fill={BRAND_MARK_COLORS.right} />
-      <polygon points={FACES.top} fill={BRAND_MARK_COLORS.top} />
+    <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true" focusable="false" className={className}>
+      <path fill={t.sage} d={LEAF_PATHS.sage} />
+      <path fill={t.evergreen} d={LEAF_PATHS.evergreen} />
     </svg>
   );
 }
 
 interface WordmarkProps {
-  /** Height of the mark in pixels; the name scales with it. */
+  /** Font size of the name in pixels; the mark scales with it. */
   size?: number;
   /** Show only the mark (tight spaces). */
   markOnly?: boolean;
+  tone?: MarkTone;
   className?: string;
 }
 
 /**
- * Mark plus name. The name is set in the display serif at 0.82 × the mark
- * height, with the cube's optical centre aligned to the x-height.
+ * Mark plus name. The name is Newsreader at weight 600, optical size 36,
+ * tracking −0.02em. The mark is 1.18 × the name's size, so its leaves stand
+ * a quarter taller than the capitals, and its root sits on the baseline.
  */
-export function Wordmark({ size = 26, markOnly = false, className }: WordmarkProps) {
+export function Wordmark({ size = 24, markOnly = false, tone = "color", className }: WordmarkProps) {
+  const mark = Math.round(size * 1.18);
   return (
-    <span className={`inline-flex items-center gap-2 ${className ?? ""}`}>
-      <BrandMark size={size} />
+    <span className={`inline-flex items-center ${className ?? ""}`} style={{ gap: Math.round(size * 0.22) }}>
+      <BrandMark size={mark} tone={tone} className="-mb-[0.08em] shrink-0" />
       {!markOnly && (
         <span
-          className="font-display text-label-primary"
+          className="font-display"
           style={{
-            fontSize: Math.round(size * 0.86),
-            fontWeight: 500,
+            color: TONE[tone].name,
+            fontSize: size,
+            fontWeight: 600,
+            fontVariationSettings: '"opsz" 36',
             letterSpacing: "-0.02em",
             lineHeight: 1,
           }}

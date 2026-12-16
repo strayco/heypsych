@@ -1,0 +1,200 @@
+/**
+ * The search catalog: every page HeyPsych wants found, as one small index.
+ *
+ * Built on the server from the same records and gates as the sitemaps (the
+ * local data files, the indexation firewall, the tools' publication gate),
+ * so a suggestion always points at a real, published page. Each entry
+ * carries the words people actually type: aliases, brand and generic
+ * names, drug classes and the plain-language synonyms in ./synonyms.
+ *
+ * The index is served once as static JSON (/api/search-index) and matched in
+ * the browser (./match), so typing costs no request and no model.
+ */
+
+import { getAllLocal } from "@/lib/data/local-queries";
+import { filterEntitiesForSitemapWithReport } from "@/lib/seo/sitemap-eligibility";
+import { classifyRow } from "@/lib/search/shape-results";
+import { getIndexableSymptoms } from "@/domains/symptoms";
+import { ToolService } from "@/lib/tools/tool-service";
+import { filterToolsForSitemap } from "@/lib/tools/tools-seo";
+import { ClinicianToolService } from "@/lib/tools/clinician-tool-service";
+import { SCHEMA_TO_TAXONOMY_CATEGORY } from "@/lib/schemas/clinician-tool-v4";
+import { getCategoryBySlug } from "@/lib/config/condition-categories";
+import { LANDSCAPE_DOMAINS } from "@/domains/landscape/landscape";
+import { getCapability } from "@/domains/architect/schemas/lifecycle";
+import type { Entity } from "@/lib/types/database";
+import { SYNONYMS } from "./synonyms";
+import type { SearchEntry, SearchKind } from "./match";
+
+const TREATMENT_KIND: Record<string, SearchKind> = {
+  medication: "medication",
+  therapy: "therapy",
+  supplement: "treatment",
+  alternative: "treatment",
+  interventional: "treatment",
+  investigational: "treatment",
+};
+
+const TREATMENT_LABEL: Record<string, string> = {
+  medication: "Medication",
+  therapy: "Therapy",
+  supplement: "Supplement",
+  alternative: "Complementary approach",
+  interventional: "Procedure",
+  investigational: "Investigational treatment",
+};
+
+const clean = (s: unknown): string => (typeof s === "string" ? s.replace(/\s+/g, " ").trim() : "");
+const words = (list: unknown): string[] => (Array.isArray(list) ? list.map(clean).filter(Boolean) : []);
+const shorten = (s: string, max = 110) => (s.length > max ? `${s.slice(0, max - 1).trimEnd()}…` : s);
+const firstSentence = (s: string) => clean(s).match(/^.+?[.!?](\s|$)/)?.[0].trim() ?? clean(s);
+
+function indexable(entities: Entity[], href: (e: Entity) => string): Entity[] {
+  const report = filterEntitiesForSitemapWithReport(entities, href);
+  const keep = new Set(report.eligible.map((e) => e.slug));
+  return entities.filter((e) => keep.has(e.slug));
+}
+
+function conditionEntry(e: Entity): SearchEntry {
+  const meta = (e.metadata ?? {}) as Record<string, unknown>;
+  const data = ((e.data ?? {}) as Record<string, unknown>) ?? {};
+  const aeo = (data.aeo ?? {}) as Record<string, unknown>;
+  const category = typeof meta.category === "string" ? getCategoryBySlug(meta.category) : undefined;
+  const aliases = words(meta.aliases);
+  return {
+    id: `condition:${e.slug}`,
+    kind: "condition",
+    title: e.name,
+    subtitle: shorten(firstSentence(clean(aeo.what_is) || clean(data.shortDefinition) || clean(e.description)) || (category ? category.displayTitle : "Condition")),
+    href: `/conditions/${e.slug}`,
+    terms: aliases,
+    weight: 6,
+  };
+}
+
+function treatmentEntry(e: Entity): SearchEntry | null {
+  const placement = classifyRow({ slug: e.slug, name: e.name, type: e.type, metadata: e.metadata as { category?: string } });
+  if (!placement || placement.type !== "treatment") return null;
+  const meta = (e.metadata ?? {}) as Record<string, unknown>;
+  const data = (e.data ?? {}) as Record<string, unknown>;
+  const identity = (data.identity ?? {}) as Record<string, unknown>;
+  const taxonomy = (data.taxonomy ?? {}) as Record<string, unknown>;
+  const classes = words(taxonomy.drug_classes);
+  const brands = [...words(meta.brand_names), ...words(identity.brand_names)];
+  const generic = clean(identity.generic_name);
+  const type = e.type ?? "";
+  const kind = TREATMENT_KIND[type] ?? "treatment";
+  const summary = clean(data.summary) || clean(e.description);
+  return {
+    id: `${kind}:${e.slug}`,
+    kind,
+    title: e.name,
+    subtitle: shorten(classes[0] ? `${classes[0]}${summary ? ` · ${firstSentence(summary)}` : ""}` : firstSentence(summary) || TREATMENT_LABEL[type] || "Treatment"),
+    href: placement.href,
+    terms: [...new Set([generic, ...brands, ...classes].filter(Boolean))],
+    weight: kind === "medication" ? 5 : 4,
+  };
+}
+
+function resourceEntry(e: Entity): SearchEntry | null {
+  const placement = classifyRow({ slug: e.slug, name: e.name, type: e.type, metadata: e.metadata as { category?: string } });
+  if (!placement) return null;
+  const meta = (e.metadata ?? {}) as Record<string, unknown>;
+  const category = clean(meta.category);
+  const isAssessment = /assessment|screen/.test(category) || /phq|gad-7|screener|assessment|questionnaire|scale/i.test(e.name);
+  const kind: SearchKind = placement.type === "tool" ? "app" : isAssessment ? "assessment" : category === "support-community" ? "support" : "resource";
+  return {
+    id: `${kind}:${e.slug}`,
+    kind,
+    title: e.name,
+    subtitle: shorten(firstSentence(clean(e.description)) || (kind === "assessment" ? "Assessment" : "Resource")),
+    href: placement.href,
+    terms: [],
+    weight: kind === "support" ? 5 : kind === "assessment" ? 4 : 2,
+  };
+}
+
+/** Pages that are destinations in their own right. */
+const PAGES: SearchEntry[] = [
+  { id: "page:find-support", kind: "page", title: "Find support", subtitle: "A short guided start for yourself or someone you care about", href: "/find-support", terms: ["help me", "where do i start", "support", "getting help"], weight: 5 },
+  { id: "page:psychiatrists", kind: "care", title: "Find a psychiatrist", subtitle: "Search a directory of psychiatrists by location", href: "/psychiatrists", terms: ["psychiatrist near me", "find a doctor", "prescriber", "mental health doctor"], weight: 5 },
+  { id: "page:crisis", kind: "support", title: "Immediate crisis support", subtitle: "Call or text 988 in the US, any time", href: "/resources/support-community/immediate-crisis", terms: ["988", "crisis", "suicide", "emergency", "hotline", "self harm"], weight: 9 },
+  { id: "page:conditions", kind: "page", title: "Conditions", subtitle: "What a condition can feel like, how it is assessed and treated", href: "/conditions", terms: ["disorders", "diagnoses", "mental illness"], weight: 3 },
+  { id: "page:symptoms", kind: "page", title: "Symptoms", subtitle: "Describe what you are noticing in your own words", href: "/symptoms", terms: ["signs", "what am i feeling"], weight: 3 },
+  { id: "page:treatments", kind: "page", title: "Treatments", subtitle: "Therapy, medication and other approaches, side by side", href: "/treatments", terms: ["treatment options", "how is it treated"], weight: 3 },
+  { id: "page:medications", kind: "page", title: "Medications", subtitle: "Psychiatric medications: uses, effects and safety", href: "/treatments/medications", terms: ["meds", "drugs", "prescriptions", "psychiatric medication"], weight: 3 },
+  { id: "page:therapy", kind: "page", title: "Therapies", subtitle: "Talk therapies and how they work", href: "/treatments/therapy", terms: ["talk therapy", "counseling", "psychotherapy", "counselling"], weight: 3 },
+  { id: "page:compare", kind: "page", title: "Compare treatments", subtitle: "Two treatments side by side", href: "/treatments/compare", terms: ["vs", "versus", "comparison"], weight: 2 },
+  { id: "page:assessments", kind: "page", title: "Assessments and screeners", subtitle: "Validated questionnaires, explained", href: "/resources/assessments-screeners", terms: ["quiz", "test", "screening", "questionnaire"], weight: 3 },
+  { id: "page:apps", kind: "page", title: "Apps and online care", subtitle: "Online therapy, psychiatry and apps, matched to what you need", href: "/tools", terms: ["online therapy", "therapy apps", "telehealth", "virtual care"], weight: 3 },
+  { id: "page:learn", kind: "page", title: "Learn", subtitle: "Short, plain-language guides and research explained", href: "/learn", terms: ["guides", "articles", "education"], weight: 2 },
+  { id: "page:explore", kind: "page", title: "Explore the practice landscape", subtitle: "Every part of running a practice and the software that does it", href: "/explore", terms: ["practice software", "ehr", "landscape", "health tech", "atlas"], weight: 3 },
+  { id: "page:architect", kind: "page", title: "Practice Architect", subtitle: "Work out a practice decision: opening, leaving a job, hiring, choosing a tool", href: "/architect", terms: ["start a practice", "private practice", "open a practice", "leave my job", "practice plan"], weight: 4 },
+  { id: "page:clinician-software", kind: "page", title: "Practice software, by the job it does", subtitle: "EHRs, AI notes, billing, telehealth and more, reviewed", href: "/tools/for-clinicians", terms: ["clinician tools", "software", "ehr", "emr"], weight: 3 },
+  { id: "page:about", kind: "page", title: "About HeyPsych", subtitle: "Who we are and how the site is reviewed", href: "/about", terms: ["about", "who", "team"], weight: 1 },
+  { id: "page:review", kind: "page", title: "How we review", subtitle: "Clinical review and sources", href: "/about/review-methodology", terms: ["methodology", "sources", "editorial"], weight: 1 },
+];
+
+export async function buildSearchCatalog(): Promise<SearchEntry[]> {
+  const all = getAllLocal().filter((e) => e.status === "active" || e.status === undefined || e.status === null);
+  const conditions = indexable(all.filter((e) => e.type === "condition"), (e) => `/conditions/${e.slug}`);
+  const treatments = indexable(all.filter((e) => (e.type ?? "") in TREATMENT_KIND), (e) => `/treatments/${e.slug}`);
+  const resources = all.filter((e) => e.type === "resource");
+
+  const entries: SearchEntry[] = [
+    ...PAGES,
+    ...conditions.map(conditionEntry),
+    ...treatments.map(treatmentEntry).filter((x): x is SearchEntry => !!x),
+    ...indexable(resources, (e) => classifyRow({ slug: e.slug, name: e.name, type: e.type, metadata: e.metadata as { category?: string } })?.href ?? `/resources/${e.slug}`)
+      .map(resourceEntry)
+      .filter((x): x is SearchEntry => !!x),
+  ];
+
+  for (const s of getIndexableSymptoms()) {
+    entries.push({ id: `symptom:${s.slug}`, kind: "symptom", title: s.name, subtitle: "Symptom", href: `/symptoms/${s.slug}`, terms: words(s.aliases), weight: 5 });
+  }
+
+  // Patient apps and online care that pass the tools' sitemap gate.
+  try {
+    for (const { tool, decision } of filterToolsForSitemap(await ToolService.getAll())) {
+      if (!decision.sitemapEligible) continue;
+      if (entries.some((x) => x.href === `/tools/${tool.slug}`)) continue;
+      entries.push({ id: `app:${tool.slug}`, kind: "app", title: tool.name, subtitle: shorten(firstSentence(clean(tool.one_liner || tool.short_description))), href: `/tools/${tool.slug}`, terms: [], weight: 3 });
+    }
+  } catch {
+    // The apps directory is optional for search; the rest of the index stands.
+  }
+
+  // Practice software, with the job it does.
+  for (const tool of await ClinicianToolService.loadClinicianTools()) {
+    if (!tool.short_description || tool.short_description.length <= 50) continue;
+    const job = SCHEMA_TO_TAXONOMY_CATEGORY[tool.primary_category] || tool.primary_category;
+    entries.push({
+      id: `software:${tool.slug}`,
+      kind: "software",
+      title: tool.name,
+      subtitle: shorten(firstSentence(clean(tool.short_description))),
+      href: `/tools/for-clinicians/${job}/${tool.slug}`,
+      terms: [clean(tool.company_name)].filter(Boolean),
+      weight: 3,
+    });
+  }
+
+  // The work of a practice, as Explore shows it.
+  for (const d of LANDSCAPE_DOMAINS) {
+    for (const id of d.capabilities) {
+      const cap = getCapability(id);
+      if (!cap) continue;
+      entries.push({ id: `workflow:${id}`, kind: "workflow", title: cap.name, subtitle: `${d.title} · the work of a practice`, href: `/explore#${id}`, terms: [], weight: 2 });
+    }
+  }
+
+  // Plain-language and professional synonyms, attached to the entries they mean.
+  const byHref = new Map(entries.map((e) => [e.href, e]));
+  for (const [term, hrefs] of Object.entries(SYNONYMS)) {
+    for (const href of hrefs) byHref.get(href)?.terms.push(term);
+  }
+  // One entry per page.
+  const seen = new Set<string>();
+  return entries.filter((e) => (seen.has(e.href) ? false : (seen.add(e.href), true))).map((e) => ({ ...e, terms: [...new Set(e.terms.map((t) => t.toLowerCase()))] }));
+}

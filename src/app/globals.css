@@ -30,20 +30,20 @@
      Canvas & Surface Tokens
      Light-first neutral foundation
      --------------------------------------------------------------------------- */
-  --hp-canvas: #FAF9F6;
-  --hp-canvas-elevated: #FDFCFA;
+  --hp-canvas: #FBF9F4;
+  --hp-canvas-elevated: #FDFCF8;
   --hp-surface: #FFFFFF;
-  --hp-surface-grouped: #F3F0EA;
+  --hp-surface-grouped: #F4EFE5;
   --hp-surface-control: rgba(255, 255, 255, 0.9);
 
   /* ---------------------------------------------------------------------------
      Label (Text) Tokens
      Graphite ink. Solid values so contrast is predictable on paper.
      --------------------------------------------------------------------------- */
-  --hp-label-primary: #252925;
-  --hp-label-secondary: #565C57;
-  --hp-label-tertiary: #6F746E;
-  --hp-label-quaternary: #A3A69F;
+  --hp-label-primary: #1F2522;
+  --hp-label-secondary: #4D5550;
+  --hp-label-tertiary: #686F6A;
+  --hp-label-quaternary: #9CA19A;
 
   /* Inverted labels for dark backgrounds */
   --hp-label-primary-inverted: rgba(255, 255, 255, 0.94);
@@ -53,8 +53,8 @@
   /* ---------------------------------------------------------------------------
      Separator Tokens - warm hairlines
      --------------------------------------------------------------------------- */
-  --hp-separator: rgba(92, 78, 52, 0.16);
-  --hp-separator-opaque: #DCD7CC;
+  --hp-separator: rgba(78, 70, 48, 0.14);
+  --hp-separator-opaque: #E2DBCC;
 
   /* ---------------------------------------------------------------------------
      Fill Tokens (for controls, backgrounds) - warm
@@ -68,12 +68,12 @@
      Primary Brand Accent - Slate Teal
      The interface accent of the Worlds (PALETTE.accent).
      --------------------------------------------------------------------------- */
-  --hp-accent: #456C7E;
-  --hp-accent-hover: #3A5C6C;
-  --hp-accent-pressed: #2F4C59;
-  --hp-accent-tint: rgba(69, 108, 126, 0.1);
-  --hp-accent-tint-hover: rgba(69, 108, 126, 0.16);
-  --hp-accent-border: rgba(69, 108, 126, 0.3);
+  --hp-accent: #24614A;
+  --hp-accent-hover: #1E5640;
+  --hp-accent-pressed: #17432F;
+  --hp-accent-tint: rgba(36, 97, 74, 0.1);
+  --hp-accent-tint-hover: rgba(36, 97, 74, 0.16);
+  --hp-accent-border: rgba(36, 97, 74, 0.28);
   --hp-accent-foreground: #FFFFFF;
 
   /* ---------------------------------------------------------------------------
@@ -83,9 +83,9 @@
      --------------------------------------------------------------------------- */
 
   /* Positive / Success / Available - sage */
-  --hp-positive: #487D66;
-  --hp-positive-tint: rgba(72, 125, 102, 0.12);
-  --hp-positive-border: rgba(72, 125, 102, 0.3);
+  --hp-positive: #4A7848;
+  --hp-positive-tint: rgba(74, 120, 72, 0.1);
+  --hp-positive-border: rgba(74, 120, 72, 0.28);
   --hp-positive-foreground: #FFFFFF;
 
   /* Caution / Warning / Attention - ochre */
@@ -95,21 +95,21 @@
   --hp-caution-foreground: #FFFFFF;
 
   /* Critical / Error / Danger - terracotta */
-  --hp-critical: #AD655E;
-  --hp-critical-tint: rgba(173, 101, 94, 0.12);
-  --hp-critical-border: rgba(173, 101, 94, 0.3);
+  --hp-critical: #B9654A;
+  --hp-critical-tint: rgba(185, 101, 74, 0.1);
+  --hp-critical-border: rgba(185, 101, 74, 0.28);
   --hp-critical-foreground: #FFFFFF;
 
   /* Treatment / Clinical / Mechanism - dusk violet */
-  --hp-treatment: #6E6A8E;
-  --hp-treatment-tint: rgba(110, 106, 142, 0.12);
-  --hp-treatment-border: rgba(110, 106, 142, 0.3);
+  --hp-treatment: #557A9F;
+  --hp-treatment-tint: rgba(85, 122, 159, 0.1);
+  --hp-treatment-border: rgba(85, 122, 159, 0.28);
   --hp-treatment-foreground: #FFFFFF;
 
   /* Technology / Tools - sage teal */
-  --hp-tools: #5E8C86;
-  --hp-tools-tint: rgba(94, 140, 134, 0.12);
-  --hp-tools-border: rgba(94, 140, 134, 0.3);
+  --hp-tools: #4D8173;
+  --hp-tools-tint: rgba(77, 129, 115, 0.1);
+  --hp-tools-border: rgba(77, 129, 115, 0.28);
   --hp-tools-foreground: #FFFFFF;
 
   /* ---------------------------------------------------------------------------
@@ -135,7 +135,7 @@
   /* ---------------------------------------------------------------------------
      Focus Ring
      --------------------------------------------------------------------------- */
-  --hp-focus-ring: 0 0 0 3px rgba(69, 108, 126, 0.42);
+  --hp-focus-ring: 0 0 0 3px rgba(36, 97, 74, 0.38);
   --hp-focus-ring-offset: 0 0 0 2px var(--hp-surface);
 
   /* ---------------------------------------------------------------------------
@@ -152,8 +152,8 @@
      Material (Glass) Tokens
      For navigation and functional layers only
      --------------------------------------------------------------------------- */
-  --hp-material-light: rgba(250, 249, 246, 0.86);
-  --hp-material-light-hover: rgba(250, 249, 246, 0.94);
+  --hp-material-light: rgba(251, 249, 244, 0.86);
+  --hp-material-light-hover: rgba(251, 249, 244, 0.94);
   --hp-material-blur: saturate(180%) blur(20px);
 
   /* ---------------------------------------------------------------------------
@@ -196,6 +196,58 @@
   --shadow-card-3: 0 12px 28px rgba(74, 67, 54, 0.09), 0 2px 6px rgba(74, 67, 54, 0.05);
 
   /* Base colors */
+
+  /* Visual Renaissance: named palette for composition and category (docs/active/design/BRAND.md). */
+  --color-ivory: #F4EFE5;
+  --color-ivory-deep: #ECE4D3;
+  --color-paper: #FBF9F4;
+  --color-ink: #1F2522;
+  --color-evergreen-50: #EEF5F0;
+  --color-evergreen-100: #DCEADF;
+  --color-evergreen-200: #BAD5C1;
+  --color-evergreen-300: #8FBA9C;
+  --color-evergreen-400: #5F9677;
+  --color-evergreen-500: #2E7357;
+  --color-evergreen-600: #24614A;
+  --color-evergreen-700: #1E5640;
+  --color-evergreen-800: #17432F;
+  --color-evergreen-900: #112F23;
+  --color-evergreen-950: #0A1F17;
+  --color-botanical-50: #F1F7F0;
+  --color-botanical-100: #E1EEDE;
+  --color-botanical-200: #C3DDBE;
+  --color-botanical-300: #9DC598;
+  --color-botanical-400: #78AB74;
+  --color-botanical-500: #5A8F58;
+  --color-botanical-600: #4A7848;
+  --color-botanical-700: #3B603A;
+  --color-botanical-800: #2D492D;
+  --color-botanical-900: #203420;
+  --color-botanical-950: #152315;
+  --color-terracotta-50: #FBF1EC;
+  --color-terracotta-100: #F6E1D7;
+  --color-terracotta-200: #ECC2AF;
+  --color-terracotta-300: #DFA085;
+  --color-terracotta-400: #CF8063;
+  --color-terracotta-500: #B9654A;
+  --color-terracotta-600: #9E533A;
+  --color-terracotta-700: #80422F;
+  --color-terracotta-800: #613226;
+  --color-terracotta-900: #44231B;
+  --color-terracotta-950: #2E1712;
+  --color-mist-50: #F5F5FA;
+  --color-mist-100: #ECEBF5;
+  --color-mist-200: #DBDAEC;
+  --color-mist-300: #C0BEDC;
+  --color-mist-400: #9E9BC4;
+  --color-mist-500: #7C79A6;
+  --color-mist-600: #656289;
+  --color-mist-700: #4F4D6C;
+  --color-mist-800: #3A3850;
+  --color-mist-900: #272636;
+  --color-mist-950: #1A1924;
+  --color-brand-sage: #8AB98C;
+  --color-brand-evergreen: #1E5640;
   --color-white: #FFFFFF;
   --color-black: #000000;
   --color-transparent: transparent;
@@ -224,40 +276,40 @@
   --color-fill-quaternary: rgba(120, 104, 76, 0.06);
 
   /* Accent - slate teal */
-  --color-accent: #456C7E;
-  --color-accent-50: #F1F5F7;
-  --color-accent-100: #E1EAEE;
-  --color-accent-200: #C4D5DD;
-  --color-accent-300: #9DB9C6;
-  --color-accent-400: #7398A9;
-  --color-accent-500: #456C7E;
-  --color-accent-600: #3A5C6C;
-  --color-accent-700: #2F4C59;
-  --color-accent-800: #243A44;
-  --color-accent-900: #18272E;
-  --color-accent-950: #101B20;
-  --color-accent-hover: #3A5C6C;
-  --color-accent-pressed: #2F4C59;
-  --color-accent-tint: rgba(69, 108, 126, 0.1);
-  --color-accent-tint-hover: rgba(69, 108, 126, 0.16);
-  --color-accent-border: rgba(69, 108, 126, 0.3);
+  --color-accent: #24614A;
+  --color-accent-50: #EEF5F0;
+  --color-accent-100: #DCEADF;
+  --color-accent-200: #BAD5C1;
+  --color-accent-300: #8FBA9C;
+  --color-accent-400: #5F9677;
+  --color-accent-500: #2E7357;
+  --color-accent-600: #24614A;
+  --color-accent-700: #1E5640;
+  --color-accent-800: #17432F;
+  --color-accent-900: #112F23;
+  --color-accent-950: #0A1F17;
+  --color-accent-hover: #1E5640;
+  --color-accent-pressed: #17432F;
+  --color-accent-tint: rgba(36, 97, 74, 0.1);
+  --color-accent-tint-hover: rgba(36, 97, 74, 0.16);
+  --color-accent-border: rgba(36, 97, 74, 0.28);
   --color-accent-foreground: #FFFFFF;
 
   /* Positive - sage */
-  --color-positive: #487D66;
-  --color-positive-50: #F1F6F3;
-  --color-positive-100: #DFECE5;
-  --color-positive-200: #BFD8CB;
-  --color-positive-300: #97BFAA;
-  --color-positive-400: #6E9F87;
-  --color-positive-500: #487D66;
-  --color-positive-600: #3D6B57;
-  --color-positive-700: #325747;
-  --color-positive-800: #274437;
-  --color-positive-900: #1C3127;
-  --color-positive-950: #132219;
-  --color-positive-tint: rgba(72, 125, 102, 0.12);
-  --color-positive-border: rgba(72, 125, 102, 0.3);
+  --color-positive: #4A7848;
+  --color-positive-50: #F1F7F0;
+  --color-positive-100: #E1EEDE;
+  --color-positive-200: #C3DDBE;
+  --color-positive-300: #9DC598;
+  --color-positive-400: #78AB74;
+  --color-positive-500: #5A8F58;
+  --color-positive-600: #4A7848;
+  --color-positive-700: #3B603A;
+  --color-positive-800: #2D492D;
+  --color-positive-900: #203420;
+  --color-positive-950: #152315;
+  --color-positive-tint: rgba(74, 120, 72, 0.1);
+  --color-positive-border: rgba(74, 120, 72, 0.28);
   --color-positive-foreground: #FFFFFF;
 
   /* Caution - ochre */
@@ -278,72 +330,72 @@
   --color-caution-foreground: #FFFFFF;
 
   /* Negative - terracotta */
-  --color-negative: #AD655E;
-  --color-negative-50: #FAF1EF;
-  --color-negative-100: #F3DFDC;
-  --color-negative-200: #E7C0BB;
-  --color-negative-300: #D69B94;
-  --color-negative-400: #C27D75;
-  --color-negative-500: #AD655E;
-  --color-negative-600: #93524C;
-  --color-negative-700: #77423D;
-  --color-negative-800: #5B322E;
-  --color-negative-900: #3F2320;
-  --color-negative-950: #2B1816;
-  --color-negative-tint: rgba(173, 101, 94, 0.12);
-  --color-negative-border: rgba(173, 101, 94, 0.3);
+  --color-negative: #B9654A;
+  --color-negative-50: #FBF1EC;
+  --color-negative-100: #F6E1D7;
+  --color-negative-200: #ECC2AF;
+  --color-negative-300: #DFA085;
+  --color-negative-400: #CF8063;
+  --color-negative-500: #B9654A;
+  --color-negative-600: #9E533A;
+  --color-negative-700: #80422F;
+  --color-negative-800: #613226;
+  --color-negative-900: #44231B;
+  --color-negative-950: #2E1712;
+  --color-negative-tint: rgba(185, 101, 74, 0.1);
+  --color-negative-border: rgba(185, 101, 74, 0.28);
   --color-negative-foreground: #FFFFFF;
 
   /* Treatment - dusk violet */
-  --color-treatment: #6E6A8E;
-  --color-treatment-50: #F4F3F7;
-  --color-treatment-100: #E7E5EF;
-  --color-treatment-200: #CDCADD;
-  --color-treatment-300: #ADA8C6;
-  --color-treatment-400: #8D88AB;
-  --color-treatment-500: #6E6A8E;
-  --color-treatment-600: #5C5878;
-  --color-treatment-700: #4A4761;
-  --color-treatment-800: #38364A;
-  --color-treatment-900: #262533;
-  --color-treatment-950: #1A1923;
-  --color-treatment-tint: rgba(110, 106, 142, 0.12);
-  --color-treatment-border: rgba(110, 106, 142, 0.3);
+  --color-treatment: #557A9F;
+  --color-treatment-50: #F0F4F8;
+  --color-treatment-100: #E0E8F1;
+  --color-treatment-200: #C0D1E2;
+  --color-treatment-300: #9AB4CF;
+  --color-treatment-400: #7495B9;
+  --color-treatment-500: #557A9F;
+  --color-treatment-600: #466585;
+  --color-treatment-700: #38516B;
+  --color-treatment-800: #2A3D51;
+  --color-treatment-900: #1D2A38;
+  --color-treatment-950: #131C26;
+  --color-treatment-tint: rgba(85, 122, 159, 0.1);
+  --color-treatment-border: rgba(85, 122, 159, 0.28);
   --color-treatment-foreground: #FFFFFF;
 
   /* Tools - sage teal */
-  --color-tools: #5E8C86;
-  --color-tools-50: #F1F6F5;
-  --color-tools-100: #DEEBE9;
-  --color-tools-200: #BDD6D3;
-  --color-tools-300: #96BDB8;
-  --color-tools-400: #77A39D;
-  --color-tools-500: #5E8C86;
-  --color-tools-600: #4F7671;
-  --color-tools-700: #405F5B;
-  --color-tools-800: #314845;
-  --color-tools-900: #22322F;
-  --color-tools-950: #172220;
-  --color-tools-tint: rgba(94, 140, 134, 0.12);
-  --color-tools-border: rgba(94, 140, 134, 0.3);
+  --color-tools: #4D8173;
+  --color-tools-50: #EFF5F3;
+  --color-tools-100: #DCEAE6;
+  --color-tools-200: #B9D4CD;
+  --color-tools-300: #90B9AE;
+  --color-tools-400: #6A9C8F;
+  --color-tools-500: #4D8173;
+  --color-tools-600: #3F6B60;
+  --color-tools-700: #33564D;
+  --color-tools-800: #27413A;
+  --color-tools-900: #1B2D28;
+  --color-tools-950: #121F1B;
+  --color-tools-tint: rgba(77, 129, 115, 0.1);
+  --color-tools-border: rgba(77, 129, 115, 0.28);
   --color-tools-foreground: #FFFFFF;
 
   /* Semantic aliases. Parts of the codebase use shadcn-style names; they
      resolve to the HeyPsych semantics so every name renders on-brand. */
-  --color-success: #487D66;
-  --color-success-tint: rgba(72, 125, 102, 0.12);
-  --color-success-border: rgba(72, 125, 102, 0.3);
+  --color-success: #4A7848;
+  --color-success-tint: rgba(74, 120, 72, 0.1);
+  --color-success-border: rgba(74, 120, 72, 0.28);
   --color-success-foreground: #FFFFFF;
-  --color-success-50: #F1F6F3;
-  --color-success-100: #DFECE5;
-  --color-success-200: #BFD8CB;
-  --color-success-300: #97BFAA;
-  --color-success-400: #6E9F87;
-  --color-success-500: #487D66;
-  --color-success-600: #3D6B57;
-  --color-success-700: #325747;
-  --color-success-800: #274437;
-  --color-success-900: #1C3127;
+  --color-success-50: #F1F7F0;
+  --color-success-100: #E1EEDE;
+  --color-success-200: #C3DDBE;
+  --color-success-300: #9DC598;
+  --color-success-400: #78AB74;
+  --color-success-500: #5A8F58;
+  --color-success-600: #4A7848;
+  --color-success-700: #3B603A;
+  --color-success-800: #2D492D;
+  --color-success-900: #203420;
   --color-warning: #A98243;
   --color-warning-tint: rgba(169, 130, 67, 0.13);
   --color-warning-border: rgba(169, 130, 67, 0.32);
@@ -358,37 +410,37 @@
   --color-warning-700: #72562B;
   --color-warning-800: #574120;
   --color-warning-900: #3D2D16;
-  --color-destructive: #AD655E;
-  --color-destructive-tint: rgba(173, 101, 94, 0.12);
-  --color-destructive-border: rgba(173, 101, 94, 0.3);
+  --color-destructive: #B9654A;
+  --color-destructive-tint: rgba(185, 101, 74, 0.1);
+  --color-destructive-border: rgba(185, 101, 74, 0.28);
   --color-destructive-foreground: #FFFFFF;
-  --color-destructive-50: #FAF1EF;
-  --color-destructive-100: #F3DFDC;
-  --color-destructive-200: #E7C0BB;
-  --color-destructive-300: #D69B94;
-  --color-destructive-400: #C27D75;
-  --color-destructive-500: #AD655E;
-  --color-destructive-600: #93524C;
-  --color-destructive-700: #77423D;
-  --color-destructive-800: #5B322E;
-  --color-destructive-900: #3F2320;
-  --color-error: #AD655E;
-  --color-error-tint: rgba(173, 101, 94, 0.12);
-  --color-primary: #456C7E;
+  --color-destructive-50: #FBF1EC;
+  --color-destructive-100: #F6E1D7;
+  --color-destructive-200: #ECC2AF;
+  --color-destructive-300: #DFA085;
+  --color-destructive-400: #CF8063;
+  --color-destructive-500: #B9654A;
+  --color-destructive-600: #9E533A;
+  --color-destructive-700: #80422F;
+  --color-destructive-800: #613226;
+  --color-destructive-900: #44231B;
+  --color-error: #B9654A;
+  --color-error-tint: rgba(185, 101, 74, 0.1);
+  --color-primary: #24614A;
   --color-primary-foreground: #FFFFFF;
-  --color-primary-50: #F1F5F7;
-  --color-primary-100: #E1EAEE;
-  --color-primary-200: #C4D5DD;
-  --color-primary-300: #9DB9C6;
-  --color-primary-400: #7398A9;
-  --color-primary-500: #456C7E;
-  --color-primary-600: #3A5C6C;
-  --color-primary-700: #2F4C59;
-  --color-primary-800: #243A44;
-  --color-primary-900: #18272E;
-  --color-surface-secondary: #F3F0EA;
-  --color-canvas-inset: #EFEBE3;
-  --color-treatment-hover: #5C5878;
+  --color-primary-50: #EEF5F0;
+  --color-primary-100: #DCEADF;
+  --color-primary-200: #BAD5C1;
+  --color-primary-300: #8FBA9C;
+  --color-primary-400: #5F9677;
+  --color-primary-500: #2E7357;
+  --color-primary-600: #24614A;
+  --color-primary-700: #1E5640;
+  --color-primary-800: #17432F;
+  --color-primary-900: #112F23;
+  --color-surface-secondary: #F4EFE5;
+  --color-canvas-inset: #EEE7D9;
+  --color-treatment-hover: #466585;
 
   /* ------------------------------------------------------------------------
      Default palette, re-tuned to the Worlds.
@@ -397,127 +449,127 @@
      can fall back to stock SaaS colours. Semantic families keep their meaning:
      red family = terracotta, green family = sage, amber family = ochre.
      ------------------------------------------------------------------------ */
-  --color-blue-50: #F1F5F7;
-  --color-blue-100: #E1EAEE;
-  --color-blue-200: #C4D5DD;
-  --color-blue-300: #9DB9C6;
-  --color-blue-400: #7398A9;
-  --color-blue-500: #456C7E;
-  --color-blue-600: #3A5C6C;
-  --color-blue-700: #2F4C59;
-  --color-blue-800: #243A44;
-  --color-blue-900: #18272E;
-  --color-blue-950: #101B20;
-  --color-sky-50: #F1F5F7;
-  --color-sky-100: #E1EAEE;
-  --color-sky-200: #C4D5DD;
-  --color-sky-300: #9DB9C6;
-  --color-sky-400: #7398A9;
-  --color-sky-500: #456C7E;
-  --color-sky-600: #3A5C6C;
-  --color-sky-700: #2F4C59;
-  --color-sky-800: #243A44;
-  --color-sky-900: #18272E;
-  --color-sky-950: #101B20;
-  --color-cyan-50: #F1F5F7;
-  --color-cyan-100: #E1EAEE;
-  --color-cyan-200: #C4D5DD;
-  --color-cyan-300: #9DB9C6;
-  --color-cyan-400: #7398A9;
-  --color-cyan-500: #456C7E;
-  --color-cyan-600: #3A5C6C;
-  --color-cyan-700: #2F4C59;
-  --color-cyan-800: #243A44;
-  --color-cyan-900: #18272E;
-  --color-cyan-950: #101B20;
-  --color-indigo-50: #F4F3F7;
-  --color-indigo-100: #E7E5EF;
-  --color-indigo-200: #CDCADD;
-  --color-indigo-300: #ADA8C6;
-  --color-indigo-400: #8D88AB;
-  --color-indigo-500: #6E6A8E;
-  --color-indigo-600: #5C5878;
-  --color-indigo-700: #4A4761;
-  --color-indigo-800: #38364A;
-  --color-indigo-900: #262533;
-  --color-indigo-950: #1A1923;
-  --color-violet-50: #F4F3F7;
-  --color-violet-100: #E7E5EF;
-  --color-violet-200: #CDCADD;
-  --color-violet-300: #ADA8C6;
-  --color-violet-400: #8D88AB;
-  --color-violet-500: #6E6A8E;
-  --color-violet-600: #5C5878;
-  --color-violet-700: #4A4761;
-  --color-violet-800: #38364A;
-  --color-violet-900: #262533;
-  --color-violet-950: #1A1923;
-  --color-purple-50: #F4F3F7;
-  --color-purple-100: #E7E5EF;
-  --color-purple-200: #CDCADD;
-  --color-purple-300: #ADA8C6;
-  --color-purple-400: #8D88AB;
-  --color-purple-500: #6E6A8E;
-  --color-purple-600: #5C5878;
-  --color-purple-700: #4A4761;
-  --color-purple-800: #38364A;
-  --color-purple-900: #262533;
-  --color-purple-950: #1A1923;
-  --color-fuchsia-50: #F4F3F7;
-  --color-fuchsia-100: #E7E5EF;
-  --color-fuchsia-200: #CDCADD;
-  --color-fuchsia-300: #ADA8C6;
-  --color-fuchsia-400: #8D88AB;
-  --color-fuchsia-500: #6E6A8E;
-  --color-fuchsia-600: #5C5878;
-  --color-fuchsia-700: #4A4761;
-  --color-fuchsia-800: #38364A;
-  --color-fuchsia-900: #262533;
-  --color-fuchsia-950: #1A1923;
-  --color-teal-50: #F1F6F5;
-  --color-teal-100: #DEEBE9;
-  --color-teal-200: #BDD6D3;
-  --color-teal-300: #96BDB8;
-  --color-teal-400: #77A39D;
-  --color-teal-500: #5E8C86;
-  --color-teal-600: #4F7671;
-  --color-teal-700: #405F5B;
-  --color-teal-800: #314845;
-  --color-teal-900: #22322F;
-  --color-teal-950: #172220;
-  --color-green-50: #F1F6F3;
-  --color-green-100: #DFECE5;
-  --color-green-200: #BFD8CB;
-  --color-green-300: #97BFAA;
-  --color-green-400: #6E9F87;
-  --color-green-500: #487D66;
-  --color-green-600: #3D6B57;
-  --color-green-700: #325747;
-  --color-green-800: #274437;
-  --color-green-900: #1C3127;
-  --color-green-950: #132219;
-  --color-emerald-50: #F1F6F3;
-  --color-emerald-100: #DFECE5;
-  --color-emerald-200: #BFD8CB;
-  --color-emerald-300: #97BFAA;
-  --color-emerald-400: #6E9F87;
-  --color-emerald-500: #487D66;
-  --color-emerald-600: #3D6B57;
-  --color-emerald-700: #325747;
-  --color-emerald-800: #274437;
-  --color-emerald-900: #1C3127;
-  --color-emerald-950: #132219;
-  --color-lime-50: #F1F6F3;
-  --color-lime-100: #DFECE5;
-  --color-lime-200: #BFD8CB;
-  --color-lime-300: #97BFAA;
-  --color-lime-400: #6E9F87;
-  --color-lime-500: #487D66;
-  --color-lime-600: #3D6B57;
-  --color-lime-700: #325747;
-  --color-lime-800: #274437;
-  --color-lime-900: #1C3127;
-  --color-lime-950: #132219;
+  --color-blue-50: #F0F4F8;
+  --color-blue-100: #E0E8F1;
+  --color-blue-200: #C0D1E2;
+  --color-blue-300: #9AB4CF;
+  --color-blue-400: #7495B9;
+  --color-blue-500: #557A9F;
+  --color-blue-600: #466585;
+  --color-blue-700: #38516B;
+  --color-blue-800: #2A3D51;
+  --color-blue-900: #1D2A38;
+  --color-blue-950: #131C26;
+  --color-sky-50: #F0F4F8;
+  --color-sky-100: #E0E8F1;
+  --color-sky-200: #C0D1E2;
+  --color-sky-300: #9AB4CF;
+  --color-sky-400: #7495B9;
+  --color-sky-500: #557A9F;
+  --color-sky-600: #466585;
+  --color-sky-700: #38516B;
+  --color-sky-800: #2A3D51;
+  --color-sky-900: #1D2A38;
+  --color-sky-950: #131C26;
+  --color-cyan-50: #F0F4F8;
+  --color-cyan-100: #E0E8F1;
+  --color-cyan-200: #C0D1E2;
+  --color-cyan-300: #9AB4CF;
+  --color-cyan-400: #7495B9;
+  --color-cyan-500: #557A9F;
+  --color-cyan-600: #466585;
+  --color-cyan-700: #38516B;
+  --color-cyan-800: #2A3D51;
+  --color-cyan-900: #1D2A38;
+  --color-cyan-950: #131C26;
+  --color-indigo-50: #F5F5FA;
+  --color-indigo-100: #ECEBF5;
+  --color-indigo-200: #DBDAEC;
+  --color-indigo-300: #C0BEDC;
+  --color-indigo-400: #9E9BC4;
+  --color-indigo-500: #7C79A6;
+  --color-indigo-600: #656289;
+  --color-indigo-700: #4F4D6C;
+  --color-indigo-800: #3A3850;
+  --color-indigo-900: #272636;
+  --color-indigo-950: #1A1924;
+  --color-violet-50: #F5F5FA;
+  --color-violet-100: #ECEBF5;
+  --color-violet-200: #DBDAEC;
+  --color-violet-300: #C0BEDC;
+  --color-violet-400: #9E9BC4;
+  --color-violet-500: #7C79A6;
+  --color-violet-600: #656289;
+  --color-violet-700: #4F4D6C;
+  --color-violet-800: #3A3850;
+  --color-violet-900: #272636;
+  --color-violet-950: #1A1924;
+  --color-purple-50: #F5F5FA;
+  --color-purple-100: #ECEBF5;
+  --color-purple-200: #DBDAEC;
+  --color-purple-300: #C0BEDC;
+  --color-purple-400: #9E9BC4;
+  --color-purple-500: #7C79A6;
+  --color-purple-600: #656289;
+  --color-purple-700: #4F4D6C;
+  --color-purple-800: #3A3850;
+  --color-purple-900: #272636;
+  --color-purple-950: #1A1924;
+  --color-fuchsia-50: #F5F5FA;
+  --color-fuchsia-100: #ECEBF5;
+  --color-fuchsia-200: #DBDAEC;
+  --color-fuchsia-300: #C0BEDC;
+  --color-fuchsia-400: #9E9BC4;
+  --color-fuchsia-500: #7C79A6;
+  --color-fuchsia-600: #656289;
+  --color-fuchsia-700: #4F4D6C;
+  --color-fuchsia-800: #3A3850;
+  --color-fuchsia-900: #272636;
+  --color-fuchsia-950: #1A1924;
+  --color-teal-50: #EFF5F3;
+  --color-teal-100: #DCEAE6;
+  --color-teal-200: #B9D4CD;
+  --color-teal-300: #90B9AE;
+  --color-teal-400: #6A9C8F;
+  --color-teal-500: #4D8173;
+  --color-teal-600: #3F6B60;
+  --color-teal-700: #33564D;
+  --color-teal-800: #27413A;
+  --color-teal-900: #1B2D28;
+  --color-teal-950: #121F1B;
+  --color-green-50: #F1F7F0;
+  --color-green-100: #E1EEDE;
+  --color-green-200: #C3DDBE;
+  --color-green-300: #9DC598;
+  --color-green-400: #78AB74;
+  --color-green-500: #5A8F58;
+  --color-green-600: #4A7848;
+  --color-green-700: #3B603A;
+  --color-green-800: #2D492D;
+  --color-green-900: #203420;
+  --color-green-950: #152315;
+  --color-emerald-50: #F1F7F0;
+  --color-emerald-100: #E1EEDE;
+  --color-emerald-200: #C3DDBE;
+  --color-emerald-300: #9DC598;
+  --color-emerald-400: #78AB74;
+  --color-emerald-500: #5A8F58;
+  --color-emerald-600: #4A7848;
+  --color-emerald-700: #3B603A;
+  --color-emerald-800: #2D492D;
+  --color-emerald-900: #203420;
+  --color-emerald-950: #152315;
+  --color-lime-50: #F1F7F0;
+  --color-lime-100: #E1EEDE;
+  --color-lime-200: #C3DDBE;
+  --color-lime-300: #9DC598;
+  --color-lime-400: #78AB74;
+  --color-lime-500: #5A8F58;
+  --color-lime-600: #4A7848;
+  --color-lime-700: #3B603A;
+  --color-lime-800: #2D492D;
+  --color-lime-900: #203420;
+  --color-lime-950: #152315;
   --color-amber-50: #FBF6EC;
   --color-amber-100: #F5EAD3;
   --color-amber-200: #EBD5A9;
@@ -551,94 +603,94 @@
   --color-orange-800: #574120;
   --color-orange-900: #3D2D16;
   --color-orange-950: #2A1F0F;
-  --color-red-50: #FAF1EF;
-  --color-red-100: #F3DFDC;
-  --color-red-200: #E7C0BB;
-  --color-red-300: #D69B94;
-  --color-red-400: #C27D75;
-  --color-red-500: #AD655E;
-  --color-red-600: #93524C;
-  --color-red-700: #77423D;
-  --color-red-800: #5B322E;
-  --color-red-900: #3F2320;
-  --color-red-950: #2B1816;
-  --color-rose-50: #FAF1EF;
-  --color-rose-100: #F3DFDC;
-  --color-rose-200: #E7C0BB;
-  --color-rose-300: #D69B94;
-  --color-rose-400: #C27D75;
-  --color-rose-500: #AD655E;
-  --color-rose-600: #93524C;
-  --color-rose-700: #77423D;
-  --color-rose-800: #5B322E;
-  --color-rose-900: #3F2320;
-  --color-rose-950: #2B1816;
-  --color-pink-50: #FAF1EF;
-  --color-pink-100: #F3DFDC;
-  --color-pink-200: #E7C0BB;
-  --color-pink-300: #D69B94;
-  --color-pink-400: #C27D75;
-  --color-pink-500: #AD655E;
-  --color-pink-600: #93524C;
-  --color-pink-700: #77423D;
-  --color-pink-800: #5B322E;
-  --color-pink-900: #3F2320;
-  --color-pink-950: #2B1816;
-  --color-gray-50: #FAF9F6;
-  --color-gray-100: #F3F0EA;
-  --color-gray-200: #E7E3DA;
-  --color-gray-300: #D5CFC3;
-  --color-gray-400: #A9A499;
-  --color-gray-500: #7E827B;
-  --color-gray-600: #5E645F;
-  --color-gray-700: #474C48;
-  --color-gray-800: #333733;
-  --color-gray-900: #252925;
-  --color-gray-950: #181A18;
-  --color-neutral-50: #FAF9F6;
-  --color-neutral-100: #F3F0EA;
-  --color-neutral-200: #E7E3DA;
-  --color-neutral-300: #D5CFC3;
-  --color-neutral-400: #A9A499;
-  --color-neutral-500: #7E827B;
-  --color-neutral-600: #5E645F;
-  --color-neutral-700: #474C48;
-  --color-neutral-800: #333733;
-  --color-neutral-900: #252925;
-  --color-neutral-950: #181A18;
-  --color-stone-50: #FAF9F6;
-  --color-stone-100: #F3F0EA;
-  --color-stone-200: #E7E3DA;
-  --color-stone-300: #D5CFC3;
-  --color-stone-400: #A9A499;
-  --color-stone-500: #7E827B;
-  --color-stone-600: #5E645F;
-  --color-stone-700: #474C48;
-  --color-stone-800: #333733;
-  --color-stone-900: #252925;
-  --color-stone-950: #181A18;
-  --color-slate-50: #F8F8F5;
-  --color-slate-100: #EFEEEA;
-  --color-slate-200: #E1DFD9;
-  --color-slate-300: #CBC8C0;
-  --color-slate-400: #A3A29A;
-  --color-slate-500: #7A7E78;
-  --color-slate-600: #5B615C;
-  --color-slate-700: #454A46;
-  --color-slate-800: #313532;
-  --color-slate-900: #232724;
-  --color-slate-950: #171917;
-  --color-zinc-50: #F8F8F5;
-  --color-zinc-100: #EFEEEA;
-  --color-zinc-200: #E1DFD9;
-  --color-zinc-300: #CBC8C0;
-  --color-zinc-400: #A3A29A;
-  --color-zinc-500: #7A7E78;
-  --color-zinc-600: #5B615C;
-  --color-zinc-700: #454A46;
-  --color-zinc-800: #313532;
-  --color-zinc-900: #232724;
-  --color-zinc-950: #171917;
+  --color-red-50: #FBF1EC;
+  --color-red-100: #F6E1D7;
+  --color-red-200: #ECC2AF;
+  --color-red-300: #DFA085;
+  --color-red-400: #CF8063;
+  --color-red-500: #B9654A;
+  --color-red-600: #9E533A;
+  --color-red-700: #80422F;
+  --color-red-800: #613226;
+  --color-red-900: #44231B;
+  --color-red-950: #2E1712;
+  --color-rose-50: #FBF1EC;
+  --color-rose-100: #F6E1D7;
+  --color-rose-200: #ECC2AF;
+  --color-rose-300: #DFA085;
+  --color-rose-400: #CF8063;
+  --color-rose-500: #B9654A;
+  --color-rose-600: #9E533A;
+  --color-rose-700: #80422F;
+  --color-rose-800: #613226;
+  --color-rose-900: #44231B;
+  --color-rose-950: #2E1712;
+  --color-pink-50: #FBF1EC;
+  --color-pink-100: #F6E1D7;
+  --color-pink-200: #ECC2AF;
+  --color-pink-300: #DFA085;
+  --color-pink-400: #CF8063;
+  --color-pink-500: #B9654A;
+  --color-pink-600: #9E533A;
+  --color-pink-700: #80422F;
+  --color-pink-800: #613226;
+  --color-pink-900: #44231B;
+  --color-pink-950: #2E1712;
+  --color-gray-50: #F8F6F1;
+  --color-gray-100: #EFECE5;
+  --color-gray-200: #E1DDD3;
+  --color-gray-300: #C9C5BA;
+  --color-gray-400: #A6A39A;
+  --color-gray-500: #82827A;
+  --color-gray-600: #686A63;
+  --color-gray-700: #50534D;
+  --color-gray-800: #3A3D38;
+  --color-gray-900: #262925;
+  --color-gray-950: #191B18;
+  --color-neutral-50: #F8F6F1;
+  --color-neutral-100: #EFECE5;
+  --color-neutral-200: #E1DDD3;
+  --color-neutral-300: #C9C5BA;
+  --color-neutral-400: #A6A39A;
+  --color-neutral-500: #82827A;
+  --color-neutral-600: #686A63;
+  --color-neutral-700: #50534D;
+  --color-neutral-800: #3A3D38;
+  --color-neutral-900: #262925;
+  --color-neutral-950: #191B18;
+  --color-stone-50: #F8F6F1;
+  --color-stone-100: #EFECE5;
+  --color-stone-200: #E1DDD3;
+  --color-stone-300: #C9C5BA;
+  --color-stone-400: #A6A39A;
+  --color-stone-500: #82827A;
+  --color-stone-600: #686A63;
+  --color-stone-700: #50534D;
+  --color-stone-800: #3A3D38;
+  --color-stone-900: #262925;
+  --color-stone-950: #191B18;
+  --color-slate-50: #F8F6F1;
+  --color-slate-100: #EFECE5;
+  --color-slate-200: #E1DDD3;
+  --color-slate-300: #C9C5BA;
+  --color-slate-400: #A6A39A;
+  --color-slate-500: #82827A;
+  --color-slate-600: #686A63;
+  --color-slate-700: #50534D;
+  --color-slate-800: #3A3D38;
+  --color-slate-900: #262925;
+  --color-slate-950: #191B18;
+  --color-zinc-50: #F8F6F1;
+  --color-zinc-100: #EFECE5;
+  --color-zinc-200: #E1DDD3;
+  --color-zinc-300: #C9C5BA;
+  --color-zinc-400: #A6A39A;
+  --color-zinc-500: #82827A;
+  --color-zinc-600: #686A63;
+  --color-zinc-700: #50534D;
+  --color-zinc-800: #3A3D38;
+  --color-zinc-900: #262925;
+  --color-zinc-950: #191B18;
 
   /* Legacy graphite mapping */
   --color-graphite-50: #252925;
@@ -717,11 +769,73 @@ body {
 h1:not([data-heading="sans"]),
 h2:not([data-heading="sans"]) {
   font-family: var(--font-newsreader), "Iowan Old Style", Georgia, serif;
-  font-weight: 450;
-  letter-spacing: -0.016em;
-  line-height: 1.15;
+  font-weight: 560;
+  letter-spacing: -0.018em;
+  line-height: 1.12;
   font-optical-sizing: auto;
   text-wrap: balance;
+}
+h1:not([data-heading="sans"]) {
+  font-weight: 600;
+  letter-spacing: -0.024em;
+  line-height: 1.06;
+}
+
+/* ============================================================================
+   TYPE SYSTEM (Visual Renaissance)
+   Editorial serif for titles that carry a page; Inter for everything people
+   operate or scan. Use these roles rather than ad hoc sizes:
+   - hp-display  one per page at most: the homepage line, a reference title
+   - hp-title    page and panel titles
+   - hp-heading  section headings inside a page
+   - hp-eyebrow  a quiet label above a title, only where it orients
+   - hp-lede     the one paragraph that says what a page is
+   ============================================================================ */
+.hp-display,
+.hp-title,
+.hp-heading {
+  font-family: var(--font-newsreader), "Iowan Old Style", Georgia, serif;
+  font-optical-sizing: auto;
+  text-wrap: balance;
+  color: var(--hp-label-primary);
+}
+.hp-display { font-weight: 600; letter-spacing: -0.03em; line-height: 1.0; }
+.hp-title { font-weight: 600; letter-spacing: -0.022em; line-height: 1.06; }
+.hp-heading { font-weight: 560; letter-spacing: -0.016em; line-height: 1.14; }
+.hp-eyebrow {
+  font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  line-height: 1.2;
+  text-transform: uppercase;
+  color: var(--hp-label-tertiary);
+}
+.hp-lede {
+  font-size: clamp(17px, 1.35vw, 19px);
+  line-height: 1.55;
+  color: var(--hp-label-secondary);
+  text-wrap: pretty;
+}
+
+/* Motion: selection, context changes and arrivals, never decoration. */
+@keyframes hpRise {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes hpFade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes hpPanel {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+.hp-rise { animation: hpRise 520ms var(--hp-ease-default) both; }
+.hp-fade { animation: hpFade 280ms ease both; }
+.hp-panel-in { animation: hpPanel 300ms var(--hp-ease-default) both; }
+@media (prefers-reduced-motion: reduce) {
+  .hp-rise, .hp-fade, .hp-panel-in { animation: none; }
 }
 
 /* Small uppercase "eyebrow" labels above titles were a template habit. Keep
@@ -729,7 +843,7 @@ h2:not([data-heading="sans"]) {
 
 /* Selection styling */
 ::selection {
-  background: rgba(69, 108, 126, 0.18);
+  background: rgba(36, 97, 74, 0.16);
   color: var(--hp-label-primary);
 }
 

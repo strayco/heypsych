@@ -1,228 +1,328 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+/**
+ * The HeyPsych header: the brand, four destinations and search.
+ *
+ * Destinations are what people come to do, never who they are: Explore the
+ * work of mental health practice, plan with Practice Architect, look things
+ * up in the Reference, find care. Reference and Find care open small,
+ * described menus; search opens over the page from anywhere (⌘K or "/").
+ * On a phone the menu is a full sheet with the four destinations as large
+ * tiles, the reference beneath, and the crisis line always in reach.
+ */
+
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
-import { siteConfig, getActiveNavigation } from "@/lib/config/site";
+import { usePathname } from "next/navigation";
+import { BookOpen, ChevronDown, Compass, LayoutGrid, LifeBuoy, MapPin, Menu, Phone, Search, X } from "lucide-react";
 import { Wordmark } from "@/components/brand/Wordmark";
 import { PathIndicator } from "@/components/path/PathIndicator";
-import {
-  Menu,
-  X,
-  Search,
-  HeartPulse,
-  Pill,
-  Smartphone,
-  MapPin,
-  Stethoscope,
-  BookOpen,
-  Info,
-  Compass,
-  Users,
-  ChevronRight,
-} from "lucide-react";
+import { SearchBox } from "@/components/search/SearchBox";
 
-// Icon mapping for navigation items
-const iconMap: Record<string, React.ComponentType<{ className?: string }>> = {
-  "heart-pulse": HeartPulse,
-  pill: Pill,
-  smartphone: Smartphone,
-  "map-pin": MapPin,
-  stethoscope: Stethoscope,
-  "book-open": BookOpen,
-  info: Info,
-  compass: Compass,
-  users: Users,
-  search: Search,
-};
+interface MenuLink {
+  label: string;
+  href: string;
+  note: string;
+}
+
+const REFERENCE: { title: string; links: MenuLink[] }[] = [
+  {
+    title: "Understand",
+    links: [
+      { label: "Conditions", href: "/conditions", note: "What it can feel like, how it is assessed and treated" },
+      { label: "Symptoms", href: "/symptoms", note: "Start from what you are noticing" },
+      { label: "Learn", href: "/learn", note: "Short guides and research, explained" },
+    ],
+  },
+  {
+    title: "Treatment",
+    links: [
+      { label: "Treatments", href: "/treatments", note: "Therapy, medication and other approaches" },
+      { label: "Medications", href: "/treatments/medications", note: "Uses, effects and safety" },
+      { label: "Therapies", href: "/treatments/therapy", note: "How the talk therapies work" },
+      { label: "Compare", href: "/treatments/compare", note: "Two treatments side by side" },
+    ],
+  },
+  {
+    title: "Measure and support",
+    links: [
+      { label: "Assessments", href: "/resources/assessments-screeners", note: "Validated questionnaires, explained" },
+      { label: "Apps and online care", href: "/tools", note: "Matched to what you need and how you pay" },
+      { label: "Clinician resources", href: "/for-clinicians", note: "Clinical reference and patient education" },
+    ],
+  },
+];
+
+const CARE: MenuLink[] = [
+  { label: "Find support", href: "/find-support", note: "A short guided start, for you or someone you care about" },
+  { label: "Find a psychiatrist", href: "/psychiatrists", note: "Search a directory by location" },
+  { label: "Apps and online care", href: "/tools", note: "Online therapy, psychiatry and apps" },
+  { label: "Support and community", href: "/resources/support-community", note: "Helplines, organizations and groups, including for families" },
+];
+
+const TILES = [
+  { label: "Explore", href: "/explore", note: "The work of a practice and what does it", icon: Compass, tone: "bg-mist-100 text-mist-800" },
+  { label: "Practice Architect", href: "/architect", note: "Work out a practice decision", icon: LayoutGrid, tone: "bg-evergreen-50 text-evergreen-800" },
+  { label: "Reference", href: "/browse", note: "Conditions, treatments, medications", icon: BookOpen, tone: "bg-botanical-100 text-botanical-800" },
+  { label: "Find care", href: "/find-support", note: "Care, support and crisis help", icon: MapPin, tone: "bg-terracotta-50 text-terracotta-800" },
+];
+
+type Drop = "reference" | "care" | null;
 
 export function Header() {
-  const router = useRouter();
   const pathname = usePathname();
+  const [scrolled, setScrolled] = useState(false);
+  const [drop, setDrop] = useState<Drop>(null);
+  const [menu, setMenu] = useState(false);
+  const [search, setSearch] = useState(false);
+  const navRef = useRef<HTMLElement>(null);
+  const closeTimer = useRef<number | null>(null);
 
-  // Get active navigation based on feature flag
-  // Note: This is determined at build time via NAVIGATION_INVERSION env var.
-  // To roll back: set NAVIGATION_INVERSION=false and rebuild.
-  const activeNavigation = getActiveNavigation();
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const [searchQuery, setSearchQuery] = useState("");
-  const [isScrolled, setIsScrolled] = useState(false);
-
-  // Track scroll position for header styling
   useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 10);
-    };
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  const toggleMobileMenu = () => {
-    setIsMobileMenuOpen(!isMobileMenuOpen);
-  };
+  // Close everything when the page changes.
+  useEffect(() => {
+    setDrop(null);
+    setMenu(false);
+    setSearch(false);
+  }, [pathname]);
 
-  const handleSearchSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (searchQuery.trim()) {
-      router.push(`/search?q=${encodeURIComponent(searchQuery.trim())}`);
-      setSearchQuery("");
-    }
+  // ⌘K / Ctrl+K anywhere, or "/" outside a field, opens search.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const typing = e.target instanceof HTMLElement && (e.target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(e.target.tagName));
+      if ((e.key === "k" && (e.metaKey || e.ctrlKey)) || (e.key === "/" && !typing)) {
+        e.preventDefault();
+        setSearch(true);
+      }
+      if (e.key === "Escape") setDrop(null);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  useEffect(() => {
+    if (!drop) return;
+    const onDown = (e: MouseEvent) => {
+      if (navRef.current && !navRef.current.contains(e.target as Node)) setDrop(null);
+    };
+    document.addEventListener("mousedown", onDown);
+    return () => document.removeEventListener("mousedown", onDown);
+  }, [drop]);
+
+  useEffect(() => {
+    document.body.style.overflow = menu || search ? "hidden" : "";
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [menu, search]);
+
+  const hover = (d: Drop) => {
+    if (closeTimer.current) window.clearTimeout(closeTimer.current);
+    setDrop(d);
   };
+  const leave = () => {
+    closeTimer.current = window.setTimeout(() => setDrop(null), 140);
+  };
+  const isActive = useCallback((href: string) => pathname === href || (href !== "/" && pathname?.startsWith(`${href}/`)), [pathname]);
+  const inReference = ["/conditions", "/symptoms", "/learn", "/treatments", "/resources/assessments-screeners", "/browse", "/for-clinicians"].some((h) => isActive(h));
+  const inCare = ["/find-support", "/psychiatrists", "/resources/support-community"].some((h) => isActive(h));
+
+  const linkClass = (active: boolean) =>
+    `relative rounded-full px-3.5 py-2 text-[14.5px] font-medium transition-colors ${active ? "text-label-primary" : "text-label-secondary hover:text-label-primary"} after:absolute after:inset-x-3.5 after:-bottom-[13px] after:h-[2px] after:rounded-full after:bg-evergreen-700 after:transition-opacity ${active ? "after:opacity-100" : "after:opacity-0"}`;
 
   return (
     <header
       id="site-header"
-      className={`
-        sticky top-0 z-50 w-full transition-all duration-200
-        ${isScrolled
-          ? "hp-material border-b border-separator shadow-subtle"
-          : "bg-canvas/90 backdrop-blur-md border-b border-transparent"
-        }
-      `}
+      className={`sticky top-0 z-50 w-full transition-[background-color,border-color,box-shadow] duration-200 ${scrolled || drop || menu ? "border-b border-separator bg-canvas/95 backdrop-blur-md" : "border-b border-transparent bg-canvas/80 backdrop-blur-sm"}`}
     >
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="flex h-16 items-center justify-between">
-          {/* Logo */}
-          <Link
-            href="/"
-            aria-label={`${siteConfig.name} home`}
-            className="flex items-center rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
-          >
-            <Wordmark size={28} />
+      <div className="mx-auto flex h-[68px] max-w-[1320px] items-center gap-4 px-5 sm:px-8">
+        <Link href="/" aria-label="HeyPsych home" className="shrink-0 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-4">
+          <Wordmark size={23} />
+        </Link>
+
+        <nav ref={navRef} aria-label="Main" className="ml-6 hidden items-center gap-0.5 lg:flex">
+          <Link href="/explore" className={linkClass(isActive("/explore"))} aria-current={isActive("/explore") ? "page" : undefined}>
+            Explore
           </Link>
-
-          {/* Desktop Navigation */}
-          <nav className="hidden items-center gap-1 md:flex">
-            {activeNavigation.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                aria-current={pathname === item.href ? "page" : undefined}
-                className="
-                  flex items-center rounded-xl px-3.5 py-2 text-sm font-medium
-                  text-label-secondary transition-all duration-150
-                  hover:bg-fill-secondary hover:text-label-primary
-                  aria-[current=page]:text-label-primary
-                  focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2
-                "
+          <Link href="/architect" className={linkClass(isActive("/architect"))} aria-current={isActive("/architect") ? "page" : undefined}>
+            Practice Architect
+          </Link>
+          {(["reference", "care"] as const).map((d) => (
+            <div key={d} className="relative" onMouseEnter={() => hover(d)} onMouseLeave={leave}>
+              <button
+                type="button"
+                aria-expanded={drop === d}
+                aria-controls={`menu-${d}`}
+                onClick={() => setDrop(drop === d ? null : d)}
+                className={`${linkClass(d === "reference" ? inReference : inCare)} inline-flex items-center gap-1`}
               >
-                {item.name}
-              </Link>
-            ))}
-          </nav>
-
-          {/* Search and Actions */}
-          <div className="flex items-center gap-3">
-            <PathIndicator />
-            {/* Desktop Search */}
-            <div className="relative hidden sm:flex">
-              <form onSubmit={handleSearchSubmit} role="search" action="/search" method="get">
-                <input
-                  type="search"
-                  name="q"
-                  aria-label="Search HeyPsych"
-                  placeholder="Search"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="
-                    w-44 rounded-xl border border-separator bg-surface/80 px-3.5 py-2 pl-9
-                    text-sm text-label-primary placeholder:text-label-tertiary
-                    transition-all duration-200
-                    hover:border-separator-opaque
-                    focus:w-56 focus:border-accent focus:bg-surface focus:shadow-soft
-                    focus:outline-none focus:ring-2 focus:ring-accent/20
-                  "
-                />
-                <Search aria-hidden="true" className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-label-tertiary" />
-              </form>
-            </div>
-
-            {/* Mobile menu button */}
-            <button
-              onClick={toggleMobileMenu}
-              className="
-                flex h-10 w-10 items-center justify-center rounded-xl
-                text-label-secondary transition-all duration-150
-                hover:bg-fill-secondary hover:text-label-primary
-                focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent
-                md:hidden
-              "
-              aria-label={isMobileMenuOpen ? "Close menu" : "Open menu"}
-              aria-expanded={isMobileMenuOpen}
-            >
-              {isMobileMenuOpen ? (
-                <X className="h-5 w-5" />
-              ) : (
-                <Menu className="h-5 w-5" />
+                {d === "reference" ? "Reference" : "Find care"}
+                <ChevronDown aria-hidden className={`h-3.5 w-3.5 transition-transform ${drop === d ? "rotate-180" : ""}`} />
+              </button>
+              {drop === d && (
+                <div id={`menu-${d}`} className="hp-panel-in absolute left-1/2 top-full z-50 mt-3 -translate-x-1/2">
+                  {d === "reference" ? <ReferenceMenu /> : <CareMenu />}
+                </div>
               )}
+            </div>
+          ))}
+        </nav>
+
+        <div className="ml-auto flex items-center gap-1.5">
+          <PathIndicator />
+          <button
+            type="button"
+            onClick={() => setSearch(true)}
+            className="hidden items-center gap-2.5 rounded-full border border-separator-opaque bg-white py-2 pl-3.5 pr-2 text-[14px] text-label-tertiary transition-colors hover:border-label-quaternary hover:text-label-secondary sm:inline-flex"
+          >
+            <Search aria-hidden className="h-4 w-4" />
+            <span className="pr-6">Search</span>
+            <kbd className="rounded-md border border-separator-opaque bg-canvas px-1.5 py-0.5 font-sans text-[11px] text-label-tertiary">⌘K</kbd>
+          </button>
+          <button type="button" onClick={() => setSearch(true)} aria-label="Search HeyPsych" className="rounded-full p-2.5 text-label-primary hover:bg-fill-quaternary sm:hidden">
+            <Search aria-hidden className="h-5 w-5" />
+          </button>
+          <button type="button" onClick={() => setMenu((m) => !m)} aria-label={menu ? "Close menu" : "Open menu"} aria-expanded={menu} className="rounded-full p-2.5 text-label-primary hover:bg-fill-quaternary lg:hidden">
+            {menu ? <X aria-hidden className="h-5 w-5" /> : <Menu aria-hidden className="h-5 w-5" />}
+          </button>
+        </div>
+      </div>
+
+      {menu && <MobileMenu onNavigate={() => setMenu(false)} onSearch={() => { setMenu(false); setSearch(true); }} />}
+      {search && <SearchOverlay onClose={() => setSearch(false)} />}
+    </header>
+  );
+}
+
+function MenuItem({ link }: { link: MenuLink }) {
+  return (
+    <Link href={link.href} className="group block rounded-2xl px-3 py-2.5 transition-colors hover:bg-ivory">
+      <span className="block text-[14.5px] font-medium text-label-primary group-hover:text-evergreen-800">{link.label}</span>
+      <span className="mt-0.5 block text-[12.5px] leading-snug text-label-secondary">{link.note}</span>
+    </Link>
+  );
+}
+
+function ReferenceMenu() {
+  return (
+    <div className="w-[760px] overflow-hidden rounded-[26px] border border-separator bg-white shadow-floating">
+      <div className="grid grid-cols-3 gap-2 p-4">
+        {REFERENCE.map((col) => (
+          <div key={col.title}>
+            <p className="hp-eyebrow px-3 pb-1 pt-2">{col.title}</p>
+            {col.links.map((l) => (
+              <MenuItem key={l.href} link={l} />
+            ))}
+          </div>
+        ))}
+      </div>
+      <Link href="/about/review-methodology" className="flex items-center justify-between border-t border-separator bg-ivory/60 px-7 py-3.5 text-[13.5px] text-label-secondary hover:text-label-primary">
+        <span>Written in plain language and reviewed by clinicians, with sources on every page.</span>
+        <span className="font-medium text-evergreen-700">How we review</span>
+      </Link>
+    </div>
+  );
+}
+
+function CareMenu() {
+  return (
+    <div className="w-[420px] overflow-hidden rounded-[26px] border border-separator bg-white shadow-floating">
+      <div className="p-3">
+        {CARE.map((l) => (
+          <MenuItem key={l.href} link={l} />
+        ))}
+      </div>
+      <a href="tel:988" className="flex items-center gap-3 border-t border-terracotta-100 bg-terracotta-50 px-6 py-3.5 text-[14px] text-label-primary">
+        <Phone aria-hidden className="h-4 w-4 text-terracotta-700" />
+        <span>
+          <strong className="font-semibold">In crisis?</strong> Call or text 988, any time (US).
+        </span>
+      </a>
+    </div>
+  );
+}
+
+function MobileMenu({ onNavigate, onSearch }: { onNavigate: () => void; onSearch: () => void }) {
+  return (
+    <div className="hp-fade fixed inset-x-0 bottom-0 top-[68px] z-40 overflow-y-auto bg-canvas lg:hidden">
+      <div className="mx-auto max-w-[640px] px-5 pb-16 pt-4">
+        <button type="button" onClick={onSearch} className="flex w-full items-center gap-3 rounded-full border border-separator-opaque bg-white px-4 py-3 text-left text-[15px] text-label-tertiary">
+          <Search aria-hidden className="h-4 w-4" /> Search conditions, treatments, care and tools
+        </button>
+        <div className="mt-5 grid grid-cols-2 gap-3">
+          {TILES.map((t) => (
+            <Link key={t.href} href={t.href} onClick={onNavigate} className={`flex min-h-[124px] flex-col justify-between rounded-[22px] p-4 ${t.tone}`}>
+              <t.icon aria-hidden className="h-6 w-6" />
+              <span>
+                <span className="block text-[16px] font-semibold leading-tight">{t.label}</span>
+                <span className="mt-1 block text-[12.5px] leading-snug opacity-80">{t.note}</span>
+              </span>
+            </Link>
+          ))}
+        </div>
+        <div className="mt-8 space-y-6">
+          {REFERENCE.map((col) => (
+            <div key={col.title}>
+              <p className="hp-eyebrow">{col.title}</p>
+              <ul className="mt-2 divide-y divide-separator border-y border-separator">
+                {col.links.map((l) => (
+                  <li key={l.href}>
+                    <Link href={l.href} onClick={onNavigate} className="flex items-center justify-between py-3 text-[15.5px] text-label-primary">
+                      {l.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+        <PathIndicator variant="menu" onNavigate={onNavigate} />
+        <a href="tel:988" className="mt-8 flex items-center gap-3 rounded-[20px] bg-terracotta-50 px-5 py-4 text-[14.5px] text-label-primary">
+          <LifeBuoy aria-hidden className="h-5 w-5 text-terracotta-700" />
+          <span>
+            <strong className="font-semibold">In crisis?</strong> Call or text 988, any time (US).
+          </span>
+        </a>
+        <p className="mt-6 text-center text-[13px] text-label-tertiary">
+          <Link href="/about" onClick={onNavigate} className="underline decoration-separator underline-offset-4">
+            About HeyPsych
+          </Link>
+        </p>
+      </div>
+    </div>
+  );
+}
+
+function SearchOverlay({ onClose }: { onClose: () => void }) {
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
+  return (
+    <div role="dialog" aria-modal="true" aria-label="Search HeyPsych" className="fixed inset-0 z-[60]">
+      <button type="button" aria-label="Close search" onClick={onClose} className="hp-fade absolute inset-0 bg-ink/30 backdrop-blur-[2px]" />
+      <div className="hp-panel-in relative mx-auto mt-0 w-full max-w-[680px] px-3 pt-3 sm:mt-[12vh] sm:px-5">
+        <div className="rounded-[28px] bg-canvas p-3 shadow-floating sm:p-4">
+          <div className="flex items-center gap-2">
+            <div className="min-w-0 flex-1">
+              <SearchBox variant="overlay" autoFocus onNavigate={onClose} />
+            </div>
+            <button type="button" onClick={onClose} aria-label="Close search" className="rounded-full p-2.5 text-label-secondary hover:bg-fill-quaternary">
+              <X aria-hidden className="h-5 w-5" />
             </button>
           </div>
+          <p className="px-3 pb-1 pt-3 text-[12.5px] text-label-tertiary">Conditions, symptoms, medications, therapies, assessments, care, apps, practice software and the work of a practice.</p>
         </div>
-
-        {/* Mobile Navigation */}
-        {isMobileMenuOpen && (
-          <div className="border-t border-separator md:hidden">
-              <nav className="py-4 space-y-1">
-                {/* Mobile Search */}
-                <div className="relative mb-4 px-1">
-                  <form
-                    onSubmit={(e) => {
-                      handleSearchSubmit(e);
-                      setIsMobileMenuOpen(false);
-                    }}
-                  >
-                    <input
-                      type="search"
-                      name="q"
-                      aria-label="Search HeyPsych"
-                      placeholder="Search conditions, treatments, tools..."
-                      value={searchQuery}
-                      onChange={(e) => setSearchQuery(e.target.value)}
-                      className="
-                        w-full rounded-xl border border-separator bg-surface px-4 py-3 pl-10
-                        text-sm text-label-primary placeholder:text-label-tertiary
-                        focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20
-                      "
-                    />
-                    <Search aria-hidden="true" className="pointer-events-none absolute left-4 top-3.5 h-4 w-4 text-label-tertiary" />
-                  </form>
-                </div>
-
-                <PathIndicator variant="menu" onNavigate={() => setIsMobileMenuOpen(false)} />
-
-                {/* Mobile Navigation Links */}
-                {activeNavigation.map((item) => {
-                  const IconComponent = iconMap[item.icon];
-
-                  return (
-                    <Link
-                      key={item.href}
-                      href={item.href}
-                      className="
-                        flex items-center justify-between rounded-xl px-3 py-3
-                        text-sm font-medium text-label-primary
-                        transition-colors duration-150
-                        hover:bg-fill-quaternary
-                        active:bg-fill-tertiary
-                      "
-                      onClick={() => setIsMobileMenuOpen(false)}
-                    >
-                      <div className="flex items-center gap-3">
-                        {IconComponent && (
-                          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-fill-quaternary">
-                            <IconComponent className="h-4 w-4 text-label-secondary" />
-                          </div>
-                        )}
-                        <span>{item.name}</span>
-                      </div>
-                      <ChevronRight className="h-4 w-4 text-label-quaternary" />
-                    </Link>
-                  );
-                })}
-              </nav>
-          </div>
-        )}
       </div>
-    </header>
+    </div>
   );
 }
