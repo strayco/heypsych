@@ -404,6 +404,13 @@ export function PlanStudio({ live }: { live: ArchitectLive }) {
     comparedFor.current = null;
   };
 
+  // The confirmation with Undo stays long enough to act on, then steps aside so it does not cover the page.
+  useEffect(() => {
+    if (!lastChange) return;
+    const t = window.setTimeout(() => setLastChange(null), 12000);
+    return () => window.clearTimeout(t);
+  }, [lastChange]);
+
   // --- Deep links, legacy projects, funnel -------------------------------------
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);

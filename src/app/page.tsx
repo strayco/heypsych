@@ -151,7 +151,7 @@ export default async function HomePage() {
             {live.copy["home.hero.subtitle"]}
           </p>
           <div className="hp-rise mt-8 [animation-delay:120ms]">
-            <SearchBox variant="hero" placeholder="Try ADHD, Zoloft or therapy" />
+            <SearchBox variant="hero" placeholder="Try ADHD or Zoloft" />
           </div>
           <p className="mt-4 text-[14px] text-label-tertiary">
             Need help right now?{" "}

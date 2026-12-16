@@ -2591,7 +2591,7 @@ foundry for facts) are unchanged.
 - `next build` exits 0. Its four warnings ("dynamic filesystem access") are in files that predate this work.
 - `native-runtime-e2e.mjs` on `next start` with the egress recorder: PASS, with 0 connections, no model hosts, no bundle hits and no page errors. It covers Explore, an intention to the stages, taking insurance (consequences, compare, make it my plan, undo), every setup, and choosing a tool to the full model.
 - `scripts/verify/release.mjs` on `next start`, desktop 1440 and phone 390, 28 axe screens (WCAG 2.0–2.2 A/AA):
-  - Clean apart from one phone tap target, where back-to-top overlapped the Undo toast. That was fixed and rechecked with axe on that screen.
+  - All 28 clean on the final build. An earlier run flagged one phone tap target, where back-to-top overlapped the Undo toast; that was fixed before the final build.
   - No overflow and no page errors. The overflow check now ignores decorative, aria-hidden art clipped by its own frame.
   - 38 screenshots and a decision PDF are in `Claude outputs/release-renaissance/`.
 - Playwright specs against the local server (no Supabase, no email or model keys): navigation, brand and clinician tools pass after updating expectations that were already stale. The demo-request API test returns 500 there because that server has no Supabase connection by design.
