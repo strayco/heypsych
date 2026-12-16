@@ -6,12 +6,27 @@
  * are vendor-reported unless the record carries provenance; nothing here
  * upgrades a claim. EPCS in particular is always shown as requiring
  * verification, with the same sentence every other surface uses.
+ *
+ * Prices come from the cost engine, through the same metadata Practice
+ * Architect and Explore use (`deriveArchitectMetadata`): the published range
+ * is the engine at one provider, and a plan's estimate is the engine at each
+ * headcount the page offers. Nothing here multiplies a price.
  */
 
 import type { ClinicianToolV4, PositioningSegment } from "@/lib/schemas/clinician-tool-v4";
 import { getOrgSizeLabel, getRoleLabel, getSettingLabel } from "@/lib/schemas/clinician-tool-v4";
 import { SEGMENT_LABELS } from "@/lib/tools/alternatives";
 import { EPCS_UNVERIFIED_DETAIL, EPCS_UNVERIFIED_HEADLINE } from "@/domains/architect/engines/eligibility-engine";
+import { deriveArchitectMetadata, derivePlans } from "@/domains/architect/adapters/v4-product-adapter";
+import { calculateProductCost } from "@/domains/architect/engines/cost-engine";
+import { fingerprintForProviders } from "@/domains/architect/schemas/fingerprint";
+import type { ProductArchitectureMetadata } from "@/domains/architect/schemas/product-metadata";
+import { formatCents } from "./format";
+
+export { formatCents };
+
+/** The estimate's provider slider runs from one to this many. */
+export const ESTIMATE_MAX_PROVIDERS = 25;
 
 export interface FitSegment {
   id: PositioningSegment;
@@ -19,15 +34,41 @@ export interface FitSegment {
   note: string;
 }
 
+export interface PlanEstimate {
+  /** The plan the cost engine prices (for an additional-provider row, the plan it belongs to). */
+  plan: string;
+  /**
+   * The cost engine's monthly cents for 1, 2, … ESTIMATE_MAX_PROVIDERS
+   * providers; a single value when the plan's price doesn't depend on
+   * headcount.
+   */
+  byProviders: number[];
+  /** How the vendor charges it, for the footnote: "the listed price × providers". */
+  how: string;
+  /** From this many providers the vendor quotes a custom price, so the estimate stops before it. */
+  quoteFrom?: number;
+}
+
 export interface PriceOption {
   id: string;
   name: string;
   price: string | null;
-  /** Monthly cents per provider, when the record states one. */
-  perProviderCents: number | null;
-  /** Flat monthly cents, when the record states one. */
-  flatCents: number | null;
   description: string | null;
+  /** Null when the engine has no monthly price for the plan (free, quoted, per session). */
+  estimate: PlanEstimate | null;
+}
+
+/** A product's published price as every clinician surface shows it. */
+export interface PriceSummary {
+  /** The cost engine at one provider, a month. A null bound is unknown, never zero. */
+  range: { minCents: number | null; maxCents: number | null };
+  /** The engine's pricing basis ("per-provider-month", "custom-quote", …). */
+  basis: string;
+  perProvider: boolean;
+  /** "$49–$99", "Free–$39", the vendor's words when nothing can be computed, "By quote" or "Not published". */
+  headline: string;
+  /** "a month, per provider" or "a month" when the headline is the engine's figures; else null. */
+  unit: string | null;
 }
 
 export interface ComplianceItem {
@@ -56,10 +97,10 @@ export interface ClinicianToolExperience {
   bestFor: string[];
   notFor: string[];
   audience: { roles: string[]; settings: string[]; sizes: string[] };
-  pricing: {
+  pricing: PriceSummary & {
+    /** The record's own price text, for the vendor's wording. */
     display: string | null;
     model: string | null;
-    perProvider: boolean;
     options: PriceOption[];
     addOns: { id: string; label: string; price: string | null; description: string | null }[];
     fees: { label: string; value: string }[];
@@ -219,24 +260,110 @@ export function provenanceLabel(status: string | null): string {
 
 // ---------------------------------------------------------------------------
 
+const PER_PROVIDER_BASES = new Set(["per-provider-month", "per-provider-year"]);
+
+/**
+ * The published price, from the cost engine at one provider: the same figure
+ * Practice Architect and Explore show for one clinician. When the engine has
+ * no figure, the vendor's own words, then "By quote" if the record says so,
+ * else "Not published". Never $0 for a missing price.
+ */
+export function priceSummaryFor(
+  tool: ClinicianToolV4,
+  metadata: ProductArchitectureMetadata = deriveArchitectMetadata(tool)
+): PriceSummary {
+  const cost = calculateProductCost(tool.slug, metadata, fingerprintForProviders(1));
+  const range = { minCents: cost.minMonthlyCents, maxCents: cost.maxMonthlyCents };
+  const perProvider = PER_PROVIDER_BASES.has(cost.basis);
+  const top = cost.maxMonthlyCents ?? cost.minMonthlyCents;
+  const record = tool.pricing;
+
+  if (cost.minMonthlyCents !== null && top !== null && top > 0) {
+    const lo = cost.minMonthlyCents;
+    const headline = lo === 0 ? `Free–${formatCents(top)}` : lo === top ? formatCents(lo) : `${formatCents(lo)}–${formatCents(top)}`;
+    return { range, basis: cost.basis, perProvider, headline, unit: perProvider ? "a month, per provider" : "a month" };
+  }
+  // A known free price: the vendor's words ("Free for therapists"), else "Free".
+  if (cost.minMonthlyCents === 0) {
+    return { range, basis: cost.basis, perProvider, headline: record?.starting_price_display ?? "Free", unit: null };
+  }
+  const words = cost.priceDisplayText ?? record?.starting_price_display;
+  return {
+    range,
+    basis: cost.basis,
+    perProvider,
+    headline: words ?? (record?.quote_required ? "By quote" : "Not published"),
+    unit: null,
+  };
+}
+
+/**
+ * The starting monthly price, for structured data: the engine's figure at one
+ * provider. Null when there is no paid figure (free, quoted, unpublished).
+ */
+export function startingMonthlyCents(summary: PriceSummary): number | null {
+  return summary.unit && summary.range.minCents !== null && summary.range.minCents > 0 ? summary.range.minCents : null;
+}
+
+/** One sentence for a page description: "Pricing from $49 a month per provider." Null when no price is published. */
+export function priceSentence(summary: PriceSummary): string | null {
+  const per = summary.perProvider ? " a month per provider" : " a month";
+  if (summary.unit) {
+    const { minCents, maxCents } = summary.range;
+    if (minCents !== null && minCents > 0) return `Pricing from ${formatCents(minCents)}${per}.`;
+    if (maxCents !== null) return `Free plan; paid plans up to ${formatCents(maxCents)}${per}.`;
+  }
+  if (summary.headline === "Not published") return null;
+  if (summary.headline === "By quote") return "Pricing by quote.";
+  return `Pricing: ${summary.headline.replace(/\.$/, "")}.`;
+}
+
+/** How the vendor charges a plan, from the engine's plan record, for the estimate's footnote. */
+function howCharged(metadata: ProductArchitectureMetadata, planName: string): string {
+  const plan = metadata.pricing?.tiers?.find((t) => t.name === planName);
+  if (plan?.additionalUnitCents !== undefined) {
+    const first = plan.pricePerUnitCents ?? plan.flatPriceCents;
+    return `${first !== undefined ? formatCents(first) : "the listed price"} for the first provider and ${formatCents(plan.additionalUnitCents)} for each additional one`;
+  }
+  return plan?.pricePerUnitCents !== undefined ? "the listed price × providers" : "the listed price";
+}
+
+/** A plan's estimate at every headcount the page offers, from the cost engine. Null when the engine can't price it. */
+function planEstimate(slug: string, metadata: ProductArchitectureMetadata, plan: string): PlanEstimate | null {
+  const byProviders: number[] = [];
+  let quoteFrom: number | undefined;
+  for (let providers = 1; providers <= ESTIMATE_MAX_PROVIDERS; providers++) {
+    const result = calculateProductCost(slug, metadata, fingerprintForProviders(providers), { plan });
+    // From the vendor's quote headcount on, there is no published price to show: the estimate stops there.
+    if (result.requiresQuote && providers > 1) {
+      quoteFrom = providers;
+      break;
+    }
+    if (result.minMonthlyCents === null) return null;
+    byProviders.push(result.minMonthlyCents);
+  }
+  const scales = byProviders.some((cents) => cents !== byProviders[0]);
+  return { plan, byProviders: scales ? byProviders : byProviders.slice(0, 1), how: howCharged(metadata, plan), ...(quoteFrom ? { quoteFrom } : {}) };
+}
+
 export function buildClinicianToolExperience(
   tool: ClinicianToolV4,
   categoryLabel: string | null = null
 ): ClinicianToolExperience {
   const p = tool.pricing;
   const c = tool.compliance;
-  const perProvider = p?.model === "per-provider-month";
+  const metadata = deriveArchitectMetadata(tool);
+  const price = priceSummaryFor(tool, metadata);
+  const { tierPlans } = derivePlans(tool);
 
   const options: PriceOption[] = (p?.tiers ?? []).map((tier, i) => {
-    const cents = typeof tier.price_cents === "number" && tier.price_cents > 0 ? tier.price_cents : null;
-    const isMonthly = /\/\s*mo|month/i.test(tier.price ?? "") || perProvider;
+    const plan = tierPlans[i];
     return {
       id: `tier-${i}`,
       name: tier.name,
       price: tier.price ?? null,
-      perProviderCents: perProvider && cents ? cents : null,
-      flatCents: !perProvider && cents && isMonthly ? cents : null,
       description: tier.description ?? null,
+      estimate: plan ? planEstimate(tool.slug, metadata, plan) : null,
     };
   });
 
@@ -281,11 +408,11 @@ export function buildClinicianToolExperience(
   const firstFit = fit[0];
   const glance: ClinicianToolExperience["glance"] = [];
   if (firstFit) glance.push({ id: "fit", label: firstFit.label, value: firstFit.note, href: "#fit", tone: "neutral" });
-  if (p?.starting_price_display || p?.quote_required) {
+  if (p?.starting_price_display || p?.quote_required || price.unit) {
     glance.push({
       id: "price",
       label: "What it costs",
-      value: [p?.starting_price_display ?? "By quote", (p?.free_trial_days ?? 0) > 0 ? `${p!.free_trial_days}-day trial` : null].filter(Boolean).join(" · "),
+      value: [price.unit ? `${price.headline} ${price.unit}` : price.headline, (p?.free_trial_days ?? 0) > 0 ? `${p!.free_trial_days}-day trial` : null].filter(Boolean).join(" · "),
       href: "#pricing",
       tone: "neutral",
     });
@@ -310,9 +437,9 @@ export function buildClinicianToolExperience(
       sizes: (tool.audiences?.organization_sizes ?? []).map(getOrgSizeLabel),
     },
     pricing: {
+      ...price,
       display: p?.starting_price_display ?? null,
       model: p?.model ? MODEL_LABELS[p.model] ?? plain(p.model) : null,
-      perProvider,
       options,
       addOns: Object.entries(p?.add_ons ?? {}).map(([id, a]) => ({
         id,
@@ -342,13 +469,3 @@ export function buildClinicianToolExperience(
   };
 }
 
-/** "$1,234" from cents, no decimals unless needed. */
-export function formatCents(cents: number): string {
-  const dollars = cents / 100;
-  return dollars.toLocaleString("en-US", {
-    style: "currency",
-    currency: "USD",
-    minimumFractionDigits: Number.isInteger(dollars) ? 0 : 2,
-    maximumFractionDigits: 2,
-  });
-}

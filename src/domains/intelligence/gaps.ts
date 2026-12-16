@@ -12,6 +12,8 @@
 
 import { profileToFingerprint } from "@/domains/architect/adapters/profile-to-fingerprint";
 import { optimizeArchitecture } from "@/domains/architect/engines/architecture-optimizer";
+import { calculateProductCost } from "@/domains/architect/engines/cost-engine";
+import { fingerprintForProviders } from "@/domains/architect/schemas/fingerprint";
 import { createProject, type PracticeProfile, type PracticeProject } from "@/domains/architect/schemas/practice-project";
 import type { ProductArchitectureMetadata } from "@/domains/architect/schemas/product-metadata";
 import { freshnessStateForClaim } from "@/lib/tools/evidence-freshness";
@@ -240,7 +242,8 @@ export function detectKnowledgeGaps(input: {
       const state = freshnessStateForClaim(p.priceVerifiedOn, "pricing", now);
       if (state !== "current") {
         const id = `pricing-stale:${p.slug}`;
-        const monthly3 = pricing.basis === "per-provider-month" ? pricing.minPriceCents * 3 : pricing.minPriceCents;
+        // The cost engine at three clinicians, as Practice Architect would price it.
+        const monthly3 = calculateProductCost(p.slug, p.metadata, fingerprintForProviders(3)).minMonthlyCents;
         push({
           id,
           kind: "pricing-stale",
@@ -252,7 +255,9 @@ export function detectKnowledgeGaps(input: {
           factors: [
             impactFactor(p.slug),
             capsFactor(p),
-            factor("financial", Math.min(1, monthly3 / 30_000), `Listed ≈ $${Math.round(monthly3 / 100)}/month at 3 clinicians`),
+            monthly3 === null
+              ? factor("financial", 0.5, "Monthly cost depends on usage")
+              : factor("financial", Math.min(1, monthly3 / 30_000), `Listed ≈ $${Math.round(monthly3 / 100)}/month at 3 clinicians`),
             factor("freshness", verifiedDays === null ? 1 : Math.min(1, verifiedDays / 365), verifiedDays === null ? "Never checked" : `Checked ${verifiedDays} days ago (target 90)`),
             sourceFactor(p),
             factor("risk", 0.3, "Nonclinical fact"),

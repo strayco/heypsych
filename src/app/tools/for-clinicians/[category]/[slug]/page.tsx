@@ -20,7 +20,7 @@ import { ClinicianDecisionContext } from "@/components/tools/clinician/Clinician
 import { ProductChip } from "@/components/catalog/ProductChip";
 import { coverageFor } from "@/components/care/coverage";
 import { ClinicianToolExperience } from "@/components/tools/clinician/experience/ClinicianToolExperience";
-import { buildClinicianToolExperience } from "@/domains/tools/clinician-experience/model";
+import { buildClinicianToolExperience, priceSentence, priceSummaryFor } from "@/domains/tools/clinician-experience/model";
 import type { GuideChapter } from "@/components/guide/GuideChapters";
 import { readingMinutes, teaserFrom } from "@/components/guide/guide-text";
 import {
@@ -72,12 +72,14 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const canonicalUrl = `${siteConfig.url}/tools/for-clinicians/${canonicalCategorySlug}/${slug}`;
 
   // No year in the title: it changed every January whether or not the
-  // record was reviewed.
+  // record was reviewed. The title keeps the vendor's own price line; the
+  // description states the cost engine's figure, as the page does.
   const priceDisplay = tool.pricing?.starting_price_display;
   const kind = getJob(canonicalCategorySlug)?.kind || category?.display_name || "Practice software";
   const title = `${tool.name}: ${kind}${priceDisplay ? `, ${priceDisplay}` : ""}`;
   const descCore = tool.one_liner || tool.short_description || `${tool.name} for mental health clinicians.`;
-  const description = `${descCore}${priceDisplay ? ` Pricing from ${priceDisplay}.` : ""} Who it suits, plans, compliance and alternatives.`;
+  const pricing = priceSentence(priceSummaryFor(tool));
+  const description = `${descCore}${pricing ? ` ${pricing}` : ""} Who it suits, plans, compliance and alternatives.`;
 
   return {
     title,

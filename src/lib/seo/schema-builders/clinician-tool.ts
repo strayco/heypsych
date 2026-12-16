@@ -1,6 +1,7 @@
 /**
  * Structured data for a clinician product profile, limited to the record:
- * the product (with a starting price only when the record states one), its
+ * the product (with a starting price only when the cost engine has a paid
+ * figure for one provider, the price the page shows), its
  * breadcrumbs, the FAQs authored on the record, and the page with its real
  * review date. No ratings, reviews, HowTo or other synthesized content: an
  * internal data-quality score is not a rating, and none is published.
@@ -11,6 +12,7 @@
 
 import type { ClinicianToolV4 } from "@/lib/tools/clinician-tool-service";
 import { siteConfig } from "@/lib/config/site";
+import { priceSummaryFor, startingMonthlyCents } from "@/domains/tools/clinician-experience/model";
 
 export function buildClinicianToolSchemas(
   tool: ClinicianToolV4,
@@ -21,7 +23,7 @@ export function buildClinicianToolSchemas(
   const hubUrl = `${site}/tools/for-clinicians`;
   const categoryUrl = `${hubUrl}/${categorySlug}`;
   const pageUrl = `${categoryUrl}/${tool.slug}`;
-  const cents = tool.pricing?.starting_price_cents;
+  const cents = startingMonthlyCents(priceSummaryFor(tool));
   const reviewed = tool.governance?.last_reviewed;
 
   const schemas: Record<string, unknown>[] = [
@@ -35,9 +37,7 @@ export function buildClinicianToolSchemas(
       url: pageUrl,
       ...(tool.website_url ? { sameAs: [tool.website_url] } : {}),
       ...(tool.company_name ? { publisher: { "@type": "Organization", name: tool.company_name } } : {}),
-      ...(typeof cents === "number" && cents > 0
-        ? { offers: { "@type": "Offer", price: cents / 100, priceCurrency: "USD" } }
-        : {}),
+      ...(cents !== null ? { offers: { "@type": "Offer", price: cents / 100, priceCurrency: "USD" } } : {}),
     },
     {
       "@context": "https://schema.org",

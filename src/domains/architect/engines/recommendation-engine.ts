@@ -29,6 +29,7 @@ import { evaluateEligibility } from "./eligibility-engine";
 import { getCapabilityRelevance } from "./relevance-engine";
 import { calculateFitScore, type ProductFitInput } from "./fit-engine";
 import { analyzeProductPair } from "./compatibility-engine";
+import { calculateProductCost } from "./cost-engine";
 
 export type ProductMetadataMap = Map<string, ProductArchitectureMetadata>;
 
@@ -253,7 +254,9 @@ function hasHardIncompatibility(
 }
 
 /**
- * Calculate product cost estimate
+ * Product cost estimate: the cost engine's, so a recommendation prices a
+ * product exactly as Practice Architect and every product page do (the
+ * lowest published plan at this headcount; unknown stays unknown).
  */
 function estimateProductCost(
   product: ProductArchitectureMetadata,
@@ -263,71 +266,11 @@ function estimateProductCost(
   basis: string;
   requiresQuote: boolean;
 } {
-  const pricing = product.pricing;
-
-  if (!pricing) {
-    return { monthlyCostCents: null, basis: "unknown", requiresQuote: false };
-  }
-
-  if (pricing.requiresQuote || pricing.basis === "custom-quote") {
-    return { monthlyCostCents: null, basis: "custom-quote", requiresQuote: true };
-  }
-
-  if (pricing.basis === "free") {
-    return { monthlyCostCents: 0, basis: "free", requiresQuote: false };
-  }
-
-  // Get provider count for calculations
-  let providerCount = 1;
-  if (fingerprint.exactProviderCount) {
-    providerCount = fingerprint.exactProviderCount;
-  } else if (fingerprint.sizeBucket) {
-    // Estimate from bucket
-    const bucketMidpoints: Record<string, number> = {
-      solo: 1,
-      "2-5": 3,
-      "6-10": 8,
-      "11-25": 18,
-      "26-50": 38,
-      "51-100": 75,
-      "101-250": 175,
-      "250+": 300,
-    };
-    providerCount = bucketMidpoints[fingerprint.sizeBucket] || 1;
-  }
-
-  let costCents: number | null = null;
-
-  switch (pricing.basis) {
-    case "per-provider-month":
-      costCents = (pricing.typicalPriceCents || pricing.minPriceCents || 0) * providerCount;
-      break;
-    case "per-provider-year":
-      costCents = Math.round(
-        ((pricing.typicalPriceCents || pricing.minPriceCents || 0) * providerCount) / 12
-      );
-      break;
-    case "flat-monthly":
-    case "per-practice-month":
-      costCents = pricing.typicalPriceCents || pricing.minPriceCents || null;
-      break;
-    case "flat-annual":
-    case "per-practice-year":
-      costCents = pricing.typicalPriceCents || pricing.minPriceCents
-        ? Math.round((pricing.typicalPriceCents || pricing.minPriceCents || 0) / 12)
-        : null;
-      break;
-    case "freemium":
-      costCents = 0; // Assume free tier for estimation
-      break;
-    default:
-      costCents = null;
-  }
-
+  const cost = calculateProductCost(product.productSlug, product, fingerprint);
   return {
-    monthlyCostCents: costCents,
-    basis: pricing.basis,
-    requiresQuote: false,
+    monthlyCostCents: cost.requiresQuote ? null : cost.minMonthlyCents,
+    basis: cost.basis,
+    requiresQuote: cost.requiresQuote,
   };
 }
 

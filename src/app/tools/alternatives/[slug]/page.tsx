@@ -239,7 +239,7 @@ export default async function AlternativesPage({ params }: PageProps) {
           <ul className="mt-5 flex flex-wrap gap-2">
             {tool.pricing?.starting_price_display && (
               <li className="rounded-full bg-white px-3 py-1 text-[13px] text-label-secondary ring-1 ring-separator">
-                {tool.name} from {tool.pricing.starting_price_display}
+                {tool.name} from {tool.pricing.starting_price_display.replace(/^from\s+/i, "")}
               </li>
             )}
             <li className={`rounded-full px-3 py-1 text-[13px] text-label-primary ${COMPLEXITY_TONE[migrationComplexity.level]}`}>

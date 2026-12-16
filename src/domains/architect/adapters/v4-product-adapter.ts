@@ -15,6 +15,7 @@ import {
   type ProductIntegrationInput,
   type PracticeFitEvidenceInput,
   type StructuredPricingInput,
+  type PricingTier,
   type CapabilityStrength,
   type PricingBasis,
   type PracticeType,
@@ -426,12 +427,11 @@ function derivePricing(tool: ClinicianToolV4): StructuredPricingInput | undefine
 
   // A subscription's published plans set the top of its price range: plans
   // differ in what they include, and the catalog does not say which plan a
-  // given set of work needs. Only plans priced in the same unit count (a
-  // plan quoted per year, per session or as a share is left out).
-  const SUBSCRIPTION = new Set(["per-provider-month", "per-practice-month", "flat-monthly"]);
-  if (SUBSCRIPTION.has(basis) && minPriceCents !== undefined) {
-    const sameUnit = (tool.pricing.tiers ?? []).filter((t) => t.price_cents !== undefined && !/year|annual|session|encounter|claim|%/i.test(t.price ?? ""));
-    const top = Math.max(minPriceCents, ...sameUnit.map((t) => t.price_cents as number));
+  // given set of work needs. The cost engine prices each plan, so the range
+  // and a plan's estimate agree everywhere (derivePlans says which rows count).
+  const { plans } = derivePlans(tool);
+  if (plans.length > 0 && minPriceCents !== undefined) {
+    const top = Math.max(minPriceCents, ...plans.map((p) => (p.pricePerUnitCents ?? p.flatPriceCents) as number));
     if (top > minPriceCents) maxPriceCents = top;
   }
 
@@ -440,14 +440,120 @@ function derivePricing(tool: ClinicianToolV4): StructuredPricingInput | undefine
     basis,
     minPriceCents,
     maxPriceCents,
+    tiers: plans,
     priceDisplayText: orUndefined(tool.pricing.starting_price_display),
     freeTierAvailable: tool.pricing.free_tier ?? false,
     freeTrialDays: orUndefined(tool.pricing.free_trial_days),
     requiresQuote: tool.pricing.quote_required ?? false,
+    quoteFromProviders: quoteThreshold(tool.pricing.notes),
     notes: orUndefined(tool.pricing.notes),
     provenance: tool.pricing.last_verified ? "verified" : "vendor_provided",
     lastVerified: orUndefined(tool.pricing.last_verified),
   };
+}
+
+/**
+ * "Custom pricing for 6+ practitioners": the headcount from which the vendor
+ * quotes rather than publishes a price, when the record says so in those
+ * words. Narrow on purpose: anything less explicit is left alone.
+ */
+function quoteThreshold(notes: string | null | undefined): number | undefined {
+  const m = notes?.match(/(?:custom|quoted?)\s+pric(?:e|ing)\s+for\s+(\d+)\s*\+\s*(?:practitioners|providers|clinicians)/i);
+  return m ? Number(m[1]) : undefined;
+}
+
+// ============================================================================
+// PLANS
+// ============================================================================
+
+/** Bases whose published plans are monthly subscriptions the cost engine prices. */
+const PLAN_BASES: ReadonlySet<PricingBasis> = new Set<PricingBasis>([
+  "per-provider-month",
+  "per-practice-month",
+  "flat-monthly",
+  "freemium",
+]);
+
+/**
+ * Whether a plan row is priced in the subscription's own unit, a month. A row
+ * quoted per session, claim, encounter or transaction, as a share, or only per
+ * year is another unit and is left out. "Billed annually" on a monthly price
+ * is still a monthly price.
+ */
+function isMonthlyPlanPrice(text: string | undefined): boolean {
+  if (!text) return true;
+  if (/session|encounter|claim|visit|transaction|%/i.test(text)) return false;
+  if (/\/\s*mo\b|\bmo\b|month/i.test(text)) return true;
+  return !/year|annual|\/\s*yr\b/i.test(text);
+}
+
+/** "Plus (Additional Clinician)": what each provider after the first costs on another plan, not a plan. */
+function isAdditionalProviderRow(name: string): boolean {
+  return /\badditional\b/i.test(name);
+}
+
+/** The plan a row belongs to: "Professional (First Practitioner)" and "Professional (Additional)" are both "professional". */
+function planFamily(name: string): string {
+  return name.replace(/\s*\([^)]*\)\s*$/, "").trim().toLowerCase();
+}
+
+/** "$49.90/month base + $20/additional practitioner": the additional-provider price, in cents. */
+function inlineAdditionalCents(text: string | undefined): number | undefined {
+  const match = text?.match(/\+\s*\$\s*(\d+(?:\.\d{1,2})?)\s*(?:\/|per\s+)\s*(?:each\s+)?additional\b/i);
+  return match ? Math.round(parseFloat(match[1]) * 100) : undefined;
+}
+
+export interface DerivedPlans {
+  /** The plans the cost engine prices (`pricing.tiers`). */
+  plans: PricingTier[];
+  /**
+   * For each of the record's tiers, in order, the plan that prices it: its
+   * own, or for an additional-provider row the plan it belongs to. Null when
+   * no plan does (a free, quoted or per-session row).
+   */
+  tierPlans: (string | null)[];
+}
+
+/**
+ * The record's published plans as the cost engine reads them. Only for a
+ * monthly subscription with a recorded starting price; a free row is the free
+ * plan the record already flags, and a row the vendor prices per additional
+ * provider becomes that plan's additional-provider price.
+ */
+export function derivePlans(tool: ClinicianToolV4): DerivedPlans {
+  const pricing = tool.pricing;
+  const tiers = pricing?.tiers ?? [];
+  const tierPlans: (string | null)[] = tiers.map(() => null);
+  if (!pricing || pricing.starting_price_cents === undefined || !PLAN_BASES.has(mapPricingBasis(pricing.model))) {
+    return { plans: [], tierPlans };
+  }
+  const perProvider = mapPricingBasis(pricing.model) === "per-provider-month";
+
+  const plans: PricingTier[] = [];
+  const additional: { index: number; cents: number; family: string }[] = [];
+  tiers.forEach((tier, index) => {
+    const cents = tier.price_cents;
+    if (cents === undefined || cents <= 0 || !isMonthlyPlanPrice(tier.price)) return;
+    if (isAdditionalProviderRow(tier.name)) {
+      additional.push({ index, cents, family: planFamily(tier.name) });
+      return;
+    }
+    if (plans.some((p) => p.name === tier.name)) return;
+    const extra = inlineAdditionalCents(tier.price);
+    plans.push({
+      name: tier.name,
+      ...(perProvider ? { pricePerUnitCents: cents } : { flatPriceCents: cents }),
+      ...(extra !== undefined ? { additionalUnitCents: extra } : {}),
+    });
+    tierPlans[index] = tier.name;
+  });
+  for (const row of additional) {
+    const plan = plans.find((p) => p.name !== undefined && planFamily(p.name) === row.family);
+    if (!plan?.name) continue;
+    if (plan.additionalUnitCents === undefined) plan.additionalUnitCents = row.cents;
+    tierPlans[row.index] = plan.name;
+  }
+  return { plans, tierPlans };
 }
 
 /**

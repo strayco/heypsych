@@ -1,14 +1,20 @@
 /**
  * Cost Engine
  *
- * Calculates estimated costs for the practice stack.
- * Never fabricates prices - unknown stays unknown.
+ * The one place software is priced: a product's range, one of its published
+ * plans, at any headcount, for every surface (Practice Architect, Explore,
+ * product pages, comparisons). Never fabricates prices - unknown stays
+ * unknown. `tests/unit/single-cost-engine.test.ts` fails if price-times-
+ * headcount arithmetic appears anywhere else in src/ (practice money lives in
+ * src/domains/practice-economics).
  */
 
 import {
   type PracticeFingerprint,
   type PracticeStack,
   type ProductArchitectureMetadata,
+  type PricingTier,
+  type StructuredPricing,
   type CostEstimate,
   getEffectiveProviderCount,
 } from "../schemas";
@@ -30,16 +36,149 @@ export type ProductCostResult = {
   priceDisplayText?: string; // Fallback display (e.g., "$49/provider/mo") when total can't be calculated
 };
 
+export type ProductCostOptions = {
+  /**
+   * Price one published plan (a `pricing.tiers` entry, by name) instead of
+   * the product's range. A plan with no monthly price is unknown.
+   */
+  plan?: string;
+};
+
+// ----------------------------------------------------------------------------
+// Plans
+// ----------------------------------------------------------------------------
+
+/** Published plans with a monthly price. */
+function pricedPlans(pricing: StructuredPricing): PricingTier[] {
+  return (pricing.tiers ?? []).filter((t) => t.pricePerUnitCents !== undefined || t.flatPriceCents !== undefined);
+}
+
+/** What the first provider on a plan costs a month. */
+function firstProviderCents(plan: PricingTier): number | undefined {
+  return plan.pricePerUnitCents ?? plan.flatPriceCents;
+}
+
+/** True when a plan's price depends on how many providers there are. */
+function planScales(plan: PricingTier): boolean {
+  return plan.pricePerUnitCents !== undefined || plan.additionalUnitCents !== undefined;
+}
+
 /**
- * Calculate cost for a single product.
+ * A plan's monthly price for `providers`: every provider at the per-provider
+ * price, or the first at the plan's price and each one after at its
+ * additional-provider price. Null when it depends on a headcount that is not
+ * known.
+ */
+function planMonthlyCents(plan: PricingTier, providers: number | undefined): number | null {
+  const first = firstProviderCents(plan);
+  if (first === undefined) return null;
+  if (!planScales(plan)) return first;
+  if (providers === undefined) return null;
+  if (plan.additionalUnitCents !== undefined) return first + plan.additionalUnitCents * Math.max(0, providers - 1);
+  return first * providers;
+}
+
+/**
+ * A product's range from its plans at a headcount: from the plan its recorded
+ * starting price belongs to (the starting price itself, scaled per provider
+ * when `startingPerProvider`, if no plan carries it) to its most expensive
+ * plan. Null when a plan depends on a headcount that is not known.
+ */
+function rangeFromPlans(
+  plans: PricingTier[],
+  startingCents: number,
+  providers: number | undefined,
+  startingPerProvider: boolean
+): { min: number; max: number } | null {
+  const costs: number[] = [];
+  for (const plan of plans) {
+    const cents = planMonthlyCents(plan, providers);
+    if (cents === null) return null;
+    costs.push(cents);
+  }
+  const starting = costs.filter((_, i) => firstProviderCents(plans[i]) === startingCents);
+  let min: number;
+  if (starting.length > 0) min = Math.min(...starting);
+  else if (!startingPerProvider) min = startingCents;
+  else if (providers === undefined) return null;
+  else min = startingCents * providers;
+  return { min, max: Math.max(min, ...costs) };
+}
+
+function scaledNote(providers: number, isEstimate: boolean): string {
+  return isEstimate ? `Scaled for ~${providers} providers` : `Scaled for ${providers} provider${providers === 1 ? "" : "s"}`;
+}
+
+/** One plan, at the fingerprint's headcount. */
+function calculatePlanCost(
+  productSlug: string,
+  pricing: StructuredPricing,
+  planName: string,
+  fingerprint: PracticeFingerprint,
+  priceDisplayText: string | undefined
+): ProductCostResult {
+  const plan = pricedPlans(pricing).find((p) => p.name === planName);
+  if (!plan) {
+    return {
+      slug: productSlug,
+      minMonthlyCents: null,
+      maxMonthlyCents: null,
+      basis: "unknown",
+      isEstimate: false,
+      requiresQuote: false,
+      notes: "No monthly price published for this plan",
+      priceDisplayText,
+    };
+  }
+  const providers = getEffectiveProviderCount(fingerprint);
+  if (pricing.quoteFromProviders !== undefined && providers !== undefined && providers >= pricing.quoteFromProviders) {
+    return quoted(productSlug, pricing.quoteFromProviders, priceDisplayText);
+  }
+  const cents = planMonthlyCents(plan, providers);
+  const scales = planScales(plan);
+  const isEstimate = scales && cents !== null && fingerprint.exactProviderCount === undefined;
+  return {
+    slug: productSlug,
+    minMonthlyCents: cents,
+    maxMonthlyCents: cents,
+    basis: pricing.basis,
+    isEstimate,
+    requiresQuote: false,
+    notes: cents === null ? "Requires provider count" : scales && providers !== undefined ? scaledNote(providers, isEstimate) : undefined,
+    priceDisplayText,
+  };
+}
+
+/** Past the vendor's published headcount: a quote, never a guessed total. */
+function quoted(productSlug: string, from: number, priceDisplayText: string | undefined): ProductCostResult {
+  return {
+    slug: productSlug,
+    minMonthlyCents: null,
+    maxMonthlyCents: null,
+    basis: "custom-quote",
+    isEstimate: false,
+    requiresQuote: true,
+    notes: `Custom pricing from ${from} providers`,
+    priceDisplayText,
+  };
+}
+
+// ----------------------------------------------------------------------------
+// Product
+// ----------------------------------------------------------------------------
+
+/**
+ * Calculate cost for a single product, or one of its plans.
  *
- * Exported as the canonical per-product estimator so the stack cost engine and
- * the capability recommendation service price a product identically.
+ * The canonical per-product estimator: the stack cost engine, the capability
+ * recommendation service, Explore and the product pages all price through it,
+ * so a product costs the same everywhere at the same headcount.
  */
 export function calculateProductCost(
   productSlug: string,
   metadata: ProductArchitectureMetadata | undefined,
-  fingerprint: PracticeFingerprint
+  fingerprint: PracticeFingerprint,
+  options: ProductCostOptions = {}
 ): ProductCostResult {
   if (!metadata?.pricing) {
     return {
@@ -57,6 +196,12 @@ export function calculateProductCost(
   let priceDisplayText = metadata.pricing.priceDisplayText;
 
   const pricing = metadata.pricing;
+
+  // The vendor quotes from a headcount, and this practice is at or past it.
+  const headcount = getEffectiveProviderCount(fingerprint);
+  if (pricing.quoteFromProviders !== undefined && headcount !== undefined && headcount >= pricing.quoteFromProviders) {
+    return quoted(productSlug, pricing.quoteFromProviders, priceDisplayText);
+  }
 
   // Handle custom quote
   if (pricing.requiresQuote || pricing.basis === "custom-quote") {
@@ -83,6 +228,11 @@ export function calculateProductCost(
       requiresQuote: false,
       priceDisplayText: "Free",
     };
+  }
+
+  // One published plan rather than the product's range.
+  if (options.plan !== undefined) {
+    return calculatePlanCost(productSlug, pricing, options.plan, fingerprint, priceDisplayText);
   }
 
   // Handle freemium. A free tier is often not what a practice would use (a
@@ -120,6 +270,10 @@ export function calculateProductCost(
 
   // Get provider count for per-provider pricing
   const providerCount = getEffectiveProviderCount(fingerprint);
+  const startingCents = pricing.minPriceCents;
+  // Published plans, when the catalog has them, give the range its top and
+  // price each provider after the first the way the vendor does.
+  const plans = pricedPlans(pricing);
 
   let minMonthlyCents: number | null = null;
   let maxMonthlyCents: number | null = null;
@@ -129,17 +283,14 @@ export function calculateProductCost(
 
   switch (pricing.basis) {
     case "per-provider-month": {
-      const minPerProvider = pricing.minPriceCents ?? 0;
+      const minPerProvider = startingCents;
       const maxPerProvider = pricing.maxPriceCents ?? minPerProvider;
       if (providerCount !== undefined) {
-        minMonthlyCents = minPerProvider * providerCount;
-        maxMonthlyCents = maxPerProvider * providerCount;
+        const fromPlans = plans.length > 0 ? rangeFromPlans(plans, minPerProvider, providerCount, true) : null;
+        minMonthlyCents = fromPlans ? fromPlans.min : minPerProvider * providerCount;
+        maxMonthlyCents = fromPlans ? fromPlans.max : maxPerProvider * providerCount;
         isEstimate = fingerprint.exactProviderCount === undefined;
-        notes.push(
-          isEstimate
-            ? `Scaled for ~${providerCount} providers`
-            : `Scaled for ${providerCount} provider${providerCount === 1 ? "" : "s"}`
-        );
+        notes.push(scaledNote(providerCount, isEstimate));
       } else {
         notes.push("Requires provider count");
         // Generate fallback display text for per-provider pricing
@@ -179,20 +330,24 @@ export function calculateProductCost(
     }
 
     case "flat-monthly":
-      minMonthlyCents = pricing.minPriceCents ?? 0;
-      maxMonthlyCents = pricing.maxPriceCents ?? minMonthlyCents;
+    case "per-practice-month": {
+      // A plan that charges per additional provider needs the headcount; without
+      // one, the recorded prices stand.
+      const fromPlans = plans.length > 0 ? rangeFromPlans(plans, startingCents, providerCount, false) : null;
+      minMonthlyCents = fromPlans ? fromPlans.min : startingCents;
+      maxMonthlyCents = fromPlans ? fromPlans.max : pricing.maxPriceCents ?? minMonthlyCents;
+      if (fromPlans && providerCount !== undefined && plans.some(planScales)) {
+        isEstimate = fingerprint.exactProviderCount === undefined;
+        notes.push(scaledNote(providerCount, isEstimate));
+      }
       break;
+    }
 
     case "flat-annual":
       minMonthlyCents = Math.round((pricing.minPriceCents ?? 0) / 12);
       maxMonthlyCents = pricing.maxPriceCents
         ? Math.round(pricing.maxPriceCents / 12)
         : minMonthlyCents;
-      break;
-
-    case "per-practice-month":
-      minMonthlyCents = pricing.minPriceCents ?? 0;
-      maxMonthlyCents = pricing.maxPriceCents ?? minMonthlyCents;
       break;
 
     case "per-practice-year":

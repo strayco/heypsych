@@ -19,7 +19,7 @@ import { AlertTriangle, ArrowLeft, ArrowRight, Check, Minus, X } from "lucide-re
 import { ProductMonogram } from "@/components/catalog/ProductChip";
 import { GuideChapters, type GuideChapter } from "@/components/guide/GuideChapters";
 import type { ClinicianToolExperience as Model } from "@/domains/tools/clinician-experience/model";
-import { formatCents, provenanceLabel } from "@/domains/tools/clinician-experience/model";
+import { provenanceLabel } from "@/domains/tools/clinician-experience/model";
 import type { SpecializedRecommendation } from "@/lib/tools/alternatives";
 import { FitExplorer, PricingExplorer } from "./ClinicianToolIslands";
 import type { Outbound } from "@/lib/commercial/outbound";
@@ -57,22 +57,25 @@ export interface AlternativeLink {
   price: string | null;
 }
 
-/** Published price, as a range when plans with a monthly price differ. Never $0 for a missing price. */
-function priceSummary(p: Model["pricing"]): { headline: string; unit: string | null; plans: string | null } {
-  const n = p.options.length;
-  const cents = p.options.map((o) => o.perProviderCents ?? o.flatCents).filter((c): c is number => c !== null && c > 0);
-  if (cents.length > 0) {
-    const lo = Math.min(...cents);
-    const hi = Math.max(...cents);
+/**
+ * Published price: the cost engine's range at one provider (the model's
+ * headline), with how many plans it spans. Never $0 for a missing price.
+ */
+function priceSummary(p: Model["pricing"]): { headline: string; unit: string | null; plans: string | null; listed: string | null } {
+  // A row the vendor prices per additional provider belongs to its plan; it isn't a plan.
+  const plans = p.options.filter((o) => !o.estimate || o.estimate.plan === o.name);
+  const n = plans.length;
+  const priced = plans.filter((o) => o.estimate).length;
+  if (p.unit) {
     return {
-      headline: lo === hi ? formatCents(lo) : `${formatCents(lo)}–${formatCents(hi)}`,
-      unit: p.perProvider ? "a month, per provider" : "a month",
-      plans: n > 1 ? (cents.length === n ? `${n} plans, lowest to highest` : `${cents.length} of ${n} plans list a monthly price`) : null,
+      headline: p.headline,
+      unit: p.unit,
+      plans: n > 1 ? (priced === n ? `${n} plans, lowest to highest` : priced > 0 ? `${priced} of ${n} plans list a monthly price` : `${n} plans`) : null,
+      // Without plan prices, the vendor's own line when it qualifies the figure ("billed annually").
+      listed: priced === 0 && p.display && /[(+]|billed|annual|\bor\b/i.test(p.display) ? p.display.replace(/^from\s+/i, "") : null,
     };
   }
-  if (p.display) return { headline: p.display, unit: null, plans: n > 1 ? `${n} plans` : null };
-  if (p.quoteRequired) return { headline: "By quote", unit: null, plans: null };
-  return { headline: "Not published", unit: null, plans: null };
+  return { headline: p.headline, unit: null, plans: n > 1 && p.display ? `${n} plans` : null, listed: null };
 }
 
 function plainSegment(label: string): string {
@@ -181,6 +184,7 @@ export function ClinicianToolExperience({
             <p className={`mt-2.5 font-semibold leading-tight tracking-[-0.01em] text-label-primary tabular-nums ${price.headline.length > 16 ? "text-[20px]" : "text-[32px] sm:text-[36px]"}`}>{price.headline}</p>
             {price.unit && <p className="mt-1 text-[14.5px] text-label-secondary">{price.unit}</p>}
             <ul className="mt-3 space-y-1 text-[13.5px] text-label-secondary">
+              {price.listed && <li>Listed as {price.listed}</li>}
               {price.plans && <li>{price.plans}</li>}
               {x.pricing.model && <li>{x.pricing.model}</li>}
               {x.pricing.trialDays > 0 && <li>{x.pricing.trialDays}-day free trial</li>}

@@ -55,6 +55,7 @@ export {
   getEffectiveProviderCount,
   getPracticeSummary,
   createEmptyFingerprint,
+  fingerprintForProviders,
   type PracticeType,
   type PracticeSizeBucket,
   type ClinicalRole,

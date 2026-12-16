@@ -3,13 +3,15 @@
 /**
  * Interactive pieces of a clinician tool profile: who it suits (in the
  * reviewer's own words) and what it costs, with a clearly labelled estimate
- * only where the record states a per-provider price.
+ * only where the record states a monthly plan price. Every estimate is the
+ * cost engine's figure for that plan and headcount, computed on the server;
+ * this file only looks it up.
  */
 
 import { useState } from "react";
 import { Check, Minus } from "lucide-react";
 import type { ClinicianToolExperience, FitSegment, PriceOption } from "@/domains/tools/clinician-experience/model";
-import { formatCents } from "@/domains/tools/clinician-experience/model";
+import { estimateAt, formatCents } from "@/domains/tools/clinician-experience/format";
 
 const chip = (selected: boolean) =>
   `inline-flex min-h-[40px] items-center rounded-full px-4 text-[14px] font-medium transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 motion-reduce:transition-none ${
@@ -109,12 +111,15 @@ function PriceFootnotes({ pricing }: { pricing: ClinicianToolExperience["pricing
 }
 
 export function PricingExplorer({ pricing }: { pricing: ClinicianToolExperience["pricing"] }) {
-  const priced = pricing.options.filter((o) => o.perProviderCents || o.flatCents);
-  const [selectedId, setSelectedId] = useState<string | null>(pricing.options[0]?.id ?? null);
+  const [selectedId, setSelectedId] = useState<string | null>((pricing.options.find((o) => o.estimate) ?? pricing.options[0])?.id ?? null);
   const [providers, setProviders] = useState(1);
   const current: PriceOption | undefined = pricing.options.find((o) => o.id === selectedId) ?? pricing.options[0];
 
-  const monthly = current?.perProviderCents != null ? current.perProviderCents * providers : current?.flatCents ?? null;
+  // The engine's figure for this plan at this headcount (one value when it doesn't depend on headcount).
+  const estimate = current?.estimate ?? null;
+  const scales = (estimate?.byProviders.length ?? 0) > 1;
+  const monthly = estimate ? estimateAt(estimate, providers) : null;
+  const maxProviders = estimate?.byProviders.length ?? 1;
 
   return (
     <div className="space-y-4">
@@ -143,10 +148,10 @@ export function PricingExplorer({ pricing }: { pricing: ClinicianToolExperience[
           </ul>
 
           <div aria-live="polite" className="self-start rounded-[24px] bg-ivory p-6 xl:sticky xl:top-[140px]">
-            {current && monthly !== null && priced.length > 0 ? (
+            {estimate && monthly !== undefined && monthly !== null ? (
               <>
-                <p className="text-[13px] font-medium text-label-tertiary">Estimate · {current.name}</p>
-                {current.perProviderCents != null && (
+                <p className="text-[13px] font-medium text-label-tertiary">Estimate · {estimate.plan}</p>
+                {scales && (
                   <div className="mt-3">
                     <label htmlFor="providers" className="flex items-baseline justify-between text-[14px] text-label-secondary">
                       <span>Providers</span>
@@ -156,7 +161,7 @@ export function PricingExplorer({ pricing }: { pricing: ClinicianToolExperience[
                       id="providers"
                       type="range"
                       min={1}
-                      max={25}
+                      max={maxProviders}
                       value={providers}
                       onChange={(e) => setProviders(Number(e.target.value))}
                       className="mt-2 h-10 w-full accent-[var(--color-accent)]"
@@ -168,13 +173,17 @@ export function PricingExplorer({ pricing }: { pricing: ClinicianToolExperience[
                   <span className="ml-1 text-[16px] font-normal text-label-tertiary">/month</span>
                 </p>
                 <p className="mt-3 text-[13px] leading-relaxed text-label-secondary">
-                  An estimate from the listed price{current.perProviderCents != null ? " × providers" : ""}. It leaves out add-ons, per-claim or card fees, taxes and group discounts. Confirm on the vendor&apos;s pricing page.
+                  An estimate from {estimate.how}. It leaves out add-ons, per-claim or card fees, taxes and group discounts. Confirm on the vendor&apos;s pricing page.
+                  {estimate.quoteFrom ? ` From ${estimate.quoteFrom} providers the vendor quotes a custom price.` : ""}
                 </p>
               </>
             ) : (
               <>
                 <p className="text-[13px] font-medium text-label-tertiary">How it&apos;s priced</p>
-                <p className="mt-1 text-[26px] font-semibold leading-tight text-label-primary">{pricing.display ?? (pricing.quoteRequired ? "By quote" : "Not published")}</p>
+                <p className="mt-1 text-[26px] font-semibold leading-tight text-label-primary">
+                  {pricing.headline}
+                  {pricing.unit && <span className="ml-1.5 text-[16px] font-normal text-label-tertiary">{pricing.unit}</span>}
+                </p>
                 {pricing.model && <p className="mt-2 text-[15px] text-label-secondary">{pricing.model}</p>}
               </>
             )}
@@ -186,7 +195,10 @@ export function PricingExplorer({ pricing }: { pricing: ClinicianToolExperience[
       {pricing.options.length === 0 && (
         <div className="rounded-[24px] bg-ivory p-6">
           <p className="text-[13px] font-medium text-label-tertiary">How it&apos;s priced</p>
-          <p className="mt-1 text-[28px] font-semibold leading-tight text-label-primary">{pricing.display ?? (pricing.quoteRequired ? "By quote" : "Not published")}</p>
+          <p className="mt-1 text-[28px] font-semibold leading-tight text-label-primary">
+            {pricing.headline}
+            {pricing.unit && <span className="ml-1.5 text-[16px] font-normal text-label-tertiary">{pricing.unit}</span>}
+          </p>
           {pricing.model && <p className="mt-2 text-[15px] text-label-secondary">{pricing.model}</p>}
           <PriceFootnotes pricing={pricing} />
         </div>

@@ -75,8 +75,9 @@ describe("single source of truth: a published price reaches Practice Architect",
     const { calculateProductCost } = await import("@/domains/architect/engines/cost-engine");
     const { profileToFingerprint } = await import("@/domains/architect/adapters/profile-to-fingerprint");
     const { createEmptyProfile } = await import("@/domains/architect/schemas/practice-project");
-    const cost = calculateProductCost(meta, profileToFingerprint({ ...createEmptyProfile(), roles: ["therapist"], size: "solo" }));
-    expect(JSON.stringify(cost)).toContain("12345");
+    const cost = calculateProductCost(tool.slug, meta, profileToFingerprint({ ...createEmptyProfile(), roles: ["therapist"], size: "solo" }));
+    // The published starting price is the engine's starting figure, even while the plan rows still say $49.
+    expect(cost.minMonthlyCents).toBe(12345);
     // And the service path rebuilds when the catalog array changes.
     const first = await ArchitectProductService.loadProducts();
     const again = await ArchitectProductService.loadProducts();

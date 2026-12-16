@@ -17,10 +17,10 @@ import {
   hasPrescribers,
   needsEPCS,
   isInsuranceHeavy,
-  getEffectiveProviderCount,
   CAPABILITY_STRENGTH_VALUES,
 } from "../schemas";
 import { getAllCapabilityRelevance, type RelevanceResult } from "./relevance-engine";
+import { calculateProductCost } from "./cost-engine";
 
 // ============================================================================
 // TYPES
@@ -694,40 +694,20 @@ function evaluateCostFit(
     };
   }
 
-  // Calculate estimated monthly cost
-  let estimatedMonthlyCents: number | null = null;
-  const providerCount = getEffectiveProviderCount(fingerprint) ?? 1;
-
-  switch (pricing.basis) {
-    case "per-provider-month":
-      estimatedMonthlyCents = (pricing.typicalPriceCents ?? pricing.minPriceCents ?? 0) * providerCount;
-      break;
-    case "flat-monthly":
-      estimatedMonthlyCents = pricing.typicalPriceCents ?? pricing.minPriceCents ?? null;
-      break;
-    case "per-provider-year":
-      estimatedMonthlyCents = Math.round(
-        ((pricing.typicalPriceCents ?? pricing.minPriceCents ?? 0) * providerCount) / 12
-      );
-      break;
-    case "flat-annual":
-      estimatedMonthlyCents = Math.round((pricing.typicalPriceCents ?? pricing.minPriceCents ?? 0) / 12);
-      break;
-    case "freemium":
-    case "free":
-      estimatedMonthlyCents = 0;
-      break;
-    case "custom-quote":
-      return {
-        dimension,
-        weight,
-        score: 0,
-        evidence: "unknown",
-        reasons: ["Requires custom quote"],
-      };
-    default:
-      estimatedMonthlyCents = null;
+  // The cost engine's estimate, the figure every other surface shows: the
+  // lowest published plan at this practice's headcount. An unpublished price
+  // or an unknown headcount is unknown here, never $0 or one provider.
+  const cost = calculateProductCost(input.productSlug, input.metadata, fingerprint);
+  if (cost.requiresQuote) {
+    return {
+      dimension,
+      weight,
+      score: 0,
+      evidence: "unknown",
+      reasons: ["Requires custom quote"],
+    };
   }
+  const estimatedMonthlyCents = cost.minMonthlyCents;
 
   if (estimatedMonthlyCents === null) {
     return {

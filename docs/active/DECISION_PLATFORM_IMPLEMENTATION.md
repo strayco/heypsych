@@ -2634,7 +2634,26 @@ be resolved before production was recommended.
 - Architect: "The first two years, month by month" is now visible. While a choice is considered, it draws that version against the plan ("Opening takes about $6,000 (now about $12,000)").
 - `src/domains/visual/__tests__/condition-visuals.test.ts` runs every adapter over every record.
 
-**One cost engine:** <!-- filled in when the pricing work is integrated -->
+**One cost engine** (`src/domains/architect/engines/cost-engine.ts`):
+- `calculateProductCost(slug, metadata, fingerprintForProviders(n), { plan })` now prices a product or any of its published plans at any headcount. That includes the "+$X per additional provider" rates the records state.
+- `v4-product-adapter.ts` `derivePlans()` is the one rule for what counts as a plan. It also fixes a regex that dropped monthly plans "billed annually".
+- A vendor's own quote threshold ("Custom pricing for 6+ practitioners") is read into `quoteFromProviders`. From that headcount the engine returns a quote, and the profile estimate stops there and says so.
+- These are re-routed through the engine: the profile headline and per-plan estimate (an engine table built on the server, with no client arithmetic), the meta description, the structured-data Offers on profiles and compare pages, the fit and recommendation engines, and the gaps "at 3 clinicians" figure.
+  - The fit and recommendation engines priced a missing price at $0.
+  - The gaps figure showed yearly prices as monthly.
+- Corrections that follow from the records:
+  - IntakeQ PracticeQ at 5 providers: $174.90, not $374.50.
+  - SimplePractice Plus at 5: $395, not $495, and quoted from 6 providers.
+  - Sessions Health: from free to $39. The $29 is the rate per additional practitioner, not a plan.
+  - Mentalyc's highest plan is $119.99.
+  - Quote-only products (Osmind, Valant) carry no Offer.
+- Tests:
+  - `tests/unit/single-cost-engine.test.ts` fails on price-times-headcount arithmetic outside the engine and practice-economics. It flagged all six old violations.
+  - `pricing-parity.test.ts` checks that every tool is priced identically on its profile, in Explore and in Practice Architect at every headcount.
+- Left as they are, and reported:
+  - The hub, compare builder and alternatives pages print the vendor's own price text, with no arithmetic.
+  - Usage-based pricing counts as a quote.
+  - Add-ons are counted once whatever the headcount.
 
 **Verification:** <!-- filled in after the final runs -->
 

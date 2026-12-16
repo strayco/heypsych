@@ -47,11 +47,17 @@ describe("every clinician tool", () => {
       const x = buildClinicianToolExperience(tool);
       x.pricing.options.forEach((o, i) => {
         const cents = tool.pricing?.tiers?.[i]?.price_cents;
-        if (o.perProviderCents != null || o.flatCents != null) {
+        if (o.estimate) {
+          // Only a row with a stated monthly price is estimated, and never at $0.
           expect(typeof cents === "number" && cents > 0, `${tool.slug}:${o.name}`).toBe(true);
-          expect(o.perProviderCents ?? o.flatCents).toBe(cents);
+          expect(o.estimate.byProviders.every((c) => c > 0), `${tool.slug}:${o.name}`).toBe(true);
+          // A plan's own row is its price for one provider.
+          if (o.estimate.plan === o.name) expect(o.estimate.byProviders[0]).toBe(cents);
         }
-        if (o.perProviderCents != null) expect(tool.pricing?.model).toBe("per-provider-month");
+        // Only a per-provider plan changes with headcount, unless the vendor prices additional providers.
+        if (o.estimate && o.estimate.byProviders.length > 1 && tool.pricing?.model !== "per-provider-month") {
+          expect(o.estimate.how, `${tool.slug}:${o.name}`).toMatch(/each additional/);
+        }
       });
     });
 
@@ -68,7 +74,8 @@ describe("every clinician tool", () => {
 
   it("covers at least one EPCS claim and one priced tier", () => {
     expect(catalog.some((t) => t.capabilities.includes("epcs-controlled"))).toBe(true);
-    expect(catalog.some((t) => buildClinicianToolExperience(t).pricing.options.some((o) => o.perProviderCents != null))).toBe(true);
+    // A per-provider plan: its estimate changes with the number of providers.
+    expect(catalog.some((t) => buildClinicianToolExperience(t).pricing.options.some((o) => (o.estimate?.byProviders.length ?? 0) > 1))).toBe(true);
   });
 });
 

@@ -434,3 +434,12 @@ export function createEmptyFingerprint(): PracticeFingerprint {
     priorities: [],
   };
 }
+
+/**
+ * A fingerprint that says only how many providers a practice has: what the
+ * cost engine needs to price software for a headcount when no practice
+ * profile exists (a product page's estimate, Explore's one-clinician price).
+ */
+export function fingerprintForProviders(providers: number): PracticeFingerprint {
+  return { ...createEmptyFingerprint(), exactProviderCount: providers };
+}

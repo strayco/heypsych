@@ -18,6 +18,7 @@ import { SITE_CONFIG } from "@/lib/seo/config";
 import { clinicianToolPath } from "@/lib/tools/category-hub-slug";
 import { resolveOutbound } from "@/lib/commercial/outbound";
 import { getJob, jobSlugFor, toHubProduct } from "@/domains/tools/clinician-hub/model";
+import { priceSummaryFor, startingMonthlyCents } from "@/domains/tools/clinician-experience/model";
 import { TrackComparisonView } from "@/components/analytics/TrackComparisonView";
 import { ClinicianCompare, type CompareProduct } from "@/components/tools/clinician/compare/ClinicianCompare";
 import { getPublicConsensus } from "@/lib/live/state";
@@ -149,7 +150,7 @@ function generateComparisonStructuredData(
       numberOfItems: toolList.length,
       itemListElement: toolList.map((tool, index) => {
         const path = clinicianToolPath(tool);
-        const cents = tool.pricing?.starting_price_cents;
+        const cents = startingMonthlyCents(priceSummaryFor(tool));
         return {
           "@type": "ListItem",
           position: index + 1,
@@ -159,9 +160,7 @@ function generateComparisonStructuredData(
             applicationCategory: "BusinessApplication",
             ...(path ? { url: `${SITE_CONFIG.url}${path}` } : {}),
             ...(tool.company_name ? { publisher: { "@type": "Organization", name: tool.company_name } } : {}),
-            ...(typeof cents === "number" && cents > 0
-              ? { offers: { "@type": "Offer", price: cents / 100, priceCurrency: "USD" } }
-              : {}),
+            ...(cents !== null ? { offers: { "@type": "Offer", price: cents / 100, priceCurrency: "USD" } } : {}),
           },
         };
       }),

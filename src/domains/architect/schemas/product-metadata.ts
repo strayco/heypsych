@@ -225,12 +225,23 @@ export type PricingBasis = z.infer<typeof PricingBasisZ>;
 export const CurrencyZ = z.enum(["USD", "CAD", "GBP", "EUR", "AUD"]);
 export type Currency = z.infer<typeof CurrencyZ>;
 
+/**
+ * A published plan. The cost engine prices a plan at a headcount
+ * (`calculateProductCost(..., { plan })`) and derives a product's range from
+ * its plans, so every surface prices a plan the same way.
+ *
+ * Monthly amounts: `pricePerUnitCents` is charged for every provider,
+ * `flatPriceCents` once for the practice. `additionalUnitCents`, when the
+ * vendor publishes one, is what each provider after the first costs; the
+ * first is then charged at `pricePerUnitCents` or `flatPriceCents`.
+ */
 export const PricingTierZ = z.object({
   name: z.string().optional(),
   minUnits: z.number().int().nonnegative().optional(),
   maxUnits: z.number().int().positive().optional(),
   pricePerUnitCents: z.number().int().nonnegative().optional(),
   flatPriceCents: z.number().int().nonnegative().optional(),
+  additionalUnitCents: z.number().int().nonnegative().optional(),
   percentageRate: z.number().min(0).max(100).optional(),
   notes: z.string().optional(),
 });
@@ -260,6 +271,8 @@ export const StructuredPricingZ = z.object({
 
   // Context
   requiresQuote: z.boolean().optional().default(false),
+  /** From this many providers the vendor quotes a custom price ("Custom pricing for 6+ practitioners"). */
+  quoteFromProviders: z.number().int().positive().optional(),
   priceDisplayText: z.string().optional(), // e.g., "Starting at $99/provider/month"
   assumptions: z.array(z.string()).optional().default([]),
   notes: z.string().optional(),
