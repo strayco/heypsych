@@ -4,8 +4,7 @@ Status: **Active** (Visual Renaissance, December 2026). The single reference
 for the HeyPsych mark, colour, type, motion and brand assets. Illustration
 rules live in [`ILLUSTRATION.md`](./ILLUSTRATION.md). The isometric Worlds art
 bible ([`HOMEPAGE_WORLDS_ART_BIBLE.md`](./HOMEPAGE_WORLDS_ART_BIBLE.md)) is
-retired for public pages; it still describes the Practice Architect office
-scene code until that is removed.
+retired: the Worlds components are deleted and no page draws isometric art.
 
 ## 1. The mark
 

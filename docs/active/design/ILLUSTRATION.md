@@ -74,7 +74,8 @@ caller passes `meaningful`, in which case the registry's alt text is used.
 
 ## 6. Retired
 
-The isometric Worlds dioramas and objects (`src/components/home/worlds/*`)
-are no longer used for page openings or the homepage. Remaining uses are
-listed in `docs/active/DECISION_PLATFORM_IMPLEMENTATION.md` under the Visual
-Renaissance state until they are replaced.
+The isometric Worlds dioramas and objects are deleted (`src/components/home/worlds/`, and the old
+`ConditionExperience`, `TreatmentExperience` and `TreatmentObjects` components that used them). No
+public page draws isometric art. The Practice Architect office primitives
+(`src/app/architect/_components/world/primitives.tsx`, `object-art.tsx`, `RoomShell.tsx`) are no longer
+rendered and can be removed with their registry tests in a later cleanup.
