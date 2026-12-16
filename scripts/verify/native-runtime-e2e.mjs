@@ -83,7 +83,8 @@ await step("architect: choosing one tool → the full model", async () => {
   await page.getByRole("button", { name: "Psychiatrist", exact: true }).click();
   await page.getByRole("button", { name: /Choose or replace one tool/ }).click();
   await page.getByRole("heading", { name: /A tool for/ }).waitFor({ timeout: 30000 });
-  await page.getByRole("button", { name: "Every number in the model" }).first().click();
+  // A prescribing practice's money waits for its own visits and fees: that is where the model opens.
+  await page.getByRole("button", { name: "Set visits and fees" }).first().click();
   await page.waitForSelector("text=A year at full caseload");
   await page.keyboard.press("Escape");
 });
