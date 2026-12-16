@@ -9,6 +9,7 @@
 import { useMemo, useState } from "react";
 import { Search, X } from "lucide-react";
 import type { ArchitectProductDisplay } from "@/domains/architect/services/architect-product-service";
+import { ProductMonogram } from "@/components/catalog/ProductChip";
 
 export function SoftwareIntake({
   displayMap,
@@ -37,11 +38,11 @@ export function SoftwareIntake({
   }, [query, displayMap, current]);
 
   return (
-    <section aria-labelledby="software-intake-title" className="mb-10 rounded-2xl border border-separator bg-surface px-5 py-5 sm:px-6">
-      <h2 id="software-intake-title" className="text-[16px] font-semibold text-label-primary">
+    <section aria-labelledby="software-intake-title">
+      <h2 id="software-intake-title" data-heading="sans" className="text-[17px] font-semibold text-label-primary">
         The tools you use today
       </h2>
-      <p className="mt-1 text-[14px] text-label-secondary">
+      <p className="mt-1 max-w-[46rem] text-[14px] leading-relaxed text-label-secondary">
         {current.length === 0
           ? "Add them and every alternative is compared with what you actually run. Until then, the practice below shows the setup HeyPsych would start from."
           : "Every alternative is compared with these."}
@@ -49,7 +50,8 @@ export function SoftwareIntake({
       {current.length > 0 && (
         <ul className="mt-3 flex flex-wrap gap-2">
           {current.map((c) => (
-            <li key={c.slug} className="inline-flex items-center gap-1.5 rounded-full border border-separator bg-canvas py-1 pl-3 pr-1.5 text-[14px] text-label-primary">
+            <li key={c.slug} className="inline-flex items-center gap-1.5 rounded-full border border-separator bg-canvas py-1 pl-1.5 pr-1.5 text-[14px] text-label-primary">
+              <ProductMonogram slug={c.slug} name={c.name} size={20} />
               {c.name}
               <button type="button" onClick={() => onRemove(c.slug)} aria-label={`Remove ${c.name}`} className="rounded-full p-1 text-label-tertiary hover:bg-fill-quaternary hover:text-label-primary">
                 <X className="h-3 w-3" />

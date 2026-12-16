@@ -248,7 +248,7 @@ function AreaDetail({ area, atlas, relevance }: { area: AtlasArea; atlas: Atlas;
 
         <div className="mt-8 flex flex-wrap gap-2.5">
           {area.job && (
-            <Link href={`/architect?plan=choose-tool&job=${area.job}`} className="inline-flex items-center gap-2 rounded-full bg-evergreen-700 px-4.5 px-5 py-2.5 text-[14px] font-semibold text-white transition-colors hover:bg-evergreen-800">
+            <Link href={chooseHref(area)} className="inline-flex items-center gap-2 rounded-full bg-evergreen-700 px-5 py-2.5 text-[14px] font-semibold text-white transition-colors hover:bg-evergreen-800">
               Compare options for my practice <ArrowRight aria-hidden className="h-4 w-4" />
             </Link>
           )}
@@ -259,6 +259,12 @@ function AreaDetail({ area, atlas, relevance }: { area: AtlasArea; atlas: Atlas;
       </div>
     </div>
   );
+}
+
+/** Practice Architect, choosing a tool for this area's job; work only some practices do carries the shape that does it. */
+function chooseHref(area: AtlasArea): string {
+  const shape = area.id === "prescribing" ? "&services=meds" : area.id === "insurance" ? "&payment=both" : "";
+  return `/architect?plan=choose-tool&job=${area.job}${shape}`;
 }
 
 export function AtlasView({ atlas }: { atlas: Atlas }) {

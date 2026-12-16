@@ -51,17 +51,20 @@ await step("blueprint page + demo", async () => {
 await step("clinician tool profile", async () => { await page.goto(`${BASE}/tools/for-clinicians`, { waitUntil: "networkidle" }); });
 await step("explore: the work of a practice and what does it", async () => {
   await page.goto(`${BASE}/explore`, { waitUntil: "networkidle" });
-  await page.getByRole("heading", { name: "Getting paid" }).waitFor();
+  await page.getByRole("heading", { name: "Get paid" }).waitFor();
+  await page.getByRole("button", { name: /Insurance billing/ }).first().click();
+  await page.getByRole("link", { name: /Compare options for my practice/ }).first().waitFor();
 });
-await step("architect: an intention → the decision sheet, compared", async () => {
+await step("architect: an intention → the practice, stage by stage", async () => {
   await page.goto(`${BASE}/architect`, { waitUntil: "networkidle" });
   await page.getByRole("button", { name: /Start my own practice/ }).click();
   await page.getByRole("heading", { name: /A solo therapy practice/ }).waitFor();
-  await page.getByRole("heading", { name: "Side by side" }).waitFor({ timeout: 30000 });
+  await page.getByRole("heading", { name: "The practice, stage by stage" }).waitFor({ timeout: 30000 });
 });
-await step("architect: compare taking insurance → make it the plan → undo", async () => {
-  await page.getByRole("button", { name: "Compare another" }).click();
-  await page.getByRole("dialog").getByRole("button", { name: /Take insurance too/ }).click();
+await step("architect: taking insurance → its consequences → compare → make it the plan → undo", async () => {
+  await page.getByRole("tab", { name: /Payment/ }).click();
+  await page.getByRole("radio", { name: /Both/ }).first().click();
+  await page.getByRole("button", { name: "Compare side by side" }).click();
   const column = page.getByRole("columnheader", { name: /Take insurance too/ });
   await column.waitFor();
   await page.waitForFunction(() => !document.body.innerText.includes("Working it out again"), null, { timeout: 30000 });
@@ -69,7 +72,7 @@ await step("architect: compare taking insurance → make it the plan → undo", 
   await page.getByRole("button", { name: "Undo" }).first().click();
 });
 await step("architect: every setup", async () => {
-  await page.getByRole("button", { name: "Compare every setup" }).click();
+  await page.getByRole("button", { name: "Every complete setup" }).click();
   await page.waitForSelector("text=not beaten on every count");
   await page.keyboard.press("Escape");
 });

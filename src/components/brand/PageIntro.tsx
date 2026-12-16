@@ -1,32 +1,45 @@
 /**
  * PageIntro
  *
- * The opening of every section of HeyPsych: a quiet editorial title, a plain
- * line about what is here, an optional control (usually search), and the
- * section's object from the Worlds — the same object a visitor saw on the
- * homepage, so each area is recognisable before a word is read.
+ * The opening of a section of HeyPsych: an editorial title, one plain line
+ * about what is here, an optional control (usually search), and a banner of
+ * layered bands in the section's palette, hanging from the top corner. The
+ * banner is decorative and identical on every visit (it is drawn from the
+ * page title), so each area is recognisable without a picture that could
+ * misrepresent anything.
  *
- * It sits directly on the paper. No eyebrow labels, no white band, no icon
- * badge. One clear thing to read, then the page.
+ * `object` names the section (it once chose an isometric object; now it
+ * chooses the palette), so existing pages keep their meaning.
  */
 
 import Link from "next/link";
 import type { ReactNode } from "react";
-import {
-  DISCOVERY_OBJECTS,
-  type DiscoveryObjectId,
-} from "@/components/home/worlds/DiscoveryObjects";
+import { Waves, type WaveTone } from "@/components/illustrations/Waves";
 
 export interface PageIntroCrumb {
   label: string;
   href: string;
 }
 
+type SectionId = "conditions" | "treatments" | "tools" | "care" | "clinician" | "notebook" | "reading" | "armchair" | "doorway";
+
+const TONE: Record<SectionId, WaveTone> = {
+  conditions: "sky",
+  treatments: "sage",
+  tools: "mist",
+  care: "terracotta",
+  clinician: "sage",
+  notebook: "sky",
+  reading: "ochre",
+  armchair: "terracotta",
+  doorway: "mist",
+};
+
 interface PageIntroProps {
   title: ReactNode;
   description?: ReactNode;
-  /** The section's object from the Worlds. Decorative. */
-  object?: DiscoveryObjectId;
+  /** The section this page belongs to, which sets the banner's palette. */
+  object?: SectionId;
   /** A link back up one level, shown above the title. */
   parent?: PageIntroCrumb;
   /** Search, filters, or a primary action. */
@@ -37,63 +50,22 @@ interface PageIntroProps {
   width?: "wide" | "reading";
 }
 
-export function PageIntro({
-  title,
-  description,
-  object,
-  parent,
-  children,
-  footnote,
-  width = "wide",
-}: PageIntroProps) {
-  const Art = object ? DISCOVERY_OBJECTS[object] : null;
-  const max = width === "reading" ? "max-w-4xl" : "max-w-6xl";
-
+export function PageIntro({ title, description, object, parent, children, footnote, width = "wide" }: PageIntroProps) {
+  const max = width === "reading" ? "max-w-[920px]" : "max-w-[1320px]";
+  const seed = typeof title === "string" ? title : object ?? "heypsych";
   return (
-    <section className="border-separator border-b px-4 pt-8 pb-10 sm:px-6 sm:pt-12 sm:pb-12 lg:px-8 lg:pt-14">
-      <div
-        className={`mx-auto grid ${max} items-center gap-6 ${
-          Art ? "lg:grid-cols-[minmax(0,1fr)_260px] lg:gap-12" : ""
-        }`}
-      >
-        <div className="min-w-0">
-          {parent && (
-            <Link
-              href={parent.href}
-              className="text-label-secondary hover:text-label-primary focus-visible:ring-accent mb-5 inline-flex items-center gap-1.5 text-[14px] font-medium focus-visible:rounded focus-visible:ring-2 focus-visible:outline-none"
-            >
-              <span aria-hidden="true">←</span> {parent.label}
-            </Link>
-          )}
-
-          {Art && (
-            <span aria-hidden="true" className="mb-4 block h-14 w-20 lg:hidden">
-              <Art />
-            </span>
-          )}
-
-          <h1 className="font-display text-label-primary text-[34px] leading-[1.06] font-normal tracking-[-0.02em] sm:text-[44px] lg:text-[52px]">
-            {title}
-          </h1>
-
-          {description && (
-            <p className="text-label-secondary mt-3 max-w-2xl text-[16px] leading-relaxed sm:mt-4 sm:text-[18px]">
-              {description}
-            </p>
-          )}
-
-          {children && <div className="mt-7 max-w-2xl">{children}</div>}
-
-          {footnote && (
-            <p className="text-label-tertiary mt-4 text-[13px] leading-relaxed">{footnote}</p>
-          )}
-        </div>
-
-        {Art && (
-          <div aria-hidden="true" className="hidden h-[200px] lg:block">
-            <Art />
-          </div>
+    <section className="relative isolate overflow-hidden">
+      <Waves tone={TONE[object ?? "reading"] ?? "sage"} seed={seed} className="absolute right-0 top-0 -z-10 h-[120px] w-full opacity-60 sm:h-[240px] sm:w-[58%] sm:opacity-90 [mask-image:linear-gradient(to_right,transparent,black_45%)]" />
+      <div className={`mx-auto ${max} px-5 pb-10 pt-8 sm:px-8 sm:pb-12 sm:pt-12 lg:pt-14`}>
+        {parent && (
+          <Link href={parent.href} className="mb-5 inline-flex items-center gap-1.5 text-[14px] font-medium text-evergreen-700 hover:underline focus-visible:rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+            <span aria-hidden="true">←</span> {parent.label}
+          </Link>
         )}
+        <h1 className="hp-title max-w-[22ch] text-[40px] sm:text-[54px] lg:text-[64px]">{title}</h1>
+        {description && <p className="hp-lede mt-4 max-w-[44rem]">{description}</p>}
+        {children && <div className="mt-8 max-w-[52rem]">{children}</div>}
+        {footnote && <p className="mt-4 text-[13px] leading-relaxed text-label-tertiary">{footnote}</p>}
       </div>
     </section>
   );

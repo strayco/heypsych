@@ -223,7 +223,7 @@ function ReferenceMenu() {
         ))}
       </div>
       <Link href="/about/review-methodology" className="flex items-center justify-between border-t border-separator bg-ivory/60 px-7 py-3.5 text-[13.5px] text-label-secondary hover:text-label-primary">
-        <span>Written in plain language and reviewed by clinicians, with sources on every page.</span>
+        <span>Clinical pages are written in plain language, reviewed by clinicians and cite their sources.</span>
         <span className="font-medium text-evergreen-700">How we review</span>
       </Link>
     </div>

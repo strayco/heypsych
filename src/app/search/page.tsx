@@ -11,8 +11,11 @@
 import React, { Suspense, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { BookOpen, Brain, Pill, Search, Wrench, type LucideIcon } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
+import { BookOpen, HeartPulse, LifeBuoy, Pill, Search, Smartphone, type LucideIcon } from "lucide-react";
+import { ICON, POPULAR } from "@/components/search/SearchBox";
+import { Illustration } from "@/components/illustrations/Illustration";
+import { isCrisisQuery, searchCatalog, type SearchEntry } from "@/lib/search/match";
+import { loadCatalog } from "@/lib/search/client-catalog";
 import { trackSearchSubmit } from "@/lib/analytics/product-events";
 import { logger } from "@/lib/utils/logger";
 import { safeHighlight } from "@/lib/utils/safe-highlight";
@@ -49,10 +52,10 @@ const SECTION_CONFIG: Array<{
   icon: LucideIcon;
   iconClass: string;
 }> = [
-  { key: "conditions", type: "condition", label: "Conditions", icon: Brain, iconClass: "text-accent" },
-  { key: "treatments", type: "treatment", label: "Treatments", icon: Pill, iconClass: "text-blue-400" },
-  { key: "tools", type: "tool", label: "Apps & tools", icon: Wrench, iconClass: "text-treatment" },
-  { key: "resources", type: "resource", label: "Articles & resources", icon: BookOpen, iconClass: "text-positive-600" },
+  { key: "conditions", type: "condition", label: "Conditions", icon: HeartPulse, iconClass: "" },
+  { key: "treatments", type: "treatment", label: "Treatments", icon: Pill, iconClass: "" },
+  { key: "tools", type: "tool", label: "Apps and tools", icon: Smartphone, iconClass: "" },
+  { key: "resources", type: "resource", label: "Guides and resources", icon: BookOpen, iconClass: "" },
 ];
 
 const EMPTY_SECTIONS: Sections = {
@@ -79,6 +82,10 @@ function SearchPageContent() {
   const [status, setStatus] = useState<Status>(isSearchable ? "loading" : "idle");
   const [expanded, setExpanded] = useState<Partial<Record<SectionKey, boolean>>>({});
   const [expanding, setExpanding] = useState<SectionKey | null>(null);
+  const [catalog, setCatalog] = useState<SearchEntry[] | null>(null);
+  useEffect(() => {
+    loadCatalog().then(setCatalog);
+  }, []);
 
   // The live query, for discarding late "show more" answers.
   const currentQuery = useRef(query);
@@ -217,119 +224,145 @@ function SearchPageContent() {
     .filter(({ key }) => sections[key].results.length > 0);
   const totalCount = SECTION_CONFIG.reduce((sum, { key }) => sum + sections[key].totalCount, 0);
   const terms = query.toLowerCase().split(/\s+/).filter(Boolean);
+  const best = catalog && isSearchable ? searchCatalog(catalog, query, 4).slice(0, 6) : [];
+  const crisis = isSearchable && isCrisisQuery(query);
 
   return (
     <div className="min-h-screen bg-canvas">
-      <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6 lg:px-8">
-        <h1 className="mb-6 text-3xl font-bold text-label-primary">Search</h1>
+      <div className="mx-auto max-w-[1320px] px-5 pb-24 pt-10 sm:px-8 sm:pt-14">
+        <h1 className="hp-title text-[40px] sm:text-[56px]">{query ? <>Results for “{query}”</> : "Search HeyPsych"}</h1>
 
-        <form onSubmit={handleSubmit} role="search" className="mb-6">
+        <form onSubmit={handleSubmit} role="search" className="mt-6 max-w-[760px]">
           <label htmlFor="site-search" className="sr-only">
             Search HeyPsych
           </label>
-          <div className="relative">
-            <Search
-              aria-hidden="true"
-              className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-label-tertiary"
-            />
+          <div className="flex items-center gap-3 rounded-full border border-label-primary/20 bg-white py-1.5 pl-5 pr-1.5 shadow-elevated focus-within:border-evergreen-700">
+            <Search aria-hidden="true" className="h-5 w-5 shrink-0 text-label-tertiary" />
             <input
               id="site-search"
               ref={inputRef}
               type="search"
               value={inputValue}
               onChange={(e) => setInputValue(e.target.value)}
-              placeholder="Search conditions, treatments, apps..."
+              placeholder="Search conditions, medications, care, tools…"
               autoComplete="off"
               enterKeyHint="search"
-              className="w-full rounded-full border border-separator bg-surface py-3.5 pl-12 pr-4 text-label-primary shadow-subtle transition-all duration-200 placeholder:text-label-tertiary focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-2"
+              className="min-w-0 flex-1 bg-transparent py-2 text-[17px] text-label-primary placeholder:text-label-tertiary focus:outline-none [&::-webkit-search-cancel-button]:hidden"
             />
+            <button type="submit" className="shrink-0 rounded-full bg-evergreen-700 px-5 py-2.5 text-[15px] font-medium text-white hover:bg-evergreen-800">
+              Search
+            </button>
           </div>
         </form>
 
+        {crisis && (
+          <a href="tel:988" className="mt-6 flex max-w-[760px] items-start gap-3 rounded-[22px] bg-terracotta-50 px-5 py-4 text-[15px] text-label-primary ring-1 ring-terracotta-200">
+            <LifeBuoy aria-hidden className="mt-0.5 h-5 w-5 shrink-0 text-terracotta-700" />
+            <span>
+              <strong className="font-semibold">If you are thinking about suicide or might act on thoughts of harming yourself, call or text 988</strong> (US, any time). In immediate danger, call 911.
+            </span>
+          </a>
+        )}
+
+        {/* Best matches: the catalog, by name and the words people use. */}
+        {best.length > 0 && (
+          <section aria-labelledby="best-heading" className="mt-10">
+            <h2 id="best-heading" data-heading="sans" className="hp-eyebrow">
+              Best matches
+            </h2>
+            <div className="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+              {best.map((g) => (
+                <div key={g.kind} className="rounded-[24px] bg-white p-4 ring-1 ring-separator">
+                  <p className="px-1 text-[13px] font-semibold text-label-tertiary">{g.label}</p>
+                  <ul className="mt-2 space-y-1">
+                    {g.entries.map((e) => {
+                      const Icon = ICON[e.kind];
+                      return (
+                        <li key={e.id}>
+                          <Link href={e.href} className="group flex items-start gap-3 rounded-2xl px-2 py-2 hover:bg-ivory">
+                            <span className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl ${e.id === "page:crisis" ? "bg-terracotta-100 text-terracotta-700" : "bg-evergreen-50 text-evergreen-700"}`}>
+                              <Icon aria-hidden className="h-4 w-4" />
+                            </span>
+                            <span className="min-w-0">
+                              <span className="block text-[15px] font-semibold leading-snug text-label-primary group-hover:text-evergreen-800">{e.title}</span>
+                              {e.subtitle && <span className="mt-0.5 block line-clamp-2 text-[13px] leading-snug text-label-secondary">{e.subtitle}</span>}
+                            </span>
+                          </Link>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+
         <div aria-live="polite">
-          {status === "done" && (
-            <p className="mb-8 text-lg text-label-secondary">
-              {totalCount.toLocaleString("en-US")} {totalCount === 1 ? "result" : "results"} for{" "}
-              <span className="font-semibold text-label-primary">&ldquo;{query}&rdquo;</span>
+          {status === "done" && totalCount > 0 && (
+            <p className="mt-12 text-[15px] text-label-secondary">
+              {totalCount.toLocaleString("en-US")} {totalCount === 1 ? "page mentions" : "pages mention"} <span className="font-semibold text-label-primary">“{query}”</span>
             </p>
           )}
         </div>
 
         {status === "loading" && (
-          <div className="flex items-center justify-center py-12" role="status">
-            <div className="h-8 w-8 animate-spin rounded-full border-4 border-accent-500 border-t-transparent" />
-            <span className="sr-only">Searching…</span>
+          <div className="mt-12 flex items-center gap-3 text-[15px] text-label-tertiary" role="status">
+            <div className="h-5 w-5 animate-spin rounded-full border-2 border-evergreen-600 border-t-transparent" />
+            Searching every page…
           </div>
         )}
 
         {status === "idle" && (
-          <EmptyState
-            title={query ? "Keep typing" : "Start searching"}
-            body={
-              query
-                ? "Enter at least two characters to search."
-                : "Find conditions, treatments, apps, and mental health resources."
-            }
-          />
+          <div className="mt-10">
+            <p className="hp-eyebrow">Often searched</p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {POPULAR.map((p) => (
+                <Link key={p.href} href={p.href} className="rounded-full bg-white px-4 py-2 text-[14.5px] font-medium text-label-primary ring-1 ring-separator hover:ring-evergreen-300">
+                  {p.label}
+                </Link>
+              ))}
+            </div>
+          </div>
         )}
 
-        {status === "error" && visibleSections.length === 0 && (
-          <EmptyState
-            title="Search is unavailable right now"
-            body="Please try again in a moment."
-          />
-        )}
+        {status === "error" && visibleSections.length === 0 && best.length === 0 && <EmptyState title="Search is unavailable right now" body="Please try again in a moment, or browse the reference." />}
 
-        {status === "done" && visibleSections.length === 0 && (
-          <EmptyState
-            title="No results found"
-            body={`Nothing matched “${query}”. Try a different spelling, a brand or generic drug name, or a broader term.`}
-          />
+        {status === "done" && visibleSections.length === 0 && best.length === 0 && (
+          <EmptyState title="Nothing matched" body={`Nothing matched “${query}”. Try a different spelling, a brand or generic drug name, or a broader word.`} />
         )}
 
         {(status === "done" || status === "error") && visibleSections.length > 0 && (
-          <div className="space-y-10">
-            {visibleSections.map(({ key, type, label, icon: Icon, iconClass }) => {
+          <div className="mt-6 grid gap-x-12 gap-y-10 lg:grid-cols-2">
+            {visibleSections.map(({ key, type, label, icon: Icon }) => {
               const section = sections[key];
               const isExpanded = Boolean(expanded[key]);
               const shown = isExpanded ? section.results : section.results.slice(0, PREVIEW_COUNT);
               const canExpand = section.totalCount > PREVIEW_COUNT;
-
               return (
-                <section key={key} id={key} aria-labelledby={`${key}-heading`}>
-                  <div className="mb-4 flex items-center gap-2 border-b border-separator pb-3">
-                    <Icon aria-hidden="true" className={`h-5 w-5 ${iconClass}`} />
-                    <h2 id={`${key}-heading`} className="text-lg font-semibold text-label-primary">
-                      {label}{" "}
-                      <span className="font-normal text-label-tertiary">
-                        ({section.totalCount.toLocaleString("en-US")})
-                      </span>
+                <section key={key} id={key} aria-labelledby={`${key}-heading`} className="scroll-mt-24">
+                  <div className="flex items-center gap-2.5 border-b border-separator pb-3">
+                    <Icon aria-hidden="true" className="h-5 w-5 text-evergreen-700" />
+                    <h2 id={`${key}-heading`} data-heading="sans" className="text-[17px] font-semibold text-label-primary">
+                      {label} <span className="font-normal text-label-tertiary">· {section.totalCount.toLocaleString("en-US")}</span>
                     </h2>
                   </div>
-
-                  <ul className="space-y-2">
+                  <ul className="divide-y divide-separator">
                     {shown.map((result) => (
                       <li key={result.href}>
-                        <ResultCard result={result} icon={Icon} iconClass={iconClass} terms={terms} />
+                        <ResultRow result={result} terms={terms} />
                       </li>
                     ))}
                   </ul>
-
                   {canExpand && (
                     <button
                       type="button"
                       onClick={() => toggleSection(key, type)}
                       disabled={expanding === key}
                       aria-expanded={isExpanded}
-                      className="mt-4 w-full rounded-xl border border-separator bg-surface px-4 py-2.5 text-sm font-medium text-label-secondary transition-colors hover:bg-surface-grouped hover:text-label-primary disabled:opacity-60"
+                      className="mt-3 text-[14px] font-medium text-evergreen-700 underline decoration-evergreen-200 underline-offset-4 hover:decoration-evergreen-700 disabled:opacity-60"
                     >
-                      {expanding === key
-                        ? "Loading…"
-                        : isExpanded
-                          ? "Show less"
-                          : section.totalCount <= EXPANDED_COUNT
-                            ? `Show all ${section.totalCount} ${label.toLowerCase()}`
-                            : `Show top ${EXPANDED_COUNT} ${label.toLowerCase()}`}
+                      {expanding === key ? "Loading…" : isExpanded ? "Show less" : section.totalCount <= EXPANDED_COUNT ? `Show all ${section.totalCount}` : `Show the top ${EXPANDED_COUNT}`}
                     </button>
                   )}
                 </section>
@@ -342,54 +375,34 @@ function SearchPageContent() {
   );
 }
 
-function ResultCard({
-  result,
-  icon: Icon,
-  iconClass,
-  terms,
-}: {
-  result: SearchResult;
-  icon: LucideIcon;
-  iconClass: string;
-  terms: string[];
-}) {
+function ResultRow({ result, terms }: { result: SearchResult; terms: string[] }) {
   const snippet = result.snippets?.find((s) => s.snippet?.trim())?.snippet ?? result.description ?? null;
-
   return (
-    <Link
-      href={result.href}
-      className="block rounded-xl border border-separator bg-surface-grouped px-3 py-2.5 shadow-card-1 transition-all hover:border-accent-border hover:bg-fill-secondary hover:shadow-card-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-    >
-      <div className="flex items-start gap-2.5">
-        <Icon aria-hidden="true" className={`mt-0.5 h-5 w-5 shrink-0 ${iconClass}`} />
-        <div className="min-w-0 flex-1">
-          <div className="mb-0.5 flex items-center gap-2">
-            <h3 className="truncate text-sm font-semibold text-label-primary">
-              {safeHighlight(result.name, terms) ?? result.name}
-            </h3>
-            {result.category && (
-              <Badge variant="outline" size="sm" className="shrink-0 text-xs">
-                {formatCategory(result.category)}
-              </Badge>
-            )}
-          </div>
-          {snippet && (
-            <p className="line-clamp-2 text-xs text-label-tertiary">
-              {safeHighlight(snippet, terms) ?? snippet}
-            </p>
-          )}
-        </div>
-      </div>
+    <Link href={result.href} className="group block py-3.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+      <span className="flex items-baseline justify-between gap-3">
+        <span className="text-[15.5px] font-semibold text-label-primary group-hover:text-evergreen-800">{safeHighlight(result.name, terms) ?? result.name}</span>
+        {result.category && <span className="shrink-0 text-[12.5px] text-label-tertiary">{formatCategory(result.category)}</span>}
+      </span>
+      {snippet && <span className="mt-1 block line-clamp-2 text-[14px] leading-snug text-label-secondary">{safeHighlight(snippet, terms) ?? snippet}</span>}
     </Link>
   );
 }
 
 function EmptyState({ title, body }: { title: string; body: string }) {
   return (
-    <div className="rounded-xl border border-separator bg-surface-grouped p-12 text-center">
-      <Search aria-hidden="true" className="mx-auto mb-4 h-16 w-16 text-label-quaternary" />
-      <h2 className="mb-2 text-xl font-semibold text-label-primary">{title}</h2>
-      <p className="text-label-tertiary">{body}</p>
+    <div className="mt-10 grid items-center gap-8 rounded-[28px] bg-ivory p-6 sm:grid-cols-[minmax(0,1fr)_280px] sm:p-10">
+      <div>
+        <h2 className="hp-title text-[30px]">{title}</h2>
+        <p className="mt-2 text-[16px] text-label-secondary">{body}</p>
+        <div className="mt-5 flex flex-wrap gap-2">
+          {POPULAR.map((p) => (
+            <Link key={p.href} href={p.href} className="rounded-full bg-white px-4 py-2 text-[14.5px] font-medium text-label-primary ring-1 ring-separator">
+              {p.label}
+            </Link>
+          ))}
+        </div>
+      </div>
+      <Illustration id="not-found" className="hidden w-full rounded-[22px] sm:block" sizes="280px" />
     </div>
   );
 }

@@ -4,71 +4,65 @@ import { test, expect } from '@playwright/test';
  * Navigation V1 E2E Tests
  *
  * Tests for the mental health navigation platform:
- * - Homepage Two Worlds entry (patient and clinician destinations)
- * - Primary navigation structure and Explore
+ * - Homepage: one search, four ways in, Practice Architect, the reference
+ * - Primary navigation structure, menus and search
  * - OCD vertical slice with next steps
  * - For Clinicians page
  * - Search functionality (privacy-safe)
  */
 
-test.describe('Homepage: Two Worlds', () => {
-  test('asks one question and offers the two destinations', async ({ page }) => {
+test.describe('Homepage', () => {
+  test('leads with one search, not an audience choice', async ({ page }) => {
     await page.goto('/');
-
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-      'A little clarity changes everything.'
-    );
-    await expect(page.getByRole('heading', { name: 'Where would you like to begin?' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Mental health, made clearer.');
+    await expect(page.getByRole('combobox', { name: /search/i }).first()).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Where would you like to begin?' })).toHaveCount(0);
   });
 
-  test('patient world links to the support journey', async ({ page }) => {
+  test('four ways in link to the existing libraries', async ({ page }) => {
     await page.goto('/');
-    const patient = page.getByRole('link', { name: /for me or someone i love.*find my way/i });
-    await expect(patient).toHaveAttribute('href', '/find-support');
+    const ways = page.getByRole('region', { name: 'Ways in' });
+    for (const [name, href] of [
+      ['Understand', '/conditions'],
+      ['Treatment', '/treatments'],
+      ['Find care', '/find-support'],
+      ['Professional tools', '/explore'],
+    ] as const) {
+      await expect(ways.getByRole('link', { name, exact: true })).toHaveAttribute('href', href);
+    }
   });
 
-  test('clinician world links to Practice Architect', async ({ page }) => {
+  test('Practice Architect is reachable from the homepage', async ({ page }) => {
     await page.goto('/');
-    const clinician = page.getByRole('link', { name: /for my practice.*build my practice/i });
-    await expect(clinician).toHaveAttribute('href', '/architect');
+    await expect(page.getByRole('link', { name: 'Start my own practice' })).toHaveAttribute('href', '/architect?plan=start');
   });
 
-  test('crisis help is available without choosing a world', async ({ page }) => {
+  test('crisis help is available without choosing anything', async ({ page }) => {
     await page.goto('/');
     await expect(page.locator('main a[href="tel:988"]').first()).toBeVisible();
-  });
-
-  test('discovery pathways link to the existing libraries', async ({ page }) => {
-    await page.goto('/');
-    for (const [name, href] of [
-      [/^conditions/i, '/conditions'],
-      [/^treatments/i, '/treatments'],
-      [/^apps & tools/i, '/tools'],
-      [/^find care/i, '/psychiatrists'],
-      [/^clinician tools/i, '/tools/for-clinicians'],
-    ] as const) {
-      await expect(page.getByRole('link', { name }).first()).toHaveAttribute('href', href);
-    }
   });
 });
 
 test.describe('Primary Navigation', () => {
-  test('has Explore, Architect, Reference, Find care, About, and search', async ({ page }) => {
+  test('has Explore, Practice Architect, Reference and Find care menus, and search', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto('/');
-    const header = page.locator('#site-header');
-    await expect(header.getByRole('link', { name: 'Explore' })).toHaveAttribute('href', '/explore');
-    await expect(header.getByRole('link', { name: 'Architect' })).toHaveAttribute('href', '/architect');
-    await expect(header.getByRole('link', { name: 'Reference' })).toHaveAttribute('href', '/browse');
-    await expect(header.getByRole('link', { name: 'Find care' })).toHaveAttribute('href', '/psychiatrists');
-    await expect(header.getByRole('link', { name: 'About' })).toHaveAttribute('href', '/about');
-    await expect(header.getByRole('searchbox', { name: 'Search HeyPsych' })).toBeVisible();
+    const nav = page.getByRole('navigation', { name: 'Main' });
+    await expect(nav.getByRole('link', { name: 'Explore' })).toHaveAttribute('href', '/explore');
+    await expect(nav.getByRole('link', { name: 'Practice Architect' })).toHaveAttribute('href', '/architect');
+    await nav.getByRole('button', { name: 'Reference' }).click();
+    await expect(page.locator('#menu-reference').getByRole('link', { name: /^conditions/i }).first()).toHaveAttribute('href', '/conditions');
+    await nav.getByRole('button', { name: 'Find care' }).click();
+    await expect(page.locator('#menu-care a[href="tel:988"]')).toBeVisible();
+    await page.locator('#site-header').getByRole('button', { name: /search/i }).first().click();
+    await expect(page.getByRole('dialog', { name: 'Search HeyPsych' })).toBeVisible();
   });
 
   test('Reference lists every area of the site', async ({ page }) => {
     await page.goto('/browse');
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Reference');
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     await expect(page.getByRole('link', { name: /^conditions/i }).first()).toHaveAttribute('href', '/conditions');
-    await expect(page.getByRole('link', { name: /^practice architect/i }).first()).toHaveAttribute('href', '/architect');
+    await expect(page.getByRole('link', { name: /practice architect/i }).first()).toHaveAttribute('href', '/architect');
   });
 
   test('skip link moves focus to the main content', async ({ page }) => {
@@ -123,9 +117,7 @@ test.describe('For Clinicians Page', () => {
 
   test('should have clinician path from the homepage', async ({ page }) => {
     await page.goto('/');
-    await expect(
-      page.getByRole('link', { name: /build my practice/i })
-    ).toHaveAttribute('href', '/architect');
+    await expect(page.getByRole('link', { name: /open practice architect/i })).toHaveAttribute('href', '/architect');
   });
 
   test('legacy /for-clinicians page should still work', async ({ page }) => {

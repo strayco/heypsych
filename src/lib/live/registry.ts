@@ -81,8 +81,8 @@ export const COPY = [
   {
     key: "home.hero.subtitle",
     label: "Homepage subtitle",
-    default: "Find the support you need. Or build the practice you imagine.",
-    maxLength: 120,
+    default: "Understand what is going on, compare treatments, find care, and explore the tools of practice. Plain language, reviewed by clinicians, free to use.",
+    maxLength: 180,
     surface: "/",
   },
   {

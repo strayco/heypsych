@@ -32,8 +32,9 @@ import {
   Activity,
 } from "lucide-react";
 import { isCrisisQuery, searchCatalog, type SearchEntry, type SearchGroup, type SearchKind } from "@/lib/search/match";
+import { loadCatalog } from "@/lib/search/client-catalog";
 
-const ICON: Record<SearchKind, React.ComponentType<{ className?: string; "aria-hidden"?: boolean }>> = {
+export const ICON: Record<SearchKind, React.ComponentType<{ className?: string; "aria-hidden"?: boolean }>> = {
   condition: HeartPulse,
   symptom: Activity,
   medication: Pill,
@@ -49,19 +50,7 @@ const ICON: Record<SearchKind, React.ComponentType<{ className?: string; "aria-h
   page: Compass,
 };
 
-let catalog: Promise<SearchEntry[]> | null = null;
-function loadCatalog(): Promise<SearchEntry[]> {
-  catalog ??= fetch("/api/search-index")
-    .then((r) => (r.ok ? r.json() : { entries: [] }))
-    .then((j: { entries: SearchEntry[] }) => j.entries)
-    .catch(() => {
-      catalog = null;
-      return [];
-    });
-  return catalog;
-}
-
-const POPULAR: { label: string; href: string }[] = [
+export const POPULAR: { label: string; href: string }[] = [
   { label: "ADHD", href: "/conditions/attention-deficit-hyperactivity-disorder" },
   { label: "Depression", href: "/conditions/major-depressive-disorder" },
   { label: "Anxiety", href: "/conditions/generalized-anxiety-disorder" },

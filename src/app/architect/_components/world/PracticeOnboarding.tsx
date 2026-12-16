@@ -38,9 +38,6 @@ import {
   type PrescribingScope,
 } from "@/domains/architect/schemas/practice-project";
 import { hasPrescribingRole } from "@/domains/architect/adapters/profile-to-fingerprint";
-import { ClinicianWorldScene } from "@/components/home/worlds/ClinicianWorldScene";
-import { WorldDefs } from "@/components/home/worlds/WorldDefs";
-import worldStyles from "@/components/home/worlds/worlds.module.css";
 
 interface PracticeOnboardingProps {
   initialProfile: PracticeProfile;
@@ -92,7 +89,7 @@ export function PracticeOnboarding({
   })();
 
   return (
-    <div className="mx-auto grid min-h-[calc(100vh-4rem)] w-full max-w-6xl items-center gap-12 px-5 py-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-16">
+    <div className="mx-auto w-full max-w-2xl">
     <div className="w-full max-w-xl">
       <h1 className="sr-only">Practice Architect: tell us about your practice</h1>
       {/* Progress */}
@@ -276,7 +273,7 @@ export function PracticeOnboarding({
             isLast ? onComplete(profile) : setStepIndex((i) => i + 1)
           }
           disabled={!canAdvance}
-          className="inline-flex items-center gap-1.5 rounded-full bg-label-primary px-5 py-3 text-[15px] font-medium text-white transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-label-primary"
+          className="inline-flex items-center gap-1.5 rounded-full bg-evergreen-800 px-5 py-3 text-[15px] font-semibold text-white transition-colors hover:bg-evergreen-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-evergreen-800"
         >
           {isLast ? submitLabel : "Continue"}
           {isLast ? (
@@ -288,22 +285,6 @@ export function PracticeOnboarding({
       </div>
     </div>
 
-      {/* The office the visitor chose on the homepage, waiting to be
-          furnished. It is the same miniature, shown in its lit state so
-          arriving here reads as stepping into it. It is not configured:
-          nothing in it reflects these answers until the practice is built. */}
-      <aside aria-hidden="true" className="hidden lg:block">
-        <WorldDefs />
-        <div className={worldStyles.world} data-selected="true">
-          <div className="relative aspect-[916/668] w-full">
-            <ClinicianWorldScene />
-          </div>
-        </div>
-        <p className="mx-auto mt-2 max-w-sm text-center text-[14px] leading-relaxed text-label-tertiary">
-          Your answers decide what this room needs. Next, you&apos;ll furnish it one
-          function at a time.
-        </p>
-      </aside>
     </div>
   );
 }

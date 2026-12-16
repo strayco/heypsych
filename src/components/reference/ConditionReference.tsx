@@ -490,8 +490,11 @@ export function ConditionReference(props: Props) {
               </li>
             </ol>
           </nav>
-          <h1 className="hp-display mt-6 text-[56px] sm:text-[84px] lg:text-[100px]">{short ?? name}</h1>
-          {short && <p className="mt-2 text-[20px] text-label-secondary sm:text-[24px]">{name}</p>}
+          {/* The full name belongs to the heading (search engines and screen readers read it), set as a quieter second line under the short name. */}
+          <h1 className="mt-6">
+            <span className="hp-display block text-[56px] sm:text-[84px] lg:text-[100px]">{short ?? name}</span>
+            {short && <span className="mt-2 block font-sans text-[20px] font-normal leading-snug tracking-normal text-label-secondary sm:text-[24px]">{name}</span>}
+          </h1>
           {definition && <p className="mt-6 max-w-[48rem] text-[18px] leading-relaxed text-label-primary sm:text-[19px]">{definition}</p>}
           <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3 text-[13.5px] text-label-tertiary">
             {reviewed && (

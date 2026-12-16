@@ -84,14 +84,14 @@ async function sendEmailNotification(
  * safe fallbacks: Georgia for the display serif, the system sans for body.
  */
 const EMAIL = {
-  paper: "#FAF9F6",
+  paper: "#FBF9F4",
   surface: "#FFFFFF",
-  grouped: "#F3F0EA",
-  ink: "#252925",
-  secondary: "#565C57",
-  tertiary: "#6F746E",
-  hairline: "#E7E3DA",
-  accent: "#456C7E",
+  grouped: "#F4EFE5",
+  ink: "#1F2522",
+  secondary: "#4D5550",
+  tertiary: "#686F6A",
+  hairline: "#E2DBCC",
+  accent: "#1E5640",
   serif: "Georgia, 'Times New Roman', serif",
   sans: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif",
   logo: "https://heypsych.com/images/logo-wordmark.png",

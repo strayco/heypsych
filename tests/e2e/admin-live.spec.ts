@@ -119,7 +119,7 @@ test.describe("Admin live updates (signed session)", () => {
     // Public SEO surface is untouched by the change (title, robots, one h1;
     // a tool profile keeps its canonical).
     await page.goto("/");
-    await expect(page).toHaveTitle("HeyPsych | Make Better Mental Health Decisions");
+    await expect(page).toHaveTitle("HeyPsych | Mental health, made clearer");
     await expect(page.locator("h1")).toHaveCount(1);
     await expect(page.locator('meta[name="robots"][content*="noindex"]')).toHaveCount(0);
     await page.goto("/tools/for-clinicians/ehr-practice-management/simplepractice");

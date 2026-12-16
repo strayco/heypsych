@@ -3,13 +3,15 @@
  * Release check for the public product family, desktop and phone:
  *   node scripts/verify/release.mjs <base> [outDir]
  *
- * Walks the scenarios the release has to serve (an established psychiatrist
- * choosing a documentation tool, a clinician weighing leaving a job, a
- * therapist rethinking software, a practice adding a clinician, a person
- * looking for care, a visitor exploring), saves screenshots of each, prints
- * the decision sheet to PDF, runs axe (WCAG 2.0–2.2 A/AA) on the main
- * screens and checks for horizontal overflow and page errors.
- * Exits 1 on any axe violation, overflow or page error.
+ * Walks what the release has to serve: a visitor arriving (home, search, the
+ * landscape atlas), a person looking for understanding and care (the
+ * reference, a condition, a medication, the guided start), and the Practice
+ * Architect decisions (an established psychiatrist choosing a documentation
+ * tool, a clinician weighing leaving a job, a therapist rethinking software,
+ * a practice adding a clinician, a prescriber opening a practice). Saves
+ * screenshots of each, prints the decision to PDF, runs axe (WCAG 2.0–2.2
+ * A/AA) on the main screens and checks for horizontal overflow and page
+ * errors. Exits 1 on any axe violation, overflow or page error.
  */
 import { chromium } from "playwright";
 import fs from "node:fs";
@@ -71,7 +73,7 @@ async function open(page, role, intention) {
   await page.getByRole("heading", { name: "What are you planning?" }).waitFor();
   if (role) await page.getByRole("button", { name: role, exact: true }).click();
   await page.getByRole("button", { name: intention }).click();
-  await page.getByRole("heading", { name: /Side by side|The figures/ }).waitFor({ timeout: 30000 });
+  await page.getByRole("heading", { name: "The practice, stage by stage" }).waitFor({ timeout: 30000 });
   await settle(page);
 }
 
@@ -83,21 +85,37 @@ for (const [tag, viewport] of [["d", { width: 1440, height: 900 }], ["m", { widt
   page.on("pageerror", (e) => results.pageErrors.push(`${tag}: ${e.message}`));
   page.on("console", (m) => m.type() === "error" && results.consoleErrors.push(`${tag}: ${m.text().slice(0, 200)}`));
 
-  // A visitor arriving: home, then the landscape of the work (scenario F).
+  // A visitor arriving: home, search, then the landscape of the work (scenario F).
   await page.goto(`${BASE}/`, { waitUntil: "networkidle" });
   await shot(page, `${tag}01-home`);
+  await audit(page, `${tag} home`);
+  const box = page.getByRole("combobox", { name: /search/i }).first();
+  await box.click();
+  await box.fill("adhd");
+  await page.getByRole("listbox").first().waitFor();
+  await page.waitForTimeout(300);
+  await shot(page, `${tag}01b-search`);
   await page.goto(`${BASE}/explore`, { waitUntil: "networkidle" });
   await shot(page, `${tag}02-explore`);
   await audit(page, `${tag} explore`);
-  await to(page, "Getting paid");
-  await shot(page, `${tag}03-explore-getting-paid`);
+  if (phone) await page.getByRole("tab", { name: "Get paid" }).click();
+  await page.getByRole("button", { name: /Insurance billing/ }).first().click();
+  await page.waitForTimeout(500);
+  await shot(page, `${tag}03-explore-insurance`);
 
-  // A person looking for care (scenario E): the reference and the guided start.
+  // A person looking for understanding and care (scenario E): the reference, a condition, a medication, the guided start.
   await page.goto(`${BASE}/browse`, { waitUntil: "networkidle" });
   await shot(page, `${tag}04-reference`);
   await audit(page, `${tag} reference`);
+  await page.goto(`${BASE}/conditions/attention-deficit-hyperactivity-disorder`, { waitUntil: "networkidle" });
+  await shot(page, `${tag}04b-condition`);
+  await audit(page, `${tag} condition`);
+  await page.goto(`${BASE}/treatments/sertraline`, { waitUntil: "networkidle" });
+  await shot(page, `${tag}04c-medication`);
+  await audit(page, `${tag} medication`);
   await page.goto(`${BASE}/find-support`, { waitUntil: "networkidle" });
   await shot(page, `${tag}05-find-support`);
+  await audit(page, `${tag} find support`);
 
   // Architect: where a decision begins.
   await fresh(page);
@@ -107,16 +125,22 @@ for (const [tag, viewport] of [["d", { width: 1440, height: 900 }], ["m", { widt
 
   // Scenario B: a clinician weighing leaving a job, with their salary.
   await open(page, "Therapist", /Leave my job for private practice/);
-  await page.getByLabel("What does your job pay a year?").fill("95000");
-  await page.getByRole("button", { name: "Compare", exact: true }).click();
+  await page.getByLabel("What does your job pay a year?").first().fill("95000");
+  await page.getByRole("button", { name: "Compare", exact: true }).first().click();
   await settle(page);
   await page.evaluate(() => window.scrollTo(0, 0));
   await shot(page, `${tag}07-leave-job`);
-  await to(page, "Side by side");
-  await shot(page, `${tag}08-leave-job-side-by-side`);
-  await audit(page, `${tag} decision sheet`);
-  await to(page, "What each one changes");
-  await shot(page, `${tag}09-leave-job-changes`);
+  await audit(page, `${tag} leave a job`);
+  await to(page, "The practice, stage by stage");
+  await shot(page, `${tag}08-leave-job-stages`);
+  // A choice opens its consequences before anything changes.
+  await page.getByRole("tab", { name: /Payment/ }).click();
+  await page.getByRole("radio", { name: /Both/ }).first().click();
+  await page.getByRole("button", { name: "Make it my plan" }).waitFor();
+  await settle(page);
+  await page.getByRole("button", { name: "Make it my plan" }).scrollIntoViewIfNeeded();
+  await shot(page, `${tag}09-consequences`);
+  await audit(page, `${tag} consequences`);
   if (!phone) {
     await page.emulateMedia({ media: "print" });
     await shot(page, `${tag}10-print-preview`, { fullPage: true });
@@ -124,25 +148,21 @@ for (const [tag, viewport] of [["d", { width: 1440, height: 900 }], ["m", { widt
     results.shots.push(path.join(OUT, "decision-sheet.pdf"));
     await page.emulateMedia({ media: "screen" });
   }
-  // Compare another version: the picker.
-  await to(page, "Side by side");
-  await page.getByRole("button", { name: phone ? "Another" : "Compare another" }).click();
+  // Compare side by side: the whole practice worked out again for each version.
+  await page.getByRole("button", { name: "Compare side by side" }).click();
   await page.getByRole("dialog").waitFor();
-  await page.waitForTimeout(400);
-  await shot(page, `${tag}11-compare-picker`);
-  await audit(page, `${tag} compare picker`);
-  await page.getByRole("dialog").getByRole("button", { name: /Take insurance too/ }).click();
   await settle(page);
-  await to(page, "Side by side");
-  await shot(page, `${tag}12-three-way`);
+  await shot(page, `${tag}11-compare`);
+  await audit(page, `${tag} compare`);
+  await page.keyboard.press("Escape");
 
   // Scenario A: an established psychiatrist choosing a documentation tool, no questionnaire.
   await open(page, "Psychiatrist", /Choose or replace one tool/);
   await page.evaluate(() => window.scrollTo(0, 0));
   await shot(page, `${tag}13-choose-tool`);
   await audit(page, `${tag} choose a tool`);
-  await to(page, "Side by side");
-  await shot(page, `${tag}14-choose-tool-side-by-side`);
+  await to(page, "The practice, stage by stage");
+  await shot(page, `${tag}14-choose-tool-stages`);
 
   // A psychiatrist opening a practice: the money waits for their own visits and fees.
   await open(page, "Psychiatrist", /Start my own practice/);
@@ -154,13 +174,12 @@ for (const [tag, viewport] of [["d", { width: 1440, height: 900 }], ["m", { widt
   await open(page, "Therapist", /Rethink my software/);
   await page.evaluate(() => window.scrollTo(0, 0));
   await shot(page, `${tag}15-software`);
+  await audit(page, `${tag} software`);
 
   // Scenario D: a growing practice adding a clinician.
   await open(page, "Psychologist", /Add a clinician/);
   await page.evaluate(() => window.scrollTo(0, 0));
   await shot(page, `${tag}16-add-clinician`);
-  await to(page, "Side by side");
-  await shot(page, `${tag}17-add-clinician-side-by-side`);
   await audit(page, `${tag} add a clinician`);
 
   await page.close();

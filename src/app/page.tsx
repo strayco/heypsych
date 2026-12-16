@@ -148,7 +148,7 @@ export default async function HomePage() {
             .
           </h1>
           <p className="hp-lede hp-rise mt-6 max-w-[38rem] [animation-delay:60ms]">
-            Understand what is going on, compare treatments, find care, and explore the tools of practice. Plain language, reviewed by clinicians, free to use.
+            {live.copy["home.hero.subtitle"]}
           </p>
           <div className="hp-rise mt-8 [animation-delay:120ms]">
             <SearchBox variant="hero" placeholder="Search conditions, medications, care…" />

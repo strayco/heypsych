@@ -94,7 +94,7 @@ export function Footer() {
             <p className="mt-4 max-w-[17rem] text-[14.5px] leading-relaxed text-white/75">Mental health, made clearer: the conditions, the treatments, the care, and the work of practice.</p>
             <p className="mt-4 text-[13px] text-white/60">
               <Link href="/about/review-methodology" prefetch={false} className="underline decoration-white/25 underline-offset-4 hover:text-white">
-                Reviewed by clinicians, with sources on every page
+                How clinical pages are reviewed and sourced
               </Link>
             </p>
           </div>

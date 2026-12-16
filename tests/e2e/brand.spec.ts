@@ -19,7 +19,11 @@ const ASSETS = [
   "/android-chrome-512x512.png",
   "/site.webmanifest",
   "/logo.svg",
+  "/logo-reverse.svg",
+  "/logo-mono.svg",
+  "/logo-mono-reverse.svg",
   "/logo-mark.svg",
+  "/logo-mark-reverse.svg",
   "/images/logo.png",
   "/images/logo-wordmark.png",
   "/images/og/heypsych.png",
@@ -47,7 +51,7 @@ test.describe("Brand assets", () => {
         head.locator('link[rel="icon"][sizes="48x48"][href^="/favicon-48x48.png"]')
       ).toHaveCount(1);
       await expect(head.locator('link[rel="apple-touch-icon"]')).toHaveCount(1);
-      await expect(head.locator('meta[name="theme-color"]')).toHaveAttribute("content", "#FAF9F6");
+      await expect(head.locator('meta[name="theme-color"]')).toHaveAttribute("content", "#FBF9F4");
 
       const ogImage = await head
         .locator('meta[property="og:image"]')

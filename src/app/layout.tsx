@@ -22,11 +22,11 @@ export const metadata: Metadata = {
     process.env.NEXT_PUBLIC_SITE_URL || "https://heypsych.com"
   ),
   title: {
-    default: "HeyPsych | Make Better Mental Health Decisions",
+    default: "HeyPsych | Mental health, made clearer",
     template: "%s | HeyPsych",
   },
   description:
-    "Make better mental health decisions. For patients: find the right care, apps, and treatments. For clinicians: build the right practice stack with transparent pricing.",
+    "Understand mental health conditions, compare treatments and medications, find care, and explore the work of a mental health practice. Plain language, reviewed by clinicians, free.",
   keywords:
     "mental health, psychiatry, therapy, EHR, practice management, mental health apps, find psychiatrist, compare treatments",
   authors: [{ name: "HeyPsych Team" }],
@@ -36,12 +36,12 @@ export const metadata: Metadata = {
         url: "/images/og/heypsych.png",
         width: 1200,
         height: 630,
-        alt: "HeyPsych: A little clarity changes everything. Two illustrated rooms: a calm reading room for finding support, and a private practice office for building a practice.",
+        alt: "HeyPsych, mental health made clearer: the two-leaf HeyPsych logo beside an original illustration of a person in profile among leaves.",
       },
     ],
-    title: "HeyPsych | Make Better Mental Health Decisions",
+    title: "HeyPsych | Mental health, made clearer",
     description:
-      "Make better mental health decisions. Find the right care, compare treatments, or build your practice stack with transparent pricing.",
+      "Understand mental health conditions, compare treatments and medications, find care, and explore the work of a mental health practice.",
     type: "website",
     locale: "en_US",
   },
@@ -51,13 +51,13 @@ export const metadata: Metadata = {
         url: "/images/og/heypsych.png",
         width: 1200,
         height: 630,
-        alt: "HeyPsych: A little clarity changes everything. Two illustrated rooms: a calm reading room for finding support, and a private practice office for building a practice.",
+        alt: "HeyPsych, mental health made clearer: the two-leaf HeyPsych logo beside an original illustration of a person in profile among leaves.",
       },
     ],
     card: "summary_large_image",
-    title: "HeyPsych | Make Better Mental Health Decisions",
+    title: "HeyPsych | Mental health, made clearer",
     description:
-      "Make better mental health decisions. For patients and clinicians.",
+      "Conditions, treatments, care and the work of a practice, in plain language.",
   },
   // Icons. Every file is rendered from the one brand mark
   // (src/components/brand/Wordmark.tsx), so whichever one a browser or Google

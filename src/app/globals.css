@@ -797,7 +797,6 @@ h1:not([data-heading="sans"]) {
   font-family: var(--font-newsreader), "Iowan Old Style", Georgia, serif;
   font-optical-sizing: auto;
   text-wrap: balance;
-  color: var(--hp-label-primary);
 }
 .hp-display { font-weight: 600; letter-spacing: -0.03em; line-height: 1.0; }
 .hp-title { font-weight: 600; letter-spacing: -0.022em; line-height: 1.06; }
@@ -809,13 +808,27 @@ h1:not([data-heading="sans"]) {
   letter-spacing: 0.09em;
   line-height: 1.2;
   text-transform: uppercase;
-  color: var(--hp-label-tertiary);
 }
 .hp-lede {
   font-size: clamp(17px, 1.35vw, 19px);
   line-height: 1.55;
-  color: var(--hp-label-secondary);
   text-wrap: pretty;
+}
+/* The roles' colours sit in the components layer, so any text colour utility
+   (text-white on evergreen, text-evergreen-900, text-white/80) overrides them;
+   the type itself stays unlayered so it wins over the h1/h2 defaults above. */
+@layer components {
+  .hp-display,
+  .hp-title,
+  .hp-heading {
+    color: var(--hp-label-primary);
+  }
+  .hp-eyebrow {
+    color: var(--hp-label-tertiary);
+  }
+  .hp-lede {
+    color: var(--hp-label-secondary);
+  }
 }
 
 /* Motion: selection, context changes and arrivals, never decoration. */

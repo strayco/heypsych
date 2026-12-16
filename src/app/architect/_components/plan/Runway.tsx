@@ -87,8 +87,8 @@ export function RunwayChart({ runway, ghost, label }: { runway: Runway; ghost?: 
               const anchor = cx > width - 120 ? "end" : cx < 90 ? "start" : "middle";
               return (
                 <g key={m.text}>
-                  <line x1={cx} x2={cx} y1={ty + 4} y2={plotTop - 2} stroke="rgba(37,41,37,0.35)" strokeWidth={1} />
-                  <text x={cx} y={ty} fontSize={11.5} fill="#565C57" textAnchor={anchor}>
+                  <line x1={cx} x2={cx} y1={ty + 4} y2={plotTop - 2} stroke="rgba(31,37,34,0.35)" strokeWidth={1} />
+                  <text x={cx} y={ty} fontSize={11.5} fill="#4D5550" textAnchor={anchor}>
                     {m.text}
                   </text>
                 </g>
@@ -98,7 +98,7 @@ export function RunwayChart({ runway, ghost, label }: { runway: Runway; ghost?: 
             <line x1={PAD.left} x2={width - PAD.right} y1={y(0)} y2={y(0)} stroke="rgba(92,78,52,0.3)" />
 
             {ghost && (
-              <g fill="none" stroke="#A3A69F" strokeDasharray="2 2">
+              <g fill="none" stroke="#B5B9B2" strokeDasharray="2 2">
                 {[{ i: 0, c: -ghost.oneTimeCents }, ...ghost.months.map((m) => ({ i: m.month, c: m.netCents }))].map(({ i, c }) => {
                   const r = rect(i, c);
                   return <rect key={`g${i}`} x={r.x - 1.5} y={r.y} width={r.w + 3} height={r.h} rx={1.5} />;
@@ -112,13 +112,13 @@ export function RunwayChart({ runway, ghost, label }: { runway: Runway; ghost?: 
             })()}
             {months.map((m) => {
               const r = rect(m.month, m.netCents);
-              return <rect key={m.month} x={r.x} y={r.y} width={r.w} height={r.h} rx={2} fill={m.netCents < 0 ? "url(#runway-hatch)" : m.caseloadShare >= 0.999 ? "rgba(72,125,102,0.62)" : "rgba(72,125,102,0.38)"} />;
+              return <rect key={m.month} x={r.x} y={r.y} width={r.w} height={r.h} rx={2} fill={m.netCents < 0 ? "url(#runway-hatch)" : m.caseloadShare >= 0.999 ? "rgba(30,86,64,0.72)" : "rgba(90,143,88,0.45)"} />;
             })}
 
             {runway.monthlyTargetCents !== null && (
               <g>
-                <line x1={PAD.left} x2={width - PAD.right} y1={y(runway.monthlyTargetCents)} y2={y(runway.monthlyTargetCents)} stroke="#3A5C6C" strokeDasharray="5 4" strokeWidth={1.25} />
-                <text x={xOf(1)} y={y(runway.monthlyTargetCents) - 6} fontSize={11.5} fill="#2F4C59" stroke="#FAF9F6" strokeWidth={4} paintOrder="stroke" strokeLinejoin="round">
+                <line x1={PAD.left} x2={width - PAD.right} y1={y(runway.monthlyTargetCents)} y2={y(runway.monthlyTargetCents)} stroke="#1E5640" strokeDasharray="5 4" strokeWidth={1.25} />
+                <text x={xOf(1)} y={y(runway.monthlyTargetCents) - 6} fontSize={11.5} fill="#17432F" stroke="#FBF9F4" strokeWidth={4} paintOrder="stroke" strokeLinejoin="round">
                   a month of your salary, {formatDollars(runway.monthlyTargetCents)}
                 </text>
               </g>
@@ -133,7 +133,7 @@ export function RunwayChart({ runway, ghost, label }: { runway: Runway; ghost?: 
             {[0, 6, 12, 18, 24]
               .filter((m) => m <= months.length)
               .map((m) => (
-                <text key={m} x={m === 0 ? xOf(0) : xOf(m) + barW / 2} y={H - 6} fontSize={11.5} fill="#6F746E" textAnchor={m === 0 ? "start" : m === months.length ? "end" : "middle"}>
+                <text key={m} x={m === 0 ? xOf(0) : xOf(m) + barW / 2} y={H - 6} fontSize={11.5} fill="#686F6A" textAnchor={m === 0 ? "start" : m === months.length ? "end" : "middle"}>
                   {m === 0 ? "Opening" : `${m} mo`}
                 </text>
               ))}

@@ -126,10 +126,13 @@ did not invalidate the structural conclusions below.
 
 ### Homepage and navigation
 
-- Revalidated 2026-12-15: the header is Explore (`/explore`), Architect,
-  Reference (`/browse`), Find care, About (`navigationInverted` in
-  `src/lib/config/site.ts`); see "Public release" in Implementation state.
-  The bullets below are the 2026-09-02 snapshot.
+- Revalidated 2026-12-16 on branch `claude/visual-renaissance` (not yet
+  deployed): the header is Explore, Practice Architect, Reference ▾ and Find
+  care ▾ menus, and universal search (`src/components/layout/header.tsx`); the
+  homepage leads with search and four ways in, with no audience picker. See
+  "Visual Renaissance" in Implementation state. Production still shows the
+  2026-12-15 header: Explore (`/explore`), Architect, Reference (`/browse`),
+  Find care, About. The bullets below are the 2026-09-02 snapshot.
 - `src/components/home/AudienceGateway.tsx` already presents patient and
   clinician entry points.
 - `src/app/page.tsx` still follows the gateway with catalog-oriented search,
@@ -2446,6 +2449,88 @@ Should-fix items also done:
   - The 16 axe screens (WCAG 2.0–2.2 A/AA) are clean. The overflow check now also catches content a page clips, which found and fixed an Explore phone bug. There are no page errors.
   - It saved 36 screenshots and a decision-sheet PDF to `Claude outputs/release/`.
   - Console errors: only the Vercel Analytics scripts, which exist only on Vercel.
+
+### Visual Renaissance — brand, search, atlas, references, blueprint (2026-12-16, branch `claude/visual-renaissance`, not deployed)
+
+Founder directive ("Project HeyPsych: Visual Renaissance", with four reference
+concepts: a knowledge-hub homepage, a technology-landscape atlas, an ADHD
+clinical reference, and a "design your practice" blueprint). The directive
+says the live site is not replaced until the founder approves the new visual
+direction, so production stays on `02d69c97` and this branch is pushed only
+for a Vercel preview. The product's rules (no model at runtime, the economics
+and optimizer engines as the only calculators, unknown never zero, the
+foundry for facts) are unchanged.
+
+**Brand** (`src/components/brand/Wordmark.tsx`, `scripts/brand/`, `public/`, `docs/active/design/BRAND.md`):
+- The cube is replaced everywhere by two leaves from one root (sage and evergreen). They are vector paths in one source file; the wordmark is Newsreader at weight 600, optical size 36.
+- `scripts/brand/render-assets.mjs` renders every icon and logo from that source:
+  - favicons, including an SVG with a dark-tab variant, the ICO and PNG sizes;
+  - Apple and Android icons;
+  - colour, reverse, mono and mono-reverse lockups, and the symbol alone;
+  - the Organization logo and the wordmark raster.
+- `scripts/brand/render-og.mjs` renders the social image. Icon URLs carry `?v=20261216`.
+- Palette: evergreen, botanical sage, ivory, paper, ink, terracotta, a restrained blue and mist. Legacy palette names resolve into it.
+- Type roles: `hp-display`, `hp-title`, `hp-heading`, `hp-eyebrow`, `hp-lede`. Their colours sit in `@layer components`, so colour utilities override them.
+- Motion: `hp-rise`, `hp-fade`, `hp-panel-in`, all off under reduced motion.
+- Root metadata now reads "HeyPsych | Mental health, made clearer".
+
+**Illustration** (`src/lib/illustrations/registry.ts`, `public/illustrations/`, `src/components/illustrations/`, `docs/active/design/ILLUSTRATION.md`):
+- Six original flat botanical scenes. Each has a stable id, alt text, subjects, a ground colour and a licence.
+- Reference banners are abstract waves seeded from the page's slug, so no picture depicts a symptom, a drug or a diagnosed person.
+- Products appear as typographic monograms; no vendor logos are shown.
+
+**Search** (`src/lib/search/`, `src/app/api/search-index/route.ts`, `src/components/search/SearchBox.tsx`):
+- One static catalog covers conditions, symptoms, treatments and medications, apps, clinician tools, Explore workflows and key pages. It is served as JSON, revalidated daily, and matched in the browser.
+- Results are grouped. Matching handles synonyms (lay and professional terms, brand names) and tolerates one typo; crisis terms pin the 988 line first.
+- The WAI-ARIA combobox appears in the header (⌘K and /), the homepage hero and the results page.
+- No model and no generated text. `/search` keeps its Postgres full-text sections below the catalog matches.
+
+**Header, footer, homepage** (`src/components/layout/`, `src/app/page.tsx`):
+- Header: Explore and Practice Architect, plus Reference and Find care menus. The Find care menu carries the 988 line.
+- Footer: an evergreen band with the crisis line first.
+- Homepage: "Mental health, made clearer." with universal search, then four illustrated ways in (Understand, Treatment, Find care, Professional tools), a Practice Architect band of decisions, the reference by topic, and how HeyPsych works. There is no audience picker.
+- The hero subtitle is still the governed copy key `home.hero.subtitle`. Its default is the new subtitle, with a maximum of 180 characters.
+
+**Explore: the atlas** (`src/domains/landscape/atlas.ts`, `src/app/explore/_components/AtlasView.tsx`):
+- Four stages: access and intake, deliver care, get paid, run the practice. Each area aggregates the landscape's capabilities.
+- Selecting an area opens, in order:
+  1. the work;
+  2. what to know before choosing (business associate agreement, EPCS identity proofing and two-factor, credentialing);
+  3. specialists with their lowest published price;
+  4. the price range;
+  5. platforms, products that do it in part, and other routes.
+- "Compare options for my practice" opens `/architect?plan=choose-tool&job=<object>`. Prescribing carries `services=meds`; insurance billing carries `payment=both`.
+- On phones the stages are tabs and the detail opens in a bottom sheet.
+
+**Reference** (`src/components/reference/`, `src/app/conditions/[slug]`, `src/app/treatments/[slug]`):
+- `ConditionReference` and `TreatmentReference` use `ReferenceTabs`. Every panel is server-rendered, so crawlers and readers without JavaScript get the whole page; the tabs only enhance.
+- The condition title is the short name with the full name inside the same `h1`.
+- Canonical URLs, JSON-LD and the clinical-detail sections are kept.
+- `PageIntro` (used by 23 pages) now uses the wave banner instead of isometric objects.
+
+**Practice Architect: the blueprint** (`plan/PlanStudio.tsx`, `plan/Blueprint.tsx`, `plan/IntentionEntry.tsx`):
+- *Entry:* the five decisions as tinted tiles. On phones the role picker comes first.
+- *The answer:* numbers specific to the intention.
+  - Leaving a job: the month the practice draws level, the savings to keep your salary, then the full-caseload year last, with its caveats.
+  - Opening: cash to open, break-even, full caseload.
+  - Adding a clinician: break-even and software at the new headcount, before the full-caseload gain and what it leaves out.
+  - Prescribers: withheld until visits and fees are set.
+- *The practice, stage by stage:* the practice map's journey as Access, Intake, Care, Payment and Operations.
+  - Each stage shows its real state: covered, or "Finish …" for a decision still open.
+  - It lists its functions and what carries them.
+  - It offers the choices that stage involves: delivery, payment, team, whole-setup versions, or the options for one job.
+- *A choice before committing:* choosing opens "What changes if…", read from `explainChange`: the work, the tools, the money and what it takes.
+  - "Make it my plan" adopts the choice, with undo. "Compare side by side" opens the scenario table.
+  - Nothing changes until a choice is adopted.
+- *Removed:* the permanent right rail (`SituationRail.tsx`, deleted). Assumptions open in a wide sheet whose summary gives four results of equal weight.
+- *Print:* every stage, the numbers, the comparison and the steps.
+- *Links from Explore:* `job` is honoured. A saved choose-a-tool decision moves to the linked job; any other saved practice is kept.
+
+**Removed:** `HomeHero`, `DiscoveryNavigation`, `DiscoveryLink`, `GlobalSearchEntry`, `TrustEditorial`, `TaxonomyHero`, `WorldChoice`, `LandscapeView`, `SituationRail`, `ChangeStory`.
+
+**Template sweeps:** <!-- filled in after the reference and care sweeps are integrated -->
+
+**Verification:** <!-- filled in after the final runs -->
 
 <!-- END IMPLEMENTATION STATE -->
 

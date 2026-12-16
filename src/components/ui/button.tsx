@@ -23,13 +23,12 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     );
 
     const variantClasses = {
-      // Primary - graphite capsule that warms to the accent on hover. The same
-      // treatment as the homepage world actions, so a primary action looks the
-      // same everywhere.
+      // Primary - the evergreen capsule every page uses for its one primary
+      // action (homepage, Explore, Practice Architect, references).
       primary: cn(
-        "bg-label-primary text-white",
-        "hover:bg-accent",
-        "active:bg-accent-pressed"
+        "bg-evergreen-800 text-white",
+        "hover:bg-evergreen-900",
+        "active:bg-evergreen-950"
       ),
       // Secondary - Subtle filled button
       secondary: cn(

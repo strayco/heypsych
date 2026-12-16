@@ -597,35 +597,32 @@ function ResultCard({
   const capacity = f.breakEven.shareOfCapacity;
   return (
     <section className="rounded-2xl border border-separator bg-surface p-5 shadow-card-1" aria-labelledby="economics-result-title">
-      <h2 id="economics-result-title" className="text-[13px] font-medium uppercase tracking-wide text-label-tertiary">
-        A year at full caseload
+      <h2 id="economics-result-title" data-heading="sans" className="text-[12px] font-semibold uppercase tracking-[0.08em] text-label-tertiary">
+        What these numbers give
       </h2>
-      <p className={`mt-2 text-[34px] font-semibold leading-none tracking-tight tabular-nums ${f.annual.operatingProfitCents < 0 ? "text-negative-700" : "text-label-primary"}`}>
-        {formatDollars(f.annual.operatingProfitCents)}
-      </p>
-      <p className="mt-1 text-[14px] text-label-secondary">
-        operating profit, before you pay yourself and before tax
-        {f.annual.operatingMargin !== null && ` · ${formatPercent(f.annual.operatingMargin)} margin`}
-      </p>
-
-      <dl className="mt-4 grid grid-cols-2 gap-3 text-[14px]">
+      {/* Four results of equal weight: what opening takes, what covers the costs, and the year at a full caseload with what it leaves out. */}
+      <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-4">
         <div>
-          <dt className="text-label-tertiary">Revenue</dt>
-          <dd className="font-semibold tabular-nums text-label-primary">{formatDollars(f.annual.revenueCents)}</dd>
+          <dt className="text-[13px] text-label-tertiary">To open</dt>
+          <dd className="mt-0.5 text-[22px] font-semibold leading-tight tabular-nums text-label-primary">{formatDollars(f.startup.totalCents)}</dd>
+          <dd className="mt-0.5 text-[12.5px] leading-snug text-label-tertiary">Setup, the months the caseload fills, a reserve</dd>
         </div>
         <div>
-          <dt className="text-label-tertiary">Expenses</dt>
-          <dd className="font-semibold tabular-nums text-label-primary">{formatDollars(f.annual.totalExpensesCents)}</dd>
+          <dt className="text-[13px] text-label-tertiary">Break-even</dt>
+          <dd className="mt-0.5 text-[22px] font-semibold leading-tight tabular-nums text-label-primary">{f.breakEven.sessionsPerWeek === null ? "Not reached" : `${formatSessions(f.breakEven.sessionsPerWeek)} a week`}</dd>
+          <dd className="mt-0.5 text-[12.5px] leading-snug text-label-tertiary">Held sessions that cover every cost</dd>
         </div>
         <div>
-          <dt className="text-label-tertiary">Break-even</dt>
-          <dd className="font-semibold tabular-nums text-label-primary">
-            {f.breakEven.sessionsPerWeek === null ? "Not reached" : `${formatSessions(f.breakEven.sessionsPerWeek)} sessions/wk`}
+          <dt className="text-[13px] text-label-tertiary">A year at full caseload</dt>
+          <dd className={`mt-0.5 text-[22px] font-semibold leading-tight tabular-nums ${f.annual.operatingProfitCents < 0 ? "text-negative-700" : "text-label-primary"}`}>{formatDollars(f.annual.operatingProfitCents)}</dd>
+          <dd className="mt-0.5 text-[12.5px] leading-snug text-label-tertiary">
+            Operating profit, before you pay yourself and before tax{f.annual.operatingMargin !== null && ` · ${formatPercent(f.annual.operatingMargin)} margin`}
           </dd>
         </div>
         <div>
-          <dt className="text-label-tertiary">Startup capital</dt>
-          <dd className="font-semibold tabular-nums text-label-primary">{formatDollars(f.startup.totalCents)}</dd>
+          <dt className="text-[13px] text-label-tertiary">Revenue and expenses</dt>
+          <dd className="mt-0.5 text-[22px] font-semibold leading-tight tabular-nums text-label-primary">{formatDollars(f.annual.revenueCents)}</dd>
+          <dd className="mt-0.5 text-[12.5px] leading-snug text-label-tertiary">{formatDollars(f.annual.totalExpensesCents)} in expenses, at a full caseload</dd>
         </div>
       </dl>
 
