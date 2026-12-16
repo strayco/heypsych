@@ -129,7 +129,8 @@ export function SearchBox({ variant = "compact", autoFocus = false, placeholder 
   let index = -1;
 
   return (
-    <div className={`relative w-full ${hero ? "max-w-[860px]" : ""}`}>
+    // Its own layer, so the suggestions open over whatever follows the field on the page.
+    <div className={`relative w-full ${showPanel ? "z-40" : "z-10"} ${hero ? "max-w-[860px]" : ""}`}>
       <form
         role="search"
         action="/search"

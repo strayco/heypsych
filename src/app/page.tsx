@@ -150,7 +150,8 @@ export default async function HomePage() {
           <p className="hp-lede hp-rise mt-6 max-w-[38rem] [animation-delay:60ms]">
             {live.copy["home.hero.subtitle"]}
           </p>
-          <div className="hp-rise mt-8 [animation-delay:120ms]">
+          {/* Raised above the tiles that follow: the entrance animation makes this a layer of its own. */}
+          <div className="hp-rise relative z-30 mt-8 [animation-delay:120ms]">
             <SearchBox variant="hero" placeholder="Try ADHD or Zoloft" />
           </div>
           <p className="mt-4 text-[14px] text-label-tertiary">

@@ -75,7 +75,9 @@ export function DirectoryIntro({
 }) {
   const label = typeof title === "string" ? title : undefined;
   return (
-    <section className="relative isolate overflow-hidden">
+    // Not overflow-hidden (the banner's own SVG viewport clips it), and raised above what follows,
+    // so a search field's suggestions can open over the page below.
+    <section className="relative isolate z-20">
       <Waves
         tone={tone}
         seed={seed ?? label ?? "heypsych"}
