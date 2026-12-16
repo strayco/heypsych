@@ -2655,7 +2655,16 @@ be resolved before production was recommended.
   - Usage-based pricing counts as a quote.
   - Add-ons are counted once whatever the headcount.
 
-**Verification:** <!-- filled in after the final runs -->
+**Verification** on the exact commit proposed for production (`26e74b8d`):
+- `tsc` is clean, and ESLint over `src` reports 0 errors.
+- Unit tests: 117 files, 2,302 passed, 59 skipped (database tests that need a local test database), 0 failed. New guards: classification, visual adapters, editorial independence, single cost engine, pricing parity.
+- `next build` exits 0. Its four warnings ("dynamic filesystem access") are in files that predate this work.
+- `native-runtime-e2e.mjs` on `next start` with the egress recorder: PASS, with 0 connections, no model hosts, no bundle hits and no page errors.
+- `release.mjs`, desktop and phone: PASS. All 28 axe screens are clean, with no overflow and no page errors. The new visual panels were also audited with their tabs open (12 panels, desktop and phone), all clean.
+- A smoke run over 31 main routes: all return 200 with no page errors; the not-found page returns 404.
+- Vercel: the preview for `26e74b8d` deployed (status success) at the branch preview URL, behind Vercel sign-in.
+
+**Not deployed to production.** Production stays on `02d69c97` until the founder gives the go-ahead.
 
 <!-- END IMPLEMENTATION STATE -->
 
