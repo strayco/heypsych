@@ -2388,6 +2388,11 @@ map-era verify scripts (`plan-map`, `plan-journey`, `plan-axe`) are deleted.
 - The admin path is deliberately not listed.
 - Tests now check behaviour rather than source text.
 
+**Deployed 2026-12-16.**
+- Production was fast-forwarded from `83834925` (V2 Practice Map) to `02d69c97`, after the Vercel preview of `02d69c97` built.
+- Live check: `node scripts/verify/release.mjs https://heypsych.com` passed, with analytics blocked so it adds no visits. The 16 axe screens are clean, with no overflow and no page errors. Screenshots are in `Claude outputs/release-live/`.
+- Rollback: use Vercel Instant Rollback to the `83834925` deployment, or revert the release commits on `main`.
+
 **Independent review, acted on (before release).** A reviewer with a practicing psychiatrist's lens and a designer's lens replayed the flows on the dev and production builds. It found seven must-fix items; all are fixed:
 - *Software priced at the cheapest plan.* The catalog's tiers are prose, with no structured link from capabilities to plans. ICANotes is $35 to $213 by role and hours.
   - The adapter now maps published tier prices into a range (`maxPriceCents`, same unit only).
