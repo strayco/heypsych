@@ -2396,7 +2396,19 @@ map-era verify scripts (`plan-map`, `plan-journey`, `plan-axe`) are deleted.
 - Explore deep links shape only a new plan.
 - Stripe, accounts and transactional email are unchanged and stay deferred.
 
-**Verified by execution (local Postgres, never production):** see the evidence list directly below.
+**Verified by execution (local Postgres, never production):**
+- Unit tests:
+  - `plan.test.ts`: 21 tests on the real catalog. They cover comparison rows matching the engine, a slower start changing the first year only, a replacement never leaving work open, and the two kinds of option alternating.
+  - `landscape.test.ts`: 5 tests.
+  - Robots tests now check behaviour.
+  - Full suite: 111 files, 2,093 passed, 83 skipped, 0 failed.
+- Static checks: `tsc` clean; ESLint 0 errors on changed files.
+- Build: `next build` exit 0, with `/architect`, `/browse` and `/explore` static.
+- `native-runtime-e2e.mjs` on `next start` with the egress recorder: PASS. It covers explore, intention to decision sheet, compare insurance → make it my plan → undo, every setup, and choose a tool → full model. Result: 0 connections, no model hosts, no bundle hits, no page errors.
+- `scripts/verify/release.mjs` on `next start`, desktop 1440 and phone 390: PASS.
+  - The 14 axe screens (WCAG 2.0–2.2 A/AA) are clean, with no overflow and no page errors.
+  - It saved 34 screenshots and a 6-page decision-sheet PDF to `Claude outputs/release/`.
+  - Console errors: only the Vercel Analytics scripts, which exist only on Vercel.
 
 <!-- END IMPLEMENTATION STATE -->
 
