@@ -31,6 +31,28 @@ const HUBS: Record<string, { label: string; href: string }> = {
   investigational: { label: "Investigational", href: "/treatments/investigational" },
 };
 
+/**
+ * Words that depend on the kind of treatment: who to talk to, whether "approved"
+ * and "off-label" apply, and whether the record's risks are reasons to get help
+ * at once (a medicine's serious risks) or things worth knowing (a therapy's).
+ */
+function kindWords(modality: string) {
+  switch (modality) {
+    case "medication":
+      return { clinician: "your prescriber", advice: "your prescriber or pharmacist", effects: "Side effects", drug: true, urgent: true };
+    case "investigational":
+      return { clinician: "the study team", advice: "a clinician", effects: "Side effects", drug: true, urgent: true };
+    case "interventional":
+      return { clinician: "the treating clinician", advice: "the treating clinician", effects: "Side effects", drug: true, urgent: true };
+    case "therapy":
+      return { clinician: "your therapist", advice: "a clinician", effects: "What can be hard", drug: false, urgent: false };
+    case "supplement":
+      return { clinician: "a clinician or pharmacist", advice: "a clinician or pharmacist", effects: "Side effects", drug: false, urgent: false };
+    default:
+      return { clinician: "a clinician", advice: "a clinician", effects: "Possible downsides", drug: false, urgent: false };
+  }
+}
+
 function PanelHead({ title, intro }: { title: string; intro?: string | null }) {
   return (
     <div className="max-w-[46rem]">
@@ -44,6 +66,7 @@ export function TreatmentReference({ treatment }: { treatment: TreatmentV3 }) {
   const x = buildTreatmentExperience(treatment);
   const modality = treatment.taxonomy?.modality ?? "medication";
   const hub = HUBS[modality] ?? { label: "Treatments", href: "/treatments" };
+  const words = kindWords(modality);
   const generic = treatment.identity?.generic_name;
   const brands = treatment.identity?.brand_names ?? [];
   // "Sertraline (Zoloft)" reads as Sertraline, with the brand beside the class.
@@ -62,9 +85,9 @@ export function TreatmentReference({ treatment }: { treatment: TreatmentV3 }) {
       icon: "look",
       panel: (
         <div>
-          <PanelHead title="What it’s for" intro={`Choose a condition to see how ${plainName} is used for it, and whether it is approved for that use.`} />
+          <PanelHead title="What it’s for" intro={words.drug ? `Choose a condition to see how ${plainName} is used for it, and whether it is approved for that use.` : `Choose a condition to see how ${plainName} is used for it.`} />
           <div className="mt-8">
-            <UsesExplorer uses={x.uses} treatmentName={plainName} />
+            <UsesExplorer uses={x.uses} treatmentName={plainName} drug={words.drug} />
           </div>
         </div>
       ),
@@ -77,7 +100,7 @@ export function TreatmentReference({ treatment }: { treatment: TreatmentV3 }) {
       icon: "activity",
       panel: (
         <div>
-          <PanelHead title="What to expect" intro={x.feel.intro ?? "What people describe, step by step. Step along to see what is common at each point."} />
+          <PanelHead title="What to expect" intro="What is common at each point, step by step. The lines are typical experiences written as examples, not quotes from individuals; everyone’s course is different." />
           <div className="mt-8">
             <FeelJourney journey={x.feel} />
           </div>
@@ -88,11 +111,14 @@ export function TreatmentReference({ treatment }: { treatment: TreatmentV3 }) {
   if (x.sideEffects.length) {
     tabs.push({
       id: "side-effects",
-      label: "Side effects",
+      label: words.effects,
       icon: "assessment",
       panel: (
         <div>
-          <PanelHead title="Side effects" intro="How many people in 100 notice each one in clinical studies. Many early side effects fade within a few weeks; tell the prescriber about any that do not." />
+          <PanelHead
+            title={words.effects}
+            intro={words.drug ? `How many people in 100 notice each one in clinical studies. Many early side effects fade within a few weeks; tell ${words.clinician} about any that do not.` : `What people commonly find hard, and how often where studies report it. Raise any that last with ${words.clinician}.`}
+          />
           <div className="mt-8">
             <SideEffectExplorer effects={x.sideEffects} />
           </div>
@@ -107,23 +133,25 @@ export function TreatmentReference({ treatment }: { treatment: TreatmentV3 }) {
       icon: "support",
       panel: (
         <div>
-          <PanelHead title="Your situation" intro="Choose what applies. Always talk it through with the prescriber." />
+          <PanelHead title="Your situation" intro={`Choose what applies. Always talk it through with ${words.clinician}.`} />
           <div className="mt-8">
-            <SituationPicker situations={x.situations} />
+            <SituationPicker situations={x.situations} advice={words.advice} />
           </div>
         </div>
       ),
     });
   }
   if (x.warnings.length || x.boxedWarning) {
+    // A medicine's serious risks are reasons to get help at once; a therapy's are things worth knowing.
+    const urgent = words.urgent || Boolean(x.boxedWarning);
     tabs.push({
       id: "safety",
-      label: "Get help if",
+      label: urgent ? "Get help if" : "Worth knowing",
       icon: "related",
       panel: (
         <div>
-          <PanelHead title="Get help right away if" />
-          <div className="mt-8 rounded-[26px] bg-terracotta-50 p-6 sm:p-8">
+          <PanelHead title={urgent ? "Get help right away if" : "Worth knowing"} intro={urgent ? null : "Risks the record notes for this treatment."} />
+          <div className={`mt-8 rounded-[26px] p-6 sm:p-8 ${urgent ? "bg-terracotta-50" : "bg-ivory"}`}>
             {x.warnings.length > 0 && (
               <ul className="grid gap-x-10 gap-y-2.5 sm:grid-cols-2">
                 {x.warnings.map((w) => (
@@ -240,7 +268,7 @@ export function TreatmentReference({ treatment }: { treatment: TreatmentV3 }) {
       <div className="mx-auto max-w-[1320px] px-5 pb-6 sm:px-8">
         {tabs.length > 0 && <ReferenceTabs tabs={tabs} label={`${title}: topics`} />}
         <div className="mt-14 flex flex-col gap-4 border-t border-separator pt-6 text-[13.5px] text-label-tertiary sm:flex-row sm:items-center sm:justify-between">
-          <p>Educational information to help you ask good questions. It does not replace advice from your prescriber or pharmacist.</p>
+          <p>Educational information to help you ask good questions. It does not replace advice from {words.advice}.</p>
           <a href="#full-guide" className="font-medium text-evergreen-700 underline decoration-evergreen-200 underline-offset-4">
             Clinical detail and sources
           </a>

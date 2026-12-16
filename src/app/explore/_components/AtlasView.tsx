@@ -307,9 +307,20 @@ export function AtlasView({ atlas }: { atlas: Atlas }) {
     };
   }, [sheet]);
 
+  const detailRef = useRef<HTMLElement>(null);
   const choose = (id: string) => {
     setSelected(id);
     history.replaceState(null, "", `#${id}`);
+    // The detail opens below the board: bring its top into view so the choice visibly opens something.
+    window.requestAnimationFrame(() => {
+      const el = detailRef.current;
+      if (!el) return;
+      const top = el.getBoundingClientRect().top;
+      if (top > window.innerHeight * 0.6 || top < 80) {
+        const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        window.scrollTo({ top: window.scrollY + top - 96, behavior: reduce ? "auto" : "smooth" });
+      }
+    });
   };
 
   const tile = (a: AtlasArea, onClick: () => void, isSelected: boolean) => {
@@ -371,7 +382,7 @@ export function AtlasView({ atlas }: { atlas: Atlas }) {
           </div>
           <div className="mt-5 flex gap-2">
             <button type="button" onClick={() => { setShape(draft); setEditing(false); }} className="rounded-full bg-evergreen-700 px-5 py-2 text-[14px] font-medium text-white hover:bg-evergreen-800">
-              Mark it
+              Show what applies
             </button>
             <button type="button" onClick={() => setEditing(false)} className="rounded-full px-4 py-2 text-[14px] text-label-secondary hover:text-label-primary">
               Cancel
@@ -401,7 +412,7 @@ export function AtlasView({ atlas }: { atlas: Atlas }) {
           ))}
         </div>
 
-        <section aria-live="polite" aria-label={area.title} className="relative mt-6">
+        <section ref={detailRef} aria-live="polite" aria-label={area.title} className="relative mt-6">
           <span aria-hidden className="absolute -top-[9px] h-[18px] w-[18px] rotate-45 rounded-[3px] border-l border-t border-separator bg-white transition-[left] duration-300" style={{ left: `calc(${((stageIndex + 0.5) / atlas.stages.length) * 100}% - 9px)` }} />
           <div key={area.id} className="hp-panel-in rounded-[30px] border border-separator bg-white p-8 shadow-elevated xl:p-10">
             <AreaDetail area={area} atlas={atlas} relevance={relevance} />

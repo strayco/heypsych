@@ -3,28 +3,45 @@
 /**
  * HubBrowser
  *
- * The browsing half of a hub: a fast search, category tiles that read like
- * shelves (count, a line, the first few things on them) and filter the list
- * when chosen, optional "what it's for" chips, and the full list.
+ * The browsing half of a reference hub (conditions, treatments, a kind of
+ * treatment, a condition topic). Three ways to find something, in the order
+ * people reach for them:
  *
- * Every item is rendered in the server HTML. Filtering and "show more" only
- * toggle `hidden`, so every link stays crawlable and find-in-page works.
+ * 1. Search: results appear directly under the box, each with its one-line
+ *    description, while the browsing view steps aside.
+ * 2. Areas: tiles in each area's tone that open its page, and optional
+ *    "what it's for" chips that narrow the list to one condition.
+ * 3. The whole list: an A–Z index of names (long lists), family shelves
+ *    (medications), or an annotated list (short lists, e.g. one topic).
+ *
+ * Every item is rendered in the server HTML. Searching, filtering and
+ * "show all" only toggle visibility, so every link stays crawlable.
  */
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
+import { ArrowRight, Check, ChevronDown, Search, X } from "lucide-react";
 import { filterItems, type HubFacet, type HubGroup, type HubItem } from "@/domains/hubs/model";
+import type { WaveTone } from "@/components/illustrations/Waves";
+import { AZIndex, IndexName } from "@/components/directory/AZIndex";
+import { TopicTile } from "@/components/directory/TopicTile";
+import { TONE_STYLE } from "@/components/directory/tone";
+import { countOf, splitName } from "@/components/directory/topics";
 
-const TONES = ["bg-accent", "bg-treatment", "bg-positive", "bg-caution", "bg-negative", "bg-label-tertiary"];
-const PAGE = 48;
-/** Cards per family shelf before "Show all". */
-const SHELF = 9;
+/** Names per family shelf before "Show all" on wide screens. */
+const SHELF = 12;
+/** Lists longer than this are an index of names; shorter ones are annotated. */
+const ANNOTATE_UP_TO = 40;
+/** Lists longer than this show one letter at a time. */
+const SINGLE_LETTER_FROM = 200;
+
+const CONTAINER = "mx-auto max-w-[1320px] px-5 sm:px-8";
 
 export function HubBrowser({
   items,
   groups = [],
   facets = [],
-  groupsTitle = "Browse by type",
+  groupsTitle = "Browse by topic",
   facetsTitle = "What it's for",
   listTitle,
   searchLabel,
@@ -32,6 +49,14 @@ export function HubBrowser({
   showSearch = true,
   noun = "results",
   sectioned = false,
+  groupTones = {},
+  groupShort = {},
+  groupMeta,
+  featured = 0,
+  layout,
+  footnote,
+  searchExtras,
+  embedded = false,
 }: {
   items: HubItem[];
   groups?: HubGroup[];
@@ -43,48 +68,37 @@ export function HubBrowser({
   searchPlaceholder: string;
   showSearch?: boolean;
   noun?: string;
-  /**
-   * Shelve the list by group (medication families): a compact jump bar
-   * instead of big tiles, then one section per group, so every family's
-   * members are on screen rather than behind a filter below the tiles.
-   */
+  /** Shelve the list by group (medication families) instead of A–Z. */
   sectioned?: boolean;
+  /** The tone of each group's tile, by group id. */
+  groupTones?: Record<string, WaveTone>;
+  /** Shorter names for group tiles, by group id. */
+  groupShort?: Record<string, string>;
+  /** Noun for tile counts ("conditions" → "11 conditions"), or one per group id. */
+  groupMeta?: string | Record<string, string>;
+  /** How many leading group tiles are set larger. */
+  featured?: number;
+  /** "index": names by letter. "list": names with their descriptions. */
+  layout?: "index" | "list";
+  /** One quiet line under the search box. */
+  footnote?: ReactNode;
+  /** Shown beside the search box (e.g. a primary action). */
+  searchExtras?: ReactNode;
+  /** Inside a page's own column: no outer container or intro spacing. */
+  embedded?: boolean;
 }) {
   const [query, setQuery] = useState("");
   const [group, setGroup] = useState<string | null>(null);
   const [facet, setFacet] = useState<string | null>(null);
-  const [expanded, setExpanded] = useState(false);
   const [openShelves, setOpenShelves] = useState<Set<string>>(() => new Set());
 
+  const searching = query.trim().length > 0;
+  const narrowing = Boolean(group || facet);
   const matches = useMemo(() => filterItems(items, { query, group, facet }), [items, query, group, facet]);
-  const filtering = Boolean(query.trim() || group || facet);
-  // Matching items in match order first, then the rest (hidden), so the DOM
-  // always holds every link.
-  const ordered = useMemo(() => {
-    const set = new Set(matches);
-    return [...matches, ...items.filter((i) => !set.has(i))];
-  }, [matches, items]);
-  const visibleCount = expanded || filtering ? matches.length : Math.min(PAGE, matches.length);
   const activeGroup = groups.find((g) => g.id === group);
   const activeFacet = facets.find((f) => f.id === facet);
-
-  // Sectioned: matches per group, in match order.
-  const sections = useMemo(() => {
-    if (!sectioned) return [];
-    return groups.map((g) => ({ group: g, members: matches.filter((m) => m.groups.includes(g.id)) }));
-  }, [sectioned, groups, matches]);
-  const sectionCounts = useMemo(() => new Map(sections.map((x) => [x.group.id, x.members.length])), [sections]);
-
-  const scrollToResults = () => {
-    if (typeof window === "undefined") return;
-    // After React applies the filter, so the list is its final height.
-    requestAnimationFrame(() => {
-      const el = document.getElementById("hub-list-title");
-      if (!el) return;
-      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      el.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
-    });
-  };
+  const mode = layout ?? (items.length > ANNOTATE_UP_TO ? "index" : "list");
+  const wrap = embedded ? "" : CONTAINER;
 
   const clear = () => {
     setQuery("");
@@ -92,269 +106,335 @@ export function HubBrowser({
     setFacet(null);
   };
 
+  const resultsHeading = (
+    <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2">
+      <h2 id="hub-results-title" data-heading="sans" className="scroll-mt-28 text-[15px] font-semibold text-label-primary">
+        <span aria-live="polite">
+          {countOf(matches.length, noun)}
+          {searching && <> for “{query.trim()}”</>}
+          {activeGroup && <> in {groupShort[activeGroup.id] ?? activeGroup.label}</>}
+          {activeFacet && <> used for {activeFacet.label}</>}
+        </span>
+      </h2>
+      <button type="button" onClick={clear} className="inline-flex min-h-10 items-center gap-1.5 rounded-full px-3 text-[14px] font-medium text-evergreen-700 hover:bg-evergreen-50">
+        <X aria-hidden className="h-4 w-4" /> Clear
+      </button>
+    </div>
+  );
+
+  const noMatches = (
+    <p className="mt-5 max-w-xl text-[16px] leading-relaxed text-label-secondary">
+      Nothing matches “{query.trim()}”. Try a different spelling or a brand name, or{" "}
+      <Link href={`/search?q=${encodeURIComponent(query.trim())}`} className="font-medium text-evergreen-700 underline decoration-evergreen-200 underline-offset-4">
+        search all of HeyPsych
+      </Link>
+      .
+    </p>
+  );
+
   return (
     <div>
+      {/* Search --------------------------------------------------------------- */}
       {showSearch && (
-        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-          <label htmlFor="hub-search" className="sr-only">
-            {searchLabel}
-          </label>
-          <div className="relative">
-            <svg aria-hidden="true" viewBox="0 0 20 20" className="text-label-tertiary pointer-events-none absolute top-1/2 left-5 h-5 w-5 -translate-y-1/2" fill="none" stroke="currentColor" strokeWidth="1.8">
-              <circle cx="9" cy="9" r="6" />
-              <path d="m14 14 4 4" strokeLinecap="round" />
-            </svg>
-            <input
-              id="hub-search"
-              type="search"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder={searchPlaceholder}
-              autoComplete="off"
-              enterKeyHint="search"
-              className="border-separator bg-surface text-label-primary placeholder:text-label-tertiary focus:border-accent focus:ring-accent w-full rounded-full border py-4 pr-5 text-[17px] shadow-card-1 transition-shadow focus:ring-2 focus:outline-none"
-              style={{ paddingLeft: "3.25rem" }}
-            />
+        <div className={wrap}>
+          <div className={embedded ? "" : "max-w-[52rem]"}>
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+              <div className="relative min-w-0 flex-1">
+                <label htmlFor="hub-search" className="sr-only">
+                  {searchLabel}
+                </label>
+                <Search aria-hidden className="pointer-events-none absolute left-5 top-1/2 h-5 w-5 -translate-y-1/2 text-label-tertiary" />
+                <input
+                  id="hub-search"
+                  type="search"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder={searchPlaceholder}
+                  autoComplete="off"
+                  enterKeyHint="search"
+                  aria-controls="hub-results"
+                  className="h-14 w-full rounded-full border border-separator-opaque bg-surface pl-[3.25rem] pr-12 text-[16.5px] text-label-primary shadow-control placeholder:text-label-tertiary focus:border-evergreen-600 focus:outline-none [&::-webkit-search-cancel-button]:hidden"
+                />
+                {query && (
+                  <button
+                    type="button"
+                    onClick={() => setQuery("")}
+                    aria-label="Clear search"
+                    className="absolute right-2 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full text-label-tertiary hover:bg-fill-quaternary hover:text-label-primary"
+                  >
+                    <X aria-hidden className="h-4 w-4" />
+                  </button>
+                )}
+              </div>
+              {searchExtras}
+            </div>
+            {footnote && <p className="mt-4 text-[13px] leading-relaxed text-label-tertiary">{footnote}</p>}
           </div>
         </div>
       )}
 
-      {/* Shelves ------------------------------------------------------------- */}
-      {groups.length > 0 && sectioned && (
-        <nav aria-label={groupsTitle} className="mx-auto max-w-6xl px-4 pt-8 sm:px-6 lg:px-8">
-          <h2 className="text-label-tertiary text-[13px] font-semibold tracking-wide uppercase">{groupsTitle}</h2>
-          <ul className="mt-3 flex flex-wrap gap-2">
-            {groups.map((g, i) => {
-              const n = sectionCounts.get(g.id) ?? 0;
-              return (
-                <li key={g.id}>
-                  <a
-                    href={`#shelf-${g.id}`}
-                    aria-disabled={n === 0}
-                    className={`focus-visible:ring-accent inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-[14px] transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none ${
-                      n === 0
-                        ? "border-separator text-label-tertiary pointer-events-none opacity-50"
-                        : "border-separator bg-surface text-label-primary hover:border-label-tertiary"
+      {/* Search results, directly under the box -------------------------------- */}
+      {searching && (
+        <section id="hub-results" aria-labelledby="hub-results-title" className={`${wrap} hp-fade pb-16 ${showSearch ? "pt-8" : ""}`}>
+          {resultsHeading}
+          {matches.length === 0 ? noMatches : <EntryList items={matches} className="mt-3" />}
+        </section>
+      )}
+
+      {/* Browsing --------------------------------------------------------------- */}
+      <div hidden={searching}>
+        {groups.length > 0 && !sectioned && (
+          <section aria-labelledby="hub-groups-title" className={`${wrap} ${showSearch && !embedded ? "pt-12 sm:pt-16" : embedded ? "pt-10" : ""}`}>
+            <h2 id="hub-groups-title" className="hp-heading text-[28px] sm:text-[34px]">
+              {groupsTitle}
+            </h2>
+            <ul className="mt-6 grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-12">
+              {groups.map((g, i) => {
+                const tone = groupTones[g.id] ?? "sage";
+                const isFeature = i < featured;
+                const title = groupShort[g.id] ?? g.label;
+                const metaNoun = typeof groupMeta === "string" ? groupMeta : groupMeta?.[g.id];
+                const meta = metaNoun ? countOf(g.count, metaNoun) : String(g.count);
+                const span = isFeature ? "col-span-2 lg:col-span-6" : featured > 0 ? "col-span-1 lg:col-span-3" : "col-span-1 lg:col-span-3";
+                return (
+                  <li key={g.id} className={span}>
+                    {g.href ? (
+                      <TopicTile title={title} href={g.href} tone={tone} description={g.description} meta={meta} seed={g.id} size={isFeature ? "feature" : "standard"} className="h-full" />
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => setGroup(group === g.id ? null : g.id)}
+                        aria-pressed={group === g.id}
+                        aria-controls="hub-list"
+                        className={`flex h-full min-h-[120px] w-full flex-col justify-between rounded-[24px] p-5 text-left ring-1 transition-colors ${TONE_STYLE[tone].ground} ${
+                          group === g.id ? "ring-2 ring-evergreen-700" : "ring-black/[0.04] hover:ring-black/10"
+                        }`}
+                      >
+                        <span className="hp-heading text-[21px]">{title}</span>
+                        <span className={`mt-3 text-[13px] font-medium ${TONE_STYLE[tone].ink}`}>{meta}</span>
+                      </button>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        )}
+
+        {facets.length > 0 && (
+          <section aria-labelledby="hub-facets-title" className={`${wrap} pt-12 sm:pt-14`}>
+            <h2 id="hub-facets-title" className="hp-heading text-[24px] sm:text-[28px]">
+              {facetsTitle}
+            </h2>
+            <div role="group" aria-label={facetsTitle} className="-mx-5 mt-4 flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 [&::-webkit-scrollbar]:hidden">
+              {facets.map((f) => {
+                const on = f.id === facet;
+                return (
+                  <button
+                    key={f.id}
+                    type="button"
+                    onClick={() => setFacet(on ? null : f.id)}
+                    aria-pressed={on}
+                    aria-controls="hub-list"
+                    className={`inline-flex min-h-10 shrink-0 items-center gap-2 rounded-full px-4 text-[14px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 ${
+                      on ? "bg-evergreen-800 text-white" : "bg-surface text-label-primary ring-1 ring-separator hover:ring-evergreen-300"
                     }`}
                   >
-                    <span aria-hidden="true" className={`h-2 w-2 rounded-full ${TONES[i % TONES.length]}`} />
-                    {g.label}
-                    <span className="opacity-60 tabular-nums">{n}</span>
-                  </a>
-                </li>
-              );
-            })}
-          </ul>
-        </nav>
-      )}
-      {groups.length > 0 && !sectioned && (
-        <section aria-labelledby="hub-groups-title" className="mx-auto max-w-6xl px-4 pt-12 sm:px-6 lg:px-8">
-          <h2 id="hub-groups-title" className="font-display text-label-primary text-[28px] leading-tight sm:text-[32px]">
-            {groupsTitle}
-          </h2>
-          {/* grid-cols-1 (minmax(0,1fr)): an implicit track would grow to fit the
-              truncated top links and push tiles past a phone screen. */}
-          <ul className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {groups.map((g, i) => {
-              const selected = g.id === group;
-              const head = (
-                <>
-                  <span aria-hidden="true" className={`mt-2 h-2 w-2 shrink-0 rounded-full ${TONES[i % TONES.length]}`} />
-                  <span className="min-w-0 flex-1">
-                    <span className="text-label-primary group-hover/tile:text-accent block text-[17px] font-semibold leading-snug">{g.label}</span>
-                    {g.description && <span className="text-label-secondary mt-0.5 line-clamp-2 text-[14px]">{g.description}</span>}
-                  </span>
-                  <span className="text-label-tertiary shrink-0 text-[14px] tabular-nums">
-                    {g.count}
-                    {g.href && <span aria-hidden="true" className="text-accent ml-1.5">→</span>}
-                  </span>
-                </>
-              );
-              const headClass =
-                "focus-visible:ring-accent flex w-full items-start gap-3 rounded-lg text-left focus-visible:ring-2 focus-visible:outline-none";
-              return (
-                <li
-                  key={g.id}
-                  className={`group/tile min-w-0 rounded-2xl border p-5 transition-[transform,box-shadow,border-color] duration-300 [transition-timing-function:cubic-bezier(0.22,0.61,0.36,1)] motion-reduce:transition-none ${
-                    selected
-                      ? "border-accent bg-accent-tint shadow-card-2"
-                      : "border-separator bg-surface shadow-card-1 hover:-translate-y-0.5 hover:shadow-card-2 motion-reduce:hover:translate-y-0"
-                  }`}
-                >
-                  {/* A tile with its own page opens it; one without filters the list below. */}
-                  {g.href ? (
-                    <Link href={g.href} className={headClass}>
-                      {head}
-                    </Link>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setGroup(selected ? null : g.id);
-                        setExpanded(false);
-                        if (!selected) scrollToResults();
-                      }}
-                      aria-pressed={selected}
-                      aria-controls="hub-results"
-                      className={headClass}
-                    >
-                      {head}
-                    </button>
-                  )}
-                  {g.top.length > 0 && (
-                    <ul className="mt-3 space-y-1 pl-5">
-                      {g.top.map((t) => (
-                        <li key={t.href} className="truncate">
-                          <Link href={t.href} className="text-label-secondary hover:text-accent text-[14px]">
-                            {t.title}
-                          </Link>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
-        </section>
-      )}
-
-      {/* What it's for --------------------------------------------------------- */}
-      {facets.length > 0 && (
-        <section aria-labelledby="hub-facets-title" className="mx-auto max-w-6xl px-4 pt-10 sm:px-6 lg:px-8">
-          <h2 id="hub-facets-title" className="font-display text-label-primary text-[24px] leading-tight">
-            {facetsTitle}
-          </h2>
-          <div role="group" aria-label={facetsTitle} className="mt-4 flex flex-wrap gap-2">
-            {facets.map((f) => {
-              const selected = f.id === facet;
-              return (
-                <button
-                  key={f.id}
-                  type="button"
-                  onClick={() => {
-                    setFacet(selected ? null : f.id);
-                    setExpanded(false);
-                    if (!selected) scrollToResults();
-                  }}
-                  aria-pressed={selected}
-                  aria-controls="hub-results"
-                  className={`focus-visible:ring-accent rounded-full border px-3.5 py-1.5 text-[14px] transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none motion-reduce:transition-none ${
-                    selected ? "border-label-primary bg-label-primary text-canvas" : "border-separator bg-surface text-label-primary hover:border-label-tertiary"
-                  }`}
-                >
-                  {f.label}
-                  <span className="ml-1.5 opacity-60 tabular-nums">{f.count}</span>
-                </button>
-              );
-            })}
-          </div>
-        </section>
-      )}
-
-      {/* The list ----------------------------------------------------------- */}
-      <section aria-labelledby="hub-list-title" className="mx-auto max-w-6xl px-4 pt-12 pb-16 sm:px-6 lg:px-8">
-        <div className="flex flex-wrap items-baseline justify-between gap-3">
-          <h2 id="hub-list-title" className="scroll-mt-24 font-display text-label-primary text-[28px] leading-tight sm:text-[32px]">
-            {activeGroup ? activeGroup.label : listTitle}
-            {activeFacet && <span className="text-label-tertiary"> · for {activeFacet.label}</span>}
-          </h2>
-          <p aria-live="polite" className="text-label-tertiary text-[14px]">
-            {matches.length} {noun}
-            {filtering && (
-              <button type="button" onClick={clear} className="text-accent hover:text-accent-hover ml-3 font-medium">
-                Clear
-              </button>
-            )}
-          </p>
-        </div>
-
-        {matches.length === 0 && (
-          <p className="text-label-secondary mt-6 text-[16px]">
-            Nothing matches “{query}”. Try a different spelling, a brand name, or{" "}
-            <Link href={`/search?q=${encodeURIComponent(query)}`} className="text-accent hover:underline">
-              search the whole site
-            </Link>
-            .
-          </p>
+                    {on && <Check aria-hidden className="h-3.5 w-3.5" />}
+                    {f.label}
+                    <span className={`tabular-nums ${on ? "text-white/70" : "text-label-tertiary"}`}>{f.count}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </section>
         )}
 
-        {sectioned ? (
-          <div id="hub-results" className="mt-2">
-            {groups.map((g, i) => {
-              const all = items.filter((it) => it.groups.includes(g.id));
-              const shown = sections.find((x) => x.group.id === g.id)?.members ?? [];
-              const shownSet = new Set(shown);
-              const open = filtering || openShelves.has(g.id);
-              const limit = open ? Infinity : SHELF;
-              // Matches first (in match order), then the rest hidden, so every link stays in the HTML.
-              const list = [...shown, ...all.filter((it) => !shownSet.has(it))];
-              return (
-                <section key={g.id} id={`shelf-${g.id}`} hidden={shown.length === 0} aria-labelledby={`shelf-${g.id}-title`} className="scroll-mt-24 pt-10">
-                  <div className="border-separator flex flex-wrap items-baseline gap-x-3 gap-y-1 border-b pb-3">
-                    <span aria-hidden="true" className={`h-2.5 w-2.5 self-center rounded-full ${TONES[i % TONES.length]}`} />
-                    <h3 id={`shelf-${g.id}-title`} className="text-label-primary text-[22px] font-semibold leading-tight">
-                      {g.label}
-                    </h3>
-                    <span className="text-label-tertiary text-[14px] tabular-nums">{shown.length}</span>
-                    {g.description && <p className="text-label-secondary w-full text-[14px] sm:w-auto sm:flex-1">{g.description}</p>}
-                  </div>
-                  <ul className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-                    {list.map((item, index) => (
-                      <li key={item.href} hidden={!shownSet.has(item) || index >= limit}>
-                        <ItemCard item={item} />
-                      </li>
-                    ))}
-                  </ul>
-                  {!open && shown.length > SHELF && (
-                    <button
-                      type="button"
-                      onClick={() => setOpenShelves((prev) => new Set(prev).add(g.id))}
-                      className="text-accent hover:text-accent-hover mt-3 text-[15px] font-medium"
-                    >
-                      Show all {shown.length} {g.label}
-                    </button>
-                  )}
-                </section>
-              );
-            })}
-          </div>
-        ) : (
-          <>
-            <ul id="hub-results" className="mt-6 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-              {ordered.map((item, index) => (
-                <li key={item.href} hidden={index >= visibleCount}>
-                  <ItemCard item={item} />
-                </li>
-              ))}
-            </ul>
-
-            {!filtering && !expanded && matches.length > PAGE && (
-              <div className="mt-6 text-center">
-                <button
-                  type="button"
-                  onClick={() => setExpanded(true)}
-                  className="border-separator bg-surface text-label-primary hover:bg-fill-quaternary rounded-full border px-6 py-2.5 text-[15px] font-medium"
-                >
-                  Show all {matches.length}
-                </button>
-              </div>
-            )}
-          </>
-        )}
-      </section>
+        {/* The whole list ------------------------------------------------------- */}
+        <section id="hub-list" aria-labelledby="hub-list-title" className={`${wrap} ${embedded ? "pb-4" : "pb-16"} ${groups.length || facets.length ? "pt-12 sm:pt-16" : showSearch ? (embedded ? "pt-8" : "pt-10") : ""}`}>
+          {narrowing ? (
+            <>
+              {resultsHeading}
+              <EntryList items={matches} className="mt-3" />
+            </>
+          ) : (
+            <>
+              {embedded ? (
+                <h2 id="hub-list-title" data-heading="sans" className="scroll-mt-28 text-[14px] font-semibold uppercase tracking-[0.08em] text-label-tertiary">
+                  {listTitle}
+                </h2>
+              ) : (
+                <h2 id="hub-list-title" className="hp-heading scroll-mt-28 text-[28px] sm:text-[34px]">
+                  {listTitle}
+                </h2>
+              )}
+              {sectioned ? (
+                <Shelves
+                  items={items}
+                  groups={groups}
+                  open={openShelves}
+                  onOpen={(id) => setOpenShelves((prev) => new Set(prev).add(id))}
+                  label={groupsTitle}
+                />
+              ) : mode === "index" ? (
+                <div className="mt-5">
+                  <AZIndex items={items} mode={items.length > SINGLE_LETTER_FROM ? "single" : "all"} label={listTitle} />
+                </div>
+              ) : (
+                <EntryList items={items} size="large" className="mt-4" />
+              )}
+            </>
+          )}
+        </section>
+      </div>
     </div>
   );
 }
 
-function ItemCard({ item }: { item: HubItem }) {
+/** A line cut short by the data ("a balanced g…") ends on a whole word instead. */
+function tidy(line: string): string {
+  if (!line.endsWith("…")) return line;
+  return `${line.slice(0, -1).replace(/\s+\S*$/, "").replace(/[\s,;:–—-]+$/, "")}…`;
+}
+
+/** Names with their one-line descriptions: for results and short lists. */
+export function EntryList({ items, size = "regular", className = "" }: { items: HubItem[]; size?: "regular" | "large"; className?: string }) {
   return (
-    <Link
-      href={item.href}
-      className="border-separator bg-surface hover:border-accent/40 focus-visible:ring-accent group block h-full rounded-2xl border px-4 py-3.5 transition-colors focus-visible:ring-2 focus-visible:outline-none"
-    >
-      <span className="text-label-primary group-hover:text-accent block text-[15px] font-medium leading-snug">{item.title}</span>
-      {item.subtitle && <span className="text-label-secondary mt-1 line-clamp-2 text-[13px] leading-snug">{item.subtitle}</span>}
-    </Link>
+    <ul className={`grid gap-x-10 sm:grid-cols-2 ${className}`}>
+      {items.map((item) => {
+        const [name, aside] = splitName(item.title);
+        return (
+          <li key={item.href} className="border-t border-separator">
+            <Link
+              href={item.href}
+              className={`group flex items-start gap-4 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${size === "large" ? "py-5" : "py-4"}`}
+            >
+              <span className="min-w-0 flex-1">
+                <span
+                  className={`block text-label-primary group-hover:text-evergreen-800 ${
+                    size === "large" ? "hp-heading text-[21px] sm:text-[23px]" : "text-[16px] font-semibold leading-snug"
+                  }`}
+                >
+                  {name}
+                  {aside && <span className={`text-label-tertiary ${size === "large" ? "" : "font-normal"}`}> ({aside})</span>}
+                </span>
+                {item.subtitle && (
+                  <span className={`mt-1.5 block text-label-secondary ${size === "large" ? "text-[15px] leading-relaxed max-sm:line-clamp-3" : "line-clamp-2 text-[14.5px] leading-snug"}`}>
+                    {tidy(item.subtitle)}
+                  </span>
+                )}
+              </span>
+              <ArrowRight aria-hidden className={`h-4 w-4 shrink-0 text-label-quaternary transition-transform group-hover:translate-x-0.5 group-hover:text-evergreen-700 ${size === "large" ? "mt-2" : "mt-1"}`} />
+            </Link>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+/**
+ * Family shelves. Wide screens: a rail of families beside every family's
+ * names in columns. Phones: the families are the list, and each opens in
+ * place, so the page is a short index rather than two hundred names.
+ */
+function Shelves({
+  items,
+  groups,
+  open,
+  onOpen,
+  label,
+}: {
+  items: HubItem[];
+  groups: HubGroup[];
+  open: Set<string>;
+  onOpen: (id: string) => void;
+  label: string;
+}) {
+  // Phone accordion state, separate from "show all" on wide screens.
+  const [expanded, setExpanded] = useState<Set<string>>(() => new Set());
+  const toggle = (id: string) =>
+    setExpanded((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+
+  return (
+    <div className="mt-6 lg:grid lg:grid-cols-[230px_minmax(0,1fr)] lg:gap-14">
+      <nav aria-label={label} className="hidden sm:mb-8 sm:block lg:mb-0">
+        <ul className="flex flex-wrap gap-2 lg:sticky lg:top-24 lg:block lg:space-y-0.5">
+          {groups.map((g) => (
+            <li key={g.id}>
+              <a
+                href={`#shelf-${g.id}`}
+                className="flex min-h-10 items-center gap-2 rounded-full bg-surface px-4 text-[14px] font-medium text-label-primary ring-1 ring-separator hover:ring-evergreen-300 lg:justify-between lg:rounded-lg lg:bg-transparent lg:px-3 lg:ring-0 lg:hover:bg-evergreen-50"
+              >
+                <span>{g.label}</span>
+                <span className="tabular-nums text-label-tertiary">{g.count}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+      <div className="max-sm:-mx-5 max-sm:border-b max-sm:border-separator">
+        {groups.map((g) => {
+          const members = items.filter((it) => it.groups.includes(g.id));
+          const isOpen = open.has(g.id);
+          const isExpanded = expanded.has(g.id);
+          return (
+            <section
+              key={g.id}
+              id={`shelf-${g.id}`}
+              aria-labelledby={`shelf-${g.id}-title`}
+              className="scroll-mt-24 border-t border-separator max-sm:px-5 sm:pb-10 sm:pt-6 sm:first:border-t-0 sm:first:pt-0"
+            >
+              <div className="hidden flex-wrap items-baseline gap-x-3 gap-y-1 sm:flex">
+                <h3 id={`shelf-${g.id}-title`} className="hp-heading text-[24px] sm:text-[28px]">
+                  {g.label}
+                </h3>
+                <span className="text-[14px] tabular-nums text-label-tertiary">{members.length}</span>
+              </div>
+              <h3 className="sm:hidden">
+                <button
+                  type="button"
+                  onClick={() => toggle(g.id)}
+                  aria-expanded={isExpanded}
+                  aria-controls={`shelf-${g.id}-list`}
+                  className="flex min-h-[60px] w-full items-center justify-between gap-3 py-3 text-left"
+                >
+                  <span className="hp-heading text-[21px]">{g.label}</span>
+                  <span className="flex items-center gap-3 text-[14px] tabular-nums text-label-tertiary">
+                    {members.length}
+                    <ChevronDown aria-hidden className={`h-5 w-5 text-label-secondary transition-transform duration-200 ${isExpanded ? "rotate-180" : ""}`} />
+                  </span>
+                </button>
+              </h3>
+              <div id={`shelf-${g.id}-list`} className={isExpanded ? "max-sm:pb-5" : "max-sm:hidden"}>
+                {g.description && <p className="max-w-2xl text-[15px] leading-relaxed text-label-secondary sm:mt-1">{g.description}</p>}
+                <ul className="mt-3 grid gap-x-8 sm:grid-cols-2 xl:grid-cols-3">
+                  {members.map((item, index) => (
+                    <li key={item.href} className={!isOpen && index >= SHELF ? "sm:hidden" : ""}>
+                      <IndexName item={item} />
+                    </li>
+                  ))}
+                </ul>
+                {!isOpen && members.length > SHELF && (
+                  <button
+                    type="button"
+                    onClick={() => onOpen(g.id)}
+                    className="mt-2 hidden min-h-10 items-center gap-1.5 text-[15px] font-medium text-evergreen-700 hover:text-evergreen-900 sm:inline-flex"
+                  >
+                    Show all {members.length}
+                    <span className="sr-only"> {g.label}</span>
+                  </button>
+                )}
+              </div>
+            </section>
+          );
+        })}
+      </div>
+    </div>
   );
 }

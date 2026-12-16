@@ -23,6 +23,7 @@ import { getCategoryBySlug } from "@/lib/config/condition-categories";
 import { LANDSCAPE_DOMAINS } from "@/domains/landscape/landscape";
 import { getCapability } from "@/domains/architect/schemas/lifecycle";
 import type { Entity } from "@/lib/types/database";
+import { getTreatmentsForCondition } from "@/domains/treatments/experience/treatments-for-condition";
 import { SYNONYMS } from "./synonyms";
 import type { SearchEntry, SearchKind } from "./match";
 
@@ -159,7 +160,7 @@ export async function buildSearchCatalog(): Promise<SearchEntry[]> {
     for (const { tool, decision } of filterToolsForSitemap(await ToolService.getAll())) {
       if (!decision.sitemapEligible) continue;
       if (entries.some((x) => x.href === `/tools/${tool.slug}`)) continue;
-      entries.push({ id: `app:${tool.slug}`, kind: "app", title: tool.name, subtitle: shorten(firstSentence(clean(tool.one_liner || tool.short_description))), href: `/tools/${tool.slug}`, terms: [], weight: 3 });
+      entries.push({ id: `app:${tool.slug}`, kind: "app", title: tool.name, subtitle: firstClause(firstSentence(clean(tool.one_liner || tool.short_description))), href: `/tools/${tool.slug}`, terms: [], weight: 3 });
     }
   } catch {
     // The apps directory is optional for search; the rest of the index stands.
@@ -185,7 +186,7 @@ export async function buildSearchCatalog(): Promise<SearchEntry[]> {
     for (const id of d.capabilities) {
       const cap = getCapability(id);
       if (!cap) continue;
-      entries.push({ id: `workflow:${id}`, kind: "workflow", title: cap.name, subtitle: `${d.title} · the work of a practice`, href: `/explore#${id}`, terms: [], weight: 2 });
+      entries.push({ id: `workflow:${id}`, kind: "workflow", title: cap.name, subtitle: `${d.title} · practice landscape`, href: `/explore#${id}`, terms: [], weight: 2 });
     }
   }
 
@@ -194,7 +195,41 @@ export async function buildSearchCatalog(): Promise<SearchEntry[]> {
   for (const [term, hrefs] of Object.entries(SYNONYMS)) {
     for (const href of hrefs) byHref.get(href)?.terms.push(term);
   }
-  // One entry per page.
+  // Treatments are also found by the conditions they are used for: the usual first choices a step
+  // above other approved uses (from the treatments-for-condition index, which orders them).
+  const conditionWords = new Map(
+    entries.filter((e) => e.kind === "condition").map((e) => [e.href.replace("/conditions/", ""), [e.title, ...e.terms].map((t) => t.toLowerCase()).filter((t) => t.split(" ").length <= 5).slice(0, 5)])
+  );
+  const uses = new Map<string, { first: Set<string>; other: Set<string> }>();
+  for (const [conditionSlug, names] of conditionWords) {
+    for (const t of await getTreatmentsForCondition(conditionSlug)) {
+      const first = t.weight < 0 && t.use !== "off_label";
+      if (!first && !t.fdaApproved) continue;
+      const u = uses.get(t.slug) ?? { first: new Set<string>(), other: new Set<string>() };
+      for (const n of names) (first ? u.first : u.other).add(n);
+      uses.set(t.slug, u);
+    }
+  }
+  for (const e of entries) {
+    if (e.kind !== "medication" && e.kind !== "therapy" && e.kind !== "treatment") continue;
+    const u = uses.get(e.href.replace(/^\/treatments\//, ""));
+    if (!u) continue;
+    const other = [...u.other].filter((n) => !u.first.has(n));
+    e.uses = { ...(u.first.size ? { first: [...u.first].slice(0, 12) } : {}), ...(other.length ? { other: other.slice(0, 12) } : {}) };
+  }
+
+  // One entry per page, and one per service: an app record of a crisis line is the support entry's twin.
   const seen = new Set<string>();
-  return entries.filter((e) => (seen.has(e.href) ? false : (seen.add(e.href), true))).map((e) => ({ ...e, terms: [...new Set(e.terms.map((t) => t.toLowerCase()))] }));
+  const supportTitles = new Set(entries.filter((e) => e.kind === "support").map((e) => e.title.toLowerCase()));
+  return entries
+    .filter((e) => (seen.has(e.href) ? false : (seen.add(e.href), true)))
+    .filter((e) => !(e.kind === "app" && supportTitles.has(e.title.toLowerCase())))
+    .map((e) => ({ ...e, terms: [...new Set(e.terms.map((t) => t.toLowerCase()))] }));
+}
+
+/** "Online ADHD care by video, from a company whose…" → "Online ADHD care by video": a result line says what it is, not its history. */
+function firstClause(text: string | null | undefined): string | undefined {
+  if (!text) return undefined;
+  const cut = text.length > 70 ? text.split(/,\s|;\s| — | – /)[0] : text;
+  return shorten(cut.replace(/[.,;:]+$/, ""));
 }

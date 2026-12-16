@@ -1,11 +1,9 @@
-import { PageIntro } from "@/components/brand/PageIntro";
 // Medical Review Board Page
 // Displays all medical reviewers with credentials and expertise
 
 import { Metadata } from "next";
-import { Shield, CheckCircle, Award, Briefcase } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
+import Link from "next/link";
+import { DirectoryIntro } from "@/components/directory/DirectoryIntro";
 import fs from 'fs';
 import path from 'path';
 
@@ -49,7 +47,7 @@ export const metadata: Metadata = {
   title: "Medical Review Board",
   description: "Meet the board-certified psychiatrists and mental health professionals who review all medical content on HeyPsych to ensure accuracy and reliability.",
   openGraph: {
-    images: ["/images/og/heypsych.png"],
+    images: ["/images/og/heypsych.png?v=20261216"],
     title: "Medical Review Board",
     description: "Board-certified psychiatrists and mental health professionals ensuring medical accuracy",
     url: "https://heypsych.com/about/medical-review-board",
@@ -110,186 +108,118 @@ export default function MedicalReviewBoardPage() {
         />
       ))}
 
-      <div className="min-h-screen bg-canvas">
-        <PageIntro
+      <div className="bg-canvas">
+        <DirectoryIntro
           title={organization.name}
-          object="doorway"
-          parent={{ label: "About", href: "/about" }}
+          tone="sage"
+          seed="medical-review-board"
+          trail={[{ label: "About", href: "/about" }]}
+          current="Medical review board"
           description={organization.description}
+          compact
         />
-        <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-[1320px] px-5 pb-20 sm:px-8">
           {/* Mission Statement */}
-          <Card className="mb-12 border-green-200 bg-green-50">
-            <CardContent className="p-6">
-              <div className="flex items-start gap-4">
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-green-100">
-                  <CheckCircle className="h-6 w-6 text-green-600" />
-                </div>
-                <div>
-                  <h2 className="mb-2 text-xl font-semibold text-green-900">Our Mission</h2>
-                  <p className="text-green-800">{organization.mission}</p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
+          <section aria-labelledby="mission" className="rounded-[30px] bg-ivory p-7 sm:p-10">
+            <h2 id="mission" data-heading="sans" className="text-[14px] font-semibold uppercase tracking-[0.08em] text-evergreen-800">
+              Our mission
+            </h2>
+            <p className="hp-title mt-3 max-w-[34ch] text-[26px] sm:text-[34px]">{organization.mission}</p>
+          </section>
 
           {/* Review Board Members */}
-          <div className="mb-8">
-            <h2 className="mb-6 text-2xl font-bold text-neutral-900">
-              Board Members
+          <section aria-labelledby="members" className="mt-14 sm:mt-16">
+            <h2 id="members" className="hp-title text-[30px] sm:text-[38px]">
+              Board members
             </h2>
-            <div className="space-y-8">
-              {reviewers.map((reviewer: Reviewer) => (
-                <Card key={reviewer.id} id={reviewer.id} className="overflow-hidden">
-                  <CardHeader className="bg-neutral-50">
-                    <div className="flex items-start gap-6">
-                      {/* Reviewer Icon */}
-                      <div className="shrink-0">
-                        <div className="flex h-24 w-24 items-center justify-center rounded-full bg-blue-100 ring-4 ring-white">
-                          <Shield className="h-12 w-12 text-blue-600" />
+            <ul className="mt-6 grid gap-3 sm:gap-4 lg:grid-cols-2">
+              {reviewers.map((reviewer: Reviewer) => {
+                const initials = reviewer.name.replace(/^Dr\.?\s+/i, "").split(/\s+/).map((w) => w[0]).slice(0, 2).join("");
+                return (
+                  <li key={reviewer.id} id={reviewer.id} data-testid="reviewer-card" className="scroll-mt-28 rounded-[28px] bg-surface p-6 ring-1 ring-separator sm:p-8">
+                    <div className="flex items-start gap-5">
+                      <span aria-hidden className="hp-heading flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-evergreen-50 text-[24px] text-evergreen-800 ring-1 ring-evergreen-100">
+                        {initials}
+                      </span>
+                      <div className="min-w-0">
+                        <h3 className="hp-heading text-[26px] sm:text-[30px]">{reviewer.name}</h3>
+                        <p className="mt-1 text-[16px] text-label-primary">{reviewer.credentials}</p>
+                        <p className="mt-1 text-[14.5px] text-label-secondary">
+                          {reviewer.specialty} · {reviewer.years_of_practice}+ years of practice
+                        </p>
+                        {reviewer.status === "onboarding" && <p className="mt-2 text-[13.5px] font-medium text-caution-800">Currently onboarding</p>}
+                      </div>
+                    </div>
+
+                    <p className="mt-6 text-[15.5px] leading-relaxed text-label-primary">{reviewer.bio}</p>
+
+                    <dl className="mt-6 grid gap-5 border-t border-separator pt-5 sm:grid-cols-2">
+                      <div>
+                        <dt className="text-[13px] font-semibold uppercase tracking-[0.08em] text-label-tertiary">Board certifications</dt>
+                        <dd className="mt-2">
+                          <ul className="space-y-1 text-[14.5px] leading-snug text-label-secondary">
+                            {reviewer.board_certifications.map((cert: string, idx: number) => (
+                              <li key={idx}>{cert}</li>
+                            ))}
+                          </ul>
+                        </dd>
+                      </div>
+                      {reviewer.affiliations.length > 0 && (
+                        <div>
+                          <dt className="text-[13px] font-semibold uppercase tracking-[0.08em] text-label-tertiary">Professional affiliations</dt>
+                          <dd className="mt-2">
+                            <ul className="space-y-1 text-[14.5px] leading-snug text-label-secondary">
+                              {reviewer.affiliations.map((aff: string, idx: number) => (
+                                <li key={idx}>{aff}</li>
+                              ))}
+                            </ul>
+                          </dd>
                         </div>
+                      )}
+                      <div className="sm:col-span-2">
+                        <dt className="text-[13px] font-semibold uppercase tracking-[0.08em] text-label-tertiary">Clinical expertise</dt>
+                        <dd className="mt-2 text-[14.5px] leading-relaxed text-label-secondary">{reviewer.clinical_expertise.join(" · ")}</dd>
                       </div>
-
-                      {/* Reviewer Info */}
-                      <div className="flex-1">
-                        <div className="mb-2 flex items-center gap-2">
-                          <CardTitle className="text-2xl">{reviewer.name}</CardTitle>
-                          <CheckCircle className="h-5 w-5 text-green-600" aria-label="Verified Professional" />
-                        </div>
-                        <div className="mb-3 text-lg text-neutral-700">
-                          {reviewer.credentials}
-                        </div>
-                        <div className="flex flex-wrap gap-2">
-                          <Badge variant="outline" className="bg-blue-50 text-blue-700">
-                            {reviewer.specialty}
-                          </Badge>
-                          <Badge variant="outline" className="bg-purple-50 text-purple-700">
-                            {reviewer.years_of_practice}+ years experience
-                          </Badge>
-                          {reviewer.status === "onboarding" && (
-                            <Badge variant="outline" className="bg-amber-50 text-amber-700">
-                              Currently Onboarding
-                            </Badge>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-                  </CardHeader>
-
-                  <CardContent className="pt-6">
-                    {/* Bio */}
-                    <div className="mb-6">
-                      <p className="text-neutral-800">{reviewer.bio}</p>
-                    </div>
-
-                    {/* Board Certifications */}
-                    <div className="mb-6">
-                      <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-neutral-900">
-                        <Award className="h-4 w-4" />
-                        Board Certifications
-                      </div>
-                      <ul className="space-y-1">
-                        {reviewer.board_certifications.map((cert: string, idx: number) => (
-                          <li key={idx} className="text-sm text-neutral-700">
-                            • {cert}
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-
-                    {/* Professional Affiliations */}
-                    <div className="mb-6">
-                      <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-neutral-900">
-                        <Briefcase className="h-4 w-4" />
-                        Professional Affiliations
-                      </div>
-                      <ul className="space-y-1">
-                        {reviewer.affiliations.map((aff: string, idx: number) => (
-                          <li key={idx} className="text-sm text-neutral-700">
-                            • {aff}
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-
-                    {/* Clinical Expertise */}
-                    <div>
-                      <div className="mb-3 text-sm font-semibold text-neutral-900">
-                        Clinical Expertise
-                      </div>
-                      <div className="flex flex-wrap gap-2">
-                        {reviewer.clinical_expertise.map((expertise: string, idx: number) => (
-                          <Badge key={idx} variant="outline" className="text-xs">
-                            {expertise}
-                          </Badge>
-                        ))}
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
-          </div>
+                    </dl>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
 
           {/* Review Process */}
-          <Card className="border-blue-200 bg-blue-50">
-            <CardHeader>
-              <CardTitle className="text-blue-900">Our Review Process</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-4 text-blue-800">
-                <div className="flex items-start gap-3">
-                  <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-blue-600 text-xs font-bold text-white">
-                    1
-                  </div>
-                  <p>
-                    <strong>Evidence-Based Research:</strong> All content is developed using current
-                    peer-reviewed research, clinical guidelines, and evidence-based practices.
-                  </p>
-                </div>
-                <div className="flex items-start gap-3">
-                  <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-blue-600 text-xs font-bold text-white">
-                    2
-                  </div>
-                  <p>
-                    <strong>Medical Review:</strong> Each article is reviewed by board-certified
-                    psychiatrists or licensed mental health professionals with relevant expertise.
-                  </p>
-                </div>
-                <div className="flex items-start gap-3">
-                  <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-blue-600 text-xs font-bold text-white">
-                    3
-                  </div>
-                  <p>
-                    <strong>Regular Updates:</strong> Content is regularly reviewed and updated to
-                    reflect the latest research and clinical guidelines.
-                  </p>
-                </div>
-                <div className="flex items-start gap-3">
-                  <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-blue-600 text-xs font-bold text-white">
-                    4
-                  </div>
-                  <p>
-                    <strong>Transparency:</strong> We clearly indicate when content was last reviewed
-                    and by whom, ensuring full transparency about our editorial process.
-                  </p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
+          <section aria-labelledby="process" className="mt-14 sm:mt-16">
+            <h2 id="process" className="hp-title text-[30px] sm:text-[38px]">
+              Our review process
+            </h2>
+            <ol className="mt-6 grid gap-x-8 gap-y-6 md:grid-cols-2 lg:grid-cols-4">
+              {[
+                { title: "Evidence-based research", body: "All content is developed using current peer-reviewed research, clinical guidelines, and evidence-based practices." },
+                { title: "Medical review", body: "Each article is reviewed by board-certified psychiatrists or licensed mental health professionals with relevant expertise." },
+                { title: "Regular updates", body: "Content is regularly reviewed and updated to reflect the latest research and clinical guidelines." },
+                { title: "Transparency", body: "We clearly indicate when content was last reviewed and by whom, ensuring full transparency about our editorial process." },
+              ].map((step, i) => (
+                <li key={step.title} className="border-t-2 border-evergreen-700 pt-4">
+                  <span className="hp-heading text-[28px] text-evergreen-700">{i + 1}</span>
+                  <h3 className="mt-1 text-[17px] font-semibold text-label-primary">{step.title}</h3>
+                  <p className="mt-1.5 text-[15px] leading-relaxed text-label-secondary">{step.body}</p>
+                </li>
+              ))}
+            </ol>
+          </section>
 
           {/* Contact */}
-          <div className="mt-8 text-center">
-            <p className="text-sm text-neutral-600">
-              Questions about our review process? Contact us at{" "}
-              <a
-                href="mailto:hello@heypsych.com"
-                className="font-medium text-blue-600 hover:text-blue-700 hover:underline"
-              >
-                hello@heypsych.com
-              </a>
-            </p>
-          </div>
+          <p className="mt-14 border-t border-separator pt-6 text-[15px] text-label-secondary">
+            Questions about our review process? Contact us at{" "}
+            <a href="mailto:hello@heypsych.com" className="font-semibold text-evergreen-700 underline decoration-evergreen-200 underline-offset-4 hover:decoration-evergreen-700">
+              hello@heypsych.com
+            </a>
+            . See also the{" "}
+            <Link href="/about/review-methodology" className="font-semibold text-evergreen-700 underline decoration-evergreen-200 underline-offset-4 hover:decoration-evergreen-700">
+              review methodology
+            </Link>
+            .
+          </p>
         </div>
       </div>
     </>

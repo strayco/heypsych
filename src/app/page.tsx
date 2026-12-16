@@ -16,8 +16,8 @@ export const metadata: Metadata = {
   title: { absolute: TITLE },
   description: DESCRIPTION,
   alternates: { canonical: "/" },
-  openGraph: { images: ["/images/og/heypsych.png"], title: TITLE, description: DESCRIPTION, type: "website", url: "https://heypsych.com" },
-  twitter: { images: ["/images/og/heypsych.png"], card: "summary_large_image", title: TITLE, description: DESCRIPTION },
+  openGraph: { images: ["/images/og/heypsych.png?v=20261216"], title: TITLE, description: DESCRIPTION, type: "website", url: "https://heypsych.com" },
+  twitter: { images: ["/images/og/heypsych.png?v=20261216"], card: "summary_large_image", title: TITLE, description: DESCRIPTION },
 };
 
 const organizationSchema = {
@@ -95,7 +95,7 @@ const PATHWAYS = [
     illustration: "professional-tools" as const,
     ground: "bg-teal-50",
     links: [
-      { label: "The landscape", href: "/explore" },
+      { label: "The practice landscape", href: "/explore" },
       { label: "Practice software", href: "/tools/for-clinicians" },
     ],
   },
@@ -151,7 +151,7 @@ export default async function HomePage() {
             {live.copy["home.hero.subtitle"]}
           </p>
           <div className="hp-rise mt-8 [animation-delay:120ms]">
-            <SearchBox variant="hero" placeholder="Search conditions, medications, care…" />
+            <SearchBox variant="hero" placeholder="Try ADHD, Zoloft or therapy" />
           </div>
           <p className="mt-4 text-[14px] text-label-tertiary">
             Need help right now?{" "}
@@ -213,8 +213,9 @@ export default async function HomePage() {
               );
             })}
           </div>
-          {/* On a phone the places most people go next are one row away. */}
-          <ul className="-mx-5 mt-3 flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none] sm:hidden [&::-webkit-scrollbar]:hidden">
+          {/* On a phone the places most people go next are one row away, labelled so they read as shortcuts. */}
+          <p className="mt-4 text-[12.5px] font-semibold uppercase tracking-[0.08em] text-label-tertiary sm:hidden">Go straight to</p>
+          <ul className="-mx-5 mt-2 flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none] sm:hidden [&::-webkit-scrollbar]:hidden">
             {PATHWAYS.flatMap((p) => p.links).map((l) => (
               <li key={l.href} className="shrink-0">
                 <Link href={l.href} className="inline-flex rounded-full border border-separator-opaque bg-white px-3.5 py-2 text-[14px] font-medium text-label-primary">
@@ -238,7 +239,7 @@ export default async function HomePage() {
                 <p className="mt-3 max-w-[30rem] text-[16.5px] leading-relaxed text-white/80">
                   Work out a decision about your practice: what it would take, what it would earn and cost, what changes, and what to set up, with every number explained.
                 </p>
-                <Link href="/architect" className="mt-6 inline-flex items-center gap-2 rounded-full bg-terracotta-400 px-5 py-3 text-[15px] font-semibold text-white transition-colors hover:bg-terracotta-500">
+                <Link href="/architect" className="mt-6 inline-flex items-center gap-2 rounded-full bg-surface px-5 py-3 text-[15px] font-semibold text-evergreen-900 transition-colors hover:bg-ivory">
                   Open Practice Architect <ArrowRight aria-hidden className="h-4 w-4" />
                 </Link>
               </div>
@@ -279,10 +280,18 @@ export default async function HomePage() {
                 <Link href="/resources/assessments-screeners" className="text-evergreen-700 underline decoration-evergreen-200 underline-offset-4 hover:decoration-evergreen-700">
                   Assessments
                 </Link>
-                <Link href="/learn" className="text-evergreen-700 underline decoration-evergreen-200 underline-offset-4 hover:decoration-evergreen-700">
-                  Guides
-                </Link>
               </div>
+              {/* Education: the guides, as their own way in. */}
+              <Link href="/learn" className="group mt-7 flex items-center gap-4 rounded-[24px] bg-ivory p-3 pr-5 ring-1 ring-ivory-deep transition-shadow hover:shadow-elevated">
+                <span className="relative h-[84px] w-[104px] shrink-0 overflow-hidden rounded-[18px] bg-paper">
+                  <Illustration id="learn" className="h-full w-full object-cover object-[50%_55%]" sizes="104px" />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block font-display text-[21px] leading-tight text-label-primary">Guides</span>
+                  <span className="mt-0.5 block text-[13.5px] leading-snug text-label-secondary">Plain-language articles on conditions, therapies, self-help and new research.</span>
+                </span>
+                <ArrowRight aria-hidden className="h-4 w-4 shrink-0 text-label-tertiary transition-transform group-hover:translate-x-0.5 group-hover:text-evergreen-700" />
+              </Link>
             </div>
             <ul className="grid grid-cols-2 gap-x-6 sm:grid-cols-3 lg:grid-cols-4">
               {CONDITION_CATEGORIES.map((c, i) => (

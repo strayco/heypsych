@@ -1,23 +1,18 @@
 /**
  * One kind of treatment (/treatments/medications, /therapy, …), in the same
- * hub pattern as /treatments and /conditions: object intro, search, "what
- * it's for" chips, A–Z. Medications are also shelved by family.
+ * pattern as /treatments: the kind in its own tone, search, "what it's for"
+ * chips, then every one of them (medications shelved by family, the rest
+ * A–Z), and the other kinds to move sideways.
  */
 
 import Link from "next/link";
-import { PageIntro } from "@/components/brand/PageIntro";
+import { ArrowLeftRight, ArrowRight } from "lucide-react";
+import { DirectoryIntro } from "@/components/directory/DirectoryIntro";
+import { TopicTile } from "@/components/directory/TopicTile";
+import { TREATMENT_KINDS, countOf, treatmentKindTone } from "@/components/directory/topics";
 import { HubBrowser } from "@/components/hubs/HubBrowser";
 import { buildGroups, topFacets } from "@/domains/hubs/model";
 import { loadTreatmentHub, MEDICATION_FAMILIES } from "@/domains/hubs/treatment-hub";
-
-const OTHER_KINDS = [
-  { id: "medication", label: "Medications", href: "/treatments/medications" },
-  { id: "therapy", label: "Therapies", href: "/treatments/therapy" },
-  { id: "interventional", label: "Procedures & devices", href: "/treatments/interventional" },
-  { id: "supplement", label: "Supplements", href: "/treatments/supplements" },
-  { id: "alternative", label: "Lifestyle & alternative", href: "/treatments/alternative" },
-  { id: "investigational", label: "Investigational", href: "/treatments/investigational" },
-];
 
 export async function TreatmentKindHub({
   modality,
@@ -44,54 +39,62 @@ export async function TreatmentKindHub({
         ])
       : undefined;
   const facets = topFacets(items, conditionNames, 14);
+  const sectioned = modality === "medication" && Boolean(groups && groups.length > 1);
+
+  // Counts for the other kinds come from the same records as the rest of the hub.
+  const all = await loadTreatmentHub();
+  const others = TREATMENT_KINDS.filter((k) => k.id !== modality).map((k) => ({ ...k, count: all.items.filter((i) => i.groups.includes(k.id)).length }));
 
   return (
-    <div className="bg-canvas min-h-screen">
-      <PageIntro
+    <div className="bg-canvas">
+      <DirectoryIntro
         title={title}
-        object="treatments"
+        tone={treatmentKindTone(modality)}
+        seed={modality}
+        trail={[
+          { label: "Reference", href: "/browse" },
+          { label: "Treatments", href: "/treatments" },
+        ]}
         description={description}
-        footnote={`${items.length} ${noun} documented. ${caution ?? "Talk with a clinician before starting or changing any treatment."}`}
-      >
-        <nav aria-label="Other kinds of treatment" className="flex flex-wrap gap-2">
+        compact
+      />
+      <HubBrowser
+        items={items}
+        groups={sectioned ? groups : undefined}
+        facets={facets}
+        groupsTitle="Families"
+        sectioned={sectioned}
+        facetsTitle="What it's for"
+        listTitle={sectioned ? "By family" : `All ${noun}, A–Z`}
+        searchLabel={`Search ${noun}`}
+        searchPlaceholder={searchPlaceholder}
+        noun={noun}
+        footnote={`${countOf(items.length, noun)} documented. ${caution ?? "Talk with a clinician before starting or changing any treatment."}`}
+      />
+
+      <section aria-labelledby="other-kinds" className="mx-auto max-w-[1320px] px-5 pb-20 sm:px-8">
+        <div className="flex flex-col gap-4 border-t border-separator pt-10 sm:flex-row sm:items-end sm:justify-between">
+          <h2 id="other-kinds" className="hp-heading text-[26px] sm:text-[30px]">
+            Other kinds of treatment
+          </h2>
           <Link
-            href="/treatments"
-            className="border-separator text-label-secondary hover:text-label-primary rounded-full border px-3 py-1.5 text-[14px]"
+            href="/treatments/compare"
+            className="inline-flex min-h-10 items-center gap-2 self-start text-[15px] font-semibold text-evergreen-700 underline decoration-evergreen-200 underline-offset-4 hover:decoration-evergreen-700 sm:self-auto"
           >
-            ← All treatments
+            <ArrowLeftRight aria-hidden className="h-4 w-4" /> Compare two treatments side by side
           </Link>
-          {OTHER_KINDS.filter((k) => k.id !== modality).map((k) => (
-            <Link
-              key={k.id}
-              href={k.href}
-              className="border-separator text-label-secondary hover:text-label-primary hover:bg-fill-quaternary rounded-full border px-3 py-1.5 text-[14px]"
-            >
-              {k.label}
-            </Link>
+        </div>
+        <ul className="mt-6 grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-5">
+          {others.map((k) => (
+            <li key={k.id}>
+              <TopicTile title={k.label} href={k.href} tone={treatmentKindTone(k.id)} meta={k.count ? countOf(k.count, k.noun) : null} seed={k.id} size="compact" className="h-full" />
+            </li>
           ))}
-        </nav>
-      </PageIntro>
-      <div className="pt-8">
-        <HubBrowser
-          items={items}
-          groups={groups && groups.length > 1 ? groups : undefined}
-          facets={facets}
-          groupsTitle="Jump to a family"
-          sectioned={modality === "medication"}
-          facetsTitle="What it's for"
-          listTitle={modality === "medication" ? "By family" : `All ${noun}, A–Z`}
-          searchLabel={`Search ${noun}`}
-          searchPlaceholder={searchPlaceholder}
-          noun={noun}
-        />
-        <p className="text-label-tertiary mx-auto max-w-6xl px-4 pt-10 pb-16 text-[14px] sm:px-6 lg:px-8">
-          Weighing two options?{" "}
-          <Link href="/treatments/compare" className="text-accent hover:underline">
-            Compare treatments side by side
-          </Link>
-          .
-        </p>
-      </div>
+        </ul>
+        <Link href="/treatments" className="mt-5 inline-flex min-h-10 items-center gap-1.5 text-[14.5px] font-medium text-evergreen-700 hover:text-evergreen-900">
+          All treatments <ArrowRight aria-hidden className="h-4 w-4" />
+        </Link>
+      </section>
     </div>
   );
 }

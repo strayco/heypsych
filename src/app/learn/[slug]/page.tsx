@@ -105,7 +105,7 @@ export async function generateMetadata({
     description: article.seo?.description || article.description,
     keywords: article.seo?.keywords || article.tags,
     openGraph: {
-      images: ["/images/og/heypsych.png"],
+      images: ["/images/og/heypsych.png?v=20261216"],
       title: article.title,
       description: article.description,
       type: "article",

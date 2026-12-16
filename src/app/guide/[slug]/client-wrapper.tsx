@@ -1,7 +1,7 @@
 'use client';
 
-import { motion } from 'framer-motion';
 import Link from 'next/link';
+import { Waves } from '@/components/illustrations/Waves';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import type { GeneratedContent, ContentSection, FAQ, KeyFact, ComparisonTable, RelatedPage, Breadcrumb } from '@/lib/programmatic-seo/content-engine';
@@ -10,49 +10,22 @@ interface GuidePageClientProps {
   content: GeneratedContent;
 }
 
-const containerVariants = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: {
-      staggerChildren: 0.06,
-      delayChildren: 0.1,
-    },
-  },
-};
-
-const itemVariants = {
-  hidden: { opacity: 0, y: 16 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: {
-      duration: 0.4,
-      ease: [0.25, 0.46, 0.45, 0.94] as [number, number, number, number],
-    },
-  },
-};
-
 export function GuidePageClient({ content }: GuidePageClientProps) {
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="bg-canvas">
       {/* Hero Section */}
       <HeroSection content={content} />
 
       {/* Quick Answer Box (for featured snippets) */}
       {content.quickAnswer && (
-        <motion.section
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.2, duration: 0.5 }}
-          className="max-w-4xl mx-auto px-6 -mt-8 relative z-10"
+        <section
+          className="mx-auto max-w-[1320px] px-5 sm:px-8 [&>*]:max-w-[56rem]"
         >
-          <Card variant="accent" className="border-accent-500/30 bg-accent-tint shadow-card-1">
+          <Card variant="accent" className="rounded-[24px] border-evergreen-100 bg-evergreen-50 shadow-none">
             <CardContent className="pt-0">
               <div className="flex gap-4">
-                <span className="text-2xl shrink-0">💡</span>
                 <div>
-                  <h2 className="font-semibold text-label-primary mb-2 text-lg">Quick Answer</h2>
+                  <h2 data-heading="sans" className="mb-2 text-[13px] font-semibold uppercase tracking-[0.08em] text-evergreen-800">Quick answer</h2>
                   <p className="text-label-secondary leading-relaxed quick-answer" itemProp="description">
                     {content.quickAnswer}
                   </p>
@@ -60,55 +33,46 @@ export function GuidePageClient({ content }: GuidePageClientProps) {
               </div>
             </CardContent>
           </Card>
-        </motion.section>
+        </section>
       )}
 
       {/* Key Facts (for featured snippets) */}
       {content.keyFacts && content.keyFacts.length > 0 && (
-        <motion.section
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.3 }}
-          className="max-w-4xl mx-auto px-6 mt-8"
+        <section
+          className="mx-auto mt-8 max-w-[1320px] px-5 sm:px-8 [&>*]:max-w-[56rem]"
         >
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             {content.keyFacts.map((fact, index) => (
               <KeyFactCard key={index} fact={fact} />
             ))}
           </div>
-        </motion.section>
+        </section>
       )}
 
       {/* Comparison Table */}
       {content.comparisonTable && (
-        <motion.section
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.3 }}
-          className="max-w-4xl mx-auto px-6 mt-10"
+        <section
+          className="mx-auto mt-10 max-w-[1320px] px-5 sm:px-8 [&>*]:max-w-[56rem]"
         >
           <ComparisonTableComponent table={content.comparisonTable} />
-        </motion.section>
+        </section>
       )}
 
       {/* Main Content Sections */}
-      <motion.section
-        variants={containerVariants}
-        initial="hidden"
-        animate="visible"
-        className="max-w-4xl mx-auto px-6 py-12"
+      <section
+        className="mx-auto max-w-[1320px] px-5 pb-20 pt-12 sm:px-8 [&>*]:max-w-[56rem]"
       >
         <div className="space-y-8">
           {content.sections.map((section) => (
-            <motion.div key={section.id} variants={itemVariants}>
+            <div key={section.id}>
               <SectionCard section={section} />
-            </motion.div>
+            </div>
           ))}
         </div>
 
         {/* FAQs */}
         {content.faqs.length > 0 && (
-          <motion.div variants={itemVariants} className="mt-16">
+          <div className="mt-16">
             <h2 className="text-2xl md:text-3xl font-bold text-slate-900 mb-8">
               Frequently Asked Questions
             </h2>
@@ -117,12 +81,12 @@ export function GuidePageClient({ content }: GuidePageClientProps) {
                 <FAQCard key={index} faq={faq} />
               ))}
             </div>
-          </motion.div>
+          </div>
         )}
 
         {/* Related Pages (Internal Linking) */}
         {content.relatedPages.length > 0 && (
-          <motion.div variants={itemVariants} className="mt-16">
+          <div className="mt-16">
             <h2 className="text-2xl font-bold text-slate-900 mb-6">
               Related Guides
             </h2>
@@ -131,11 +95,11 @@ export function GuidePageClient({ content }: GuidePageClientProps) {
                 <RelatedPageCard key={index} page={page} />
               ))}
             </div>
-          </motion.div>
+          </div>
         )}
 
         {/* Reading Time & Word Count + HONEST Authority Signals (THE WIN PROTOCOL) */}
-        <motion.div variants={itemVariants} className="mt-12">
+        <div className="mt-12">
           {/* Content Metrics */}
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-slate-500 mb-4">
             <span>📖 {content.readingTimeMinutes} min read</span>
@@ -180,13 +144,13 @@ export function GuidePageClient({ content }: GuidePageClientProps) {
               </ul>
             </div>
           )}
-        </motion.div>
+        </div>
 
         {/* Medical Disclaimer */}
-        <motion.div variants={itemVariants} className="mt-12">
+        <div className="mt-12">
           <DisclaimerCard level={content.disclaimerLevel} />
-        </motion.div>
-      </motion.section>
+        </div>
+      </section>
     </div>
   );
 }
@@ -195,29 +159,21 @@ export function GuidePageClient({ content }: GuidePageClientProps) {
 
 function HeroSection({ content }: { content: GeneratedContent }) {
   return (
-    <section className="relative overflow-hidden">
-      {/* Background decoration */}
-      <div className="absolute inset-0" />
-      <div className="absolute top-0 right-0 w-1/2 h-full bg-blue-100/20" />
-      
-      <motion.div
-        initial={{ opacity: 0, y: 30 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6, ease: [0.25, 0.46, 0.45, 0.94] }}
-        className="relative max-w-4xl mx-auto px-6 py-16 md:py-20"
-      >
+    <section className="relative isolate overflow-hidden">
+      <Waves tone="ochre" seed={content.h1} className="absolute right-0 top-0 -z-10 h-[112px] w-full opacity-60 sm:h-[230px] sm:w-[50%] sm:opacity-90 [mask-image:linear-gradient(to_right,transparent,black_45%)]" />
+      <div className="hp-rise mx-auto max-w-[1320px] px-5 pb-10 pt-6 sm:px-8 sm:pt-8">
         {/* Breadcrumb */}
-        <nav className="mb-6" aria-label="Breadcrumb">
-          <ol className="flex items-center gap-2 text-sm text-slate-500 flex-wrap">
+        <nav aria-label="Breadcrumb" className="text-[14px] text-label-tertiary">
+          <ol className="flex flex-wrap items-center gap-1.5">
             {content.breadcrumbs.map((crumb, index) => (
-              <li key={index} className="flex items-center gap-2">
-                {index > 0 && <span className="text-slate-300">/</span>}
+              <li key={index} className="flex items-center gap-1.5">
+                {index > 0 && <span aria-hidden>›</span>}
                 {index === content.breadcrumbs.length - 1 ? (
-                  <span className="text-slate-700 font-medium truncate max-w-[200px]">
+                  <span aria-current="page" className="max-w-[220px] truncate text-label-secondary">
                     {crumb.name}
                   </span>
                 ) : (
-                  <Link href={crumb.url} className="hover:text-blue-600 transition-colors">
+                  <Link href={crumb.url} className="font-medium text-evergreen-700 hover:underline">
                     {crumb.name}
                   </Link>
                 )}
@@ -227,28 +183,18 @@ function HeroSection({ content }: { content: GeneratedContent }) {
         </nav>
 
         {/* H1 Title */}
-        <h1 
-          className="text-3xl md:text-4xl lg:text-5xl font-bold text-slate-900 tracking-tight mb-4"
-          itemProp="headline"
-        >
+        <h1 className="hp-title mt-6 max-w-[24ch] text-[36px] sm:text-[52px]" itemProp="headline">
           {content.h1}
         </h1>
 
         {/* Subtitle */}
-        {content.subtitle && (
-          <p className="text-lg text-blue-600 font-medium mb-4">
-            {content.subtitle}
-          </p>
-        )}
+        {content.subtitle && <p className="mt-3 text-[17px] font-medium text-evergreen-800">{content.subtitle}</p>}
 
         {/* Introduction */}
-        <p 
-          className="text-lg md:text-xl text-slate-600 leading-relaxed max-w-3xl"
-          itemProp="abstract"
-        >
+        <p className="mt-5 max-w-[48rem] text-[18px] leading-relaxed text-label-secondary sm:text-[19px]" itemProp="abstract">
           {content.introduction}
         </p>
-      </motion.div>
+      </div>
     </section>
   );
 }
@@ -257,7 +203,7 @@ function KeyFactCard({ fact }: { fact: KeyFact }) {
   return (
     <Card variant="glass" size="sm" className="text-center">
       <CardContent className="pt-0">
-        {fact.icon && <span className="text-xl mb-1 block">{fact.icon}</span>}
+
         <div className="text-sm text-slate-500">{fact.label}</div>
         <div className="font-semibold text-slate-900">{fact.value}</div>
       </CardContent>
@@ -316,14 +262,14 @@ function ComparisonTableComponent({ table }: { table: ComparisonTable }) {
 
 function SectionCard({ section }: { section: ContentSection }) {
   const getIcon = () => {
-    if (section.icon) return <span className="text-xl">{section.icon}</span>;
+    // Kind of section shown as a quiet coloured marker, not an emoji.
     switch (section.type) {
       case 'warning':
-        return <span className="text-xl">⚠️</span>;
+        return <span aria-hidden className="mt-2 block h-2 w-2 rounded-full bg-terracotta-400" />;
       case 'tip':
-        return <span className="text-xl">💡</span>;
+        return <span aria-hidden className="mt-2 block h-2 w-2 rounded-full bg-botanical-500" />;
       case 'callout':
-        return <span className="text-xl">📌</span>;
+        return <span aria-hidden className="mt-2 block h-2 w-2 rounded-full bg-sky-500" />;
       default:
         return null;
     }
@@ -441,15 +387,15 @@ function RelatedPageCard({ page }: { page: RelatedPage }) {
   const getIcon = () => {
     switch (page.type) {
       case 'condition':
-        return '🧠';
+        return 'Condition';
       case 'treatment':
-        return '💊';
+        return 'Treatment';
       case 'guide':
-        return '📖';
+        return 'Guide';
       case 'resource':
-        return '📚';
+        return 'Resource';
       default:
-        return '→';
+        return null;
     }
   };
 
@@ -463,7 +409,7 @@ function RelatedPageCard({ page }: { page: RelatedPage }) {
       >
         <CardContent className="pt-0">
           <div className="flex items-start gap-3">
-            <span className="text-xl">{getIcon()}</span>
+            {getIcon() && <span className="mt-0.5 shrink-0 text-[11.5px] font-semibold uppercase tracking-[0.08em] text-label-tertiary">{getIcon()}</span>}
             <div>
               <h3 className="font-semibold text-slate-900 mb-1">
                 {page.title}

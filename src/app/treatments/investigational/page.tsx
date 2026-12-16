@@ -15,7 +15,7 @@ export const metadata: Metadata = {
     canonical: `${SITE_CONFIG.url}/treatments/investigational`,
   },
   openGraph: {
-    images: ["/images/og/heypsych.png"],
+    images: ["/images/og/heypsych.png?v=20261216"],
     title: "Investigational Mental Health Treatments",
     description:
       "Breakthrough investigational treatments: psilocybin, MDMA, ketamine, and other novel therapies in clinical trials.",
@@ -24,7 +24,7 @@ export const metadata: Metadata = {
     siteName: SITE_CONFIG.name,
   },
   twitter: {
-    images: ["/images/og/heypsych.png"],
+    images: ["/images/og/heypsych.png?v=20261216"],
     card: "summary_large_image",
     title: "Investigational Mental Health Treatments",
     description:

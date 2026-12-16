@@ -100,10 +100,8 @@ export function ResourcesAlphabeticalDirectory({ resources, page = 1 }: Resource
   };
 
   return (
-    <div ref={sectionRef} className="mt-12 border-t border-separator pt-8">
-      <h2 className="mb-6 text-2xl font-bold text-label-primary">
-        All Resources A-Z
-      </h2>
+    <div ref={sectionRef} className="scroll-mt-24 pt-14 sm:pt-16">
+      <h2 className="hp-heading mb-5 text-[28px] sm:text-[34px]">All resources, A–Z</h2>
 
       {/* Letter Navigation Bar */}
       <div className="mb-6">
@@ -119,16 +117,14 @@ export function ResourcesAlphabeticalDirectory({ resources, page = 1 }: Resource
                   key={letter}
                   href={hasResources ? `/resources?page=${targetPage}` : "#"}
                   scroll={false}
-                  className={`
-                    flex h-10 w-10 items-center justify-center rounded-lg text-sm font-semibold transition-all
-                    ${
-                      hasResources
-                        ? isVisibleOnPage
-                          ? "bg-accent-tint text-white shadow-md ring-2 ring-accent-border ring-offset-2"
-                          : "bg-surface border-2 border-separator text-label-secondary hover:bg-accent-tint hover:border-accent hover:text-accent-700"
-                        : "bg-surface-grouped border-2 border-separator text-label-quaternary cursor-not-allowed"
-                    }
-                  `}
+                  aria-disabled={!hasResources || undefined}
+                  className={`flex h-10 w-10 items-center justify-center rounded-xl text-[14px] font-semibold transition-colors ${
+                    hasResources
+                      ? isVisibleOnPage
+                        ? "bg-evergreen-800 text-white"
+                        : "bg-surface text-label-primary ring-1 ring-separator hover:bg-evergreen-50 hover:text-evergreen-800"
+                      : "cursor-not-allowed text-label-quaternary"
+                  }`}
                   onClick={(e) => {
                     if (!hasResources) {
                       e.preventDefault();
@@ -150,21 +146,18 @@ export function ResourcesAlphabeticalDirectory({ resources, page = 1 }: Resource
             })}
           </div>
         </div>
-        <p className="text-xs text-label-tertiary">
-          <span className="font-semibold">Highlighted letters</span> are currently visible on this page.
-          Click any letter to jump to its page.
+        <p className="text-[13px] text-label-tertiary">
+          <span className="font-semibold text-label-secondary">Filled letters</span> are on this page. Choose any other letter to go to its page.
         </p>
       </div>
 
       {/* Desktop: Multi-column layout */}
       <div className="hidden lg:block">
-        <div className="grid grid-cols-3 gap-x-8 gap-y-6">
+        <div className="columns-4 gap-x-10">
           {letters.map((letter) => (
-            <div key={letter}>
-              <h3 className="mb-3 text-lg font-semibold text-label-secondary">
-                {letter}
-              </h3>
-              <ul className="space-y-2">
+            <div key={letter} className="pb-6">
+              <h3 className="hp-heading mb-2 break-after-avoid border-b border-separator pb-1.5 text-[24px] text-evergreen-800">{letter}</h3>
+              <ul className="space-y-0.5">
                 {groupedResources[letter].map((resource) => {
                   // Support & Community resources link to category page, not individual pages
                   const isSupportResource = resource.metadata?.category === "support-community";
@@ -176,7 +169,7 @@ export function ResourcesAlphabeticalDirectory({ resources, page = 1 }: Resource
                     <li key={resource.slug}>
                       <Link
                         href={href}
-                        className="text-sm text-label-secondary hover:text-accent hover:underline"
+                        className="inline-flex min-h-9 items-center text-[15px] text-label-primary decoration-evergreen-300 underline-offset-4 hover:text-evergreen-800 hover:underline"
                       >
                         {resource.name}
                       </Link>
@@ -190,20 +183,19 @@ export function ResourcesAlphabeticalDirectory({ resources, page = 1 }: Resource
       </div>
 
       {/* Mobile/Tablet: Collapsible per letter */}
-      <div className="lg:hidden space-y-4">
+      <div className="space-y-2.5 lg:hidden">
         {letters.map((letter) => {
           const isExpanded = expandedLetters.has(letter);
 
           return (
-            <div key={letter} className="border border-separator rounded-lg">
+            <div key={letter} className="rounded-[18px] bg-surface ring-1 ring-separator">
               <button
+                type="button"
                 onClick={() => toggleLetter(letter)}
-                className="flex w-full items-center justify-between px-4 py-3 text-left"
+                className="flex min-h-12 w-full items-center justify-between px-4 py-3 text-left"
                 aria-expanded={isExpanded}
               >
-                <span className="text-lg font-semibold text-label-secondary">
-                  {letter}
-                </span>
+                <span className="hp-heading text-[22px] text-evergreen-800">{letter}</span>
                 <span className="flex items-center gap-2 text-sm text-label-tertiary">
                   <span>{groupedResources[letter].length} resources</span>
                   {isExpanded ? (
@@ -232,7 +224,7 @@ export function ResourcesAlphabeticalDirectory({ resources, page = 1 }: Resource
                     <li key={resource.slug}>
                       <Link
                         href={href}
-                        className="text-sm text-label-secondary hover:text-accent hover:underline"
+                        className="inline-flex min-h-9 items-center text-[15px] text-label-primary decoration-evergreen-300 underline-offset-4 hover:text-evergreen-800 hover:underline"
                       >
                         {resource.name}
                       </Link>
@@ -256,7 +248,7 @@ export function ResourcesAlphabeticalDirectory({ resources, page = 1 }: Resource
         </div>
       )}
 
-      <p className="mt-6 text-sm text-label-tertiary">
+      <p className="mt-6 text-[13.5px] text-label-tertiary">
         {totalPages > 1 ? (
           <>
             Showing {(page - 1) * ITEMS_PER_PAGE + 1}-

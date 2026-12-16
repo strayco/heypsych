@@ -1,90 +1,47 @@
 "use client";
 
+/**
+ * Resources overview (/resources): one search across every resource, a few
+ * direct links, the four areas as places to go (each in its own colour),
+ * and the whole directory A–Z below (rendered by the page).
+ */
+
 import React from "react";
 import Link from "next/link";
-import { PageIntro } from "@/components/brand/PageIntro";
-import { motion } from "framer-motion";
-import { Button } from "@/components/ui/button";
-import {
-  ClipboardCheck,
-  Users,
-  Smartphone,
-  BookOpen,
-  ArrowRight,
-} from "lucide-react";
+import { ArrowRight, Mail } from "lucide-react";
+import { DirectoryIntro } from "@/components/directory/DirectoryIntro";
+import { TopicTile } from "@/components/directory/TopicTile";
+import type { WaveTone } from "@/components/illustrations/Waves";
 import { ResourceSearch } from "@/components/resources/ResourceSearch";
 import { PopularResourceChips } from "@/components/resources/PopularResourceChips";
 import type { Entity } from "@/lib/types/database";
 
-const resourceCategories = [
+const resourceCategories: { title: string; description: string; href: string; tone: WaveTone }[] = [
   {
     title: "Learn",
     description: "Evidence-based articles on treatments, therapy, medications, and emerging research like GLP-1s and psychedelics.",
-    icon: BookOpen,
     href: "/learn",
-    emoji: "🧠",
+    tone: "ochre",
   },
   {
-    title: "Assessments & Screeners",
+    title: "Assessments & screeners",
     description: "PHQ‑9, GAD‑7, PCL‑5, ASRS and more with scoring guides and PDFs.",
-    icon: ClipboardCheck,
     href: "/resources/assessments-screeners",
-    emoji: "📝",
+    tone: "sky",
   },
   {
-    title: "Support & Community",
+    title: "Support & community",
     description: "NAMI, DBSA, crisis helplines, caregiver & youth support, identity‑based communities.",
-    icon: Users,
     href: "/resources/support-community",
-    emoji: "🤝",
+    tone: "terracotta",
   },
   {
-    title: "Digital Tools",
+    title: "Digital tools",
     description: "Apps & web tools for mood, sleep, mindfulness — includes sponsored.",
-    icon: Smartphone,
-    href: "/resources/digital-tools",
-    emoji: "📱",
+    href: "/tools",
+    tone: "mist",
   },
 ];
-
-function ResourceTile({ category, index }: { category: typeof resourceCategories[0]; index: number }) {
-  const Icon = category.icon;
-  return (
-    <Link href={category.href} className="group block">
-      <motion.div
-        initial={{ opacity: 0, y: 16 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: index * 0.05 }}
-        className="relative h-full overflow-hidden rounded-xl border border-separator bg-surface-grouped shadow-card-1 transition-all duration-300 group-hover:-translate-y-0.5 group-hover:border-separator group-hover:shadow-card-2"
-      >
-        <div className="relative p-6">
-          <div className="mb-4 text-center">
-            <div className="mb-3 flex items-center justify-center gap-3">
-              <div className="inline-flex rounded-lg p-3 bg-fill-secondary transition-transform duration-300 group-hover:scale-105">
-                <Icon className="h-6 w-6 text-label-secondary" />
-              </div>
-              <div className="text-xl opacity-80">{category.emoji}</div>
-            </div>
-            <h3 className="text-lg font-semibold text-label-primary transition-colors">
-              {category.title}
-            </h3>
-          </div>
-
-          <p className="mb-4 min-h-12 text-center text-sm leading-relaxed text-label-secondary">
-            {category.description}
-          </p>
-
-          <div className="flex items-center justify-center gap-2 text-sm font-medium">
-            <span className="text-label-tertiary group-hover:text-label-secondary transition-colors">
-              Explore
-            </span>
-            <ArrowRight className="h-4 w-4 text-label-tertiary transition-transform duration-300 group-hover:translate-x-0.5 group-hover:text-label-tertiary" />
-          </div>
-        </div>
-      </motion.div>
-    </Link>
-  );
-}
 
 interface ResourcesOverviewClientProps {
   resources: Entity[];
@@ -93,58 +50,50 @@ interface ResourcesOverviewClientProps {
 export function ResourcesOverviewClient({ resources }: ResourcesOverviewClientProps) {
   return (
     <div className="bg-canvas">
-      <PageIntro
+      <DirectoryIntro
         title="Resources"
-        object="reading"
+        tone="ochre"
+        seed="resources"
+        trail={[{ label: "Reference", href: "/browse" }]}
         description="Assessments and screeners, support communities, crisis lines, digital tools, and articles, gathered in one place."
-      />
-
-      {/* Search Bar */}
-      <section className="px-4 py-4 sm:px-6 lg:px-8">
-        <div className="mx-auto max-w-3xl">
-          <ResourceSearch resources={resources} />
+        compact
+      >
+        <ResourceSearch resources={resources} />
+        <div className="mt-5">
+          <PopularResourceChips />
         </div>
-      </section>
+      </DirectoryIntro>
 
-      {/* Popular Resources */}
-      <section className="px-4 py-4 sm:px-6 lg:px-8">
-        <PopularResourceChips />
-      </section>
+      <section aria-labelledby="resource-areas" className="mx-auto max-w-[1320px] px-5 sm:px-8">
+        <h2 id="resource-areas" className="sr-only">
+          Kinds of resource
+        </h2>
+        <ul className="grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-4">
+          {resourceCategories.map((cat) => (
+            <li key={cat.href}>
+              <TopicTile title={cat.title} href={cat.href} tone={cat.tone} description={cat.description} seed={cat.href} className="h-full" />
+            </li>
+          ))}
+        </ul>
 
-      {/* 2×2 Tile Grid */}
-      <section className="px-4 py-6 sm:px-6 lg:px-8">
-        <div className="mx-auto max-w-5xl">
-          <div className="mb-8 grid grid-cols-1 gap-5 md:grid-cols-2">
-            {resourceCategories.map((cat, i) => (
-              <ResourceTile key={cat.href} category={cat} index={i} />
-            ))}
+        <div className="mt-6 flex flex-col gap-3 rounded-[24px] bg-ivory px-5 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-7">
+          <div>
+            <p className="text-[16px] font-semibold text-label-primary">Looking for something specific?</p>
+            <p className="mt-0.5 text-[14.5px] text-label-secondary">Tell us what resource would help most and we&apos;ll prioritize it.</p>
           </div>
-        </div>
-      </section>
-
-      {/* Optional CTA */}
-      <section className="px-4 py-6 sm:px-6 lg:px-8">
-        <div className="mx-auto max-w-4xl">
-          <div className="rounded-xl border border-separator bg-surface-grouped/50 p-6">
-            <h2 className="text-center text-lg font-semibold text-label-primary mb-2">
-              Looking for something specific?
-            </h2>
-            <p className="mb-4 text-center text-sm text-label-tertiary">
-              Tell us what resource would help most and we'll prioritize it.
-            </p>
-            <div className="flex flex-col justify-center gap-3 sm:flex-row">
-              <Button variant="secondary" size="sm">Request a Resource</Button>
-              <Link href="/resources/assessments-screeners">
-                <Button variant="primary" size="sm">Browse Assessments</Button>
-              </Link>
-            </div>
+          <div className="flex flex-wrap gap-2.5">
+            <a
+              href="mailto:hello@heypsych.com?subject=Resource%20request"
+              className="inline-flex min-h-11 items-center gap-2 rounded-full bg-surface px-5 text-[15px] font-semibold text-label-primary ring-1 ring-separator-opaque hover:ring-evergreen-300"
+            >
+              <Mail aria-hidden className="h-4 w-4" /> Request a resource
+            </a>
+            <Link href="/resources/assessments-screeners" className="inline-flex min-h-11 items-center gap-2 rounded-full bg-evergreen-800 px-5 text-[15px] font-semibold text-white hover:bg-evergreen-900">
+              Browse assessments <ArrowRight aria-hidden className="h-4 w-4" />
+            </Link>
           </div>
         </div>
       </section>
     </div>
   );
 }
-
-
-
-

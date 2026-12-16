@@ -13,7 +13,7 @@ export const metadata: Metadata = {
     canonical: `${SITE_CONFIG.url}/conditions/other/sexual-disorders`,
   },
   openGraph: {
-    images: ["/images/og/heypsych.png"],
+    images: ["/images/og/heypsych.png?v=20261216"],
     title: "Sexual Health Disorders",
     description: "Comprehensive guide to sexual health conditions and treatment options.",
     url: `${SITE_CONFIG.url}/conditions/other/sexual-disorders`,

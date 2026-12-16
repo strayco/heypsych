@@ -23,7 +23,7 @@ export const metadata: Metadata = {
   title,
   description,
   alternates: { canonical: canonicalUrl },
-  openGraph: { images: ["/images/og/heypsych.png"], title, description, url: canonicalUrl, type: "website" },
+  openGraph: { images: ["/images/og/heypsych.png?v=20261216"], title, description, url: canonicalUrl, type: "website" },
 };
 
 export const revalidate = 3600;
@@ -67,9 +67,10 @@ export default async function ExplorePage() {
             The platforms that run most of a practice
           </h2>
           <p className="mt-3 max-w-[46rem] text-[15.5px] leading-relaxed text-label-secondary">
-            Each does some of the work fully in at least three of the four parts a client passes through (starting care, staying in touch, delivering care, getting paid). The bars show how much of each part’s work it does fully, by HeyPsych’s records. Prices are the lowest published plan for one clinician, a month.
+            Each does some of the work fully in at least three of the four parts a client passes through (starting care, staying in touch, delivering care, getting paid). The bars show how much of each part’s work it does fully, by HeyPsych’s records: a short or empty bar means the records do not list it as done fully, not that the product cannot do it. Prices are the lowest published plan for one clinician, a month; a free plan may still carry payment-processing or other fees.
           </p>
-          <div className="mt-6 overflow-x-auto rounded-[24px] border border-separator bg-white">
+          <p className="mt-4 text-[13px] text-label-tertiary md:hidden">Scroll the table sideways to see every part of the work and the price.</p>
+          <div className="mt-2 overflow-x-auto rounded-[24px] border border-separator bg-white md:mt-6">
             <table className="w-full min-w-[640px] text-[14.5px]">
               <thead>
                 <tr className="text-left text-[11.5px] uppercase tracking-[0.07em] text-label-tertiary">
@@ -101,7 +102,7 @@ export default async function ExplorePage() {
                         const done = Math.round(share * d.capabilities.length);
                         return (
                           <td key={d.id} className="px-1 py-3 text-center">
-                            <span role="img" aria-label={`${d.title}: does ${done} of ${d.capabilities.length} parts fully`} className="relative inline-block h-2 w-12 overflow-hidden rounded-full bg-fill-tertiary align-middle">
+                            <span role="img" aria-label={`${d.title}: ${done} of ${d.capabilities.length} parts listed as done fully`} className="relative inline-block h-2 w-12 overflow-hidden rounded-full bg-fill-tertiary align-middle">
                               <span className="absolute inset-y-0 left-0 rounded-full bg-evergreen-600" style={{ width: `${Math.round(share * 100)}%` }} />
                             </span>
                           </td>

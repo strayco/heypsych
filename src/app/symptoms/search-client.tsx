@@ -108,11 +108,6 @@ export function SymptomsSearchClient({
     [isOpen, results, selectedIndex, router, query]
   );
 
-  // Handle prompt click
-  const handlePromptClick = (slug: string) => {
-    router.push(`/symptoms/${slug}`);
-  };
-
   // Handle clear
   const handleClear = () => {
     setQuery("");
@@ -125,13 +120,8 @@ export function SymptomsSearchClient({
   return (
     <div className="relative">
       {/* Search Input */}
-      <div
-        className={cn(
-          "relative flex items-center rounded-2xl bg-surface shadow-subtle transition-all",
-          isOpen && results.length > 0 && "rounded-b-none shadow-card-2"
-        )}
-      >
-        <Search className="ml-4 h-5 w-5 shrink-0 text-label-tertiary" />
+      <div className="hp-field relative flex h-14 items-center rounded-full border border-separator-opaque bg-surface shadow-control transition-colors focus-within:border-evergreen-600 focus-within:ring-[3px] focus-within:ring-accent/35">
+        <Search aria-hidden className="ml-5 h-5 w-5 shrink-0 text-label-tertiary" />
         <input
           ref={inputRef}
           type="text"
@@ -143,7 +133,8 @@ export function SymptomsSearchClient({
           onFocus={() => setIsOpen(true)}
           onKeyDown={handleKeyDown}
           placeholder="What have you been noticing?"
-          className="h-14 flex-1 bg-transparent px-3 text-label-primary placeholder:text-label-tertiary focus:outline-none"
+          aria-label="Describe what you've been noticing"
+          className="h-full min-w-0 flex-1 rounded-full bg-transparent px-3 text-[16.5px] text-label-primary placeholder:text-label-tertiary focus:shadow-none! focus:outline-none"
           role="combobox"
           aria-expanded={isOpen && results.length > 0}
           aria-controls="symptom-search-results"
@@ -155,19 +146,19 @@ export function SymptomsSearchClient({
         {query && (
           <button
             onClick={handleClear}
-            className="mr-3 rounded-full p-1.5 text-label-tertiary hover:bg-fill-tertiary hover:text-label-secondary"
+            className="mr-2 flex h-10 w-10 items-center justify-center rounded-full text-label-tertiary hover:bg-fill-tertiary hover:text-label-secondary"
             aria-label="Clear search"
           >
-            <X className="h-4 w-4" />
+            <X aria-hidden className="h-4 w-4" />
           </button>
         )}
       </div>
 
       {/* Safety Panel */}
       {showSafetyPanel && (
-        <div className="mt-4 rounded-xl border border-caution/30 bg-caution-tint p-4">
+        <div role="alert" className="mt-4 rounded-[22px] bg-terracotta-50 p-5 ring-1 ring-terracotta-200">
           <div className="flex items-start gap-3">
-            <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-caution" />
+            <AlertTriangle aria-hidden className="mt-0.5 h-5 w-5 shrink-0 text-terracotta-600" />
             <div>
               <p className="font-medium text-label-primary">
                 If you&apos;re in crisis or having thoughts of self-harm
@@ -179,16 +170,16 @@ export function SymptomsSearchClient({
               <div className="mt-3 flex flex-wrap gap-2">
                 <a
                   href="tel:988"
-                  className="inline-flex items-center rounded-lg bg-surface px-3 py-2 text-sm font-medium text-label-primary shadow-subtle hover:shadow-card-2"
+                  className="inline-flex min-h-11 items-center rounded-full bg-terracotta-600 px-4 text-[15px] font-semibold text-white hover:bg-terracotta-700"
                 >
                   988 Suicide & Crisis Lifeline
                 </a>
                 <Link
                   href="/resources/support-community/immediate-crisis"
-                  className="inline-flex items-center rounded-lg bg-surface px-3 py-2 text-sm font-medium text-label-primary shadow-subtle hover:shadow-card-2"
+                  className="inline-flex min-h-11 items-center rounded-full bg-surface px-4 text-[15px] font-medium text-label-primary ring-1 ring-terracotta-200 hover:ring-terracotta-300"
                 >
                   More crisis resources
-                  <ArrowRight className="ml-1 h-4 w-4" />
+                  <ArrowRight aria-hidden className="ml-1 h-4 w-4" />
                 </Link>
               </div>
               <p className="mt-3 text-sm text-label-tertiary">
@@ -205,7 +196,7 @@ export function SymptomsSearchClient({
           ref={resultsRef}
           id="symptom-search-results"
           role="listbox"
-          className="absolute left-0 right-0 z-50 rounded-b-2xl border-t border-separator bg-surface shadow-elevated"
+          className="hp-panel-in absolute left-0 right-0 z-50 mt-2 overflow-hidden rounded-[22px] border border-separator bg-surface shadow-floating"
         >
           {results.map((result, index) => (
             <Link
@@ -215,11 +206,8 @@ export function SymptomsSearchClient({
               role="option"
               aria-selected={index === selectedIndex}
               className={cn(
-                "flex items-start gap-3 px-4 py-3 transition-colors",
-                index === selectedIndex
-                  ? "bg-accent-tint"
-                  : "hover:bg-fill-quaternary",
-                index === results.length - 1 && "rounded-b-2xl"
+                "flex items-start gap-3 px-5 py-3.5 transition-colors",
+                index === selectedIndex ? "bg-evergreen-50" : "hover:bg-ivory"
               )}
               onClick={() => setIsOpen(false)}
             >
@@ -231,7 +219,7 @@ export function SymptomsSearchClient({
                   {result.shortDefinition}
                 </div>
               </div>
-              <ArrowRight className="mt-1 h-4 w-4 shrink-0 text-label-quaternary" />
+              <ArrowRight aria-hidden className="mt-1 h-4 w-4 shrink-0 text-label-quaternary" />
             </Link>
           ))}
         </div>
@@ -241,34 +229,33 @@ export function SymptomsSearchClient({
       {isOpen && query.length >= 2 && results.length === 0 && !showSafetyPanel && (
         <div
           ref={resultsRef}
-          className="absolute left-0 right-0 z-50 rounded-b-2xl border-t border-separator bg-surface px-4 py-6 text-center shadow-elevated"
+          className="hp-panel-in absolute left-0 right-0 z-50 mt-2 rounded-[22px] border border-separator bg-surface px-5 py-6 text-center shadow-floating"
         >
           <p className="text-label-secondary">
             No matching symptoms found for &ldquo;{query}&rdquo;
           </p>
           <p className="mt-1 text-sm text-label-tertiary">
-            Try different words or browse categories below
+            Try different words, or browse the kinds of experience below
           </p>
         </div>
       )}
 
       {/* Suggested Prompts */}
-      {!query && (
-        <div className="mt-4">
-          <p className="text-sm text-label-tertiary">
-            Or try describing what you&apos;re experiencing:
-          </p>
-          <div className="mt-3 flex flex-wrap gap-2">
+      {!query && suggestedPrompts.length > 0 && (
+        <div className="mt-5">
+          <p className="text-[14px] text-label-tertiary">Or start from how it feels:</p>
+          <ul className="-mx-5 mt-3 flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 [&::-webkit-scrollbar]:hidden">
             {suggestedPrompts.map((prompt) => (
-              <button
-                key={prompt.slug}
-                onClick={() => handlePromptClick(prompt.slug)}
-                className="rounded-full border border-separator bg-surface px-4 py-2 text-sm text-label-secondary transition-all hover:border-accent/30 hover:bg-accent-tint hover:text-accent"
-              >
-                &ldquo;{prompt.text}&rdquo;
-              </button>
+              <li key={prompt.slug} className="shrink-0">
+                <Link
+                  href={`/symptoms/${prompt.slug}`}
+                  className="inline-flex min-h-10 items-center rounded-full rounded-bl-md bg-surface px-4 text-[14.5px] text-label-secondary ring-1 ring-separator transition-colors hover:text-evergreen-800 hover:ring-evergreen-300"
+                >
+                  &ldquo;{prompt.text}&rdquo;
+                </Link>
+              </li>
             ))}
-          </div>
+          </ul>
         </div>
       )}
 

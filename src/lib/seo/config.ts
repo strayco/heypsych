@@ -28,7 +28,7 @@ export const SITE_CONFIG = {
   logoWordmark: '/images/logo-wordmark.png',
   logoSvg: '/logo.svg',
   // Default social image (1200x630), declared on every page's openGraph/twitter.
-  defaultOGImage: '/images/og/heypsych.png',
+  defaultOGImage: '/images/og/heypsych.png?v=20261216',
 } as const;
 
 /**

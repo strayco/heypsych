@@ -3,9 +3,10 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, Scale, ChevronDown, ChevronUp, Check } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Waves } from "@/components/illustrations/Waves";
+import { Breadcrumbs } from "@/components/directory/DirectoryIntro";
 import type { ComparisonData } from "./page";
 
 interface ComparisonClientWrapperProps {
@@ -16,71 +17,45 @@ export function ComparisonClientWrapper({ data }: ComparisonClientWrapperProps) 
   const [expandedFaq, setExpandedFaq] = useState<number | null>(null);
 
   return (
-    <div className="min-h-screen bg-white" itemScope itemType="https://schema.org/MedicalWebPage">
-      <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
-        {/* Breadcrumbs */}
-        <nav className="mb-6 text-sm text-neutral-500">
-          <Link href="/" className="hover:text-neutral-700 transition-colors">
-            Home
-          </Link>
-          <span className="mx-2">/</span>
-          <Link href="/treatments" className="hover:text-neutral-700 transition-colors">
-            Treatments
-          </Link>
-          <span className="mx-2">/</span>
-          <Link href="/treatments/compare" className="hover:text-neutral-700 transition-colors">
-            Compare
-          </Link>
-          <span className="mx-2">/</span>
-          <span className="text-neutral-900">{data.name}</span>
-        </nav>
-
-        {/* Back Button */}
-        <div className="mb-8">
-          <Link href="/treatments/compare">
-            <Button variant="ghost" className="group">
-              <ArrowLeft className="mr-2 h-4 w-4 transition-transform group-hover:-translate-x-1" />
-              All Comparisons
-            </Button>
+    <div className="bg-canvas" itemScope itemType="https://schema.org/MedicalWebPage">
+      <header className="relative isolate overflow-hidden">
+        <Waves tone="sky" seed={data.title} className="absolute right-0 top-0 -z-10 h-[120px] w-full opacity-60 sm:h-[240px] sm:w-[52%] sm:opacity-90 [mask-image:linear-gradient(to_right,transparent,black_45%)]" />
+        <div className="mx-auto max-w-[1320px] px-5 pb-10 pt-6 sm:px-8 sm:pt-8">
+          <Breadcrumbs
+            trail={[
+              { label: "Reference", href: "/browse" },
+              { label: "Treatments", href: "/treatments" },
+              { label: "Compare", href: "/treatments/compare" },
+            ]}
+            current={data.name}
+          />
+          <p className="mt-6 text-[13px] font-semibold uppercase tracking-[0.08em] text-sky-800">
+            Treatment comparison{data.metadata.drug_class ? ` · ${data.metadata.drug_class}` : ""}
+          </p>
+          <h1 className="hp-title mt-3 max-w-[26ch] text-[36px] sm:text-[50px]" itemProp="name headline">
+            {data.title}
+          </h1>
+          <p className="mt-5 max-w-[46rem] text-[18px] leading-relaxed text-label-secondary">{data.description}</p>
+          <Link href="/treatments/compare" className="mt-5 inline-flex min-h-10 items-center gap-1.5 text-[15px] font-semibold text-evergreen-700 underline decoration-evergreen-200 underline-offset-4 hover:decoration-evergreen-700">
+            <ArrowLeft aria-hidden className="h-4 w-4" /> All comparisons
           </Link>
         </div>
+      </header>
 
-        {/* Header */}
-        <div className="mb-10">
-          <div className="space-y-4">
-            <div className="mb-3 flex flex-wrap gap-2">
-              <Badge variant="primary" size="md" className="bg-blue-500 text-white border-0">
-                <Scale className="mr-1.5 h-3.5 w-3.5" />
-                Treatment Comparison
-              </Badge>
-              {data.metadata.drug_class && (
-                <Badge variant="outline" size="md">
-                  {data.metadata.drug_class}
-                </Badge>
-              )}
-            </div>
-            <h1 className="text-4xl font-bold text-neutral-900" itemProp="name headline">
-              {data.title}
-            </h1>
-            <p className="text-lg text-neutral-600 leading-relaxed max-w-3xl">
-              {data.description}
-            </p>
-          </div>
-        </div>
-
+      <div className="mx-auto max-w-[1320px] px-5 pb-20 sm:px-8">
         {/* Bottom Line Card */}
         <div className="mb-10">
-          <Card className="border-blue-200 bg-blue-50 overflow-hidden">
+          <Card className="overflow-hidden rounded-[26px] border-evergreen-100 bg-evergreen-50">
             <CardHeader className="pb-2">
-              <CardTitle className="flex items-center gap-2 text-blue-900">
-                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-500">
+              <CardTitle className="flex items-center gap-2 text-evergreen-900">
+                <div className="flex h-8 w-8 items-center justify-center rounded-full bg-evergreen-700">
                   <Check className="h-4 w-4 text-white" />
                 </div>
                 Bottom Line
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="bottom-line text-blue-800 leading-relaxed" itemProp="abstract">
+              <p className="bottom-line text-[16.5px] leading-relaxed text-label-primary" itemProp="abstract">
                 {data.summary.bottom_line}
               </p>
             </CardContent>

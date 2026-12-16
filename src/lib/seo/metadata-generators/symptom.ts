@@ -64,7 +64,7 @@ export function generateSymptomMetadata(symptom: SymptomEntity): Metadata {
       }),
     },
     twitter: {
-      images: ["/images/og/heypsych.png"],
+      images: ["/images/og/heypsych.png?v=20261216"],
       card: "summary_large_image",
       site: SITE_CONFIG.twitter,
       title,
@@ -200,7 +200,7 @@ export function generateSymptomsHubMetadata(): Metadata {
       ],
     },
     twitter: {
-      images: ["/images/og/heypsych.png"],
+      images: ["/images/og/heypsych.png?v=20261216"],
       card: "summary_large_image",
       site: SITE_CONFIG.twitter,
       title,

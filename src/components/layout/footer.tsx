@@ -20,7 +20,7 @@ export function Footer() {
     {
       title: "Explore and plan",
       links: [
-        { name: "The work of a practice", href: "/explore" },
+        { name: "The practice landscape", href: "/explore" },
         { name: "Practice Architect", href: "/architect" },
         { name: "Practice software", href: "/tools/for-clinicians" },
         { name: "Launch Blueprint", href: "/blueprint" },

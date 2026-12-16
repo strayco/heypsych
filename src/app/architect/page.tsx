@@ -29,7 +29,7 @@ export const metadata: Metadata = {
     canonical: canonicalUrl,
   },
   openGraph: {
-    images: ["/images/og/heypsych.png"],
+    images: ["/images/og/heypsych.png?v=20261216"],
     title: "Practice Architect™ | Build Your Mental Health Practice",
     description:
       "Plan your practice before you commit: what it would earn, what it takes to open, and what every change would do.",

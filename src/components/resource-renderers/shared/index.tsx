@@ -322,16 +322,16 @@ export function AutoFields({
 
 export function MedicalDisclaimer() {
   return (
-    <Card className="border-caution-border bg-caution-tint">
+    <Card className="border-caution-border bg-caution-50">
       <CardHeader className="pb-3">
         <div className="flex items-center gap-2">
-          <AlertTriangle className="h-5 w-5 text-caution" />
-          <CardTitle className="text-lg text-caution-700">Important Notice</CardTitle>
+          <AlertTriangle aria-hidden className="h-5 w-5 text-caution-700" />
+          <CardTitle className="text-lg text-caution-800">Important Notice</CardTitle>
         </div>
       </CardHeader>
-      <CardContent className="space-y-2 text-sm text-caution">
+      <CardContent className="space-y-2 text-sm text-label-secondary">
         <p>
-          This assessment is for <strong className="text-caution-700">educational and informational purposes only</strong> and is
+          This assessment is for <strong className="text-label-primary">educational and informational purposes only</strong> and is
           not intended to provide medical advice, diagnosis, or treatment.
         </p>
         <p>

@@ -65,7 +65,7 @@ export function AppSearch({ apps, placeholder }: { apps: FinderApp[]; placeholde
           }}
           placeholder={placeholder}
           autoComplete="off"
-          className="border-separator bg-surface text-label-primary placeholder:text-label-tertiary focus:border-accent focus:ring-accent/20 shadow-card-1 w-full rounded-full border py-4 pr-5 pl-12 text-[16px] focus:ring-4 focus:outline-none sm:text-[17px]"
+          className="w-full rounded-full border border-label-primary/25 bg-white py-4 pl-12 pr-5 text-[16px] text-label-primary shadow-elevated placeholder:text-label-tertiary focus:border-evergreen-700 focus:shadow-[0_0_0_4px_rgba(36,97,74,0.12)] focus:outline-none sm:text-[17px]"
         />
       </div>
       {q.trim() && (
@@ -88,7 +88,7 @@ export function AppSearch({ apps, placeholder }: { apps: FinderApp[]; placeholde
             <button
               type="button"
               onClick={() => setShown((n) => n + 24)}
-              className="text-accent mt-4 text-[15px] font-medium"
+              className="mt-4 inline-flex min-h-[44px] items-center rounded-full bg-white px-5 text-[15px] font-medium text-label-primary ring-1 ring-separator-opaque hover:ring-label-tertiary"
             >
               Show more
             </button>

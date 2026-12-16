@@ -31,7 +31,7 @@ export async function generateMetadata({ searchParams }: PageProps): Promise<Met
         : `${SITE_CONFIG.url}/resources?page=${page}`,
     },
     openGraph: {
-      images: ["/images/og/heypsych.png"],
+      images: ["/images/og/heypsych.png?v=20261216"],
       title: page > 1
         ? `Mental Health Resources (Page ${page})`
         : "Mental Health Resources",
@@ -53,7 +53,7 @@ export default async function ResourcesPage({ searchParams }: PageProps) {
   return (
     <>
       <ResourcesOverviewClient resources={resources} />
-      <div className="mx-auto max-w-7xl px-4 pb-16 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-[1320px] px-5 pb-20 sm:px-8">
         <ResourcesAlphabeticalDirectory resources={resources} page={page} />
       </div>
     </>

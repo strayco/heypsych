@@ -171,7 +171,7 @@ function CrisisView({ onBack, headingRef }: { onBack: () => void; headingRef: Re
       </h2>
       <p className="text-label-secondary text-[17px] leading-relaxed">Talk to a trained counselor now. It&apos;s free, confidential and open all day and night.</p>
       <div className="grid gap-3 sm:grid-cols-2">
-        <a href="tel:988" className="bg-label-primary focus-visible:ring-accent flex min-h-16 flex-col justify-center rounded-2xl px-5 py-4 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none">
+        <a href="tel:988" className="flex min-h-16 flex-col justify-center rounded-[22px] bg-terracotta-600 px-5 py-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2">
           <span className="text-canvas text-[19px] font-semibold">Call or text 988</span>
           <span className="text-canvas/80 text-[14px]">Suicide &amp; Crisis Lifeline (US)</span>
         </a>
@@ -339,7 +339,9 @@ export function NextStepJourney({ categories, refs }: { categories: SymptomCateg
               role="radio"
               aria-checked={false}
               onClick={() => chooseUrgency(u.id)}
-              className="border-separator bg-surface text-label-primary hover:border-label-primary focus-visible:ring-accent flex min-h-20 flex-col justify-center rounded-2xl border px-5 py-4 text-left transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
+              className={`flex min-h-20 flex-col justify-center rounded-[22px] px-5 py-4 text-left text-label-primary ring-1 ring-transparent transition-shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 ${
+                u.id === "immediate-crisis" ? "bg-terracotta-50 hover:ring-terracotta-300" : u.id === "struggling-now" ? "bg-caution-50 hover:ring-caution-300" : "bg-botanical-50 hover:ring-botanical-300"
+              }`}
             >
               <span className="text-[17px] font-semibold">{u.label}</span>
               <span className="text-label-secondary text-[14px]">{u.hint}</span>
@@ -360,7 +362,7 @@ export function NextStepJourney({ categories, refs }: { categories: SymptomCateg
   const anim = reduce ? { initial: false as const, animate: { opacity: 1 }, exit: { opacity: 0 } } : { initial: { opacity: 0, y: 8 }, animate: { opacity: 1, y: 0 }, exit: { opacity: 0, y: -8 } };
 
   const resultPanel = (
-    <div id="next-step-result" className="bg-label-primary text-canvas rounded-3xl p-6 sm:p-7">
+    <div id="next-step-result" className="rounded-[26px] bg-evergreen-800 p-6 text-canvas sm:p-7">
       <div className="flex items-center justify-between gap-3">
         <p className="text-canvas/70 text-[12px] font-semibold tracking-[0.08em] uppercase">Your next step</p>
         <span className="flex items-center gap-2" title={conf.label}>

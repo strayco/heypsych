@@ -1,14 +1,16 @@
 /**
  * Support organisation / hotline page
  *
- * The armchair object from the Worlds, then the thing people came for: how
- * to reach them (call, text, chat, web) in one prominent card, with who it
- * is for, hours and cost beside it. Everything comes from the record.
- * Same family as the condition and symptom pages (art bible §13).
+ * In the reference language: where you are, who they are, then the thing
+ * people came for: how to reach them (call, text, chat, web) in one
+ * prominent panel, with hours, cost and who it is for beside it.
+ * Everything comes from the record.
  */
 
 import Link from "next/link";
-import { DISCOVERY_OBJECTS } from "@/components/home/worlds/DiscoveryObjects";
+import { Phone } from "lucide-react";
+import { Waves } from "@/components/illustrations/Waves";
+import { Breadcrumbs } from "@/components/directory/DirectoryIntro";
 import type { Channel, SupportView } from "@/domains/resources/experience/support";
 import { textToBlocks } from "@/domains/articles/experience/model";
 
@@ -28,8 +30,8 @@ function ChannelRow({ c, primary }: { c: Channel; primary: boolean }) {
     <>
       <span
         aria-hidden="true"
-        className={`flex h-10 w-14 shrink-0 items-center justify-center rounded-xl text-[12px] font-semibold tracking-[0.04em] uppercase ${
-          primary ? "bg-accent text-white" : "bg-fill-quaternary text-label-secondary"
+        className={`flex h-11 w-16 shrink-0 items-center justify-center rounded-full text-[12px] font-semibold uppercase tracking-[0.06em] ${
+          primary ? "bg-terracotta-600 text-white" : "bg-surface text-terracotta-800 ring-1 ring-terracotta-200"
         }`}
       >
         {VERB[c.kind]}
@@ -43,20 +45,20 @@ function ChannelRow({ c, primary }: { c: Channel; primary: boolean }) {
         {c.note && <span className="text-label-tertiary block text-[14px]">{c.note}</span>}
       </span>
       {c.href && (
-        <span aria-hidden="true" className="text-label-tertiary group-hover:text-accent text-[18px]">
+        <span aria-hidden="true" className="text-[18px] text-label-tertiary group-hover:text-terracotta-700">
           {external ? "↗" : "→"}
         </span>
       )}
     </>
   );
-  const cls = "group flex items-center gap-4 rounded-2xl px-3 py-3 transition-colors";
+  const cls = "group flex min-h-[64px] items-center gap-4 rounded-[18px] px-3 py-3 transition-colors";
   if (!c.href) return <li className={cls}>{body}</li>;
   return (
     <li>
       <a
         href={c.href}
         {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-        className={`${cls} hover:bg-fill-quaternary focus-visible:ring-accent focus-visible:ring-2 focus-visible:outline-none`}
+        className={`${cls} hover:bg-surface/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent`}
       >
         {body}
       </a>
@@ -65,7 +67,6 @@ function ChannelRow({ c, primary }: { c: Channel; primary: boolean }) {
 }
 
 export function SupportExperience({ support: x }: { support: SupportView }) {
-  const Armchair = DISCOVERY_OBJECTS.armchair;
   const firstDialable = x.channels.findIndex((c) => c.kind !== "web" && c.value);
   const facts = [
     x.availability ? { label: "Hours", value: x.availability } : null,
@@ -74,48 +75,36 @@ export function SupportExperience({ support: x }: { support: SupportView }) {
     x.regions.length ? { label: "Where", value: x.regions.join(", ") } : null,
   ].filter((f): f is { label: string; value: string } => Boolean(f));
   const org = x.org && x.org !== x.name ? x.org : null;
+  const kinds = [x.is247 ? "Open 24/7" : null, x.free ? "Free" : null, ...x.focus].filter(Boolean);
 
   return (
     <div className="bg-canvas">
-      <header className="px-4 pt-8 pb-10 sm:px-6 sm:pt-12 lg:px-8">
-        <div className="mx-auto grid max-w-5xl items-end gap-8 lg:grid-cols-[minmax(0,1fr)_240px]">
-          <div className="min-w-0">
-            <Link href="/resources" className="text-label-secondary hover:text-label-primary text-[14px] font-medium">
-              <span aria-hidden="true">←</span> Support and resources
-            </Link>
-            <div aria-hidden="true" className="mt-6 h-20 w-28 lg:hidden">
-              <Armchair />
-            </div>
-            <p className="text-accent mt-6 text-[13px] font-semibold tracking-[0.06em] uppercase">
-              {x.crisis ? "Helpline" : "Support organisation"}
-              {x.verified && <span className="text-label-tertiary font-medium normal-case tracking-normal"> · Details verified</span>}
-            </p>
-            <h1 className="font-display text-label-primary mt-3 text-[38px] leading-[1.06] font-normal tracking-[-0.025em] sm:text-[52px]">{x.name}</h1>
-            {x.summary && <p className="text-label-primary mt-4 max-w-2xl text-[19px] leading-snug sm:text-[21px]">{x.summary}</p>}
-            {org && <p className="text-label-tertiary mt-3 text-[14px]">Run by {org}</p>}
-            {(x.is247 || x.free || x.focus.length > 0) && (
-              <ul className="mt-5 flex flex-wrap gap-2">
-                {x.is247 && <li className="bg-positive-tint text-label-primary rounded-full px-3.5 py-1.5 text-[14px] font-medium">Open 24/7</li>}
-                {x.free && <li className="bg-accent-tint text-label-primary rounded-full px-3.5 py-1.5 text-[14px] font-medium">Free</li>}
-                {x.focus.map((f) => (
-                  <li key={f} className="bg-fill-quaternary text-label-secondary rounded-full px-3.5 py-1.5 text-[14px]">
-                    {f}
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-          <div aria-hidden="true" className="hidden h-[190px] lg:block">
-            <Armchair />
-          </div>
+      <header className="relative isolate overflow-hidden">
+        <Waves tone="terracotta" seed={x.name} className="absolute right-0 top-0 -z-10 h-[130px] w-full opacity-70 sm:h-[280px] sm:w-[62%] sm:opacity-95 [mask-image:linear-gradient(to_right,transparent,black_40%)]" />
+        <div className="mx-auto max-w-[1320px] px-5 pb-10 pt-6 sm:px-8 sm:pt-8">
+          <Breadcrumbs
+            trail={[
+              { label: "Find care", href: "/find-support" },
+              { label: x.crisis ? "Crisis helplines" : "Support & community", href: x.crisis ? "/resources/support-community/immediate-crisis" : "/resources/support-community" },
+            ]}
+            current={x.name}
+          />
+          <p className="mt-6 text-[13px] font-semibold uppercase tracking-[0.08em] text-terracotta-800">
+            {x.crisis ? "Helpline" : "Support organization"}
+            {x.verified && <span className="font-medium normal-case tracking-normal text-label-tertiary"> · Details verified</span>}
+          </p>
+          <h1 className="hp-display mt-3 max-w-[20ch] text-[44px] sm:text-[64px] lg:text-[76px]">{x.name}</h1>
+          {x.summary && <p className="mt-5 max-w-[44rem] text-[18px] leading-relaxed text-label-primary sm:text-[20px]">{x.summary}</p>}
+          {org && <p className="mt-3 text-[14px] text-label-tertiary">Run by {org}</p>}
+          {kinds.length > 0 && <p className="mt-4 text-[14.5px] font-medium text-label-secondary">{kinds.join(" · ")}</p>}
         </div>
       </header>
 
-      <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
-        <div className="grid gap-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+      <div className="mx-auto max-w-[1320px] px-5 pb-20 sm:px-8">
+        <div className="grid gap-3 sm:gap-4 lg:grid-cols-12">
           {x.channels.length > 0 && (
-            <section aria-labelledby="reach-title" className="border-separator bg-surface rounded-3xl border p-4 shadow-card-2 sm:p-6">
-              <h2 id="reach-title" className="font-display text-label-primary px-3 text-[26px] leading-tight tracking-[-0.01em]">
+            <section aria-labelledby="reach-title" className="rounded-[28px] bg-terracotta-50 p-4 ring-1 ring-terracotta-100 sm:p-7 lg:col-span-8">
+              <h2 id="reach-title" className="hp-title px-3 text-[28px] sm:text-[34px]">
                 How to reach them
               </h2>
               <ul className="mt-3 space-y-1">
@@ -127,11 +116,11 @@ export function SupportExperience({ support: x }: { support: SupportView }) {
           )}
 
           {facts.length > 0 && (
-            <dl className="grid content-start gap-3 sm:grid-cols-2 lg:grid-cols-1">
+            <dl className={`grid content-start gap-2.5 sm:grid-cols-2 ${x.channels.length > 0 ? "lg:col-span-4 lg:grid-cols-1" : "lg:col-span-12 lg:grid-cols-4"}`}>
               {facts.map((f) => (
-                <div key={f.label} className="border-separator bg-surface rounded-2xl border p-5 shadow-card-1">
-                  <dt className="text-label-tertiary text-[12px] font-semibold tracking-[0.06em] uppercase">{f.label}</dt>
-                  <dd className="text-label-primary mt-1.5 text-[16px] leading-snug">{f.value}</dd>
+                <div key={f.label} className="rounded-[20px] bg-surface p-5 ring-1 ring-separator">
+                  <dt className="text-[12px] font-semibold uppercase tracking-[0.08em] text-label-tertiary">{f.label}</dt>
+                  <dd className="mt-1.5 text-[16px] leading-snug text-label-primary">{f.value}</dd>
                 </div>
               ))}
             </dl>
@@ -139,18 +128,20 @@ export function SupportExperience({ support: x }: { support: SupportView }) {
         </div>
 
         {(x.bestFor.length > 0 || x.notFor.length > 0) && (
-          <div className="mt-4 grid gap-4 sm:grid-cols-2">
+          <div className="mt-3 grid gap-3 sm:mt-4 sm:grid-cols-2 sm:gap-4">
             {[
-              { title: "A good fit for", items: x.bestFor, dot: "bg-positive" },
+              { title: "A good fit for", items: x.bestFor, dot: "bg-botanical-500" },
               { title: "Not the right place for", items: x.notFor, dot: "bg-label-tertiary" },
             ]
               .filter((g) => g.items.length > 0)
               .map((g) => (
-                <div key={g.title} className="border-separator bg-surface rounded-2xl border p-5 sm:p-6">
-                  <h2 className="text-label-tertiary text-[12px] font-semibold tracking-[0.06em] uppercase">{g.title}</h2>
+                <div key={g.title} className="rounded-[22px] bg-surface p-5 ring-1 ring-separator sm:p-6">
+                  <h2 data-heading="sans" className="text-[12px] font-semibold uppercase tracking-[0.08em] text-label-tertiary">
+                    {g.title}
+                  </h2>
                   <ul className="mt-3 space-y-2">
                     {g.items.map((item) => (
-                      <li key={item} className="text-label-primary flex gap-2.5 text-[15px] leading-snug">
+                      <li key={item} className="flex gap-2.5 text-[15px] leading-snug text-label-primary">
                         <span aria-hidden="true" className={`mt-2 h-1.5 w-1.5 shrink-0 rounded-full ${g.dot}`} />
                         {item}
                       </li>
@@ -162,10 +153,10 @@ export function SupportExperience({ support: x }: { support: SupportView }) {
         )}
 
         {x.sections.length > 0 && (
-          <div className="max-w-[68ch] py-8">
+          <div className="max-w-[46rem] pb-4 pt-6">
             {x.sections.map((s) => (
               <section key={s.id} id={s.id} aria-labelledby={`${s.id}-title`} className="scroll-mt-28 pt-10">
-                <h2 id={`${s.id}-title`} className="font-display text-label-primary text-[26px] leading-tight tracking-[-0.01em] sm:text-[30px]">
+                <h2 id={`${s.id}-title`} className="hp-heading text-[26px] sm:text-[30px]">
                   {s.title}
                 </h2>
                 <div className="mt-4">
@@ -173,14 +164,14 @@ export function SupportExperience({ support: x }: { support: SupportView }) {
                     b.kind === "list" ? (
                       <ul key={i} className="mb-5 space-y-2">
                         {b.items.map((item, j) => (
-                          <li key={j} className="text-label-primary flex gap-3 text-[17px] leading-[1.6]">
-                            <span aria-hidden="true" className="bg-accent mt-[0.7em] h-1.5 w-1.5 shrink-0 rounded-full" />
+                          <li key={j} className="flex gap-3 text-[17px] leading-[1.6] text-label-primary">
+                            <span aria-hidden="true" className="mt-[0.7em] h-1.5 w-1.5 shrink-0 rounded-full bg-evergreen-600" />
                             <span>{item}</span>
                           </li>
                         ))}
                       </ul>
                     ) : b.kind === "p" ? (
-                      <p key={i} className="text-label-primary mb-4 text-[17px] leading-[1.7]">
+                      <p key={i} className="mb-4 text-[17px] leading-[1.7] text-label-primary">
                         {b.text}
                       </p>
                     ) : null
@@ -191,27 +182,32 @@ export function SupportExperience({ support: x }: { support: SupportView }) {
           </div>
         )}
 
-        <section aria-label="If you need help now" className="border-separator mt-8 mb-6 rounded-2xl border border-l-4 border-l-negative bg-surface p-5 sm:p-6">
-          <p className="text-label-primary text-[16px] leading-relaxed">
-            <strong className="font-semibold">In immediate danger?</strong> Call 911 or your local emergency number. In the US you can call or text{" "}
-            <a href="tel:988" className="font-semibold underline underline-offset-2">
-              988
-            </a>{" "}
-            any time.
+        <section aria-label="If you need help now" className="mt-10 flex flex-col gap-4 rounded-[24px] bg-terracotta-50 p-5 ring-1 ring-terracotta-100 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+          <p className="flex items-start gap-3 text-[16px] leading-relaxed text-label-primary">
+            <span aria-hidden className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-terracotta-400 text-white">
+              <Phone className="h-4 w-4" />
+            </span>
+            <span>
+              <strong className="font-semibold">In immediate danger?</strong> Call 911 or your local emergency number. In the US you can call or text{" "}
+              <a href="tel:988" className="font-semibold underline decoration-terracotta-300 underline-offset-4">
+                988
+              </a>{" "}
+              any time.
+            </span>
           </p>
-          <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[15px]">
-            <Link href="/resources" className="text-accent font-medium">
-              More support options →
+          <p className="flex flex-wrap gap-x-5 gap-y-1 text-[15px] sm:shrink-0">
+            <Link href="/resources" className="inline-flex min-h-10 items-center font-semibold text-terracotta-800 underline decoration-terracotta-200 underline-offset-4 hover:decoration-terracotta-700">
+              More support options
             </Link>
-            <Link href="/psychiatrists" className="text-label-secondary hover:text-label-primary">
+            <Link href="/psychiatrists" className="inline-flex min-h-10 items-center text-label-secondary hover:text-label-primary">
               Find a psychiatrist
             </Link>
           </p>
         </section>
 
-        <footer className="mb-16 pt-4">
-          <p className="text-label-tertiary max-w-3xl text-[13px] leading-relaxed">
-            Details come from the organisation's public information. Check their website for the latest hours and services.
+        <footer className="pt-6">
+          <p className="max-w-3xl text-[13px] leading-relaxed text-label-tertiary">
+            Details come from the organization&apos;s public information. Check their website for the latest hours and services.
           </p>
         </footer>
       </div>

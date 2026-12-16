@@ -2,7 +2,8 @@
  * Article experience
  *
  * The editorial reading page for /learn articles and Knowledge Hub
- * resources: the reading object from the Worlds, a serif title and
+ * resources: the reference header (breadcrumb, a banner in the Learn
+ * palette), a serif title and
  * standfirst, reading time and byline, key takeaways when the record has
  * them, in-article contents beside a ~68ch measure, pull quotes from the
  * record, related pages that exist, and where to go next.
@@ -10,7 +11,8 @@
  */
 
 import Link from "next/link";
-import { DISCOVERY_OBJECTS } from "@/components/home/worlds/DiscoveryObjects";
+import { Waves } from "@/components/illustrations/Waves";
+import { Breadcrumbs } from "@/components/directory/DirectoryIntro";
 import type { ArticleBlock, ArticleLink, ArticleView } from "@/domains/articles/experience/model";
 import { ArticleContents } from "./ArticleContents";
 
@@ -27,16 +29,16 @@ function formatDate(value: string | null): string | null {
 }
 
 const CALLOUT_TONE: Record<"info" | "warning" | "tip", { box: string; label: string }> = {
-  info: { box: "border-accent/25 bg-accent-tint", label: "Good to know" },
-  warning: { box: "border-caution-border bg-caution-tint", label: "Important" },
-  tip: { box: "border-positive/25 bg-positive-tint", label: "Tip" },
+  info: { box: "bg-sky-50 ring-sky-100", label: "Good to know" },
+  warning: { box: "bg-caution-50 ring-caution-100", label: "Important" },
+  tip: { box: "bg-botanical-50 ring-botanical-100", label: "Tip" },
 };
 
 function Block({ block }: { block: ArticleBlock }) {
   switch (block.kind) {
     case "h2":
       return (
-        <h2 id={block.id} className="font-display text-label-primary mt-14 mb-4 scroll-mt-28 text-[28px] leading-tight tracking-[-0.01em] first:mt-0 sm:text-[32px]">
+        <h2 id={block.id} className="hp-heading mb-4 mt-14 scroll-mt-28 text-[28px] first:mt-0 sm:text-[32px]">
           {block.text}
         </h2>
       );
@@ -49,7 +51,7 @@ function Block({ block }: { block: ArticleBlock }) {
         <ul className="mb-6 space-y-2.5">
           {block.items.map((item, i) => (
             <li key={i} className="text-label-primary flex gap-3 text-[18px] leading-[1.6]">
-              <span aria-hidden="true" className="bg-accent mt-[0.7em] h-1.5 w-1.5 shrink-0 rounded-full" />
+              <span aria-hidden="true" className="mt-[0.7em] h-1.5 w-1.5 shrink-0 rounded-full bg-evergreen-600" />
               <span>{item}</span>
             </li>
           ))}
@@ -57,7 +59,7 @@ function Block({ block }: { block: ArticleBlock }) {
       );
     case "quote":
       return (
-        <figure className="my-10 border-l-2 border-accent pl-6">
+        <figure className="my-10 border-l-2 border-evergreen-600 pl-6">
           <blockquote className="font-display text-label-primary text-[24px] leading-snug tracking-[-0.01em] sm:text-[27px]">“{block.text}”</blockquote>
           {block.cite && <figcaption className="text-label-secondary mt-3 text-[14px]">— {block.cite}</figcaption>}
         </figure>
@@ -65,7 +67,7 @@ function Block({ block }: { block: ArticleBlock }) {
     case "callout": {
       const tone = CALLOUT_TONE[block.tone] ?? CALLOUT_TONE.info;
       return (
-        <aside className={`my-8 rounded-2xl border p-5 sm:p-6 ${tone.box}`}>
+        <aside className={`my-8 rounded-[22px] p-5 ring-1 sm:p-6 ${tone.box}`}>
           <p className="text-label-secondary mb-1.5 text-[12px] font-semibold tracking-[0.06em] uppercase">{tone.label}</p>
           <p className="text-label-primary text-[17px] leading-relaxed">{block.text}</p>
         </aside>
@@ -73,8 +75,8 @@ function Block({ block }: { block: ArticleBlock }) {
     }
     case "study":
       return (
-        <aside className="border-separator bg-surface my-8 rounded-2xl border p-5 shadow-card-1 sm:p-6">
-          <p className="text-treatment mb-1.5 text-[12px] font-semibold tracking-[0.06em] uppercase">What the research found</p>
+        <aside className="my-8 rounded-[22px] bg-surface p-5 ring-1 ring-separator sm:p-6">
+          <p className="mb-1.5 text-[12px] font-semibold uppercase tracking-[0.08em] text-sky-800">What the research found</p>
           <p className="text-label-primary text-[17px] leading-relaxed">{block.text}</p>
           {block.cite && (
             <p className="text-label-secondary mt-3 text-[14px]">
@@ -103,7 +105,7 @@ function Chips({ title, links }: { title: string; links: ArticleLink[] }) {
           <li key={l.href}>
             <Link
               href={l.href}
-              className="border-separator bg-surface text-label-primary hover:border-accent hover:text-accent inline-flex items-center gap-1.5 rounded-full border px-4 py-2 text-[15px] transition-colors"
+              className="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-surface px-4 text-[15px] font-medium text-label-primary ring-1 ring-separator transition-colors hover:text-evergreen-800 hover:ring-evergreen-300"
             >
               {l.label} <span aria-hidden="true">→</span>
             </Link>
@@ -125,7 +127,6 @@ export function ArticleExperience({
   kicker: string | null;
   reviewer: ArticleReviewer | null;
 }) {
-  const Reading = DISCOVERY_OBJECTS.reading;
   const date = formatDate(x.updated ?? x.published);
   const reviewed = formatDate(x.reviewed);
   const hasRelated = x.related.conditions.length + x.related.treatments.length + x.related.resources.length > 0;
@@ -139,60 +140,49 @@ export function ArticleExperience({
   return (
     <div className="bg-canvas">
       {/* Opening ---------------------------------------------------------- */}
-      <header className="px-4 pt-8 pb-10 sm:px-6 sm:pt-12 lg:px-8">
-        <div className="mx-auto grid max-w-6xl items-end gap-8 lg:grid-cols-[minmax(0,1fr)_240px]">
-          <div className="min-w-0">
-            <Link href={back.href} className="text-label-secondary hover:text-label-primary text-[14px] font-medium">
-              <span aria-hidden="true">←</span> {back.label}
-            </Link>
-            <div aria-hidden="true" className="mt-6 h-20 w-28 lg:hidden">
-              <Reading />
-            </div>
-            {kicker && <p className="text-accent mt-6 text-[13px] font-semibold tracking-[0.06em] uppercase">{kicker}</p>}
-            <h1 className="font-display text-label-primary mt-3 max-w-4xl text-[38px] leading-[1.06] font-normal tracking-[-0.025em] sm:text-[52px]">
-              {x.title}
-            </h1>
-            {x.standfirst && <p className="text-label-primary mt-4 max-w-[62ch] text-[19px] leading-snug sm:text-[21px]">{x.standfirst}</p>}
+      <header className="relative isolate overflow-hidden">
+        <Waves tone="ochre" seed={x.title} className="absolute right-0 top-0 -z-10 h-[120px] w-full opacity-60 sm:h-[240px] sm:w-[52%] sm:opacity-90 [mask-image:linear-gradient(to_right,transparent,black_45%)]" />
+        <div className="mx-auto max-w-[1320px] px-5 pb-10 pt-6 sm:px-8 sm:pt-8">
+          <Breadcrumbs trail={[{ label: "Reference", href: "/browse" }, back]} />
+          {kicker && <p className="mt-6 text-[13px] font-semibold uppercase tracking-[0.08em] text-caution-800">{kicker}</p>}
+          <h1 className={`hp-title max-w-[24ch] text-[38px] sm:text-[54px] ${kicker ? "mt-3" : "mt-6"}`}>{x.title}</h1>
+          {x.standfirst && <p className="mt-5 max-w-[62ch] text-[19px] leading-relaxed text-label-primary sm:text-[21px]">{x.standfirst}</p>}
 
-            <p className="text-label-secondary mt-6 flex flex-wrap items-center gap-x-2 gap-y-1 text-[14px]">
-              <span>{x.minutes} min read</span>
-              {date && (
-                <>
-                  <span aria-hidden="true">·</span>
-                  <span>
-                    {x.updated ? "Updated " : ""}
-                    <time dateTime={x.updated ?? x.published ?? undefined}>{date}</time>
-                  </span>
-                </>
-              )}
-              <span aria-hidden="true">·</span>
-              <span>By {x.author ?? "the HeyPsych editorial team"}</span>
-            </p>
-            {reviewer && (
-              <p className="text-label-secondary mt-1.5 text-[14px]">
-                <span className="bg-positive mr-2 inline-block h-1.5 w-1.5 rounded-full align-middle" aria-hidden="true" />
-                Medically reviewed by {reviewer.name}
-                {reviewer.credentials ? `, ${reviewer.credentials}` : ""}
-                {reviewed ? ` · ${reviewed}` : ""}
-              </p>
+          <p className="mt-6 flex flex-wrap items-center gap-x-2 gap-y-1 text-[14px] text-label-secondary">
+            <span>{x.minutes} min read</span>
+            {date && (
+              <>
+                <span aria-hidden="true">·</span>
+                <span>
+                  {x.updated ? "Updated " : ""}
+                  <time dateTime={x.updated ?? x.published ?? undefined}>{date}</time>
+                </span>
+              </>
             )}
-          </div>
-          <div aria-hidden="true" className="hidden h-[190px] lg:block">
-            <Reading />
-          </div>
+            <span aria-hidden="true">·</span>
+            <span>By {x.author ?? "the HeyPsych editorial team"}</span>
+          </p>
+          {reviewer && (
+            <p className="mt-1.5 text-[14px] text-label-secondary">
+              <span className="mr-2 inline-block h-1.5 w-1.5 rounded-full bg-botanical-500 align-middle" aria-hidden="true" />
+              Medically reviewed by {reviewer.name}
+              {reviewer.credentials ? `, ${reviewer.credentials}` : ""}
+              {reviewed ? ` · ${reviewed}` : ""}
+            </p>
+          )}
         </div>
       </header>
 
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-[1320px] px-5 sm:px-8">
         {x.takeaways.length > 0 && (
-          <section aria-labelledby="takeaways-title" className="border-separator bg-surface mb-12 max-w-[68ch] rounded-2xl border p-6 shadow-card-1 sm:p-7 lg:ml-[256px]">
-            <h2 id="takeaways-title" className="text-label-tertiary text-[12px] font-semibold tracking-[0.06em] uppercase">
+          <section aria-labelledby="takeaways-title" className="mb-12 max-w-[68ch] rounded-[24px] bg-ivory p-6 sm:p-7 lg:ml-[256px]">
+            <h2 id="takeaways-title" data-heading="sans" className="text-[12px] font-semibold uppercase tracking-[0.08em] text-caution-800">
               Key takeaways
             </h2>
             <ul className="mt-4 space-y-3">
               {x.takeaways.map((t) => (
                 <li key={t} className="text-label-primary flex gap-3 text-[17px] leading-snug">
-                  <span aria-hidden="true" className="text-accent font-semibold">✓</span>
+                  <span aria-hidden="true" className="font-semibold text-evergreen-700">✓</span>
                   <span>{t}</span>
                 </li>
               ))}
@@ -249,7 +239,7 @@ export function ArticleExperience({
           )}
 
           <section aria-labelledby="next-title" className="border-separator border-t py-10">
-            <h2 id="next-title" className="font-display text-label-primary text-[28px] leading-tight tracking-[-0.01em]">
+            <h2 id="next-title" className="hp-heading text-[28px]">
               Where to go next
             </h2>
             <div className="mt-6 grid gap-3 sm:grid-cols-3">
@@ -257,10 +247,10 @@ export function ArticleExperience({
                 <Link
                   key={n.href}
                   href={n.href}
-                  className="border-separator bg-surface group rounded-2xl border p-5 shadow-card-1 transition-[transform,box-shadow] duration-300 hover:-translate-y-0.5 hover:shadow-card-2 motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+                  className="group rounded-[22px] bg-surface p-5 ring-1 ring-separator transition-[transform,box-shadow] duration-300 hover:-translate-y-0.5 hover:shadow-elevated motion-reduce:transition-none motion-reduce:hover:translate-y-0"
                 >
                   <p className="text-label-tertiary text-[12px] font-semibold tracking-[0.06em] uppercase">{n.note}</p>
-                  <p className="text-label-primary group-hover:text-accent mt-2 text-[16px] leading-snug font-medium">
+                  <p className="mt-2 text-[16px] font-medium leading-snug text-label-primary group-hover:text-evergreen-800">
                     {n.title} <span aria-hidden="true">→</span>
                   </p>
                 </Link>
@@ -268,7 +258,7 @@ export function ArticleExperience({
             </div>
             <p className="text-label-secondary mt-6 text-[15px]">
               In crisis or thinking about suicide?{" "}
-              <a href="tel:988" className="text-label-primary font-medium underline underline-offset-2">
+              <a href="tel:988" className="font-semibold text-terracotta-800 underline decoration-terracotta-200 underline-offset-4 hover:decoration-terracotta-700">
                 Call or text 988
               </a>{" "}
               (US), any time.

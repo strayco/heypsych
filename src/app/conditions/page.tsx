@@ -2,7 +2,8 @@ import { Metadata } from "next";
 import { getConditionsServer } from "@/lib/data/server-queries";
 import { SITE_CONFIG } from "@/lib/seo/config";
 import { CONDITION_CATEGORIES } from "@/lib/config/condition-categories";
-import { PageIntro } from "@/components/brand/PageIntro";
+import { DirectoryIntro } from "@/components/directory/DirectoryIntro";
+import { CONDITION_TOPIC_SHORT, conditionTopicTone } from "@/components/directory/topics";
 import { HubBrowser } from "@/components/hubs/HubBrowser";
 import { buildGroups, conditionOneLiner, type HubItem } from "@/domains/hubs/model";
 
@@ -21,7 +22,7 @@ export const metadata: Metadata = {
     canonical: `${SITE_CONFIG.url}/conditions`,
   },
   openGraph: {
-    images: ["/images/og/heypsych.png"],
+    images: ["/images/og/heypsych.png?v=20261216"],
     title: "Mental Health Conditions A-Z",
     description:
       "Comprehensive, evidence-based information on mental health conditions including symptoms, diagnosis, treatment, and support.",
@@ -30,7 +31,7 @@ export const metadata: Metadata = {
     siteName: SITE_CONFIG.name,
   },
   twitter: {
-    images: ["/images/og/heypsych.png"],
+    images: ["/images/og/heypsych.png?v=20261216"],
     card: "summary_large_image",
     title: "Mental Health Conditions A-Z",
     description:
@@ -71,24 +72,28 @@ export default async function ConditionsPage() {
   );
 
   return (
-    <div className="bg-canvas min-h-screen">
-      <PageIntro
+    <div className="bg-canvas">
+      <DirectoryIntro
         title="Conditions"
-        object="conditions"
+        tone="sky"
+        seed="conditions"
+        trail={[{ label: "Reference", href: "/browse" }]}
         description={`Plain-language guides to ${items.length} mental health conditions: what they can feel like, how they're diagnosed, and how they're treated.`}
+        compact
+      />
+      <HubBrowser
+        items={items}
+        groups={groups}
+        groupsTitle="Browse by topic"
+        groupTones={Object.fromEntries(groups.map((g) => [g.id, conditionTopicTone(g.id)]))}
+        groupShort={CONDITION_TOPIC_SHORT}
+        groupMeta="conditions"
+        listTitle="All conditions, A–Z"
+        searchLabel="Search conditions"
+        searchPlaceholder="Search conditions, e.g. panic, ADHD, insomnia"
+        noun="conditions"
         footnote="Educational information, not a diagnosis."
       />
-      <div className="pt-8">
-        <HubBrowser
-          items={items}
-          groups={groups}
-          groupsTitle="Browse by type"
-          listTitle="All conditions, A–Z"
-          searchLabel="Search conditions"
-          searchPlaceholder="Search conditions, e.g. panic, ADHD, insomnia"
-          noun="conditions"
-        />
-      </div>
     </div>
   );
 }

@@ -16,6 +16,7 @@ import { BlueprintDemo } from "@/components/blueprint/BlueprintDemo";
 import { BLUEPRINT_CONTENTS } from "@/domains/blueprint/offer";
 import { PrintButton } from "@/components/blueprint/PrintButton";
 import { COMMERCE_UI_ENABLED } from "@/lib/config/launch";
+import { Waves } from "@/components/illustrations/Waves";
 
 const canonical = `${siteConfig.url}/blueprint`;
 
@@ -25,7 +26,7 @@ export const metadata: Metadata = {
     `See whether your therapy or psychiatry practice works before you open it: technology costs, revenue, break-even, startup capital and a 24-month cash plan.${COMMERCE_UI_ENABLED ? " $49, one time." : ""}`,
   alternates: { canonical },
   openGraph: {
-    images: ["/images/og/heypsych.png"],
+    images: ["/images/og/heypsych.png?v=20261216"],
     title: "Practice Launch Blueprint",
     description: "Technology, revenue, break-even and startup capital for your mental health practice, in one report.",
     url: canonical,
@@ -97,38 +98,41 @@ export default async function BlueprintPage() {
 
   return (
     <div className="bg-canvas">
-      <section className="mx-auto max-w-6xl px-4 pb-10 pt-12 sm:px-6 sm:pt-16 print:hidden">
-        <p className="text-[13px] font-medium uppercase tracking-wide text-label-tertiary">For clinicians · Practice Launch Blueprint</p>
-        <h1 className="font-display mt-3 max-w-3xl text-[38px] leading-[1.05] tracking-[-0.025em] text-label-primary sm:text-[56px]">
+      <section className="relative isolate overflow-hidden print:hidden">
+        <Waves tone="sage" seed="practice-launch-blueprint" className="absolute right-0 top-0 -z-10 h-[120px] w-full opacity-60 [mask-image:linear-gradient(to_right,transparent,black_45%)] sm:h-[240px] sm:w-[58%] sm:opacity-90" />
+        <div className="mx-auto max-w-[1320px] px-5 pb-10 pt-8 sm:px-8 sm:pt-12 lg:pt-14">
+        <p className="hp-eyebrow">For clinicians · Practice Launch Blueprint</p>
+        <h1 className="hp-title mt-3 max-w-[18ch] text-[40px] sm:text-[56px] lg:text-[64px]">
           Know your practice works before you open it.
         </h1>
-        <p className="mt-4 max-w-2xl text-[18px] leading-relaxed text-label-secondary">
+        <p className="hp-lede mt-4 max-w-[42rem]">
           Choose your tools, enter how you will be paid, and see revenue, break-even and startup cash move as you change anything.
           {COMMERCE_UI_ENABLED ? " Then take it all away as one professional report." : " Below is the complete report HeyPsych works out for a fictional practice."}
         </p>
         <div className="mt-6 flex flex-wrap items-center gap-3">
-          <Link href="/architect?step=numbers" className="inline-flex min-h-11 items-center gap-2 rounded-full bg-label-primary px-5 text-[15px] font-medium text-white hover:bg-accent">
-            Model my practice <ArrowRight className="h-4 w-4" />
+          <Link href="/architect?step=numbers" className="inline-flex min-h-11 items-center gap-2 rounded-full bg-evergreen-700 px-5 text-[15px] font-semibold text-white hover:bg-evergreen-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2">
+            Model my practice <ArrowRight aria-hidden className="h-4 w-4" />
           </Link>
-          <a href="#sample" className="inline-flex min-h-11 items-center rounded-full border border-separator bg-surface px-5 text-[15px] font-medium text-label-primary">
+          <a href="#sample" className="inline-flex min-h-11 items-center rounded-full bg-surface px-5 text-[15px] font-medium text-label-primary ring-1 ring-separator-opaque hover:ring-label-tertiary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2">
             Read a sample report
           </a>
         </div>
+        </div>
       </section>
 
-      <section aria-label="Interactive demonstration" className="mx-auto max-w-6xl px-4 pb-14 sm:px-6 print:hidden">
+      <section aria-label="Interactive demonstration" className="mx-auto max-w-[1320px] px-5 pb-16 sm:px-8 print:hidden">
         <BlueprintDemo base={SAMPLE_ECONOMICS} costByHeadcount={costByHeadcount} />
       </section>
 
-      <section aria-labelledby="inside-title" className={`mx-auto grid max-w-6xl gap-8 px-4 pb-14 sm:px-6 print:hidden ${COMMERCE_UI_ENABLED ? "lg:grid-cols-2" : ""}`}>
+      <section aria-labelledby="inside-title" className={`mx-auto grid max-w-[1320px] gap-8 px-5 pb-16 sm:px-8 print:hidden ${COMMERCE_UI_ENABLED ? "lg:grid-cols-2" : ""}`}>
         <div>
-          <h2 id="inside-title" className="font-display text-[30px] leading-tight tracking-[-0.01em] text-label-primary">
+          <h2 id="inside-title" className="hp-heading text-[28px] sm:text-[34px]">
             What the report contains
           </h2>
-          <ul className="mt-4 space-y-2.5">
+          <ul className={`mt-5 grid gap-2.5 ${COMMERCE_UI_ENABLED ? "" : "md:grid-cols-2"}`}>
             {BLUEPRINT_CONTENTS.map((c) => (
-              <li key={c} className="flex gap-2.5 text-[15px] text-label-secondary">
-                <Check aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-positive-600" />
+              <li key={c} className="flex gap-3 rounded-[18px] bg-botanical-50 px-4 py-3 text-[15px] leading-snug text-label-primary">
+                <Check aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-botanical-700" strokeWidth={2.5} />
                 {c}
               </li>
             ))}
@@ -159,16 +163,18 @@ export default async function BlueprintPage() {
         )}
       </section>
 
-      <section aria-labelledby="faq-title" className="mx-auto max-w-6xl px-4 pb-14 sm:px-6 print:hidden">
-        <h2 id="faq-title" className="font-display text-[30px] leading-tight tracking-[-0.01em] text-label-primary">Questions</h2>
-        <dl className="mt-4 grid gap-4 md:grid-cols-2">
-          {FAQ.map((f) => (
-            <div key={f.q} className="rounded-2xl border border-separator bg-surface p-4">
-              <dt className="text-[15px] font-semibold text-label-primary">{f.q}</dt>
-              <dd className="mt-1 text-[14px] leading-relaxed text-label-secondary">{f.a}</dd>
-            </div>
-          ))}
-        </dl>
+      <section aria-labelledby="faq-title" className="mx-auto max-w-[1320px] px-5 pb-16 sm:px-8 print:hidden">
+        <div className="grid gap-6 rounded-[30px] bg-ivory px-6 py-8 sm:px-10 lg:grid-cols-[minmax(0,0.6fr)_minmax(0,2fr)] lg:gap-12">
+          <h2 id="faq-title" className="hp-heading text-[28px] sm:text-[34px]">Questions</h2>
+          <dl className="grid gap-x-10 gap-y-6 md:grid-cols-2">
+            {FAQ.map((f) => (
+              <div key={f.q}>
+                <dt className="text-[16px] font-semibold text-label-primary">{f.q}</dt>
+                <dd className="mt-1.5 text-[15px] leading-relaxed text-label-secondary">{f.a}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
       </section>
 
       <div id="sample" className="scroll-mt-20 border-t border-separator bg-surface-secondary">

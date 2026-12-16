@@ -39,6 +39,32 @@ describe("the search catalog", () => {
     expect(hrefs("ai scribe")).toContain("/explore#ai-documentation-scribe");
   });
 
+  it("reads everyday words as people mean them, not as the nearest spelling", () => {
+    // "sad" is low mood or depression, never a paraphilia that happens to start with the same letters.
+    expect(["/symptoms/low-mood", "/conditions/major-depressive-disorder"]).toContain(top("sad")?.href);
+    expect(hrefs("sad").slice(0, 3).some((h) => /sadism/.test(h))).toBe(false);
+    // Filler words do not steer the result: "therapy near me" is a search for therapy and where to find it.
+    expect(["/find-support", "/treatments/therapy", "/tools"]).toContain(top("therapy near me")?.href);
+  });
+
+  it("answers a query that no one page holds by each of its words", () => {
+    const found = hrefs("anxiety therapist");
+    expect(found).toContain("/conditions/generalized-anxiety-disorder");
+    expect(found).toContain("/find-support");
+  });
+
+  it("leads with the condition and finds its usual medicines", () => {
+    const groups = searchCatalog(entries, "adhd");
+    expect(groups[0].kind).toBe("condition");
+    const meds = groups.find((g) => g.kind === "medication")?.entries.map((e) => e.href) ?? [];
+    expect(meds.some((h) => /methylphenidate|amphetamine|lisdexamfetamine/.test(h))).toBe(true);
+  });
+
+  it("lists a crisis line once", () => {
+    const titles = searchCatalog(entries, "988").flatMap((g) => g.entries.map((e) => e.title.toLowerCase()));
+    expect(titles.filter((t) => t === "988 suicide & crisis lifeline").length).toBeLessThanOrEqual(1);
+  });
+
   it("puts the crisis line first for a query that may mean danger", () => {
     expect(isCrisisQuery("I want to die")).toBe(true);
     expect(isCrisisQuery("sleep")).toBe(false);

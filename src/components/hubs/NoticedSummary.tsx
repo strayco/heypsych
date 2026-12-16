@@ -33,28 +33,28 @@ export function NoticedSummary() {
   if (notes.length === 0) return null;
 
   return (
-    <section aria-labelledby="noticed-title" className="mx-auto max-w-6xl px-4 pt-10 sm:px-6 lg:px-8">
-      <div className="border-accent/25 bg-accent-tint rounded-2xl border p-6">
+    <section aria-labelledby="noticed-title" className="mx-auto max-w-[1320px] px-5 pb-4 sm:px-8">
+      <div className="rounded-[24px] bg-evergreen-50 p-5 ring-1 ring-evergreen-100 sm:p-6">
         <div className="flex flex-wrap items-baseline justify-between gap-3">
-          <h2 id="noticed-title" className="font-display text-label-primary text-[24px] leading-tight">
+          <h2 id="noticed-title" className="hp-heading text-[22px] sm:text-[24px]">
             Things you&apos;ve noticed
           </h2>
-          <span className="text-label-tertiary text-[13px]">Saved in this browser only</span>
+          <span className="text-[13px] text-label-tertiary">Saved in this browser only</span>
         </div>
         <ul className="mt-4 flex flex-wrap gap-2">
           {notes.map((n) => (
             <li key={n.slug}>
               <Link
                 href={`/symptoms/${n.slug}`}
-                className="border-separator bg-surface text-label-primary hover:border-accent hover:text-accent inline-flex items-center gap-2 rounded-full border px-4 py-2 text-[14px] transition-colors"
+                className="inline-flex min-h-10 items-center gap-2 rounded-full bg-surface px-4 text-[14.5px] font-medium text-label-primary ring-1 ring-evergreen-200 transition-colors hover:text-evergreen-800 hover:ring-evergreen-400"
               >
                 {n.name}
-                {n.duration && <span className="text-label-tertiary text-[12px]">for {n.duration}</span>}
+                {n.duration && <span className="text-[12.5px] font-normal text-label-tertiary">for {n.duration}</span>}
               </Link>
             </li>
           ))}
         </ul>
-        <p className="text-label-secondary mt-4 text-[14px]">
+        <p className="mt-4 text-[14px] text-label-secondary">
           Open any of them to change how long it&apos;s lasted, or print your list to bring to an appointment.
         </p>
       </div>

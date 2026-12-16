@@ -1,9 +1,12 @@
 import { Metadata } from "next";
 import Link from "next/link";
-import { PageIntro } from "@/components/brand/PageIntro";
 import { readdirSync, readFileSync } from "fs";
 import { join } from "path";
-import { ArrowRight, TrendingUp, Brain, Pill, Users, Sparkles } from "lucide-react";
+import { ArrowRight } from "lucide-react";
+import { DirectoryIntro } from "@/components/directory/DirectoryIntro";
+import { Illustration } from "@/components/illustrations/Illustration";
+import { TONE_STYLE } from "@/components/directory/tone";
+import { KindLabel, LEARN_KINDS, LearnEntry, type LearnArticle } from "./_components/learn-index";
 
 export const metadata: Metadata = {
   title: "Learn | Mental Health Education & Research",
@@ -20,25 +23,14 @@ export const metadata: Metadata = {
     "anxiety therapy guide",
   ],
   openGraph: {
-    images: ["/images/og/heypsych.png"],
+    images: ["/images/og/heypsych.png?v=20261216"],
     title: "Learn | Mental Health Education",
     description: "Evidence-based mental health education and latest research.",
     type: "website",
   },
 };
 
-interface Article {
-  slug: string;
-  title: string;
-  description: string;
-  category: string;
-  tags: string[];
-  readingTime: number;
-  publishedAt: string;
-  featured?: boolean;
-}
-
-function getArticles(): Article[] {
+function getArticles(): LearnArticle[] {
   const articlesPath = join(process.cwd(), "data/learn");
 
   try {
@@ -46,9 +38,7 @@ function getArticles(): Article[] {
 
     return files
       .map((file) => {
-        const content = JSON.parse(
-          readFileSync(join(articlesPath, file), "utf-8")
-        );
+        const content = JSON.parse(readFileSync(join(articlesPath, file), "utf-8"));
         return {
           slug: content.slug,
           title: content.title,
@@ -66,175 +56,138 @@ function getArticles(): Article[] {
   }
 }
 
-const categoryConfig: Record<string, { icon: typeof Brain; color: string; label: string }> = {
-  "emerging-science": { icon: Sparkles, color: "text-purple-600 bg-purple-50", label: "Emerging Science" },
-  "treatment-guides": { icon: Pill, color: "text-blue-600 bg-blue-50", label: "Treatment Guides" },
-  "therapy-explained": { icon: Brain, color: "text-green-600 bg-green-50", label: "Therapy Explained" },
-  "research-digest": { icon: TrendingUp, color: "text-orange-600 bg-orange-50", label: "Research Digest" },
-  "condition-guides": { icon: Users, color: "text-rose-600 bg-rose-50", label: "Conditions" },
-  "self-help": { icon: Brain, color: "text-teal-600 bg-teal-50", label: "Self-Help" },
-};
-
 interface PageProps {
   searchParams: Promise<{ category?: string }>;
 }
 
+/**
+ * Learn: short guides and research explained. Kinds of article are real
+ * links (the list is filtered on the server), the newest featured piece
+ * leads, and the rest read as an index of titles rather than a wall of
+ * identical boxes.
+ */
 export default async function LearnHub({ searchParams }: PageProps) {
   const { category: activeCategory } = await searchParams;
   const allArticles = getArticles();
+  const active = activeCategory && LEARN_KINDS[activeCategory] ? activeCategory : null;
 
   // Filter by category if one is selected
-  const articles = activeCategory && categoryConfig[activeCategory]
-    ? allArticles.filter((a) => a.category === activeCategory)
-    : allArticles;
+  const articles = active ? allArticles.filter((a) => a.category === active) : allArticles;
 
-  const featured = activeCategory
-    ? [] // Don't show featured section when filtering
-    : allArticles.filter((a) => a.featured).slice(0, 3);
-  const recent = activeCategory
-    ? articles // Show all filtered articles
-    : articles.filter((a) => !a.featured).slice(0, 12);
+  const featured = active ? [] : allArticles.filter((a) => a.featured).slice(0, 3);
+  const recent = active ? articles : articles.filter((a) => !a.featured).slice(0, 12);
+  const [lead, ...alsoFeatured] = featured;
 
-  const categories = Object.entries(categoryConfig);
+  const kinds = Object.entries(LEARN_KINDS);
+  const pill = (on: boolean) =>
+    `inline-flex min-h-10 shrink-0 items-center gap-2 rounded-full px-4 text-[14px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 ${
+      on ? "bg-evergreen-800 text-white" : "bg-surface text-label-primary ring-1 ring-separator hover:ring-evergreen-300"
+    }`;
 
   return (
-    <div className="min-h-screen bg-canvas">
-      <PageIntro
-        title="Learn"
-        object="reading"
+    <div className="bg-canvas">
+      <DirectoryIntro
+        title={active ? LEARN_KINDS[active].label : "Learn"}
+        tone="ochre"
+        seed="learn"
+        trail={active ? [{ label: "Reference", href: "/browse" }, { label: "Learn", href: "/learn" }] : [{ label: "Reference", href: "/browse" }]}
         description="Short, plain-language guides to mental health, from how therapy works to what new research actually shows."
-      />
-
-      {/* Category Pills */}
-      <section className="border-b border-separator px-4 py-6 sm:px-6 lg:px-8">
-        <div className="mx-auto max-w-6xl">
-          <div className="flex flex-wrap gap-3">
-            <Link
-              href="/learn"
-              className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium transition-all hover:scale-105 ${
-                !activeCategory
-                  ? "bg-label-primary text-white"
-                  : "bg-neutral-100 text-label-secondary hover:bg-neutral-200"
-              }`}
-            >
-              All
-              <span className="text-xs opacity-60">({allArticles.length})</span>
-            </Link>
-            {categories.map(([key, config]) => {
-              const Icon = config.icon;
+        compact
+      >
+        <nav aria-label="Kinds of article">
+          <ul className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 [&::-webkit-scrollbar]:hidden">
+            <li>
+              <Link href="/learn" aria-current={!active ? "page" : undefined} className={pill(!active)}>
+                All <span className={`tabular-nums ${!active ? "text-white/70" : "text-label-tertiary"}`}>{allArticles.length}</span>
+              </Link>
+            </li>
+            {kinds.map(([key, kind]) => {
               const count = allArticles.filter((a) => a.category === key).length;
-              const isActive = activeCategory === key;
+              const on = active === key;
               return (
-                <Link
-                  key={key}
-                  href={`/learn?category=${key}`}
-                  className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium transition-all hover:scale-105 ${
-                    isActive
-                      ? "ring-2 ring-offset-2 ring-current " + config.color
-                      : config.color
-                  }`}
-                >
-                  <Icon className="h-4 w-4" />
-                  {config.label}
-                  <span className="text-xs opacity-60">({count})</span>
-                </Link>
+                <li key={key}>
+                  <Link href={`/learn?category=${key}`} aria-current={on ? "page" : undefined} className={pill(on)}>
+                    {!on && <span aria-hidden className={`h-2 w-2 rounded-full ${TONE_STYLE[kind.tone].dot}`} />}
+                    {kind.label}
+                    <span className={`tabular-nums ${on ? "text-white/70" : "text-label-tertiary"}`}>{count}</span>
+                  </Link>
+                </li>
               );
             })}
-          </div>
-        </div>
-      </section>
+          </ul>
+        </nav>
+      </DirectoryIntro>
 
-      {/* Featured Articles */}
-      {featured.length > 0 && (
-        <section className="px-4 py-10 sm:px-6 lg:px-8">
-          <div className="mx-auto max-w-6xl">
-            <h2 className="mb-6 text-sm font-semibold uppercase tracking-wider text-label-tertiary">
+      <div className="mx-auto max-w-[1320px] px-5 pb-20 sm:px-8">
+        {/* Featured --------------------------------------------------------------- */}
+        {lead && (
+          <section aria-labelledby="featured-title">
+            <h2 id="featured-title" className="sr-only">
               Featured
             </h2>
-            <div className="grid gap-6 md:grid-cols-3">
-              {featured.map((article) => {
-                const cat = categoryConfig[article.category];
-                return (
-                  <Link
-                    key={article.slug}
-                    href={`/learn/${article.slug}`}
-                    className="group rounded-xl border border-separator bg-surface p-6 transition-all hover:border-accent hover:shadow-lg"
-                  >
-                    {cat && (
-                      <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium ${cat.color}`}>
-                        <cat.icon className="h-3 w-3" />
-                        {cat.label}
-                      </span>
-                    )}
-                    <h3 className="mt-3 text-lg font-semibold text-label-primary group-hover:text-accent">
-                      {article.title}
-                    </h3>
-                    <p className="mt-2 text-sm text-label-secondary line-clamp-2">
-                      {article.description}
-                    </p>
-                    <div className="mt-4 flex items-center justify-between text-xs text-label-tertiary">
-                      <span>{article.readingTime} min read</span>
-                      <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-                    </div>
-                  </Link>
-                );
-              })}
-            </div>
-          </div>
-        </section>
-      )}
-
-      {/* All Articles */}
-      <section className="px-4 py-10 sm:px-6 lg:px-8">
-        <div className="mx-auto max-w-6xl">
-          <h2 className="mb-6 text-sm font-semibold uppercase tracking-wider text-label-tertiary">
-            {activeCategory && categoryConfig[activeCategory]
-              ? `${categoryConfig[activeCategory].label} (${articles.length})`
-              : "Latest Articles"}
-          </h2>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {recent.map((article) => {
-              const cat = categoryConfig[article.category];
-              return (
-                <Link
-                  key={article.slug}
-                  href={`/learn/${article.slug}`}
-                  className="group flex flex-col rounded-lg border border-separator bg-surface p-5 transition-all hover:border-accent"
-                >
-                  <div className="flex items-center gap-2">
-                    {cat && (
-                      <span className={`rounded px-2 py-0.5 text-xs font-medium ${cat.color}`}>
-                        {cat.label}
-                      </span>
-                    )}
-                    <span className="text-xs text-label-quaternary">
-                      {article.readingTime} min
-                    </span>
-                  </div>
-                  <h3 className="mt-2 font-semibold text-label-primary group-hover:text-accent">
-                    {article.title}
+            <div className="grid gap-3 sm:gap-4 lg:grid-cols-12">
+              <article className="group relative isolate overflow-hidden rounded-[30px] bg-caution-50 p-6 ring-1 ring-black/[0.04] focus-within:ring-2 focus-within:ring-accent sm:p-9 lg:col-span-7 lg:row-span-2">
+                <Illustration id="learn" priority className="absolute bottom-0 right-0 -z-10 hidden h-[60%] w-auto max-w-none opacity-90 [mask-image:linear-gradient(to_left,black_50%,transparent)] sm:block" sizes="(min-width: 1024px) 30vw, 60vw" />
+                <div className="flex h-full flex-col sm:max-w-[54%]">
+                  <KindLabel category={lead.category} />
+                  <h3 className="hp-title mt-3 text-[30px] sm:text-[40px]">
+                    <Link href={`/learn/${lead.slug}`} className="after:absolute after:inset-0 after:-z-10 after:content-[''] focus-visible:outline-none">
+                      {lead.title}
+                    </Link>
                   </h3>
-                  <p className="mt-1 text-sm text-label-secondary line-clamp-2">
-                    {article.description}
+                  <p className="mt-4 text-[16.5px] leading-relaxed text-label-secondary">{lead.description}</p>
+                  <p className="mt-6 flex items-center gap-2 text-[14px] font-semibold text-evergreen-800 sm:mt-auto sm:pt-8">
+                    Read · {lead.readingTime} min <ArrowRight aria-hidden className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
                   </p>
-                </Link>
-              );
-            })}
+                </div>
+              </article>
+              {alsoFeatured.map((article) => (
+                <article key={article.slug} className="group relative rounded-[26px] bg-surface p-6 ring-1 ring-separator transition-shadow focus-within:ring-2 focus-within:ring-accent hover:shadow-elevated sm:p-7 lg:col-span-5">
+                  <KindLabel category={article.category} />
+                  <h3 className="hp-heading mt-2.5 text-[23px] sm:text-[26px]">
+                    <Link href={`/learn/${article.slug}`} className="after:absolute after:inset-0 after:content-[''] group-hover:text-evergreen-800 focus-visible:outline-none">
+                      {article.title}
+                    </Link>
+                  </h3>
+                  <p className="mt-2 line-clamp-2 text-[15px] leading-relaxed text-label-secondary">{article.description}</p>
+                  <p className="mt-4 text-[13px] text-label-tertiary">{article.readingTime} min read</p>
+                </article>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* Latest, or everything in one kind --------------------------------------- */}
+        <section aria-labelledby="latest-title" className={lead ? "mt-16 sm:mt-20" : ""}>
+          <div className="flex flex-wrap items-baseline justify-between gap-3">
+            <h2 id="latest-title" className="hp-heading text-[28px] sm:text-[34px]">
+              {active ? `${articles.length} ${articles.length === 1 ? "article" : "articles"}` : "Latest"}
+            </h2>
+            {active && (
+              <Link href="/learn" className="inline-flex min-h-10 items-center text-[14.5px] font-medium text-evergreen-700 underline decoration-evergreen-200 underline-offset-4 hover:decoration-evergreen-700">
+                All articles
+              </Link>
+            )}
+          </div>
+          <div className="mt-4 grid gap-x-10 gap-y-6 sm:grid-cols-2 lg:grid-cols-3">
+            {recent.map((article) => (
+              <LearnEntry key={article.slug} article={article} />
+            ))}
           </div>
 
-          {!activeCategory && allArticles.length > 15 && (
-            <div className="mt-8 text-center">
+          {!active && allArticles.length > 15 && (
+            <div className="mt-12 flex justify-center">
               <Link
                 href="/learn/archive"
-                className="inline-flex items-center gap-2 text-sm font-medium text-accent hover:underline"
+                className="inline-flex min-h-12 items-center gap-2 rounded-full bg-surface px-6 text-[15px] font-semibold text-label-primary ring-1 ring-separator-opaque transition-shadow hover:shadow-elevated"
               >
                 View all {allArticles.length} articles
-                <ArrowRight className="h-4 w-4" />
+                <ArrowRight aria-hidden className="h-4 w-4" />
               </Link>
             </div>
           )}
-        </div>
-      </section>
+        </section>
+      </div>
     </div>
   );
 }

@@ -26,7 +26,7 @@ export const metadata: Metadata = {
     canonical: `${SITE_CONFIG.url}/resources/support-community/immediate-crisis`,
   },
   openGraph: {
-    images: ["/images/og/heypsych.png"],
+    images: ["/images/og/heypsych.png?v=20261216"],
     title: "Crisis Helplines & Hotlines | 24/7 Mental Health Support",
     description:
       "24/7 crisis helplines: 988 Lifeline, Crisis Text Line, and specialized support for veterans, LGBTQ+, and more.",
@@ -35,7 +35,7 @@ export const metadata: Metadata = {
     siteName: SITE_CONFIG.name,
   },
   twitter: {
-    images: ["/images/og/heypsych.png"],
+    images: ["/images/og/heypsych.png?v=20261216"],
     card: "summary_large_image",
     title: "Crisis Helplines & Hotlines",
     description:
@@ -58,6 +58,8 @@ export default async function ImmediateCrisisPage() {
       treatmentResources={treatmentResources}
       crisisHotlines={crisisHotlines}
       defaultTab="crisis"
+      title="Crisis helplines"
+      description="Free, confidential support right now: the 988 Lifeline and Crisis Text Line, and specialized lines for veterans, LGBTQ+ people, survivors of violence and more."
     />
   );
 }

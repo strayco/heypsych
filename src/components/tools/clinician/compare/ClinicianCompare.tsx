@@ -8,7 +8,8 @@
 import Link from "next/link";
 import type { CuratedComparison } from "@/lib/tools/curated-comparisons";
 import type { Outbound } from "@/lib/commercial/outbound";
-import { ToolMark } from "@/components/tools/ToolMark";
+import { ProductMonogram } from "@/components/catalog/ProductChip";
+import { PairList } from "@/components/care/Pairs";
 import { GetItLinks } from "@/components/commercial/GetItLinks";
 import { formatReviewDate } from "@/domains/tools/clinician-hub/model";
 import type { PublicConsensus } from "@/domains/consensus/public";
@@ -65,37 +66,37 @@ export function ClinicianCompare({
 
   return (
     <div className="bg-canvas min-h-screen">
-      <header className="border-separator border-b px-4 pt-8 pb-10 sm:px-6 sm:pt-12 lg:px-8">
-        <div className="mx-auto max-w-5xl">
-          <Link href={back.href} className="text-label-secondary hover:text-label-primary text-[14px] font-medium">
+      <header className="relative isolate overflow-hidden">
+        <div className="mx-auto max-w-[1320px] px-5 pb-10 pt-8 sm:px-8 sm:pb-12 sm:pt-12">
+          <Link href={back.href} className="inline-flex min-h-[32px] items-center gap-1.5 text-[14px] font-medium text-evergreen-700 hover:underline">
             <span aria-hidden="true">←</span> {back.label}
           </Link>
           <div className="mt-6 flex items-center gap-3" aria-hidden="true">
             {products.map((p, i) => (
               <span key={p.slug} className="flex items-center gap-3">
                 {i > 0 && <span className="text-label-quaternary text-[15px]">vs</span>}
-                <ToolMark name={p.name} slug={p.slug} size="lg" />
+                <ProductMonogram slug={p.slug} name={p.name} size={52} />
               </span>
             ))}
           </div>
-          <h1 className="font-display text-label-primary mt-5 text-[36px] leading-[1.05] tracking-[-0.025em] sm:text-[50px]">{title}</h1>
+          <h1 className="hp-title mt-5 text-[40px] sm:text-[54px] lg:text-[62px]">{title}</h1>
           {comparison.summary?.bottom_line && (
-            <p className="text-label-primary mt-4 max-w-3xl text-[18px] leading-relaxed sm:text-[20px]">{comparison.summary.bottom_line}</p>
+            <p className="mt-4 max-w-[48rem] text-[18px] leading-relaxed text-label-primary sm:text-[20px]">{comparison.summary.bottom_line}</p>
           )}
           {reviewed && <p className="text-label-tertiary mt-4 text-[13px]">Reviewed {reviewed}.</p>}
         </div>
       </header>
 
-      <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
+      <div className="mx-auto max-w-[1320px] px-5 pb-24 sm:px-8">
         {diffs.length > 0 && (
           <section aria-labelledby="short-title">
-            <h2 id="short-title" className="font-display text-label-primary text-[28px] leading-tight sm:text-[32px]">
+            <h2 id="short-title" className="hp-heading text-[28px] sm:text-[34px]">
               The short version
             </h2>
             <p className="text-label-tertiary mt-2 text-[13px]">Which one comes out ahead on each, in our review.</p>
             <ul className="mt-5 grid gap-3 sm:grid-cols-2">
               {diffs.map(([k, v]) => (
-                <li key={k} className="border-separator bg-surface flex items-baseline justify-between gap-4 rounded-2xl border px-5 py-4">
+                <li key={k} className="flex items-baseline justify-between gap-4 rounded-[20px] bg-white px-5 py-4 ring-1 ring-separator">
                   <span className="text-label-secondary text-[15px]">{humanize(k)}</span>
                   <span className="text-label-primary text-right text-[15px] font-semibold">{v}</span>
                 </li>
@@ -106,9 +107,9 @@ export function ClinicianCompare({
 
         <div className={`mt-12 grid gap-4 ${cols}`}>
           {products.map((p) => (
-            <section key={p.slug} aria-labelledby={`p-${p.slug}`} className="border-separator bg-surface flex flex-col rounded-2xl border p-6 shadow-card-1">
+            <section key={p.slug} aria-labelledby={`p-${p.slug}`} className="flex flex-col rounded-[24px] bg-white p-6 ring-1 ring-separator">
               <div className="flex items-center gap-3">
-                <ToolMark name={p.name} slug={p.slug} />
+                <ProductMonogram slug={p.slug} name={p.name} size={44} />
                 <div>
                   <h2 id={`p-${p.slug}`} className="text-label-primary text-[19px] leading-tight font-semibold">
                     {p.name}
@@ -137,7 +138,7 @@ export function ClinicianCompare({
                 <GetItLinks slug={p.slug} name={p.name} primary={p.visit} source="clinician-compare" />
                 <div className="mt-3 flex gap-4 text-[14px]">
                   {p.profileHref && (
-                    <Link href={p.profileHref} className="text-label-secondary hover:text-label-primary">
+                    <Link href={p.profileHref} className="inline-flex min-h-[36px] items-center font-medium text-evergreen-700 hover:underline">
                       Full profile →
                     </Link>
                   )}
@@ -152,7 +153,7 @@ export function ClinicianCompare({
 
         {rows.length > 0 && (
           <section aria-labelledby="facts-title" className="mt-16">
-            <h2 id="facts-title" className="font-display text-label-primary text-[28px] leading-tight sm:text-[32px]">
+            <h2 id="facts-title" className="hp-heading text-[28px] sm:text-[34px]">
               Side by side
             </h2>
             <p className="text-label-tertiary mt-2 text-[13px]">Rows where they match are shown lighter. Confirm prices with each vendor.</p>
@@ -182,7 +183,7 @@ export function ClinicianCompare({
 
         {(comparison.sections?.length ?? 0) > 0 && (
           <section aria-labelledby="detail-title" className="mt-16">
-            <h2 id="detail-title" className="font-display text-label-primary text-[28px] leading-tight sm:text-[32px]">
+            <h2 id="detail-title" className="hp-heading text-[28px] sm:text-[34px]">
               In more detail
             </h2>
             <div className="mt-6 max-w-[68ch] space-y-8">
@@ -198,7 +199,7 @@ export function ClinicianCompare({
 
         {(comparison.faqs?.length ?? 0) > 0 && (
           <section aria-labelledby="faq-title" className="mt-16">
-            <h2 id="faq-title" className="font-display text-label-primary text-[28px] leading-tight sm:text-[32px]">
+            <h2 id="faq-title" className="hp-heading text-[28px] sm:text-[34px]">
               Questions
             </h2>
             <div className="border-separator mt-6 divide-y divide-[var(--color-separator)] border-y">
@@ -217,28 +218,19 @@ export function ClinicianCompare({
           </section>
         )}
 
-        <nav aria-label="More comparisons" className="mt-16">
-          <h2 className="text-label-tertiary text-[12px] font-semibold tracking-[0.06em] uppercase">More comparisons</h2>
-          <ul className="mt-3 flex flex-wrap gap-2">
-            {related.map((r) => (
-              <li key={r.slug}>
-                <Link
-                  href={`/tools/compare/${r.slug}`}
-                  className="border-separator text-label-secondary hover:text-label-primary hover:bg-fill-quaternary rounded-full border px-3 py-1.5 text-[14px]"
-                >
-                  {r.label}
-                </Link>
-              </li>
-            ))}
-            <li>
-              <Link
-                href={`/tools/compare?tools=${products.map((p) => p.slug).join(",")}`}
-                className="text-label-secondary hover:text-label-primary px-3 py-1.5 text-[14px]"
-              >
-                Compare different products →
-              </Link>
-            </li>
-          </ul>
+        <nav aria-labelledby="more-comparisons-title" className="mt-16">
+          <h2 id="more-comparisons-title" className="hp-heading text-[24px] sm:text-[28px]">
+            More comparisons
+          </h2>
+          <div className="mt-4">
+            <PairList pairs={related.map((r) => ({ href: `/tools/compare/${r.slug}`, label: r.label }))} />
+          </div>
+          <Link
+            href={`/tools/compare?tools=${products.map((p) => p.slug).join(",")}`}
+            className="mt-4 inline-flex min-h-[40px] items-center text-[15px] font-medium text-evergreen-700 underline decoration-evergreen-200 underline-offset-4 hover:decoration-evergreen-700"
+          >
+            Compare different products →
+          </Link>
         </nav>
       </div>
     </div>

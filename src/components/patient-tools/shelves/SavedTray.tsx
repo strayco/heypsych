@@ -45,7 +45,7 @@ export function SavedTray() {
             id="saved-panel"
             role="dialog"
             aria-label="Your saved apps"
-            className="bg-canvas border-separator mb-2 max-h-[60vh] overflow-y-auto rounded-3xl border p-5 shadow-[0_24px_64px_rgba(37,41,37,0.18)]"
+            className="mb-2 max-h-[60vh] overflow-y-auto rounded-[26px] bg-canvas p-5 shadow-[0_24px_64px_rgba(37,41,37,0.18)] ring-1 ring-separator"
           >
             <div className="flex items-baseline justify-between gap-3">
               <h2 className="text-label-primary text-[17px] font-semibold">Saved</h2>
@@ -75,7 +75,7 @@ export function SavedTray() {
                     type="button"
                     onClick={() => remove(a.slug)}
                     aria-label={`Remove ${a.name}`}
-                    className="text-label-tertiary hover:text-label-primary rounded-full px-2 text-[18px] leading-none"
+                    className="inline-flex h-9 w-9 items-center justify-center rounded-full text-[18px] leading-none text-label-tertiary hover:bg-fill-quaternary hover:text-label-primary"
                   >
                     ×
                   </button>
@@ -85,7 +85,7 @@ export function SavedTray() {
             {compareHref && (
               <Link
                 href={compareHref}
-                className="bg-label-primary hover:bg-accent mt-4 flex w-full items-center justify-center rounded-full px-5 py-3 text-[15px] font-medium text-white transition-colors"
+                className="mt-4 flex min-h-[48px] w-full items-center justify-center rounded-full bg-evergreen-700 px-5 py-3 text-[15px] font-semibold text-white transition-colors hover:bg-evergreen-800"
               >
                 Compare {nameOf(chosen[0])} and {nameOf(chosen[1])} →
               </Link>
@@ -102,7 +102,7 @@ export function SavedTray() {
           onClick={() => setOpen((o) => !o)}
           aria-expanded={open}
           aria-controls="saved-panel"
-          className="bg-label-primary hover:bg-accent focus-visible:ring-accent mx-auto flex items-center gap-2 rounded-full px-5 py-3 text-[15px] font-medium text-white shadow-[0_12px_32px_rgba(37,41,37,0.25)] transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
+          className="mx-auto flex min-h-[48px] items-center gap-2 rounded-full bg-evergreen-800 px-5 py-3 text-[15px] font-medium text-white shadow-[0_12px_32px_rgba(37,41,37,0.25)] transition-colors hover:bg-evergreen-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
         >
           <svg viewBox="0 0 24 24" aria-hidden="true" className="h-4 w-4">
             <path d="M12 20.5s-7.5-4.6-9.3-9.4C1.5 7.9 3.6 4.5 7 4.5c2 0 3.3 1.1 5 3 1.7-1.9 3-3 5-3 3.4 0 5.5 3.4 4.3 6.6-1.8 4.8-9.3 9.4-9.3 9.4z" fill="currentColor" />

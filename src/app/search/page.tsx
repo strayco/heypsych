@@ -236,7 +236,7 @@ function SearchPageContent() {
           <label htmlFor="site-search" className="sr-only">
             Search HeyPsych
           </label>
-          <div className="flex items-center gap-3 rounded-full border border-label-primary/20 bg-white py-1.5 pl-5 pr-1.5 shadow-elevated focus-within:border-evergreen-700">
+          <div className="hp-field flex items-center gap-3 rounded-full border border-label-primary/20 bg-white py-1.5 pl-5 pr-1.5 shadow-elevated focus-within:border-evergreen-700">
             <Search aria-hidden="true" className="h-5 w-5 shrink-0 text-label-tertiary" />
             <input
               id="site-search"

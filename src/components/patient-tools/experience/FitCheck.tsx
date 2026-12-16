@@ -7,6 +7,7 @@
  */
 
 import { useState } from "react";
+import { ArrowRight, Check } from "lucide-react";
 
 export function FitCheck({
   good,
@@ -32,8 +33,8 @@ export function FitCheck({
   const poorPicked = poor.filter((p) => picked.has(`p:${p}`));
 
   const column = (items: string[], side: "g" | "p", title: string) => (
-    <div>
-      <h3 data-heading="sans" className={`text-[12px] font-semibold tracking-[0.06em] uppercase ${side === "g" ? "text-positive-600" : "text-caution-600"}`}>
+    <div className={`rounded-[24px] p-4 sm:p-5 ${side === "g" ? "bg-botanical-50" : "bg-caution-50"}`}>
+      <h3 data-heading="sans" className={`px-1 text-[15px] font-semibold ${side === "g" ? "text-botanical-800" : "text-caution-800"}`}>
         {title}
       </h3>
       <ul className="mt-3 space-y-2">
@@ -46,21 +47,17 @@ export function FitCheck({
                 type="button"
                 onClick={() => toggle(key)}
                 aria-pressed={on}
-                className={`focus-visible:ring-accent flex w-full items-start gap-3 rounded-2xl border px-4 py-3.5 text-left text-[15px] leading-snug transition-colors duration-200 focus-visible:ring-2 focus-visible:outline-none motion-reduce:transition-none ${
-                  on
-                    ? side === "g"
-                      ? "border-positive/40 bg-positive/10 text-label-primary"
-                      : "border-caution-200 bg-caution-50 text-label-primary"
-                    : "border-separator bg-surface text-label-primary hover:border-label-tertiary"
+                className={`flex min-h-[48px] w-full items-start gap-3 rounded-[16px] px-4 py-3 text-left text-[15px] leading-snug text-label-primary transition-[box-shadow,background-color] duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent motion-reduce:transition-none ${
+                  on ? "bg-white shadow-elevated ring-2 ring-evergreen-600" : "bg-white/80 ring-1 ring-black/[0.05] hover:bg-white"
                 }`}
               >
                 <span
                   aria-hidden="true"
-                  className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border text-[11px] font-bold ${
-                    on ? (side === "g" ? "border-positive bg-positive text-white" : "border-caution bg-caution text-white") : "border-separator-opaque"
+                  className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full ${
+                    on ? "bg-evergreen-700 text-white" : "ring-1 ring-label-quaternary"
                   }`}
                 >
-                  {on ? "✓" : ""}
+                  {on && <Check className="h-3 w-3" strokeWidth={3} />}
                 </span>
                 {item}
               </button>
@@ -73,29 +70,29 @@ export function FitCheck({
 
   return (
     <div>
-      <div className="grid gap-6 md:grid-cols-2 md:gap-8">
+      <div className="grid gap-3 md:grid-cols-2">
         {good.length > 0 && column(good, "g", "A good fit if")}
         {poor.length > 0 && column(poor, "p", "Look elsewhere if")}
       </div>
 
-      <div aria-live="polite" className="mt-6 min-h-[1.5rem]">
+      <div aria-live="polite" className="mt-4 min-h-[1.5rem]">
         {picked.size === 0 ? (
-          <p className="text-label-tertiary text-[14px]">Tap anything that describes you.</p>
+          <p className="text-[14px] text-label-tertiary">Tap anything that describes you.</p>
         ) : poorPicked.length > 0 ? (
-          <div className="border-caution-200 bg-caution-50 rounded-2xl border px-5 py-4">
-            <p className="text-label-primary text-[15px]">
+          <div className="rounded-[18px] bg-white px-5 py-4 ring-1 ring-caution-200">
+            <p className="text-[15px] text-label-primary">
               You picked {poorPicked.length === 1 ? "a reason" : `${poorPicked.length} reasons`} to look elsewhere
-              {goodPicked.length > 0 ? `, and ${goodPicked.length} in its favour` : ""}. {toolName} may not be the right fit.
+              {goodPicked.length > 0 ? `, and ${goodPicked.length} in its favor` : ""}. {toolName} may not be the right fit.
             </p>
             {alternativesHref && (
-              <a href={alternativesHref} className="text-accent hover:text-accent-hover mt-2 inline-block text-[15px] font-medium">
-                See alternatives →
+              <a href={alternativesHref} className="mt-2 inline-flex min-h-[36px] items-center gap-1 text-[15px] font-medium text-evergreen-700 hover:underline">
+                See alternatives <ArrowRight aria-hidden className="h-4 w-4" />
               </a>
             )}
           </div>
         ) : (
-          <div className="border-positive/30 bg-positive/10 rounded-2xl border px-5 py-4">
-            <p className="text-label-primary text-[15px]">
+          <div className="rounded-[18px] bg-white px-5 py-4 ring-1 ring-botanical-200">
+            <p className="text-[15px] text-label-primary">
               {goodPicked.length === 1 ? "One reason" : `${goodPicked.length} reasons`} {toolName} could suit you, and none against.
             </p>
           </div>

@@ -63,43 +63,7 @@ export function compareScenarios(columns: ScenarioColumn[]): ComparisonRow[] {
   const withheld = columns.some((c) => c.answers.withheld);
   if (withheld) return toolRows(columns);
 
-  row("booked", "capacity", "Sessions booked a week", "At a full caseload, across every clinician.", (c) => num(c.answers.capacity?.bookedPerWeek ?? null, formatSessions), true);
-  row("held", "capacity", "Sessions held a week", "Booked sessions less those missed (no-shows and late cancellations).", (c) => num(c.answers.capacity?.perWeek ?? null, formatSessions), true);
-
-  row("billed", "year", "Billed", "Every held session at your fee, or at the insurer’s allowed rate for insured sessions.", (_, i) => num(figs[i]?.annual.billedCents ?? null, formatDollars), true);
-  row("collected", "year", "Collected", "What is actually paid, after the share that is never collected.", (_, i) => num(figs[i]?.annual.collectedCents ?? null, formatDollars), true);
-  if (figs.some((f) => (f?.annual.lateFeeCents ?? 0) > 0)) {
-    row("late", "year", "Late-cancellation fees", "Fees collected for missed sessions.", (_, i) => num(figs[i]?.annual.lateFeeCents ?? null, formatDollars), true);
-  }
-  row("revenue", "year", "Revenue", "Collected plus late-cancellation fees.", (_, i) => num(figs[i]?.annual.revenueCents ?? null, formatDollars), true, true);
-  if (figs.some((f) => f && clinicianPayCents(f) > 0)) {
-    row("clinician-pay", "year", "Pay to other clinicians", "What associates are paid: their share, per-session pay or salary.", (_, i) => num(figs[i] ? clinicianPayCents(figs[i]!) : null, formatDollars), false);
-  }
-  row(
-    "other-costs",
-    "year",
-    "Other operating costs",
-    "Software at each tool’s lowest published plan, rent, insurance, marketing, billing and card fees: the costs entered or given as examples.",
-    (_, i) => num(figs[i] ? figs[i]!.annual.totalExpensesCents - clinicianPayCents(figs[i]!) : null, formatDollars),
-    false
-  );
-  // A cost nobody has entered is not zero: it is named here, and profit is labelled as before it.
-  const notEntered = columns.map((c) => c.answers.certainty.excluded.map((x) => x.label));
-  const anyNotEntered = notEntered.some((l) => l.length > 0);
-  if (anyNotEntered) {
-    row("not-entered", "year", "Costs not entered", "Not known, so not in the figures below. Enter them to count them.", (_, i) => ({ value: notEntered[i].length ? `Not known: ${notEntered[i].join(", ").toLowerCase()}` : "None", number: null }), null);
-  }
-  row(
-    "profit",
-    "year",
-    anyNotEntered ? "Operating profit, before costs not entered" : "Operating profit",
-    "What is left for the owner, before the owner’s income tax, self-employment tax and any benefits they buy themselves.",
-    (_, i) => num(figs[i]?.annual.operatingProfitCents ?? null, formatDollars),
-    true,
-    true
-  );
-  row("margin", "year", "Operating margin", "Operating profit as a share of revenue.", (_, i) => num(figs[i]?.annual.operatingMargin ?? null, (v) => formatPercent(v)), true);
-
+  // What opening takes and the first year come first; the year at a full caseload is context below them.
   const opening = columns.some((c) => (c.answers.runway?.totalCents ?? 0) > 0);
   if (opening) {
     row("first-year", "start", "Operating cash, first 12 months", "While the caseload fills: cash in minus costs, before the owner is paid and before setup costs.", (_, i) => num(figs[i] ? firstYearOperatingCash(figs[i]!) : null, formatDollars), true);
@@ -150,6 +114,43 @@ export function compareScenarios(columns: ScenarioColumn[]): ComparisonRow[] {
       false
     );
   }
+
+
+  row("booked", "capacity", "Sessions booked a week", "At a full caseload, across every clinician.", (c) => num(c.answers.capacity?.bookedPerWeek ?? null, formatSessions), true);
+  row("held", "capacity", "Sessions held a week", "Booked sessions less those missed (no-shows and late cancellations).", (c) => num(c.answers.capacity?.perWeek ?? null, formatSessions), true);
+
+  row("billed", "year", "Billed", "Every held session at your fee, or at the insurer’s allowed rate for insured sessions.", (_, i) => num(figs[i]?.annual.billedCents ?? null, formatDollars), true);
+  row("collected", "year", "Collected", "What is actually paid, after the share that is never collected.", (_, i) => num(figs[i]?.annual.collectedCents ?? null, formatDollars), true);
+  if (figs.some((f) => (f?.annual.lateFeeCents ?? 0) > 0)) {
+    row("late", "year", "Late-cancellation fees", "Fees collected for missed sessions.", (_, i) => num(figs[i]?.annual.lateFeeCents ?? null, formatDollars), true);
+  }
+  row("revenue", "year", "Revenue", "Collected plus late-cancellation fees.", (_, i) => num(figs[i]?.annual.revenueCents ?? null, formatDollars), true, true);
+  if (figs.some((f) => f && clinicianPayCents(f) > 0)) {
+    row("clinician-pay", "year", "Pay to other clinicians", "What associates are paid: their share, per-session pay or salary.", (_, i) => num(figs[i] ? clinicianPayCents(figs[i]!) : null, formatDollars), false);
+  }
+  row(
+    "other-costs",
+    "year",
+    "Other operating costs",
+    "Software at each tool’s lowest published plan, rent, insurance, marketing, billing and card fees: the costs entered or given as examples.",
+    (_, i) => num(figs[i] ? figs[i]!.annual.totalExpensesCents - clinicianPayCents(figs[i]!) : null, formatDollars),
+    false
+  );
+  // A cost nobody has entered is not zero: it is named here, and profit is labelled as before it.
+  const notEntered = columns.map((c) => c.answers.certainty.excluded.map((x) => x.label));
+  const anyNotEntered = notEntered.some((l) => l.length > 0);
+  if (anyNotEntered) {
+    row("not-entered", "year", "Costs not entered", "Not known, so not in the figures below. Enter them to count them.", (_, i) => ({ value: notEntered[i].length ? `Not known: ${notEntered[i].join(", ").toLowerCase()}` : "None", number: null }), null);
+  }
+  row(
+    "profit",
+    "year",
+    anyNotEntered ? "Operating profit, before costs not entered" : "Operating profit",
+    "What is left for the owner, before the owner’s income tax, self-employment tax and any benefits they buy themselves.",
+    (_, i) => num(figs[i]?.annual.operatingProfitCents ?? null, formatDollars),
+    true,
+    true
+  );
 
   rows.push(...toolRows(columns));
   return rows;

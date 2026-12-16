@@ -13,7 +13,7 @@ export const metadata: Metadata = {
     canonical: `${SITE_CONFIG.url}/conditions/other/sleep-disorders`,
   },
   openGraph: {
-    images: ["/images/og/heypsych.png"],
+    images: ["/images/og/heypsych.png?v=20261216"],
     title: "Sleep Disorders",
     description: "Comprehensive guide to sleep disorders: symptoms, causes, and treatment options.",
     url: `${SITE_CONFIG.url}/conditions/other/sleep-disorders`,

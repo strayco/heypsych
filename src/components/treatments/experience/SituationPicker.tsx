@@ -8,7 +8,7 @@
 import { useState } from "react";
 import type { Situation } from "@/domains/treatments/experience/model";
 
-export function SituationPicker({ situations }: { situations: Situation[] }) {
+export function SituationPicker({ situations, advice = "your prescriber or pharmacist" }: { situations: Situation[]; /** Who to talk it through with. */ advice?: string }) {
   const [selected, setSelected] = useState(situations[0]?.id ?? null);
   const current = situations.find((s) => s.id === selected) ?? situations[0];
   if (!current) return null;
@@ -55,7 +55,7 @@ export function SituationPicker({ situations }: { situations: Situation[] }) {
           <Paragraph text={lines[0]} />
         )}
         <p className="text-label-tertiary mt-4 text-[13px]">
-          General information, not advice for your case. Talk it through with your prescriber or pharmacist.
+          General information, not advice for your case. Talk it through with {advice}.
         </p>
       </div>
     </div>

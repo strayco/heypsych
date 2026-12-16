@@ -26,7 +26,7 @@ export const metadata: Metadata = {
     canonical: canonicalUrl,
   },
   openGraph: {
-    images: ["/images/og/heypsych.png"],
+    images: ["/images/og/heypsych.png?v=20261216"],
     title: "Become a Partner",
     description: "Partner with HeyPsych to reach mental health professionals and patients.",
     url: canonicalUrl,
@@ -40,7 +40,7 @@ export default function BecomeAPartnerPage() {
       {/* Hero */}
       <section className="border-b border-separator bg-surface px-4 py-12 sm:px-6 sm:py-16 lg:px-8 lg:py-20">
         <div className="mx-auto max-w-3xl text-center">
-          <h1 className="text-3xl font-bold tracking-tight text-label-primary sm:text-4xl lg:text-5xl">
+          <h1 className="hp-title text-[40px] sm:text-[54px]">
             Partner with HeyPsych
           </h1>
           <p className="mx-auto mt-4 max-w-2xl text-lg text-label-secondary">
@@ -51,11 +51,11 @@ export default function BecomeAPartnerPage() {
       </section>
 
       {/* Why Partner */}
-      <section className="border-b border-separator bg-canvas px-4 py-12 sm:px-6 lg:px-8">
+      <section className="border-b border-separator bg-canvas px-5 py-12 sm:px-8">
         <div className="mx-auto max-w-4xl">
-          <h2 className="text-2xl font-bold text-label-primary">Why Partner with HeyPsych</h2>
+          <h2 className="hp-heading text-[28px] sm:text-[32px]">Why Partner with HeyPsych</h2>
           <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            <div className="rounded-xl border border-separator bg-surface p-5">
+            <div className="rounded-[22px] bg-surface ring-1 ring-separator p-5">
               <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-accent/10">
                 <Users className="h-5 w-5 text-accent" />
               </div>
@@ -65,9 +65,9 @@ export default function BecomeAPartnerPage() {
               </p>
             </div>
 
-            <div className="rounded-xl border border-separator bg-surface p-5">
-              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-treatment/10">
-                <Target className="h-5 w-5 text-treatment" />
+            <div className="rounded-[22px] bg-surface ring-1 ring-separator p-5">
+              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-evergreen-50">
+                <Target className="h-5 w-5 text-evergreen-700" />
               </div>
               <h3 className="mt-3 font-semibold text-label-primary">Intent-Based Discovery</h3>
               <p className="mt-1 text-sm text-label-secondary">
@@ -75,7 +75,7 @@ export default function BecomeAPartnerPage() {
               </p>
             </div>
 
-            <div className="rounded-xl border border-separator bg-surface p-5">
+            <div className="rounded-[22px] bg-surface ring-1 ring-separator p-5">
               <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-positive/10">
                 <Shield className="h-5 w-5 text-positive" />
               </div>
@@ -89,9 +89,9 @@ export default function BecomeAPartnerPage() {
       </section>
 
       {/* Placement Options */}
-      <section className="border-b border-separator bg-surface px-4 py-12 sm:px-6 lg:px-8">
+      <section className="border-b border-separator bg-surface px-5 py-12 sm:px-8">
         <div className="mx-auto max-w-4xl">
-          <h2 className="text-2xl font-bold text-label-primary">Sponsored Placement Options</h2>
+          <h2 className="hp-heading text-[28px] sm:text-[32px]">Sponsored Placement Options</h2>
           <p className="mt-2 text-label-secondary">
             All sponsored placements are clearly labeled as &ldquo;Sponsored&rdquo; for transparency.
           </p>
@@ -128,8 +128,8 @@ export default function BecomeAPartnerPage() {
 
             <div className="rounded-xl border border-separator bg-canvas p-6">
               <div className="flex items-start gap-4">
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-treatment/10">
-                  <Target className="h-6 w-6 text-treatment" />
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-evergreen-700/10">
+                  <Target className="h-6 w-6 text-evergreen-700" />
                 </div>
                 <div>
                   <h3 className="font-semibold text-label-primary">Category Sponsorship</h3>
@@ -180,15 +180,15 @@ export default function BecomeAPartnerPage() {
       </section>
 
       {/* Audience Targeting */}
-      <section className="border-b border-separator bg-canvas px-4 py-12 sm:px-6 lg:px-8">
+      <section className="border-b border-separator bg-canvas px-5 py-12 sm:px-8">
         <div className="mx-auto max-w-4xl">
-          <h2 className="text-2xl font-bold text-label-primary">Audience Targeting</h2>
+          <h2 className="hp-heading text-[28px] sm:text-[32px]">Audience Targeting</h2>
           <p className="mt-2 text-label-secondary">
             Reach the right users based on audience type and product category.
           </p>
 
           <div className="mt-6 grid gap-4 sm:grid-cols-2">
-            <div className="rounded-xl border border-separator bg-surface p-5">
+            <div className="rounded-[22px] bg-surface ring-1 ring-separator p-5">
               <h3 className="font-semibold text-label-primary">By Audience</h3>
               <ul className="mt-3 space-y-2 text-sm text-label-secondary">
                 <li>- Clinicians (psychiatrists, therapists, counselors)</li>
@@ -197,7 +197,7 @@ export default function BecomeAPartnerPage() {
               </ul>
             </div>
 
-            <div className="rounded-xl border border-separator bg-surface p-5">
+            <div className="rounded-[22px] bg-surface ring-1 ring-separator p-5">
               <h3 className="font-semibold text-label-primary">By Category</h3>
               <ul className="mt-3 space-y-2 text-sm text-label-secondary">
                 <li>- Patient hubs (Sleep, Anxiety, Depression, etc.)</li>
@@ -210,9 +210,9 @@ export default function BecomeAPartnerPage() {
       </section>
 
       {/* Editorial Independence */}
-      <section className="border-b border-separator bg-surface px-4 py-12 sm:px-6 lg:px-8">
+      <section className="border-b border-separator bg-surface px-5 py-12 sm:px-8">
         <div className="mx-auto max-w-4xl">
-          <h2 className="text-2xl font-bold text-label-primary">Editorial Independence</h2>
+          <h2 className="hp-heading text-[28px] sm:text-[32px]">Editorial Independence</h2>
           <div className="mt-4 rounded-xl border border-negative/30 bg-negative/5 p-5">
             <div className="flex items-start gap-3">
               <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-negative" />
@@ -259,15 +259,15 @@ export default function BecomeAPartnerPage() {
       </section>
 
       {/* CTA */}
-      <section className="bg-treatment/5 px-4 py-12 sm:px-6 lg:px-8">
+      <section className="bg-evergreen-50 px-5 py-12 sm:px-8">
         <div className="mx-auto max-w-2xl text-center">
-          <h2 className="text-2xl font-bold text-label-primary">Interested in Partnership?</h2>
+          <h2 className="hp-heading text-[28px] sm:text-[32px]">Interested in Partnership?</h2>
           <p className="mt-2 text-label-secondary">
             Contact us to discuss sponsorship options and pricing.
           </p>
           <a
             href={`mailto:${siteConfig.email}?subject=Partnership%20Inquiry`}
-            className="mt-6 inline-flex items-center gap-2 rounded-xl bg-treatment px-6 py-3 font-semibold text-white shadow-lg transition-all hover:bg-treatment-hover"
+            className="mt-6 inline-flex items-center gap-2 rounded-full bg-evergreen-700 px-6 py-3 font-semibold text-white shadow-lg transition-all hover:bg-evergreen-800"
           >
             <Mail className="h-5 w-5" />
             Contact for Partnership

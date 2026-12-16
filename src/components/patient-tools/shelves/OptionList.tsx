@@ -9,7 +9,7 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { ToolMark } from "@/components/tools/ToolMark";
+import { ProductMonogram } from "@/components/catalog/ProductChip";
 import { NEEDS, type FinderApp, type NeedId, type PayId } from "@/domains/patient-tools/finder/model";
 import { whatYouGet } from "@/domains/patient-tools/shelves/model";
 import { APPROACHES } from "@/domains/patient-tools/fit/model";
@@ -38,8 +38,8 @@ export function OptionList({ apps, hidePay }: { apps: FinderApp[]; hidePay?: Pay
   );
 
   const chip = (on: boolean) =>
-    `rounded-full border px-3 py-1.5 text-[14px] transition-colors ${
-      on ? "border-label-primary bg-label-primary text-white" : "border-separator text-label-primary hover:bg-fill-quaternary"
+    `inline-flex min-h-[40px] items-center gap-1.5 rounded-full px-3.5 text-[14px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 ${
+      on ? "bg-evergreen-800 text-white" : "bg-white text-label-primary ring-1 ring-separator hover:ring-label-tertiary"
     }`;
 
   return (
@@ -57,7 +57,7 @@ export function OptionList({ apps, hidePay }: { apps: FinderApp[]; hidePay?: Pay
               }}
               className={chip(need === n.id)}
             >
-              {n.label} <span className="text-[12px] tabular-nums opacity-60">{n.count}</span>
+              {n.label} <span className="text-[12px] tabular-nums opacity-70">{n.count}</span>
             </button>
           ))}
           {pays.map(([id, label]) => (
@@ -81,12 +81,12 @@ export function OptionList({ apps, hidePay }: { apps: FinderApp[]; hidePay?: Pay
         {list.length} {list.length === 1 ? "option" : "options"}
       </p>
 
-      <ul className="border-separator divide-separator bg-surface mt-2 divide-y overflow-hidden rounded-2xl border">
+      <ul className="mt-2 divide-y divide-separator overflow-hidden rounded-[22px] bg-white ring-1 ring-separator">
         {list.slice(0, shown).map((a) => (
-          <li key={a.slug} className="hover:bg-fill-quaternary relative flex items-center gap-3 px-4 py-3 transition-colors">
-            <ToolMark name={a.name} slug={a.slug} size="sm" />
+          <li key={a.slug} className="relative flex min-h-[64px] items-center gap-3 px-4 py-3 transition-colors hover:bg-canvas">
+            <ProductMonogram slug={a.slug} name={a.name} size={38} />
             <div className="min-w-0 flex-1">
-              <Link href={a.href} className="text-label-primary after:absolute after:inset-0 block truncate text-[15.5px] font-medium">
+              <Link href={a.href} className="block truncate text-[15.5px] font-semibold text-label-primary after:absolute after:inset-0 after:content-[''] hover:text-evergreen-800 focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-accent">
                 {a.name}
               </Link>
               <p className="text-label-tertiary truncate text-[13px]">
@@ -94,8 +94,8 @@ export function OptionList({ apps, hidePay }: { apps: FinderApp[]; hidePay?: Pay
               </p>
             </div>
             <div className="hidden shrink-0 gap-1.5 text-[12px] sm:flex">
-              {a.pay.includes("insurance") && <span className="bg-positive/10 text-positive-600 rounded-full px-2 py-0.5">Insurance</span>}
-              <span className="bg-fill-quaternary text-label-secondary rounded-full px-2 py-0.5">{a.privacy ? `Privacy ${a.privacy}` : "Not graded"}</span>
+              {a.pay.includes("insurance") && <span className="rounded-full bg-botanical-50 px-2 py-0.5 text-botanical-800">Insurance</span>}
+              <span className="rounded-full bg-fill-quaternary px-2 py-0.5 text-label-secondary">{a.privacy ? `Privacy ${a.privacy}` : "Privacy not graded"}</span>
             </div>
             <SaveButton slug={a.slug} name={a.name} />
           </li>
@@ -103,7 +103,7 @@ export function OptionList({ apps, hidePay }: { apps: FinderApp[]; hidePay?: Pay
       </ul>
 
       {list.length > shown && (
-        <button type="button" onClick={() => setShown((n) => n + PAGE * 2)} className="text-accent mt-4 text-[15px] font-medium">
+        <button type="button" onClick={() => setShown((n) => n + PAGE * 2)} className="mt-4 inline-flex min-h-[44px] items-center rounded-full bg-white px-5 text-[15px] font-medium text-label-primary ring-1 ring-separator-opaque hover:ring-label-tertiary">
           Show {Math.min(PAGE * 2, list.length - shown)} more
         </button>
       )}

@@ -13,6 +13,8 @@
 import { useState, useCallback } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
+import { Waves } from "@/components/illustrations/Waves";
+import { Breadcrumbs } from "@/components/directory/DirectoryIntro";
 import { cn } from "@/lib/utils";
 import type { TreatmentV3 } from "@/lib/schemas/treatment-v3";
 import type { SerializableComparisonResult } from "@/lib/comparison/comparison-engine";
@@ -114,72 +116,58 @@ export function ComparePageClient({
   }, [comparison]);
 
   return (
-    <div className="min-h-screen bg-canvas">
+    <div className="bg-canvas">
       {/* Header */}
-      <header className="hp-material border-b border-separator sticky top-0 z-50">
-        <div className="container mx-auto px-4 md:px-6 py-4">
-          <div className="flex items-center justify-between">
-            <div>
-              <nav className="text-sm text-label-tertiary mb-1 flex items-center gap-1">
-                <Link
-                  href="/treatments"
-                  className="hover:text-accent transition-colors"
-                >
-                  Treatments
-                </Link>
-                <ChevronRightIcon className="w-3 h-3" />
-                <span className="text-label-primary font-medium">Compare</span>
-              </nav>
-              <h1 className="text-2xl font-semibold text-label-primary tracking-tight">
-                {hasComparison
-                  ? comparison.treatments.map((t) => t.identity.name).join(" vs ")
-                  : "Compare Treatments"}
-              </h1>
-            </div>
-
-            {hasComparison && (
-              <div className="flex items-center gap-2">
-                <button
-                  onClick={() => setShowSelector(true)}
-                  className={cn(
-                    "px-3 py-2 text-sm font-medium rounded-lg transition-colors",
-                    "text-label-secondary hover:text-label-primary hover:bg-fill-tertiary",
-                    "min-h-11 min-w-11"
-                  )}
-                >
-                  Edit
-                </button>
-                <button
-                  onClick={handleShare}
-                  className={cn(
-                    "px-4 py-2 text-sm font-medium rounded-lg transition-all duration-200",
-                    "bg-accent text-white hover:bg-accent-hover active:bg-accent-pressed",
-                    "flex items-center gap-2 min-h-11",
-                    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
-                  )}
-                >
-                  {copied ? (
-                    <>
-                      <CheckIcon className="w-4 h-4" />
-                      Copied
-                    </>
-                  ) : (
-                    <>
-                      <ShareIcon className="w-4 h-4" />
-                      Share
-                    </>
-                  )}
-                </button>
-              </div>
-            )}
+      <header className="relative isolate overflow-hidden">
+        <Waves tone="sage" seed="compare" className="absolute right-0 top-0 -z-10 h-[112px] w-full opacity-60 sm:h-[220px] sm:w-[52%] sm:opacity-90 [mask-image:linear-gradient(to_right,transparent,black_45%)]" />
+        <div className="mx-auto flex max-w-[1320px] flex-col gap-5 px-5 pb-8 pt-6 sm:px-8 sm:pt-8 lg:flex-row lg:items-end lg:justify-between">
+          <div className="min-w-0">
+            <Breadcrumbs
+              trail={[
+                { label: "Reference", href: "/browse" },
+                { label: "Treatments", href: "/treatments" },
+              ]}
+              current="Compare"
+            />
+            <h1 className="hp-title mt-5 max-w-[24ch] text-[38px] sm:text-[52px]">
+              {hasComparison ? comparison.treatments.map((t) => t.identity.name).join(" vs ") : "Compare treatments"}
+            </h1>
+            {!hasComparison && <p className="hp-lede mt-3 max-w-[40rem]">Choose two to four treatments to see them side by side: what each is for, how well it works, side effects and more.</p>}
           </div>
+
+          {hasComparison && (
+            <div className="flex items-center gap-2">
+              <button
+                onClick={() => setShowSelector(true)}
+                className="inline-flex min-h-11 items-center rounded-full bg-surface px-5 text-[15px] font-semibold text-label-primary ring-1 ring-separator-opaque transition-colors hover:ring-evergreen-300"
+              >
+                Edit
+              </button>
+              <button
+                onClick={handleShare}
+                className="inline-flex min-h-11 items-center gap-2 rounded-full bg-evergreen-800 px-5 text-[15px] font-semibold text-white transition-colors hover:bg-evergreen-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
+              >
+                {copied ? (
+                  <>
+                    <CheckIcon className="w-4 h-4" />
+                    Copied
+                  </>
+                ) : (
+                  <>
+                    <ShareIcon className="w-4 h-4" />
+                    Share
+                  </>
+                )}
+              </button>
+            </div>
+          )}
         </div>
       </header>
 
-      <div className="container mx-auto px-4 md:px-6 py-6 md:py-8">
+      <div className="mx-auto max-w-[1320px] px-5 pb-20 sm:px-8">
         {/* Error State */}
         {error && (
-          <div className="mb-6 p-4 bg-negative-50 border border-negative-200 rounded-xl text-negative-700 flex items-start gap-3">
+          <div role="alert" className="mb-6 flex items-start gap-3 rounded-[20px] bg-terracotta-50 p-4 text-terracotta-800 ring-1 ring-terracotta-200">
             <AlertIcon className="w-5 h-5 shrink-0 mt-0.5" />
             <span>{error}</span>
           </div>
@@ -198,11 +186,11 @@ export function ComparePageClient({
 
             {/* Curated Comparisons Section */}
             {curatedComparisons.length > 0 && (
-              <div className="max-w-4xl mx-auto">
-                <h2 className="text-xl font-semibold text-label-primary mb-2">
-                  Medically Reviewed Comparisons
+              <div className="mx-auto max-w-4xl">
+                <h2 className="hp-heading mb-2 text-[26px] sm:text-[30px]">
+                  Medically reviewed comparisons
                 </h2>
-                <p className="text-label-secondary mb-6">
+                <p className="mb-6 text-[16px] text-label-secondary">
                   These comparisons have been reviewed by our medical team for accuracy and clinical relevance.
                 </p>
                 <div className="grid gap-3">
@@ -211,14 +199,14 @@ export function ComparePageClient({
                       key={comp.slug}
                       href={`/treatments/compare/${comp.slug}`}
                       className={cn(
-                        "block p-4 bg-surface rounded-xl border border-separator",
-                        "hover:border-accent-border hover:shadow-card-1 transition-all duration-200",
+                        "block rounded-[22px] bg-botanical-50 p-5 ring-1 ring-botanical-100 sm:p-6",
+                        "transition-shadow duration-200 hover:shadow-elevated",
                         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
                       )}
                     >
                       <div className="flex items-start justify-between gap-4">
                         <div>
-                          <h3 className="font-semibold text-label-primary mb-1">
+                          <h3 className="hp-heading mb-1 text-[22px]">
                             {comp.name}
                           </h3>
                           <p className="text-sm text-label-secondary line-clamp-2">
@@ -226,7 +214,7 @@ export function ComparePageClient({
                           </p>
                         </div>
                         {comp.drug_class && (
-                          <span className="shrink-0 text-xs bg-accent-tint text-accent px-2.5 py-1 rounded-full font-medium">
+                          <span className="shrink-0 rounded-full bg-surface px-2.5 py-1 text-[12.5px] font-medium text-botanical-800">
                             {comp.drug_class}
                           </span>
                         )}
@@ -251,7 +239,7 @@ export function ComparePageClient({
             />
 
             {/* Disclaimer */}
-            <div className="mt-10 p-5 bg-caution-50 border border-caution-200 rounded-2xl">
+            <div className="mt-10 rounded-[22px] bg-caution-50 p-5 ring-1 ring-caution-100">
               <div className="flex items-start gap-3">
                 <InfoIcon className="w-5 h-5 text-caution-600 shrink-0 mt-0.5" />
                 <div>
@@ -306,20 +294,6 @@ function CheckIcon({ className }: { className?: string }) {
       strokeWidth={2.5}
     >
       <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-    </svg>
-  );
-}
-
-function ChevronRightIcon({ className }: { className?: string }) {
-  return (
-    <svg
-      className={className}
-      fill="none"
-      viewBox="0 0 24 24"
-      stroke="currentColor"
-      strokeWidth={2}
-    >
-      <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
     </svg>
   );
 }

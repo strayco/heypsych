@@ -1,13 +1,14 @@
 /**
- * App Store–style building blocks for the patient side of Apps & Tools:
- * a compact app card, a horizontal shelf of them, the "what are you looking
- * for" tiles, and an at-a-glance strip of honest numbers for a set.
- * Server components; the save heart is the only island.
+ * Building blocks for the patient side of Apps & Tools: the compact app
+ * card, the "what are you looking for" tiles (an icon and a colour each, so
+ * they can be found at a glance), and an at-a-glance strip of honest numbers
+ * for a set. Server components; the save heart is the only island.
  */
 
 import Link from "next/link";
-import { DISCOVERY_OBJECTS, type DiscoveryObjectId } from "@/components/home/worlds/DiscoveryObjects";
+import { Armchair, BadgeDollarSign, HandHeart, Pill, ShieldCheck, Smartphone, type LucideIcon } from "lucide-react";
 import { type Glance, type IntentDefinition, type IntentId } from "@/domains/patient-tools/shelves/model";
+import { TONES, type CareTone } from "@/components/care/tones";
 import { AppCard } from "./AppCard";
 
 export { AppCard };
@@ -15,14 +16,18 @@ export { AppCard };
 // ---------------------------------------------------------------------------
 // What are you looking for
 
-const INTENT_OBJECT: Record<IntentId, DiscoveryObjectId> = {
-  "online-therapy": "armchair",
-  "online-psychiatry": "treatments",
-  "self-guided": "tools",
-  "free-apps": "notebook",
-  "takes-insurance": "care",
-  "peer-support": "doorway",
+const INTENT_LOOK: Record<IntentId, { icon: LucideIcon; tone: CareTone }> = {
+  "online-therapy": { icon: Armchair, tone: "mist" },
+  "online-psychiatry": { icon: Pill, tone: "terracotta" },
+  "self-guided": { icon: Smartphone, tone: "botanical" },
+  "free-apps": { icon: BadgeDollarSign, tone: "ochre" },
+  "takes-insurance": { icon: ShieldCheck, tone: "teal" },
+  "peer-support": { icon: HandHeart, tone: "sky" },
 };
+
+export function intentLook(id: IntentId) {
+  return INTENT_LOOK[id];
+}
 
 export function IntentTiles({
   intents,
@@ -34,25 +39,25 @@ export function IntentTiles({
   current?: IntentId;
 }) {
   return (
-    <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+    <ul className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3">
       {intents
         .filter((i) => i.id !== current && (counts[i.id] ?? 0) >= 2)
         .map((intent) => {
-          const Art = DISCOVERY_OBJECTS[INTENT_OBJECT[intent.id]];
+          const look = INTENT_LOOK[intent.id];
+          const t = TONES[look.tone];
+          const Icon = look.icon;
           return (
             <li key={intent.id}>
               <Link
                 href={intent.href}
-                className="border-separator bg-surface shadow-card-1 hover:shadow-card-2 focus-visible:ring-accent group flex h-full flex-col rounded-2xl border p-4 transition-[transform,box-shadow] duration-300 hover:-translate-y-0.5 focus-visible:ring-2 focus-visible:outline-none motion-reduce:transition-none motion-reduce:hover:translate-y-0 sm:p-5"
+                className={`group flex h-full min-h-[132px] flex-col rounded-[22px] p-4 ring-1 ring-transparent transition-[box-shadow,transform] duration-200 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent motion-reduce:transition-none motion-reduce:hover:translate-y-0 sm:p-5 ${t.ground} ${t.ring}`}
               >
-                <span aria-hidden="true" className="block h-12 w-16 transition-transform duration-300 group-hover:-translate-y-0.5 motion-reduce:transition-none">
-                  <Art />
+                <span className={`flex h-10 w-10 items-center justify-center rounded-[13px] ${t.well} ${t.icon}`}>
+                  <Icon aria-hidden className="h-5 w-5" />
                 </span>
-                <span className="text-label-primary group-hover:text-accent mt-3 text-[16px] leading-tight font-semibold sm:text-[17px]">
-                  {intent.label}
-                </span>
-                <span className="text-label-tertiary mt-1 text-[13px] leading-snug">
-                  {intent.line} · {counts[intent.id]}
+                <span className="mt-3 text-[16px] font-semibold leading-tight text-label-primary group-hover:text-evergreen-800 sm:text-[17px]">{intent.label}</span>
+                <span className="mt-1 text-[13px] leading-snug text-label-secondary">
+                  {intent.line} <span className="tabular-nums text-label-tertiary">· {counts[intent.id]}</span>
                 </span>
               </Link>
             </li>
@@ -77,14 +82,11 @@ export function GlanceStrip({ glance, noun = "options" }: { glance: Glance; noun
     items.push({ value: `$${glance.typicalMonthly}`, label: `typical listed price a month (${glance.priced} list one)` });
   }
   return (
-    <dl className="border-separator grid grid-cols-2 gap-px overflow-hidden rounded-2xl border bg-[var(--color-separator)] sm:grid-cols-3 lg:grid-cols-6">
+    <dl className="grid h-full grid-cols-2 gap-px overflow-hidden rounded-[22px] bg-separator ring-1 ring-separator sm:grid-cols-3 lg:auto-cols-fr lg:grid-flow-col lg:grid-cols-none">
       {items.map((i) => (
-        <div key={i.label} className="bg-surface px-4 py-3.5">
-          <dt className="sr-only">{i.label}</dt>
-          <dd>
-            <span className="text-label-primary font-display block text-[26px] leading-none tabular-nums">{i.value}</span>
-            <span className="text-label-tertiary mt-1.5 block text-[12.5px] leading-snug">{i.label}</span>
-          </dd>
+        <div key={i.label} className="flex flex-col-reverse justify-end bg-white px-4 py-4">
+          <dt className="mt-1.5 text-[12.5px] leading-snug text-label-tertiary">{i.label}</dt>
+          <dd className="text-[26px] font-semibold leading-none tracking-[-0.01em] tabular-nums text-label-primary">{i.value}</dd>
         </div>
       ))}
     </dl>

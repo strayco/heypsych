@@ -3,19 +3,16 @@
 /**
  * The support ladder — the patient side's guide.
  *
- * An isometric staircase in the Worlds style: four steps of care, each with
- * its object (phone, doorway, armchair, prescription box), crisis help on the
- * ground floor, and a game-piece "you" that walks to the step you choose.
- * Choosing a step opens what it is, what it looks like, what it usually costs,
- * when people step up, and three real options. Two lenses — what's on your
- * mind, how you'd pay — re-tune every step at once. Nothing is asked in
- * sequence and nothing is scored; the lenses stay on this device.
+ * Stepped care, drawn as four flat steps rising from on your own to a
+ * prescriber, each in its own colour, with crisis help as the ground every
+ * step stands on. Choosing a step opens what it is, what it looks like, what
+ * it usually costs, when people step up, and the options on it. Two lenses —
+ * what's on your mind, how you'd pay — re-tune every step at once. Nothing is
+ * asked in sequence and nothing is scored; the lenses stay on this device.
  */
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { at, iso, polygon } from "@/domains/architect/world/scene";
-import { IsoBox, IsoPlane, ContactShadow, IsoCylinder } from "@/app/architect/_components/world/primitives";
-import { DISCOVERY_OBJECTS, type DiscoveryObjectId } from "@/components/home/worlds/DiscoveryObjects";
+import { ArrowDown, ArrowRight, Armchair, MessagesSquare, Phone, Pill, Smartphone, type LucideIcon } from "lucide-react";
 import { NEEDS, type FinderApp, type NeedId } from "@/domains/patient-tools/finder/model";
 import {
   STEPS,
@@ -31,133 +28,60 @@ import { shelfOrder } from "@/domains/patient-tools/shelves/model";
 import { FitPicker } from "@/components/patient-tools/fit/FitPicker";
 import type { SponsoredPlacement } from "@/lib/commercial/placements";
 import { SponsoredCard } from "@/components/commercial/SponsoredCard";
+import { TONES, type CareTone } from "@/components/care/tones";
 
 const STORAGE_KEY = "hp:ladder";
 
-// ---------------------------------------------------------------------------
-// Scene geometry (iso units)
-
-const W = 24; // step run along gx
-const D = 30; // step depth along gy
-const R = 15; // riser height
-
-/** Each step a little warmer than the one below. */
-const STEP_MATERIAL = ["limestone", "textile", "oak", "walnut"] as const;
-
-const OBJECT: Record<StepId, DiscoveryObjectId> = {
-  "self-guided": "tools",
-  peer: "doorway",
-  therapist: "armchair",
-  prescriber: "treatments",
+const STEP_LOOK: Record<StepId, { tone: CareTone; icon: LucideIcon; height: string }> = {
+  "self-guided": { tone: "botanical", icon: Smartphone, height: "h-[58%]" },
+  peer: { tone: "sky", icon: MessagesSquare, height: "h-[72%]" },
+  therapist: { tone: "mist", icon: Armchair, height: "h-[86%]" },
+  prescriber: { tone: "terracotta", icon: Pill, height: "h-full" },
 };
 
-/** Step i (0 = lowest) sits nearest the viewer; higher steps recede up-left. */
-function stepGeometry(i: number) {
-  const gx = (STEPS.length - 1 - i) * W;
-  const h = (i + 1) * R;
-  const origin = iso(gx, 0, 0);
-  const topCenter = at(origin, iso(W / 2, D / 2, h));
-  return { origin, h, topCenter };
-}
-
-function Scene({
-  selected,
-  counts,
-  onSelect,
-}: {
-  selected: number;
-  counts: Record<StepId, number>;
-  onSelect: (i: number) => void;
-}) {
-  const token = stepGeometry(selected).topCenter;
-  const order = STEPS.map((_, i) => i).reverse(); // back (highest) first
-
+function Stairs({ selected, counts, onSelect }: { selected: number; counts: Record<StepId, number>; onSelect: (i: number) => void }) {
   return (
-    <svg viewBox="-92 -128 300 266" className="h-full w-full" role="group" aria-label="The support ladder">
-      {/* Floor */}
-      <IsoPlane origin={iso(-4, -4)} w={STEPS.length * W + 8} d={D + 22} fill="#EDEBE5" />
-      <ContactShadow origin={iso(0, 0)} w={STEPS.length * W} d={D} opacity={0.12} />
-
-      {order.map((i) => {
-        const s = STEPS[i];
-        const g = stepGeometry(i);
-        const active = i === selected;
-        const empty = counts[s.id] === 0;
-        const Art = DISCOVERY_OBJECTS[OBJECT[s.id]];
-        const label = at(g.topCenter, { x: -4, y: -46 });
-        return (
-          <g
-            key={s.id}
-            role="button"
-            tabIndex={0}
-            aria-pressed={active}
-            aria-label={`${s.label}: ${counts[s.id]} options`}
-            onClick={() => onSelect(i)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" || e.key === " ") {
-                e.preventDefault();
-                onSelect(i);
-              }
-            }}
-            className="cursor-pointer outline-none [&:focus-visible_.step-top]:stroke-[var(--color-accent)]"
-            style={{ opacity: empty && !active ? 0.55 : 1, transition: "opacity 300ms" }}
-          >
-            <IsoBox origin={g.origin} w={W} d={D} h={g.h} material={active ? "sage" : STEP_MATERIAL[i]} topMaterial={active ? "ceramic" : "paper"} />
-            {/* Focus ring on the top face */}
-            <polygon
-              className="step-top"
-              points={polygon([at(g.origin, iso(0, 0, g.h)), at(g.origin, iso(W, 0, g.h)), at(g.origin, iso(W, D, g.h)), at(g.origin, iso(0, D, g.h))])}
-              fill="transparent"
-              stroke="transparent"
-              strokeWidth={1.5}
-            />
-            {/* The step's object, standing on it */}
-            <svg x={g.topCenter.x - 26} y={g.topCenter.y - 34} width={44} height={38} overflow="visible" aria-hidden="true">
-              <Art />
-            </svg>
-            {/* Label, upright like a map pin */}
-            <text
-              x={label.x}
-              y={label.y}
-              textAnchor="middle"
-              className={active ? "fill-[var(--color-label-primary)]" : "fill-[var(--color-label-secondary)]"}
-              style={{ fontSize: 7.5, fontWeight: active ? 650 : 500, paintOrder: "stroke", stroke: "#FAF9F6", strokeWidth: 2.6, strokeLinejoin: "round" }}
+    <div>
+      <div role="group" aria-label="Levels of support" className="flex h-[204px] items-end gap-1.5 sm:h-[250px] sm:gap-3 lg:h-[318px]">
+        {STEPS.map((s, i) => {
+          const look = STEP_LOOK[s.id];
+          const t = TONES[look.tone];
+          const Icon = look.icon;
+          const active = i === selected;
+          const empty = counts[s.id] === 0;
+          return (
+            <button
+              key={s.id}
+              type="button"
+              aria-pressed={active}
+              onClick={() => onSelect(i)}
+              className={`group relative flex min-w-0 flex-1 flex-col items-start rounded-[16px] p-2 text-left transition-[background-color,box-shadow,transform] duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 motion-reduce:transition-none sm:rounded-[22px] sm:p-4 ${look.height} ${
+                active ? "bg-evergreen-800 shadow-elevated" : `${t.ground} ring-1 ring-black/[0.04] hover:-translate-y-0.5 motion-reduce:hover:translate-y-0`
+              } ${empty && !active ? "opacity-60" : ""}`}
             >
-              {s.label}
-            </text>
-            <text x={label.x} y={label.y + 8} textAnchor="middle" className="fill-[var(--color-label-tertiary)]" style={{ fontSize: 6, paintOrder: "stroke", stroke: "#FAF9F6", strokeWidth: 2.4, strokeLinejoin: "round" }}>
-              {counts[s.id]} {counts[s.id] === 1 ? "option" : "options"}
-            </text>
-          </g>
-        );
-      })}
-
-      {/* Ground floor: crisis help, reachable from every step */}
-      <g aria-hidden="true">
-        <IsoBox origin={iso((STEPS.length - 1) * W + 2, D + 4, 0)} w={W - 4} d={12} h={3} material="ceramic" topMaterial="paper" />
-        <text
-          x={iso((STEPS.length - 1) * W + W / 2, D + 10, 3).x}
-          y={iso((STEPS.length - 1) * W + W / 2, D + 10, 3).y + 2.5}
-          textAnchor="middle"
-          style={{ fontSize: 6.5, fontWeight: 650 }}
-          className="fill-[var(--color-negative)]"
-        >
-          988 · any step
-        </text>
-      </g>
-
-      {/* You */}
-      <g
-        aria-hidden="true"
-        style={{ transform: `translate(${token.x + 13}px, ${token.y + 2}px)` }}
-        className="transition-transform duration-500 [transition-timing-function:cubic-bezier(0.34,1.4,0.64,1)] motion-reduce:transition-none"
+              <span className={`flex h-7 w-7 items-center justify-center rounded-[10px] sm:h-10 sm:w-10 sm:rounded-[13px] ${active ? "bg-white/[0.12] text-botanical-200" : `${t.well} ${t.icon}`}`}>
+                <Icon aria-hidden className="h-4 w-4 sm:h-5 sm:w-5" />
+              </span>
+              <span className={`mt-2 text-[12.5px] font-semibold leading-tight sm:mt-3 sm:text-[16px] ${active ? "text-white" : "text-label-primary"}`}>{s.label}</span>
+              <span className={`mt-0.5 text-[12px] tabular-nums sm:text-[13.5px] ${active ? "text-white/75" : "text-label-secondary"}`}>
+                {counts[s.id]}
+                <span className="sr-only sm:not-sr-only"> {counts[s.id] === 1 ? "option" : "options"}</span>
+              </span>
+            </button>
+          );
+        })}
+      </div>
+      {/* The ground every step stands on. */}
+      <a
+        href="tel:988"
+        className="mt-2 flex min-h-[44px] items-center gap-2.5 rounded-[14px] bg-terracotta-50 px-3.5 py-2 text-[13.5px] text-terracotta-800 ring-1 ring-terracotta-100 transition-colors hover:bg-terracotta-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent sm:mt-3 sm:text-[14px]"
       >
-        <ellipse cx={0} cy={0} rx={7} ry={3.5} fill="#4A4336" opacity={0.18} />
-        <IsoCylinder origin={{ x: 0, y: 0 }} radius={3.4} h={12} material="slate" />
-        <circle cx={0} cy={-16.5} r={4.8} fill="#688594" />
-        <circle cx={-1.5} cy={-18} r={1.5} fill="#FFFFFF" opacity={0.5} />
-      </g>
-    </svg>
+        <Phone aria-hidden className="h-4 w-4 shrink-0" />
+        <span>
+          <span className="font-semibold">Crisis help, from any step:</span> call or text 988
+        </span>
+      </a>
+    </div>
   );
 }
 
@@ -169,15 +93,17 @@ function Chip({ on, onClick, children, count }: { on: boolean; onClick: () => vo
       type="button"
       aria-pressed={on}
       onClick={onClick}
-      className={`focus-visible:ring-accent rounded-full border px-3.5 py-1.5 text-[14px] transition-colors focus-visible:ring-2 focus-visible:outline-none ${
-        on ? "border-label-primary bg-label-primary text-white" : "border-separator text-label-primary hover:bg-fill-quaternary"
+      className={`inline-flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-full px-3.5 text-[14px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 ${
+        on ? "bg-evergreen-800 text-white" : "bg-white text-label-primary ring-1 ring-separator hover:ring-label-tertiary"
       }`}
     >
       {children}
-      {count !== undefined && <span className={`ml-1.5 text-[12px] tabular-nums ${on ? "text-white/70" : "text-label-tertiary"}`}>{count}</span>}
+      {count !== undefined && <span className={`text-[12px] tabular-nums ${on ? "text-white/70" : "text-label-tertiary"}`}>{count}</span>}
     </button>
   );
 }
+
+const lensRow = "-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 [&::-webkit-scrollbar]:hidden";
 
 export function SupportLadder({
   apps,
@@ -215,10 +141,7 @@ export function SupportLadder({
   useEffect(() => {
     if (!restored.current) return;
     try {
-      window.localStorage.setItem(
-        STORAGE_KEY,
-        JSON.stringify({ step: selected, need: fixedNeed ? undefined : lens.need, wallet: lens.wallet })
-      );
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ step: selected, need: fixedNeed ? undefined : lens.need, wallet: lens.wallet }));
     } catch {
       // Ignore.
     }
@@ -230,18 +153,19 @@ export function SupportLadder({
   const stepApps = useMemo(() => apps.filter((a) => onStep(a, step, lens)).sort(shelfOrder), [apps, step, lens]);
   const nearest = view.count === 0 ? nearestWithOptions(counts, step.id) : null;
   const needLabel = lens.need ? NEEDS.find((n) => n.id === lens.need)?.label.toLowerCase() : null;
+  const look = STEP_LOOK[step.id];
 
   const choose = (i: number) => setSelected(Math.max(0, Math.min(STEPS.length - 1, i)));
   const needCount = (id: NeedId | null) => apps.filter((a) => a.open && (!id || a.needs.includes(id)) && (lens.wallet === "any" || a.pay.includes(lens.wallet))).length;
 
   return (
-    <div className="border-separator bg-surface overflow-hidden rounded-[28px] border shadow-card-1">
+    <div className="overflow-hidden rounded-[30px] bg-white ring-1 ring-separator">
       {/* Lenses */}
-      <div className="border-separator space-y-4 border-b px-5 py-5 sm:px-8">
+      <div className="space-y-4 border-b border-separator bg-ivory/60 px-5 py-5 sm:px-8">
         {!fixedNeed && (
           <div>
-            <p className="text-label-tertiary mb-2 text-[12px] font-semibold tracking-[0.06em] uppercase">What&rsquo;s on your mind</p>
-            <div className="flex flex-wrap gap-2" role="group" aria-label="What's on your mind">
+            <p className="mb-2 text-[13px] font-semibold text-label-secondary">What&rsquo;s on your mind</p>
+            <div className={lensRow} role="group" aria-label="What's on your mind">
               <Chip on={!lens.need} onClick={() => setLens((l) => ({ ...l, need: null }))}>
                 Anything
               </Chip>
@@ -254,8 +178,8 @@ export function SupportLadder({
           </div>
         )}
         <div>
-          <p className="text-label-tertiary mb-2 text-[12px] font-semibold tracking-[0.06em] uppercase">How you&rsquo;d pay</p>
-          <div className="flex flex-wrap gap-2" role="group" aria-label="How you'd pay">
+          <p className="mb-2 text-[13px] font-semibold text-label-secondary">How you&rsquo;d pay</p>
+          <div className={lensRow} role="group" aria-label="How you'd pay">
             {(
               [
                 ["any", "Any way"],
@@ -271,126 +195,84 @@ export function SupportLadder({
         </div>
       </div>
 
-      <div className="grid lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]">
-        {/* Scene */}
-        <div className="bg-canvas relative px-4 pt-6 pb-4 sm:px-8 lg:border-r lg:border-separator">
-          <p className="text-label-secondary max-w-sm text-[15px] leading-snug">
-            Most people start with the least support that fits, and step up if it isn&rsquo;t enough. Tap a step.
+      <div className="grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+        {/* The steps */}
+        <div className="px-5 pb-6 pt-6 sm:px-8 sm:pt-8 lg:border-r lg:border-separator">
+          <p className="max-w-[26rem] text-[15px] leading-snug text-label-secondary">
+            Most people start with the least support that fits, and step up if it isn&rsquo;t enough. Choose a step.
           </p>
-          <div className="mx-auto mt-2 aspect-[300/266] w-full max-w-[520px]">
-            <Scene selected={selected} counts={counts} onSelect={choose} />
-          </div>
-          <div className="flex items-center justify-between gap-3 pb-2">
-            <button
-              type="button"
-              onClick={() => choose(selected - 1)}
-              disabled={selected === 0}
-              className="text-label-secondary hover:text-label-primary disabled:text-label-quaternary rounded-full px-3 py-2 text-[14px] font-medium"
-            >
-              ← Less support
-            </button>
-            <ol className="flex gap-1.5" aria-label="Steps">
-              {STEPS.map((s, i) => (
-                <li key={s.id}>
-                  <button
-                    type="button"
-                    onClick={() => choose(i)}
-                    aria-label={s.label}
-                    aria-current={i === selected ? "step" : undefined}
-                    className={`block h-2 rounded-full transition-all duration-300 ${i === selected ? "bg-accent w-6" : "bg-fill-tertiary hover:bg-label-tertiary w-2"}`}
-                  />
-                </li>
-              ))}
-            </ol>
-            <button
-              type="button"
-              onClick={() => choose(selected + 1)}
-              disabled={selected === STEPS.length - 1}
-              className="text-label-secondary hover:text-label-primary disabled:text-label-quaternary rounded-full px-3 py-2 text-[14px] font-medium"
-            >
-              More support →
-            </button>
+          <div className="mt-5">
+            <Stairs selected={selected} counts={counts} onSelect={choose} />
           </div>
         </div>
 
-        {/* Panel */}
-        <div className="px-5 py-6 sm:px-8 sm:py-8" aria-live="polite">
-          <p className="text-accent text-[13px] font-semibold">
+        {/* What this step is */}
+        <div key={step.id} className="hp-panel-in border-t border-separator px-5 py-6 sm:px-8 sm:py-8 lg:border-t-0" aria-live="polite">
+          <p className={`text-[13px] font-semibold ${TONES[look.tone].ink}`}>
             Step {selected + 1} of {STEPS.length} · {step.label}
           </p>
-          <h3 className="font-display text-label-primary mt-1 text-[28px] leading-tight sm:text-[32px]">{step.title}</h3>
-          <p className="text-label-secondary mt-2 text-[15.5px] leading-relaxed">{step.looksLike}</p>
+          <h3 className="hp-heading mt-1.5 text-[28px] sm:text-[32px]">{step.title}</h3>
+          <p className="mt-2.5 text-[15.5px] leading-relaxed text-label-secondary">{step.looksLike}</p>
 
           <ul className="mt-4 flex flex-wrap gap-1.5">
             {step.goodFor.map((g) => (
-              <li key={g} className="bg-fill-quaternary text-label-primary rounded-full px-3 py-1 text-[13px]">
+              <li key={g} className={`rounded-full px-3 py-1 text-[13px] text-label-primary ${TONES[look.tone].ground}`}>
                 {g}
               </li>
             ))}
           </ul>
 
-          <dl className="mt-5 grid grid-cols-3 gap-2 text-center">
-            <div className="bg-fill-quaternary rounded-2xl px-2 py-3">
-              <dd className="font-display text-label-primary text-[22px] leading-none tabular-nums">{view.count}</dd>
-              <dt className="text-label-tertiary mt-1 text-[11.5px] leading-tight">options{needLabel ? ` for ${needLabel}` : ""}</dt>
+          <dl className="mt-5 grid grid-cols-3 divide-x divide-separator rounded-[18px] bg-canvas py-3 text-center ring-1 ring-separator">
+            <div className="flex flex-col-reverse px-2">
+              <dt className="mt-1 text-[12px] leading-tight text-label-tertiary">options{needLabel ? ` for ${needLabel}` : ""}</dt>
+              <dd className="text-[22px] font-semibold leading-none tabular-nums text-label-primary">{view.count}</dd>
             </div>
-            <div className="bg-fill-quaternary rounded-2xl px-2 py-3">
-              <dd className="font-display text-label-primary text-[22px] leading-none tabular-nums">{view.typicalMonthly ? `$${view.typicalMonthly}` : view.freeCount}</dd>
-              <dt className="text-label-tertiary mt-1 text-[11.5px] leading-tight">{view.typicalMonthly ? "typical a month" : "free to start"}</dt>
+            <div className="flex flex-col-reverse px-2">
+              <dt className="mt-1 text-[12px] leading-tight text-label-tertiary">{view.typicalMonthly ? "typical listed price a month" : "free to start"}</dt>
+              <dd className="text-[22px] font-semibold leading-none tabular-nums text-label-primary">{view.typicalMonthly ? `$${view.typicalMonthly}` : view.freeCount}</dd>
             </div>
-            <div className="bg-fill-quaternary rounded-2xl px-2 py-3">
-              <dd className="font-display text-label-primary text-[22px] leading-none tabular-nums">{view.insuranceCount}</dd>
-              <dt className="text-label-tertiary mt-1 text-[11.5px] leading-tight">take insurance</dt>
+            <div className="flex flex-col-reverse px-2">
+              <dt className="mt-1 text-[12px] leading-tight text-label-tertiary">take insurance</dt>
+              <dd className="text-[22px] font-semibold leading-none tabular-nums text-label-primary">{view.insuranceCount}</dd>
             </div>
           </dl>
 
           {view.count > 0 ? (
             <a
               href="#which-fits"
-              className="bg-label-primary hover:bg-accent mt-6 flex items-center justify-between gap-3 rounded-2xl px-4 py-3.5 text-[15px] font-medium text-white transition-colors"
+              className="mt-5 flex min-h-[48px] items-center justify-between gap-3 rounded-[16px] bg-evergreen-700 px-4 py-3 text-[15px] font-semibold text-white transition-colors hover:bg-evergreen-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
             >
               <span>Which {step.label.toLowerCase()} option fits you?</span>
-              <span aria-hidden="true">↓</span>
+              <ArrowDown aria-hidden className="h-4 w-4" />
             </a>
           ) : (
-            <div className="bg-fill-quaternary mt-6 rounded-2xl px-4 py-4">
-              <p className="text-label-primary text-[15px]">Nothing on this step with those lenses yet.</p>
+            <div className="mt-5 rounded-[16px] bg-fill-quaternary px-4 py-4">
+              <p className="text-[15px] text-label-primary">Nothing on this step with those lenses yet.</p>
               {nearest && (
-                <button
-                  type="button"
-                  onClick={() => choose(STEPS.findIndex((s) => s.id === nearest))}
-                  className="text-accent mt-1 text-[15px] font-medium"
-                >
-                  Try {STEPS.find((s) => s.id === nearest)?.label.toLowerCase()} →
+                <button type="button" onClick={() => choose(STEPS.findIndex((s) => s.id === nearest))} className="mt-1 inline-flex min-h-[36px] items-center gap-1 text-[15px] font-medium text-evergreen-700">
+                  Try {STEPS.find((s) => s.id === nearest)?.label.toLowerCase()} <ArrowRight aria-hidden className="h-4 w-4" />
                 </button>
               )}
             </div>
           )}
 
-          <div className="border-separator mt-6 border-t pt-4">
-            <p className="text-label-secondary text-[14.5px] leading-relaxed">
-              <span className="text-label-primary font-medium">When people step up: </span>
+          <div className="mt-5 border-t border-separator pt-4">
+            <p className="text-[14.5px] leading-relaxed text-label-secondary">
+              <span className="font-medium text-label-primary">When people step up: </span>
               {step.stepUp}
             </p>
             {selected < STEPS.length - 1 && (
-              <button type="button" onClick={() => choose(selected + 1)} className="text-accent mt-2 text-[14.5px] font-medium">
-                Step up to {STEPS[selected + 1].label.toLowerCase()} →
+              <button type="button" onClick={() => choose(selected + 1)} className="mt-1.5 inline-flex min-h-[36px] items-center gap-1 text-[14.5px] font-medium text-evergreen-700 hover:underline">
+                Step up to {STEPS[selected + 1].label.toLowerCase()} <ArrowRight aria-hidden className="h-4 w-4" />
               </button>
             )}
-            <p className="text-label-tertiary mt-3 text-[13px]">
-              In crisis at any step: call or text{" "}
-              <a href="tel:988" className="text-negative font-semibold">
-                988
-              </a>
-              .
-            </p>
           </div>
         </div>
       </div>
 
-      {/* Which one fits — full width under the scene, for the chosen step */}
+      {/* Which one fits — full width, for the chosen step */}
       {stepApps.length > 0 && (
-        <div id="which-fits" className="border-separator scroll-mt-28 border-t px-5 py-8 sm:px-8 sm:py-10">
+        <div id="which-fits" className="scroll-mt-28 border-t border-separator px-5 py-8 sm:px-8 sm:py-10">
           <FitPicker
             key={step.id}
             apps={stepApps}
@@ -400,7 +282,7 @@ export function SupportLadder({
             noun={needLabel ? `options for ${needLabel}` : "options"}
           />
           {placement && (
-            <div className="mt-6 max-w-xl">
+            <div className="mt-6 max-w-2xl">
               <SponsoredCard placement={placement} source="support-ladder" />
             </div>
           )}

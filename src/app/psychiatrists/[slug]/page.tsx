@@ -1,28 +1,19 @@
 "use client";
 
-import React, { useState, use } from "react";
+/**
+ * A psychiatrist's directory profile, from the national provider registry
+ * (NPPES) and anything added to the record. Only what the record holds is
+ * shown: sections without data are left out rather than shown empty, and
+ * availability, insurance and telehealth are never implied when the record
+ * doesn't say.
+ */
+
+import React, { use, useState } from "react";
+import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ArrowLeft, Building2, ExternalLink, Globe, GraduationCap, Linkedin, MapPin, Phone, Share2 } from "lucide-react";
 import { useProvider } from "@/lib/hooks/use-entities";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { ParsedContent, ParsedLinkList } from "@/components/ui/parsed-content";
-import {
-  ArrowLeft,
-  MapPin,
-  Star,
-  Globe,
-  User,
-  GraduationCap,
-  Shield,
-  ExternalLink,
-  Award,
-  Building,
-  MessageCircle,
-  Share2,
-  Linkedin,
-  Building2,
-} from "lucide-react";
+import { ParsedContent } from "@/components/ui/parsed-content";
 
 interface ProviderDetailPageProps {
   params: Promise<{
@@ -30,19 +21,83 @@ interface ProviderDetailPageProps {
   }>;
 }
 
+const SPECIALTY_NAMES: Record<string, string> = {
+  depression: "Depression",
+  anxiety: "Anxiety Disorders",
+  adhd: "ADHD",
+  bipolar: "Bipolar Disorder",
+  trauma: "Trauma/PTSD",
+  addiction: "Addiction Psychiatry",
+  eating_disorders: "Eating Disorders",
+  psychotic_disorders: "Psychotic Disorders",
+  child_adolescent: "Child/Adolescent Psychiatry",
+  geriatric: "Geriatric Psychiatry",
+  forensic: "Forensic Psychiatry",
+};
+
+function specialtyName(specialty: string): string {
+  return SPECIALTY_NAMES[specialty] || (specialty.charAt(0).toUpperCase() + specialty.slice(1).replace(/_/g, " ")).replace(/^Psychiatry & Neurology, /, "");
+}
+
+/** The registry writes names and places in capitals; set them in ordinary case for reading. */
+function readable(text: string | null | undefined): string {
+  if (!text) return "";
+  if (text !== text.toUpperCase()) return text;
+  return text.toLowerCase().replace(/(^|[\s\-'’(,])([a-z])/g, (_, a: string, b: string) => a + b.toUpperCase());
+}
+
+/** "GREGORY AAEN, M.D." → "Gregory Aaen, M.D.": the name in ordinary case, credentials as written. */
+function readableName(text: string | null | undefined): string {
+  if (!text) return "";
+  const i = text.indexOf(",");
+  return i < 0 ? readable(text) : readable(text.slice(0, i)) + text.slice(i);
+}
+
+function initials(name: string): string {
+  const parts = name.replace(/,.*$/, "").split(/\s+/).filter(Boolean);
+  return ((parts[0]?.[0] ?? "") + (parts.length > 1 ? parts[parts.length - 1][0] : "")).toUpperCase() || "?";
+}
+
+function Section({ title, icon, children }: { title: string; icon?: React.ReactNode; children: React.ReactNode }) {
+  return (
+    <section className="rounded-[24px] bg-white p-6 ring-1 ring-separator sm:p-7">
+      <h2 className="hp-heading flex items-center gap-2.5 text-[24px]">
+        {icon}
+        {title}
+      </h2>
+      <div className="mt-4">{children}</div>
+    </section>
+  );
+}
+
+const pill = "inline-flex rounded-full bg-terracotta-50 px-3.5 py-1.5 text-[14px] text-label-primary";
+const action =
+  "inline-flex min-h-[44px] items-center gap-2 rounded-full px-5 text-[15px] font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2";
+
 export default function ProviderDetailPage({ params }: ProviderDetailPageProps) {
   // Unwrap the params Promise using React.use()
   const { slug } = use(params);
 
   const { data: provider, isLoading, error } = useProvider(slug);
-  const [activeTab, setActiveTab] = useState<"overview" | "reviews">("overview");
+  const [copied, setCopied] = useState(false);
 
   if (isLoading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-canvas">
-        <div className="space-y-4 text-center">
-          <div className="mx-auto h-8 w-8 animate-spin rounded-full border-4 border-accent-500 border-t-transparent"></div>
-          <h1 className="text-xl font-semibold text-label-primary">Loading provider...</h1>
+      <div className="min-h-screen bg-canvas" aria-busy="true">
+        <div className="mx-auto max-w-[1320px] px-5 pb-24 pt-8 sm:px-8 sm:pt-12">
+          <span className="block h-4 w-40 animate-pulse rounded bg-fill-tertiary" />
+          <div className="mt-8 flex items-center gap-4">
+            <span className="h-16 w-16 animate-pulse rounded-[18px] bg-fill-tertiary" />
+            <div className="flex-1 space-y-3">
+              <span className="block h-9 w-2/3 max-w-md animate-pulse rounded bg-fill-tertiary" />
+              <span className="block h-4 w-1/3 max-w-xs animate-pulse rounded bg-fill-quaternary" />
+            </div>
+          </div>
+          <div className="mt-10 grid gap-3 lg:grid-cols-3">
+            <span className="block h-48 animate-pulse rounded-[24px] bg-fill-quaternary lg:col-span-2" />
+            <span className="block h-48 animate-pulse rounded-[24px] bg-fill-quaternary" />
+          </div>
+          <p className="sr-only">Loading this psychiatrist&apos;s profile</p>
         </div>
       </div>
     );
@@ -53,529 +108,332 @@ export default function ProviderDetailPage({ params }: ProviderDetailPageProps) 
   }
 
   const data = provider.data;
-
-  // Get specialty display names with link parsing capability
-  const getSpecialtyDisplayName = (specialty: string) => {
-    const specialtyNames: Record<string, string> = {
-      depression: "Depression",
-      anxiety: "Anxiety Disorders",
-      adhd: "ADHD",
-      bipolar: "Bipolar Disorder",
-      trauma: "Trauma/PTSD",
-      addiction: "Addiction Psychiatry",
-      eating_disorders: "Eating Disorders",
-      psychotic_disorders: "Psychotic Disorders",
-      child_adolescent: "Child/Adolescent Psychiatry",
-      geriatric: "Geriatric Psychiatry",
-      forensic: "Forensic Psychiatry",
-    };
-    return (
-      specialtyNames[specialty] ||
-      specialty.charAt(0).toUpperCase() + specialty.slice(1).replace("_", " ")
-    );
-  };
-
-  // Render rating stars
-  const renderRating = (rating: number, size: "sm" | "lg" = "sm") => {
-    const starSize = size === "lg" ? "h-6 w-6" : "h-4 w-4";
-
-    return (
-      <div className="flex items-center gap-1">
-        <div className="flex">
-          {[...Array(5)].map((_, i) => (
-            <Star
-              key={i}
-              className={`${starSize} ${
-                i < Math.floor(rating) ? "fill-current text-caution" : "text-label-quaternary"
-              }`}
-            />
-          ))}
-        </div>
-        <span className={`font-medium ${size === "lg" ? "text-lg" : "text-sm"}`}>{rating}</span>
-      </div>
-    );
-  };
+  const name = readableName(data.full_name);
+  const specialties: string[] = data.specialties ?? [];
+  const approaches: string[] = data.treatment_approaches ?? [];
+  const certifications: string[] = data.subspecialties ?? [];
+  const hospitals: string[] = data.hospital_affiliations ?? [];
+  const insurance: string[] = data.insurance_accepted ?? [];
+  const where = data.address ? [readable(data.address.city), data.address.state].filter(Boolean).join(", ") : "";
+  const hasTraining = Boolean(data.medical_school || data.residency || data.fellowship || certifications.length > 0);
+  const online = data.online_presence ?? null;
+  type OnlineLink = { href: string; label: string; note: string; icon: React.ReactNode };
+  const onlineCandidates: (OnlineLink | null)[] = online
+    ? [
+        online.website ? { href: online.website, label: "Website", note: "The provider's own site", icon: <Globe aria-hidden className="h-4 w-4" /> } : null,
+        online.linkedin ? { href: online.linkedin, label: "LinkedIn profile", note: "Professional background", icon: <Linkedin aria-hidden className="h-4 w-4" /> } : null,
+        online.academic_profile ? { href: online.academic_profile, label: "Academic profile", note: "Research and publications", icon: <GraduationCap aria-hidden className="h-4 w-4" /> } : null,
+        online.practice_profile ? { href: online.practice_profile, label: "Practice profile", note: "Group or hospital profile", icon: <Building2 aria-hidden className="h-4 w-4" /> } : null,
+        ...((online.other_links ?? []) as { url: string; label: string }[]).map((l) => ({ href: l.url, label: l.label, note: "External link", icon: <ExternalLink aria-hidden className="h-4 w-4" /> })),
+      ]
+    : [];
+  const onlineLinks = onlineCandidates.filter((l): l is OnlineLink => l !== null);
 
   const handleShare = async () => {
     const url = window.location.href;
-
-    // Only use Web Share API (like mobile)
     if (navigator.share) {
       try {
-        await navigator.share({
-          title: `${data.full_name} - Psychiatrist`,
-          text: `Check out ${data.full_name}'s profile on HeyPsych`,
-          url: url,
-        });
-      } catch (error) {
-        // User cancelled sharing - silently ignore
+        await navigator.share({ title: `${name} - Psychiatrist`, text: `${name}'s profile on HeyPsych`, url });
+      } catch {
+        // Sharing was cancelled.
       }
+      return;
     }
-    // If browser doesn't support sharing, button does nothing
-  };
-
-  const handleWebsite = () => {
-    if (data.website) {
-      window.open(data.website, "_blank");
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2400);
+    } catch {
+      // Clipboard unavailable: nothing to do.
     }
   };
 
   return (
     <div className="min-h-screen bg-canvas">
-      <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
-        {/* Back Button */}
-        <div className="mb-6">
-          <Button
-            variant="ghost"
-            onClick={() => window.history.back()}
-            className="flex items-center space-x-2 text-label-secondary hover:text-label-primary"
-          >
-            <ArrowLeft className="h-4 w-4" />
-            <span>Back to Psychiatrists</span>
-          </Button>
-        </div>
+      <div className="mx-auto max-w-[1320px] px-5 pb-24 pt-8 sm:px-8 sm:pt-12">
+        <Link
+          href="/psychiatrists"
+          className="inline-flex min-h-[32px] items-center gap-1.5 text-[14px] font-medium text-evergreen-700 hover:underline focus-visible:rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+        >
+          <ArrowLeft aria-hidden className="h-4 w-4" /> Find a psychiatrist
+        </Link>
 
-        {/* Header Section */}
-        <div className="mb-8 rounded-2xl border border-separator bg-surface">
-          <div className="p-8">
-            <div className="flex flex-col lg:flex-row lg:items-start lg:space-x-8">
-              {/* Provider Photo & Basic Info */}
-              <div className="mb-6 shrink-0 lg:mb-0">
-                <div className="flex h-32 w-32 items-center justify-center rounded-2xl bg-neutral-100 border border-separator">
-                  <User className="h-16 w-16 text-label-tertiary" />
-                </div>
-              </div>
-
-              {/* Main Info */}
-              <div className="flex-1">
-                <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between">
-                  <div className="mb-6 lg:mb-0">
-                    <h1 className="mb-2 text-3xl font-bold text-label-primary">{data.full_name}</h1>
-                    <p className="mb-4 text-lg text-label-secondary">{data.credentials}</p>
-
-                    <div className="mb-4 flex flex-wrap items-center gap-3">
-                      <Badge variant="primary" size="sm">
-                        Psychiatrist
-                      </Badge>
-                    </div>
-
-                    {/* Location */}
-                    {data.address && (
-                      <div className="flex items-center space-x-4 text-label-secondary">
-                        <div className="flex items-center space-x-2">
-                          <MapPin className="h-4 w-4" />
-                          <span>{data.address.city}, {data.address.state}</span>
-                        </div>
-                        {data.languages && data.languages.length > 1 && (
-                          <div className="flex items-center space-x-2">
-                            <Globe className="h-4 w-4" />
-                            <span>{data.languages.join(", ")}</span>
-                          </div>
-                        )}
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Action Buttons */}
-                  <div className="flex flex-col space-y-3 lg:items-end">
-                    <Button variant="outline" onClick={handleShare}>
-                      <Share2 className="mr-2 h-4 w-4" />
-                      Share Profile
-                    </Button>
-                  </div>
-                </div>
-              </div>
+        {/* Header ------------------------------------------------------------ */}
+        <header className="mt-6 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+          <div className="flex items-start gap-4 sm:gap-5">
+            <span aria-hidden className="flex h-16 w-16 shrink-0 items-center justify-center rounded-[18px] bg-terracotta-100 text-[22px] font-semibold text-terracotta-700 sm:h-20 sm:w-20 sm:text-[26px]">
+              {initials(name)}
+            </span>
+            <div className="min-w-0">
+              <h1 className="hp-title text-[34px] sm:text-[48px]">{name}</h1>
+              <p className="mt-2 text-[16px] text-label-secondary">
+                Psychiatrist{specialties.length > 0 ? ` · ${[...new Set(specialties.map(specialtyName))].join(" · ")}` : ""}
+              </p>
+              {where && (
+                <p className="mt-1.5 flex items-center gap-1.5 text-[15px] text-label-secondary">
+                  <MapPin aria-hidden className="h-4 w-4 shrink-0 text-label-tertiary" />
+                  {where}
+                  {data.languages && data.languages.length > 1 && <span className="text-label-tertiary"> · {data.languages.join(", ")}</span>}
+                </p>
+              )}
             </div>
           </div>
-        </div>
-
-        {/* Navigation Tabs */}
-        <div className="mb-8">
-          <div className="flex w-fit space-x-1 rounded-lg bg-surface-grouped p-1">
-            {[
-              { key: "overview", label: "Overview" },
-              { key: "reviews", label: "Reviews" },
-            ].map((tab) => (
-              <button
-                key={tab.key}
-                onClick={() => setActiveTab(tab.key as any)}
-                className={`rounded-md px-4 py-2 text-sm font-medium transition-colors ${
-                  activeTab === tab.key
-                    ? "bg-fill-tertiary text-accent shadow-sm"
-                    : "text-label-tertiary hover:text-label-secondary"
-                }`}
-              >
-                {tab.label}
-              </button>
-            ))}
+          <div className="flex flex-wrap items-center gap-2.5">
+            {data.phone && (
+              <a href={`tel:${data.phone}`} className={`${action} bg-evergreen-700 font-semibold text-white hover:bg-evergreen-800`}>
+                <Phone aria-hidden className="h-4 w-4" /> Call {data.phone}
+              </a>
+            )}
+            {data.website && (
+              <a href={data.website} target="_blank" rel="noopener noreferrer" className={`${action} bg-surface text-label-primary ring-1 ring-separator-opaque hover:ring-label-tertiary`}>
+                <ExternalLink aria-hidden className="h-4 w-4" /> Visit website
+              </a>
+            )}
+            <button type="button" onClick={handleShare} className={`${action} bg-surface text-label-primary ring-1 ring-separator-opaque hover:ring-label-tertiary`}>
+              <Share2 aria-hidden className="h-4 w-4" /> {copied ? "Link copied" : "Share profile"}
+            </button>
           </div>
-        </div>
+        </header>
 
-        {/* Tab Content */}
-        <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
-          {/* Main Content */}
-          <div className="space-y-8 lg:col-span-2">
-            {activeTab === "overview" && (
-              <>
-                {/* About Section with link parsing */}
-                {data.bio && (
-                  <div>
-                    <Card>
-                      <CardHeader>
-                        <CardTitle>About Dr. {data.full_name?.split(" ").pop()}</CardTitle>
-                      </CardHeader>
-                      <CardContent>
-                        <div className="leading-relaxed text-label-secondary">
-                          <ParsedContent content={data.bio} />
-                        </div>
-                      </CardContent>
-                    </Card>
-                  </div>
-                )}
-
-                {/* Education & Training with link parsing */}
-                <div>
-                  <Card>
-                    <CardHeader>
-                      <CardTitle className="flex items-center space-x-2">
-                        <GraduationCap className="h-5 w-5" />
-                        <span>Education & Training</span>
-                      </CardTitle>
-                    </CardHeader>
-                    <CardContent className="space-y-4">
-                      {data.medical_school && (
-                        <div>
-                          <h4 className="font-semibold text-label-primary">Medical School</h4>
-                          <div className="text-label-secondary">
-                            <ParsedContent content={data.medical_school} />
-                          </div>
-                        </div>
-                      )}
-                      {data.residency && (
-                        <div>
-                          <h4 className="font-semibold text-label-primary">Psychiatry Residency</h4>
-                          <div className="text-label-secondary">
-                            <ParsedContent content={data.residency} />
-                          </div>
-                        </div>
-                      )}
-                      {data.fellowship && (
-                        <div>
-                          <h4 className="font-semibold text-label-primary">Fellowship</h4>
-                          <div className="text-label-secondary">
-                            <ParsedContent content={data.fellowship} />
-                          </div>
-                        </div>
-                      )}
-                      {data.subspecialties && data.subspecialties.length > 0 && (
-                        <div>
-                          <h4 className="font-semibold text-label-primary">Board Certifications</h4>
-                          <div className="mt-2 flex flex-wrap gap-2">
-                            {data.subspecialties.map((cert: string, idx: number) => (
-                              <Badge key={idx} variant="outline">
-                                <Award className="mr-1 h-3 w-3" />
-                                <ParsedContent content={cert} />
-                              </Badge>
-                            ))}
-                          </div>
-                        </div>
-                      )}
-                    </CardContent>
-                  </Card>
+        <div className="mt-10 grid gap-3 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:gap-4">
+          {/* Main ------------------------------------------------------------- */}
+          <div className="space-y-3 lg:space-y-4">
+            {data.bio && (
+              <Section title={`About Dr. ${name.replace(/,.*$/, "").split(" ").pop()}`}>
+                <div className="text-[16px] leading-relaxed text-label-secondary">
+                  <ParsedContent content={data.bio} />
                 </div>
+              </Section>
+            )}
 
-                {/* Specialties & Treatment Approaches with enhanced linking */}
-                <div>
-                  <Card>
-                    <CardHeader>
-                      <CardTitle>Specialties & Treatment Approaches</CardTitle>
-                    </CardHeader>
-                    <CardContent className="space-y-6">
-                      {data.specialties && data.specialties.length > 0 && (
-                        <div>
-                          <h4 className="mb-3 font-semibold text-label-primary">Clinical Specialties</h4>
-                          <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
-                            {data.specialties.map((specialty: string, idx: number) => (
-                              <Badge key={idx} variant="outline" className="justify-start p-3">
-                                <ParsedContent content={getSpecialtyDisplayName(specialty)} />
-                              </Badge>
-                            ))}
-                          </div>
-                        </div>
-                      )}
-
-                      {data.treatment_approaches && data.treatment_approaches.length > 0 && (
-                        <div>
-                          <h4 className="mb-3 font-semibold text-label-primary">Treatment Approaches</h4>
-                          <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
-                            {data.treatment_approaches.map((approach: string, idx: number) => (
-                              <Badge key={idx} variant="therapy" className="justify-start p-3">
-                                <ParsedContent
-                                  content={approach
-                                    .replace("_", " ")
-                                    .replace(/\b\w/g, (l) => l.toUpperCase())}
-                                />
-                              </Badge>
-                            ))}
-                          </div>
-                        </div>
-                      )}
-
-                      {/* Enhanced treatment philosophy with links */}
-                      {data.treatment_philosophy && (
-                        <div>
-                          <h4 className="mb-3 font-semibold text-label-primary">Treatment Philosophy</h4>
-                          <div className="rounded-lg border border-separator bg-surface p-4">
-                            <div className="text-sm text-label-secondary">
-                              <ParsedContent content={data.treatment_philosophy} />
-                            </div>
-                          </div>
-                        </div>
-                      )}
-                    </CardContent>
-                  </Card>
-                </div>
-
-                {/* Hospital Affiliations with link parsing */}
-                {data.hospital_affiliations && data.hospital_affiliations.length > 0 && (
-                  <div>
-                    <Card>
-                      <CardHeader>
-                        <CardTitle className="flex items-center space-x-2">
-                          <Building className="h-5 w-5" />
-                          <span>Hospital Affiliations</span>
-                        </CardTitle>
-                      </CardHeader>
-                      <CardContent>
-                        <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
-                          {data.hospital_affiliations.map((hospital: string, idx: number) => (
-                            <div
-                              key={idx}
-                              className="flex items-center space-x-2 rounded-lg bg-surface-grouped p-3"
-                            >
-                              <Building className="h-4 w-4 text-label-tertiary" />
-                              <div className="font-medium text-label-secondary">
-                                <ParsedContent content={hospital} />
-                              </div>
-                            </div>
-                          ))}
-                        </div>
-                      </CardContent>
-                    </Card>
-                  </div>
+            {(specialties.length > 0 || approaches.length > 0 || data.treatment_philosophy) && (
+              <Section title="Specialties and approaches">
+                {specialties.length > 0 && (
+                  <>
+                    <h3 data-heading="sans" className="text-[14px] font-semibold text-label-secondary">
+                      Clinical specialties
+                    </h3>
+                    <ul className="mt-2.5 flex flex-wrap gap-2">
+                      {specialties.map((specialty, idx) => (
+                        <li key={idx} className={pill}>
+                          <ParsedContent content={specialtyName(specialty)} />
+                        </li>
+                      ))}
+                    </ul>
+                  </>
                 )}
-
-                {/* Research & Publications with links */}
-                {data.research_interests && (
-                  <div>
-                    <Card>
-                      <CardHeader>
-                        <CardTitle>Research & Clinical Interests</CardTitle>
-                      </CardHeader>
-                      <CardContent>
-                        <div className="text-label-secondary">
-                          <ParsedContent content={data.research_interests} />
-                        </div>
-                      </CardContent>
-                    </Card>
-                  </div>
+                {approaches.length > 0 && (
+                  <>
+                    <h3 data-heading="sans" className="mt-5 text-[14px] font-semibold text-label-secondary">
+                      Treatment approaches
+                    </h3>
+                    <ul className="mt-2.5 flex flex-wrap gap-2">
+                      {approaches.map((approach, idx) => (
+                        <li key={idx} className="inline-flex rounded-full bg-botanical-50 px-3.5 py-1.5 text-[14px] text-label-primary">
+                          <ParsedContent content={approach.replace("_", " ").replace(/\b\w/g, (l) => l.toUpperCase())} />
+                        </li>
+                      ))}
+                    </ul>
+                  </>
                 )}
-              </>
-            )}
-
-            {activeTab === "reviews" && (
-              <div>
-                <Card>
-                  <CardHeader>
-                    <CardTitle className="flex items-center space-x-2">
-                      <MessageCircle className="h-5 w-5" />
-                      <span>Patient Reviews</span>
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="py-8 text-center">
-                      <MessageCircle className="mx-auto mb-4 h-10 w-10 text-label-tertiary" />
-                      <p className="text-label-secondary">
-                        No patient reviews yet for this provider.
-                      </p>
+                {data.treatment_philosophy && (
+                  <>
+                    <h3 data-heading="sans" className="mt-5 text-[14px] font-semibold text-label-secondary">
+                      Treatment philosophy
+                    </h3>
+                    <div className="mt-2 rounded-[16px] bg-ivory p-4 text-[15px] leading-relaxed text-label-secondary">
+                      <ParsedContent content={data.treatment_philosophy} />
                     </div>
-                  </CardContent>
-                </Card>
-              </div>
+                  </>
+                )}
+              </Section>
             )}
-          </div>
 
-          {/* Sidebar */}
-          <div className="space-y-6">
-            {/* Contact & Practice Info with link parsing */}
-            <div>
-              <Card>
-                <CardHeader>
-                  <CardTitle>Practice Information</CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  {data.practice_name && (
+            {hasTraining && (
+              <Section title="Education and training" icon={<GraduationCap aria-hidden className="h-5 w-5 text-label-tertiary" />}>
+                <dl className="space-y-4">
+                  {data.medical_school && (
                     <div>
-                      <h4 className="font-semibold text-label-primary">
-                        <ParsedContent content={data.practice_name} />
-                      </h4>
+                      <dt className="text-[14px] font-semibold text-label-primary">Medical school</dt>
+                      <dd className="mt-0.5 text-[15px] text-label-secondary">
+                        <ParsedContent content={data.medical_school} />
+                      </dd>
                     </div>
                   )}
-
-                  {data.address && (
-                    <div className="flex items-start space-x-3">
-                      <MapPin className="mt-1 h-4 w-4 text-label-tertiary" />
-                      <div className="text-sm text-label-secondary">
-                        <p>{data.address.street}</p>
-                        <p>
-                          {data.address.city}, {data.address.state} {data.address.zip}
-                        </p>
-                      </div>
-                    </div>
-                  )}
-
-                  {data.website && (
-                    <Button variant="outline" size="sm" onClick={handleWebsite} className="w-full">
-                      <ExternalLink className="mr-2 h-4 w-4" />
-                      Visit Website
-                    </Button>
-                  )}
-                </CardContent>
-              </Card>
-            </div>
-
-            {/* Online Presence */}
-            {data.online_presence && Object.values(data.online_presence).some((val) => {
-              if (Array.isArray(val)) return val.length > 0;
-              return val !== null && val !== undefined;
-            }) && (
-              <div>
-                <Card>
-                  <CardHeader>
-                    <CardTitle className="flex items-center space-x-2">
-                      <Globe className="h-5 w-5" />
-                      <span>Online Presence</span>
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent className="space-y-3">
-                    {data.online_presence.website && (
-                      <a
-                        href={data.online_presence.website}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="flex items-center space-x-3 rounded-lg border border-separator p-3 transition-colors hover:bg-fill-secondary"
-                      >
-                        <ExternalLink className="h-4 w-4 text-accent" />
-                        <div className="flex-1">
-                          <p className="text-sm font-medium text-label-primary">Website</p>
-                          <p className="text-xs text-label-tertiary">Visit provider's website</p>
-                        </div>
-                        <ExternalLink className="h-3 w-3 text-label-tertiary" />
-                      </a>
-                    )}
-
-                    {data.online_presence.linkedin && (
-                      <a
-                        href={data.online_presence.linkedin}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="flex items-center space-x-3 rounded-lg border border-separator p-3 transition-colors hover:bg-fill-secondary"
-                      >
-                        <Linkedin className="h-4 w-4 text-accent" />
-                        <div className="flex-1">
-                          <p className="text-sm font-medium text-label-primary">LinkedIn Profile</p>
-                          <p className="text-xs text-label-tertiary">Professional background</p>
-                        </div>
-                        <ExternalLink className="h-3 w-3 text-label-tertiary" />
-                      </a>
-                    )}
-
-                    {data.online_presence.academic_profile && (
-                      <a
-                        href={data.online_presence.academic_profile}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="flex items-center space-x-3 rounded-lg border border-separator p-3 transition-colors hover:bg-fill-secondary"
-                      >
-                        <GraduationCap className="h-4 w-4 text-accent" />
-                        <div className="flex-1">
-                          <p className="text-sm font-medium text-label-primary">Academic Profile</p>
-                          <p className="text-xs text-label-tertiary">Research & publications</p>
-                        </div>
-                        <ExternalLink className="h-3 w-3 text-label-tertiary" />
-                      </a>
-                    )}
-
-                    {data.online_presence.practice_profile && (
-                      <a
-                        href={data.online_presence.practice_profile}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="flex items-center space-x-3 rounded-lg border border-separator p-3 transition-colors hover:bg-fill-secondary"
-                      >
-                        <Building2 className="h-4 w-4 text-accent" />
-                        <div className="flex-1">
-                          <p className="text-sm font-medium text-label-primary">Practice Profile</p>
-                          <p className="text-xs text-label-tertiary">Group or hospital profile</p>
-                        </div>
-                        <ExternalLink className="h-3 w-3 text-label-tertiary" />
-                      </a>
-                    )}
-
-                    {data.online_presence.other_links?.map((link: { url: string; label: string }, idx: number) => (
-                      <a
-                        key={idx}
-                        href={link.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="flex items-center space-x-3 rounded-lg border border-separator p-3 transition-colors hover:bg-fill-secondary"
-                      >
-                        <ExternalLink className="h-4 w-4 text-accent" />
-                        <div className="flex-1">
-                          <p className="text-sm font-medium text-label-primary">{link.label}</p>
-                          <p className="text-xs text-label-tertiary">External link</p>
-                        </div>
-                        <ExternalLink className="h-3 w-3 text-label-tertiary" />
-                      </a>
-                    ))}
-                  </CardContent>
-                </Card>
-              </div>
-            )}
-
-            {/* Insurance with enhanced content */}
-            {data.insurance_accepted && data.insurance_accepted.length > 0 && (
-              <div>
-                <Card>
-                  <CardHeader>
-                    <CardTitle>Insurance</CardTitle>
-                  </CardHeader>
-                  <CardContent className="space-y-4">
-                    {/* Insurance with link parsing */}
+                  {data.residency && (
                     <div>
-                      <h4 className="mb-3 flex items-center space-x-2 font-semibold text-label-primary">
-                        <Shield className="h-4 w-4" />
-                        <span>Insurance Accepted</span>
-                      </h4>
-                      <div className="space-y-1">
-                        {data.insurance_accepted.map((insurance: string, idx: number) => (
-                          <div key={idx} className="text-sm text-label-secondary">
-                            <ParsedContent content={insurance} />
-                          </div>
+                      <dt className="text-[14px] font-semibold text-label-primary">Psychiatry residency</dt>
+                      <dd className="mt-0.5 text-[15px] text-label-secondary">
+                        <ParsedContent content={data.residency} />
+                      </dd>
+                    </div>
+                  )}
+                  {data.fellowship && (
+                    <div>
+                      <dt className="text-[14px] font-semibold text-label-primary">Fellowship</dt>
+                      <dd className="mt-0.5 text-[15px] text-label-secondary">
+                        <ParsedContent content={data.fellowship} />
+                      </dd>
+                    </div>
+                  )}
+                  {certifications.length > 0 && (
+                    <div>
+                      <dt className="text-[14px] font-semibold text-label-primary">Board certifications</dt>
+                      <dd className="mt-2 flex flex-wrap gap-2">
+                        {certifications.map((cert, idx) => (
+                          <span key={idx} className="inline-flex rounded-full bg-sky-50 px-3.5 py-1.5 text-[14px] text-label-primary">
+                            <ParsedContent content={cert} />
+                          </span>
                         ))}
-                      </div>
-                      <div className="mt-3 rounded-lg border border-separator bg-surface p-3">
-                        <div className="text-xs text-label-secondary">
-                          <ParsedContent content="Always verify your insurance coverage before booking. Check our {link:resource:insurance-guide} for help understanding benefits." />
-                        </div>
-                      </div>
+                      </dd>
                     </div>
-                  </CardContent>
-                </Card>
-              </div>
+                  )}
+                </dl>
+              </Section>
             )}
 
+            {hospitals.length > 0 && (
+              <Section title="Hospital affiliations" icon={<Building2 aria-hidden className="h-5 w-5 text-label-tertiary" />}>
+                <ul className="grid gap-2 sm:grid-cols-2">
+                  {hospitals.map((hospital, idx) => (
+                    <li key={idx} className="rounded-[16px] bg-ivory px-4 py-3 text-[15px] font-medium text-label-secondary">
+                      <ParsedContent content={hospital} />
+                    </li>
+                  ))}
+                </ul>
+              </Section>
+            )}
+
+            {data.research_interests && (
+              <Section title="Research and clinical interests">
+                <div className="text-[15.5px] leading-relaxed text-label-secondary">
+                  <ParsedContent content={data.research_interests} />
+                </div>
+              </Section>
+            )}
+
+            {(data.license_state || provider.npi || data.enumeration_date) && (
+              <section className="rounded-[24px] bg-ivory p-6 sm:p-7">
+                <h2 data-heading="sans" className="text-[16px] font-semibold text-label-primary">
+                  From the national provider registry
+                </h2>
+                <dl className="mt-3 grid gap-x-6 gap-y-3 text-[15px] sm:grid-cols-3">
+                  {provider.npi && (
+                    <div>
+                      <dt className="text-[13px] text-label-tertiary">NPI</dt>
+                      <dd className="font-medium tabular-nums text-label-primary">{provider.npi}</dd>
+                    </div>
+                  )}
+                  {data.license_state && (
+                    <div>
+                      <dt className="text-[13px] text-label-tertiary">License</dt>
+                      <dd className="font-medium text-label-primary">
+                        {data.license_state}
+                        {data.license_number ? ` · ${data.license_number}` : ""}
+                      </dd>
+                    </div>
+                  )}
+                  {data.enumeration_date && (
+                    <div>
+                      <dt className="text-[13px] text-label-tertiary">In the registry since</dt>
+                      <dd className="font-medium tabular-nums text-label-primary">{data.enumeration_date}</dd>
+                    </div>
+                  )}
+                </dl>
+                <p className="mt-4 text-[13px] leading-relaxed text-label-tertiary">You can confirm a license with the state medical board.</p>
+              </section>
+            )}
           </div>
+
+          {/* Sidebar ---------------------------------------------------------- */}
+          <aside className="space-y-3 lg:space-y-4">
+            <section className="rounded-[24px] bg-white p-6 ring-1 ring-separator">
+              <h2 data-heading="sans" className="text-[16px] font-semibold text-label-primary">
+                Practice
+              </h2>
+              {data.practice_name && (
+                <p className="mt-3 text-[15.5px] font-medium text-label-primary">
+                  <ParsedContent content={data.practice_name} />
+                </p>
+              )}
+              {data.address && (
+                <p className="mt-3 flex items-start gap-2.5 text-[15px] text-label-secondary">
+                  <MapPin aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-label-tertiary" />
+                  <span>
+                    {data.address.street && (
+                      <>
+                        {data.address.street}
+                        <br />
+                      </>
+                    )}
+                    {readable(data.address.city)}, {data.address.state} {data.address.zip}
+                  </span>
+                </p>
+              )}
+              {data.phone && (
+                <a href={`tel:${data.phone}`} className="mt-3 flex min-h-[40px] items-center gap-2.5 text-[15px] font-medium text-evergreen-700 hover:underline">
+                  <Phone aria-hidden className="h-4 w-4 shrink-0" /> {data.phone}
+                </a>
+              )}
+              <div className="mt-5 rounded-[16px] bg-terracotta-50 p-4">
+                <p className="text-[14px] font-semibold text-label-primary">Before you call</p>
+                <p className="mt-1 text-[14px] leading-relaxed text-label-secondary">
+                  Ask whether they are taking new patients, which insurance they take, and whether they offer telehealth. The registry doesn&apos;t say.
+                </p>
+              </div>
+            </section>
+
+            {onlineLinks.length > 0 && (
+              <section className="rounded-[24px] bg-white p-6 ring-1 ring-separator">
+                <h2 data-heading="sans" className="text-[16px] font-semibold text-label-primary">
+                  Online
+                </h2>
+                <ul className="mt-3 space-y-2">
+                  {onlineLinks.map((l, idx) => (
+                    <li key={idx}>
+                      <a href={l.href} target="_blank" rel="noopener noreferrer" className="flex min-h-[52px] items-center gap-3 rounded-[16px] px-3 py-2 ring-1 ring-separator transition-shadow hover:ring-label-tertiary">
+                        <span className="text-evergreen-700">{l.icon}</span>
+                        <span className="min-w-0 flex-1">
+                          <span className="block text-[14.5px] font-medium text-label-primary">{l.label}</span>
+                          <span className="block text-[12.5px] text-label-tertiary">{l.note}</span>
+                        </span>
+                        <ExternalLink aria-hidden className="h-3.5 w-3.5 text-label-tertiary" />
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+
+            {insurance.length > 0 && (
+              <section className="rounded-[24px] bg-white p-6 ring-1 ring-separator">
+                <h2 data-heading="sans" className="text-[16px] font-semibold text-label-primary">
+                  Insurance accepted
+                </h2>
+                <ul className="mt-3 space-y-1">
+                  {insurance.map((plan, idx) => (
+                    <li key={idx} className="text-[14.5px] text-label-secondary">
+                      <ParsedContent content={plan} />
+                    </li>
+                  ))}
+                </ul>
+                <div className="mt-3 rounded-[14px] bg-ivory p-3 text-[13px] text-label-secondary">
+                  <ParsedContent content="Always verify your insurance coverage before booking. Check our {link:resource:insurance-guide} for help understanding benefits." />
+                </div>
+              </section>
+            )}
+
+            <p className="flex items-start gap-2.5 rounded-[20px] bg-terracotta-50 px-5 py-4 text-[14px] leading-snug text-label-primary ring-1 ring-terracotta-100">
+              <Phone aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-terracotta-600" />
+              <span>
+                In crisis, or thinking about suicide? Call or text{" "}
+                <a href="tel:988" className="font-semibold text-terracotta-800 underline decoration-terracotta-300 underline-offset-4">
+                  988
+                </a>
+                , any time.
+              </span>
+            </p>
+          </aside>
         </div>
       </div>
     </div>

@@ -90,7 +90,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       canonical: canonicalUrl,
     },
     openGraph: {
-      images: ["/images/og/heypsych.png"],
+      images: ["/images/og/heypsych.png?v=20261216"],
       title: content.title,
       description: content.metaDescription,
       url: canonicalUrl,
@@ -99,7 +99,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       locale: 'en_US',
     },
     twitter: {
-      images: ["/images/og/heypsych.png"],
+      images: ["/images/og/heypsych.png?v=20261216"],
       card: 'summary_large_image',
       title: content.title,
       description: content.metaDescription,

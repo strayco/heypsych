@@ -7,8 +7,11 @@
 
 import { Metadata } from 'next';
 import Link from 'next/link';
-import { PageIntro } from "@/components/brand/PageIntro";
 import { ArrowRight } from 'lucide-react';
+import { DirectoryIntro } from "@/components/directory/DirectoryIntro";
+import { TONE_STYLE } from "@/components/directory/tone";
+import type { WaveTone } from "@/components/illustrations/Waves";
+import { SearchBox } from "@/components/search/SearchBox";
 import { getDynamicPageStats } from '@/lib/programmatic-seo/dynamic-generator';
 
 export const metadata: Metadata = {
@@ -18,7 +21,7 @@ export const metadata: Metadata = {
     canonical: 'https://heypsych.com/guide',
   },
   openGraph: {
-    images: ["/images/og/heypsych.png"],
+    images: ["/images/og/heypsych.png?v=20261216"],
     title: 'Mental Health Treatment Guides',
     description: 'Comprehensive guides on medications, therapies, and treatments for mental health conditions.',
     url: 'https://heypsych.com/guide',
@@ -26,7 +29,17 @@ export const metadata: Metadata = {
   },
 };
 
-// Popular guide categories with example links
+// The colour of each group, from the condition or kind it is about.
+const CATEGORY_TONE: Record<string, WaveTone> = {
+  'Anxiety Medications': 'sage',
+  'Depression Treatments': 'sky',
+  'ADHD Medications': 'sky',
+  'Medication Comparisons': 'mist',
+  'Side Effects & Safety': 'terracotta',
+  'Natural Approaches': 'ochre',
+};
+
+// Guide categories with example links
 const GUIDE_CATEGORIES = [
   {
     title: 'Anxiety Medications',
@@ -119,48 +132,57 @@ export default async function GuidePage() {
   }
 
   return (
-    <div className="min-h-screen bg-canvas">
-      <PageIntro
+    <div className="bg-canvas">
+      <DirectoryIntro
         title="Treatment guides"
-        object="reading"
+        tone="ochre"
+        seed="guide"
+        trail={[{ label: "Reference", href: "/browse" }, { label: "Treatments", href: "/treatments" }]}
+        current="Guides"
         description="Guides to medications, therapies, and other treatments for specific conditions, ages, and goals, with the evidence behind each."
         footnote={stats.total > 0 ? `${stats.total.toLocaleString()} guides.` : undefined}
-      />
+        compact
+      >
+        <SearchBox variant="hero" placeholder="Search treatments, conditions or comparisons" />
+      </DirectoryIntro>
 
       {/* Guide Categories */}
-      <section className="max-w-6xl mx-auto px-6 py-12">
-        <h2 className="mb-8 text-[26px] text-label-primary sm:text-[30px]">
+      <section aria-labelledby="guide-categories" className="mx-auto max-w-[1320px] px-5 sm:px-8">
+        <h2 id="guide-categories" className="hp-heading text-[28px] sm:text-[34px]">
           Browse by category
         </h2>
-
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {GUIDE_CATEGORIES.map((category) => (
-            <div key={category.title} className="rounded-2xl border border-separator bg-surface p-6">
-              <h3 className="font-semibold text-label-primary">{category.title}</h3>
-              <p className="text-label-secondary text-sm mt-2 mb-4">{category.description}</p>
-              <ul className="space-y-2">
-                {category.links.map((link) => (
-                  <li key={link.href}>
-                    <Link
-                      href={link.href}
-                      className="text-label-primary hover:text-accent text-sm font-medium"
-                    >
-                      {link.title} →
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
+        <div className="mt-6 gap-3 sm:columns-2 lg:columns-3">
+          {GUIDE_CATEGORIES.map((category) => {
+            const t = TONE_STYLE[CATEGORY_TONE[category.title] ?? 'sage'];
+            return (
+              <section key={category.title} aria-label={category.title} className={`mb-3 break-inside-avoid rounded-[24px] p-5 ring-1 ring-black/[0.04] sm:p-6 ${t.ground}`}>
+                <h3 className="hp-heading text-[22px] sm:text-[24px]">{category.title}</h3>
+                <p className="mt-1 text-[14px] leading-snug text-label-secondary">{category.description}</p>
+                <ul className="mt-4 space-y-1.5">
+                  {category.links.map((link) => (
+                    <li key={link.href}>
+                      <Link
+                        href={link.href}
+                        className="group flex min-h-11 items-center justify-between gap-3 rounded-[14px] bg-surface/80 px-4 py-2.5 text-[15px] font-medium text-label-primary ring-1 ring-black/[0.03] transition-colors hover:bg-surface hover:text-evergreen-800"
+                      >
+                        {link.title}
+                        <ArrowRight aria-hidden className="h-4 w-4 shrink-0 text-label-quaternary transition-transform group-hover:translate-x-0.5 group-hover:text-evergreen-700" />
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            );
+          })}
         </div>
       </section>
 
-      {/* Popular Searches Section */}
-      <section className="max-w-6xl mx-auto px-6 pb-8">
-        <h2 className="text-xl font-bold text-slate-900 mb-4">
-          Popular Searches
+      {/* Quick links */}
+      <section aria-labelledby="guide-quick" className="mx-auto max-w-[1320px] px-5 pb-20 pt-10 sm:px-8 sm:pt-14">
+        <h2 id="guide-quick" className="hp-heading text-[24px] sm:text-[28px]">
+          Quick links
         </h2>
-        <div className="flex flex-wrap gap-2">
+        <ul className="mt-4 flex flex-wrap gap-2">
           {[
             'Lexapro side effects',
             'Zoloft vs Lexapro',
@@ -173,34 +195,23 @@ export default async function GuidePage() {
             'Depression treatment options',
             'Wellbutrin weight loss',
           ].map((term) => (
-            <Link
-              key={term}
-              href={`/guide/${term.toLowerCase().replace(/\s+/g, '-')}`}
-              className="px-3 py-1.5 bg-surface-grouped hover:bg-fill-secondary rounded-full text-sm text-label-secondary transition-colors"
-            >
-              {term}
-            </Link>
+            <li key={term}>
+              <Link
+                href={`/guide/${term.toLowerCase().replace(/\s+/g, '-')}`}
+                className="inline-flex min-h-10 items-center rounded-full bg-surface px-4 text-[14.5px] text-label-primary ring-1 ring-separator transition-colors hover:text-evergreen-800 hover:ring-evergreen-300"
+              >
+                {term}
+              </Link>
+            </li>
           ))}
-        </div>
-      </section>
-
-      {/* CTA Section */}
-      <section className="max-w-6xl mx-auto px-6 pb-16">
-        <div className="rounded-xl border border-separator bg-surface p-8 text-center">
-          <h2 className="text-xl font-semibold text-label-primary mb-4">
-            Can&apos;t find what you&apos;re looking for?
-          </h2>
-          <p className="text-label-secondary mb-6">
-            Use our search to find specific treatments, conditions, or comparisons.
-          </p>
-          <Link
-            href="/search"
-            className="inline-flex items-center gap-2 px-6 py-3 bg-treatment text-white font-medium rounded-xl hover:bg-treatment-600 transition-colors"
-          >
-            Search All Content
-            <ArrowRight className="h-4 w-4 text-white" />
-          </Link>
-        </div>
+        </ul>
+        <p className="mt-8 text-[15px] text-label-secondary">
+          Can&apos;t find what you&apos;re looking for?{" "}
+          <Link href="/search" className="font-semibold text-evergreen-700 underline decoration-evergreen-200 underline-offset-4 hover:decoration-evergreen-700">
+            Search all content
+          </Link>{" "}
+          for specific treatments, conditions, or comparisons.
+        </p>
       </section>
     </div>
   );

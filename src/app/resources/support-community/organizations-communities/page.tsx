@@ -26,7 +26,7 @@ export const metadata: Metadata = {
     canonical: `${SITE_CONFIG.url}/resources/support-community/organizations-communities`,
   },
   openGraph: {
-    images: ["/images/og/heypsych.png"],
+    images: ["/images/og/heypsych.png?v=20261216"],
     title: "Mental Health Organizations & Support Communities",
     description:
       "Connect with NAMI, DBSA, AA, and specialized mental health support networks and peer communities.",
@@ -35,7 +35,7 @@ export const metadata: Metadata = {
     siteName: SITE_CONFIG.name,
   },
   twitter: {
-    images: ["/images/og/heypsych.png"],
+    images: ["/images/og/heypsych.png?v=20261216"],
     card: "summary_large_image",
     title: "Mental Health Organizations & Communities",
     description:
@@ -58,6 +58,8 @@ export default async function OrganizationsCommunitiesPage() {
       treatmentResources={treatmentResources}
       crisisHotlines={crisisHotlines}
       defaultTab="organizations"
+      title="Organizations & communities"
+      description="Peer support groups, advocacy organizations, and communities for specific conditions, identities, and life situations, including for families."
     />
   );
 }

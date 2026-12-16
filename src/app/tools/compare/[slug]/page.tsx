@@ -81,10 +81,10 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       type: "article",
       url: pageUrl,
       ...(comparison.metadata.last_updated ? { modifiedTime: comparison.metadata.last_updated } : {}),
-      images: ["/images/og/heypsych.png"],
+      images: ["/images/og/heypsych.png?v=20261216"],
     },
     twitter: {
-      images: ["/images/og/heypsych.png"],
+      images: ["/images/og/heypsych.png?v=20261216"],
       card: "summary_large_image",
       title,
       description,

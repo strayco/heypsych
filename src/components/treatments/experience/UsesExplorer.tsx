@@ -10,7 +10,7 @@ import { useState } from "react";
 import Link from "next/link";
 import type { ConditionUse } from "@/domains/treatments/experience/model";
 
-export function UsesExplorer({ uses, treatmentName }: { uses: ConditionUse[]; treatmentName: string }) {
+export function UsesExplorer({ uses, treatmentName, drug = true }: { uses: ConditionUse[]; treatmentName: string; /** "Approved" and "off-label" apply to medicines and devices, not to therapies. */ drug?: boolean }) {
   const [selected, setSelected] = useState(uses[0]?.slug ?? null);
   const current = uses.find((u) => u.slug === selected) ?? uses[0];
   const approved = uses.filter((u) => !u.offLabel);
@@ -43,7 +43,7 @@ export function UsesExplorer({ uses, treatmentName }: { uses: ConditionUse[]; tr
         {approved.length > 0 && (
           <div>
             <p className="text-label-tertiary mb-2.5 text-[12px] font-semibold tracking-[0.06em] uppercase">
-              {approved.some((u) => u.fdaApproved) ? "FDA-approved for" : "Used for"}
+              {drug && approved.some((u) => u.fdaApproved) ? "FDA-approved for" : "Used for"}
             </p>
             <div className="flex flex-wrap gap-2">{approved.map(chip)}</div>
           </div>
@@ -51,7 +51,7 @@ export function UsesExplorer({ uses, treatmentName }: { uses: ConditionUse[]; tr
         {offLabel.length > 0 && (
           <div>
             <p className="text-label-tertiary mb-2.5 text-[12px] font-semibold tracking-[0.06em] uppercase">
-              Also prescribed for (off-label)
+              {drug ? "Also prescribed for (off-label)" : "Also used for"}
             </p>
             <div className="flex flex-wrap gap-2">{offLabel.map(chip)}</div>
           </div>
@@ -63,7 +63,7 @@ export function UsesExplorer({ uses, treatmentName }: { uses: ConditionUse[]; tr
         className="border-separator bg-surface rounded-2xl border p-6 shadow-card-1"
       >
         <p className="text-label-tertiary text-[13px]">
-          {current.offLabel ? "Off-label use" : current.fdaApproved ? "FDA-approved use" : "Common use"}
+          {!drug ? (current.offLabel ? "Other use" : "Common use") : current.offLabel ? "Off-label use" : current.fdaApproved ? "FDA-approved use" : "Common use"}
         </p>
         <h3 className="font-display text-label-primary mt-1 text-[24px] leading-tight">
           {treatmentName} for {current.name}

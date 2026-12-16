@@ -25,6 +25,8 @@ const browser = await chromium.launch();
 const results = { axe: {}, overflow: [], pageErrors: [], consoleErrors: [], shots: [] };
 
 async function audit(page, name) {
+  // Entrance motion (opacity) must finish first, or axe measures text mid-fade.
+  await page.waitForTimeout(900);
   await page.addScriptTag({ content: axe });
   const v = await page.evaluate(async () =>
     (await window.axe.run(document, { runOnly: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"] })).violations.map((x) => ({ id: x.id, n: x.nodes.length, t: x.nodes.slice(0, 3).map((n) => n.target.join(" ")) }))
@@ -42,7 +44,8 @@ async function audit(page, name) {
     };
     const over = [...document.querySelectorAll("main *")].filter((e) => {
       const r = e.getBoundingClientRect();
-      return r.width > 0 && r.right > vw + 1 && !inScroller(e) && getComputedStyle(e).position !== "fixed";
+      // Decorative art (aria-hidden) clipped by its own frame is intended; content cut off is not.
+      return r.width > 0 && r.right > vw + 1 && !inScroller(e) && getComputedStyle(e).position !== "fixed" && !e.closest('[aria-hidden="true"]');
     });
     return { page: document.documentElement.scrollWidth > window.innerWidth + 1, cut: over.slice(0, 3).map((e) => `${e.tagName}.${String(e.className).slice(0, 60)}`) };
   });

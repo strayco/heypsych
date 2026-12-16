@@ -1,8 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { motion } from "framer-motion";
-import { TrendingUp } from "lucide-react";
 
 const POPULAR_RESOURCES = [
   { name: "PHQ-9", slug: "phq-9", label: "Depression Assessment" },
@@ -13,34 +11,24 @@ const POPULAR_RESOURCES = [
   { name: "Crisis Text Line", slug: "crisis-text-line", label: "Text Support", href: "/resources/support-community" },
 ];
 
+/** A few direct links people use to get straight to a resource. */
 export function PopularResourceChips() {
   return (
-    <div className="mx-auto max-w-5xl">
-      <div className="mb-3 flex items-center gap-2">
-        <TrendingUp className="h-4 w-4 text-label-tertiary" />
-        <span className="text-sm font-semibold text-label-tertiary">Popular</span>
-      </div>
-
-      <div className="flex flex-wrap gap-2">
-        {POPULAR_RESOURCES.map((resource, index) => (
-          <motion.div
-            key={resource.slug}
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ delay: index * 0.04 }}
-          >
+    <div>
+      <p className="text-[14px] text-label-tertiary">Quick links</p>
+      <ul className="-mx-5 mt-2 flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 [&::-webkit-scrollbar]:hidden">
+        {POPULAR_RESOURCES.map((resource) => (
+          <li key={resource.slug} className="shrink-0">
             <Link
               href={resource.href || `/resources/${resource.slug}`}
-              className="group inline-flex items-center gap-2 rounded-full border border-separator bg-surface-grouped px-4 py-2 text-sm font-medium text-label-secondary transition-all hover:border-separator hover:bg-fill-secondary hover:text-label-primary"
+              className="inline-flex min-h-10 items-center gap-2 rounded-full bg-surface px-4 text-[14px] font-medium text-label-primary ring-1 ring-separator transition-colors hover:ring-evergreen-300"
             >
               <span className="font-semibold">{resource.name}</span>
-              <span className="text-xs text-label-tertiary group-hover:text-label-tertiary">
-                {resource.label}
-              </span>
+              <span className="text-[13px] font-normal text-label-tertiary">{resource.label}</span>
             </Link>
-          </motion.div>
+          </li>
         ))}
-      </div>
+      </ul>
     </div>
   );
 }

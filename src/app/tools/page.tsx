@@ -15,7 +15,7 @@ export const metadata: Metadata = {
   title,
   description,
   alternates: { canonical: canonicalUrl },
-  openGraph: { images: ["/images/og/heypsych.png"], title, description, url: canonicalUrl, type: "website" },
+  openGraph: { images: ["/images/og/heypsych.png?v=20261216"], title, description, url: canonicalUrl, type: "website" },
 };
 
 export const revalidate = 86400;

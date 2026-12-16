@@ -56,7 +56,10 @@ const DELIVERY_MOVES: Record<DeliveryModel, [DeliveryModel, string][]> = {
     ["telehealth", "saw clients only online"],
     ["in-person", "saw clients only in person"],
   ],
-  telehealth: [["hybrid", "also saw clients in person"]],
+  telehealth: [
+    ["hybrid", "also saw clients in person"],
+    ["in-person", "saw clients only in person"],
+  ],
 };
 
 const VERSION_PHRASES: Record<string, string> = {

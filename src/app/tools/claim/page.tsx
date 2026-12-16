@@ -86,7 +86,7 @@ const CLAIM_TIERS = [
       "Respond to direct inquiries",
     ],
     cta: "Claim Profile",
-    ctaStyle: "border border-separator bg-canvas text-label-primary hover:border-treatment/30",
+    ctaStyle: "border border-separator bg-canvas text-label-primary hover:border-evergreen-600/30",
   },
   {
     name: "Verified",
@@ -101,7 +101,7 @@ const CLAIM_TIERS = [
       "Monthly buyer intent report",
     ],
     cta: "Get Verified",
-    ctaStyle: "bg-treatment text-white hover:bg-treatment-600",
+    ctaStyle: "bg-evergreen-700 text-white hover:bg-evergreen-800",
     popular: true,
   },
   {
@@ -128,14 +128,14 @@ export default function VendorClaimPage() {
       {/* Hero */}
       <section className="relative overflow-hidden border-b border-separator bg-surface">
         <div className="absolute inset-0" />
-        <div className="relative mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
+        <div className="relative mx-auto max-w-[1320px] px-5 py-16 sm:px-8 sm:py-20">
           <div className="text-center">
-            <div className="inline-flex items-center gap-2 rounded-full border border-treatment/20 bg-treatment/5 px-4 py-1.5 text-sm font-medium text-treatment mb-6">
+            <div className="inline-flex items-center gap-2 rounded-full border border-evergreen-200 bg-evergreen-50 px-4 py-1.5 text-sm font-medium text-evergreen-700 mb-6">
               <Star className="h-4 w-4" />
               For Software Vendors
             </div>
 
-            <h1 className="text-3xl font-bold tracking-tight text-label-primary sm:text-4xl lg:text-5xl">
+            <h1 className="hp-title text-[40px] sm:text-[54px]">
               Claim Your Product Profile
             </h1>
             <p className="mx-auto mt-4 max-w-2xl text-lg text-label-secondary">
@@ -146,14 +146,14 @@ export default function VendorClaimPage() {
             <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-4">
               <Link
                 href="#claim-form"
-                className="inline-flex items-center gap-2 rounded-xl bg-treatment px-6 py-3 font-medium text-white hover:bg-treatment-600 transition-colors"
+                className="inline-flex items-center gap-2 rounded-full bg-evergreen-700 px-6 py-3 font-medium text-white hover:bg-evergreen-800 transition-colors"
               >
                 Claim Your Profile
                 <ArrowRight className="h-4 w-4" />
               </Link>
               <Link
                 href="/tools/for-clinicians"
-                className="inline-flex items-center gap-2 rounded-xl border border-separator bg-canvas px-6 py-3 font-medium text-label-primary hover:border-treatment/30 transition-colors"
+                className="inline-flex items-center gap-2 rounded-xl border border-separator bg-canvas px-6 py-3 font-medium text-label-primary hover:border-evergreen-600/30 transition-colors"
               >
                 Browse Products
               </Link>
@@ -162,30 +162,10 @@ export default function VendorClaimPage() {
         </div>
       </section>
 
-      {/* Stats */}
-      <section className="border-b border-separator bg-canvas px-4 py-12 sm:px-6 lg:px-8">
-        <div className="mx-auto max-w-4xl">
-          <div className="grid gap-8 sm:grid-cols-3 text-center">
-            <div>
-              <p className="text-3xl font-bold text-treatment">10,000+</p>
-              <p className="mt-1 text-sm text-label-secondary">Practices researching monthly</p>
-            </div>
-            <div>
-              <p className="text-3xl font-bold text-treatment">500+</p>
-              <p className="mt-1 text-sm text-label-secondary">Products in database</p>
-            </div>
-            <div>
-              <p className="text-3xl font-bold text-treatment">15</p>
-              <p className="mt-1 text-sm text-label-secondary">Software categories</p>
-            </div>
-          </div>
-        </div>
-      </section>
-
       {/* Benefits */}
-      <section className="border-b border-separator bg-surface px-4 py-16 sm:px-6 lg:px-8">
-        <div className="mx-auto max-w-6xl">
-          <h2 className="text-center text-2xl font-semibold text-label-primary">
+      <section className="border-b border-separator bg-surface px-5 py-16 sm:px-8">
+        <div className="mx-auto max-w-[1320px]">
+          <h2 className="hp-heading text-center text-[28px] sm:text-[32px]">
             Why Claim Your Profile?
           </h2>
           <p className="mx-auto mt-2 max-w-2xl text-center text-label-secondary">
@@ -197,8 +177,8 @@ export default function VendorClaimPage() {
               const Icon = benefit.icon;
               return (
                 <div key={idx} className="rounded-xl border border-separator bg-canvas p-6">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-treatment/10">
-                    <Icon className="h-5 w-5 text-treatment" />
+                  <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-evergreen-50">
+                    <Icon className="h-5 w-5 text-evergreen-700" />
                   </div>
                   <h3 className="mt-4 font-semibold text-label-primary">{benefit.title}</h3>
                   <p className="mt-2 text-sm text-label-secondary">{benefit.description}</p>
@@ -210,9 +190,9 @@ export default function VendorClaimPage() {
       </section>
 
       {/* Pricing Tiers */}
-      <section className="border-b border-separator bg-canvas px-4 py-16 sm:px-6 lg:px-8">
-        <div className="mx-auto max-w-6xl">
-          <h2 className="text-center text-2xl font-semibold text-label-primary">
+      <section className="border-b border-separator bg-canvas px-5 py-16 sm:px-8">
+        <div className="mx-auto max-w-[1320px]">
+          <h2 className="hp-heading text-center text-[28px] sm:text-[32px]">
             Choose Your Level
           </h2>
           <p className="mx-auto mt-2 max-w-2xl text-center text-label-secondary">
@@ -224,14 +204,9 @@ export default function VendorClaimPage() {
               <div
                 key={tier.name}
                 className={`relative rounded-2xl border ${
-                  tier.popular ? "border-treatment shadow-soft" : "border-separator"
+                  tier.popular ? "border-evergreen-600 shadow-soft" : "border-separator"
                 } bg-surface p-6`}
               >
-                {tier.popular && (
-                  <span className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-treatment px-3 py-1 text-xs font-medium text-white">
-                    Most Popular
-                  </span>
-                )}
 
                 <h3 className="text-xl font-semibold text-label-primary">{tier.name}</h3>
                 <div className="mt-2">
@@ -263,9 +238,9 @@ export default function VendorClaimPage() {
       </section>
 
       {/* Claim Form */}
-      <section id="claim-form" className="border-b border-separator bg-surface px-4 py-16 sm:px-6 lg:px-8">
+      <section id="claim-form" className="border-b border-separator bg-surface px-5 py-16 sm:px-8">
         <div className="mx-auto max-w-2xl">
-          <h2 className="text-center text-2xl font-semibold text-label-primary">
+          <h2 className="hp-heading text-center text-[28px] sm:text-[32px]">
             Start Your Claim
           </h2>
           <p className="mx-auto mt-2 text-center text-label-secondary">
@@ -280,7 +255,7 @@ export default function VendorClaimPage() {
               <input
                 type="text"
                 id="product-name"
-                className="mt-1 block w-full rounded-lg border border-separator bg-canvas px-4 py-2.5 text-label-primary placeholder:text-label-quaternary focus:border-treatment focus:ring-1 focus:ring-treatment"
+                className="mt-1 block w-full rounded-lg border border-separator bg-canvas px-4 py-2.5 text-label-primary placeholder:text-label-quaternary focus:border-evergreen-600 focus:ring-1 focus:ring-treatment"
                 placeholder="e.g., SimplePractice"
               />
             </div>
@@ -292,7 +267,7 @@ export default function VendorClaimPage() {
               <input
                 type="text"
                 id="company-name"
-                className="mt-1 block w-full rounded-lg border border-separator bg-canvas px-4 py-2.5 text-label-primary placeholder:text-label-quaternary focus:border-treatment focus:ring-1 focus:ring-treatment"
+                className="mt-1 block w-full rounded-lg border border-separator bg-canvas px-4 py-2.5 text-label-primary placeholder:text-label-quaternary focus:border-evergreen-600 focus:ring-1 focus:ring-treatment"
                 placeholder="e.g., SimplePractice LLC"
               />
             </div>
@@ -304,7 +279,7 @@ export default function VendorClaimPage() {
               <input
                 type="email"
                 id="email"
-                className="mt-1 block w-full rounded-lg border border-separator bg-canvas px-4 py-2.5 text-label-primary placeholder:text-label-quaternary focus:border-treatment focus:ring-1 focus:ring-treatment"
+                className="mt-1 block w-full rounded-lg border border-separator bg-canvas px-4 py-2.5 text-label-primary placeholder:text-label-quaternary focus:border-evergreen-600 focus:ring-1 focus:ring-treatment"
                 placeholder="you@company.com"
               />
               <p className="mt-1 text-xs text-label-tertiary">
@@ -318,7 +293,7 @@ export default function VendorClaimPage() {
               </label>
               <select
                 id="role"
-                className="mt-1 block w-full rounded-lg border border-separator bg-canvas px-4 py-2.5 text-label-primary focus:border-treatment focus:ring-1 focus:ring-treatment"
+                className="mt-1 block w-full rounded-lg border border-separator bg-canvas px-4 py-2.5 text-label-primary focus:border-evergreen-600 focus:ring-1 focus:ring-treatment"
               >
                 <option value="">Select your role...</option>
                 <option value="founder">Founder / CEO</option>
@@ -336,25 +311,25 @@ export default function VendorClaimPage() {
               <input
                 type="url"
                 id="website"
-                className="mt-1 block w-full rounded-lg border border-separator bg-canvas px-4 py-2.5 text-label-primary placeholder:text-label-quaternary focus:border-treatment focus:ring-1 focus:ring-treatment"
+                className="mt-1 block w-full rounded-lg border border-separator bg-canvas px-4 py-2.5 text-label-primary placeholder:text-label-quaternary focus:border-evergreen-600 focus:ring-1 focus:ring-treatment"
                 placeholder="https://yourproduct.com"
               />
             </div>
 
             <button
               type="submit"
-              className="w-full rounded-xl bg-treatment px-4 py-3 font-medium text-white hover:bg-treatment-600 transition-colors"
+              className="w-full rounded-full bg-evergreen-700 px-4 py-3 font-medium text-white hover:bg-evergreen-800 transition-colors"
             >
               Submit Claim Request
             </button>
 
             <p className="text-center text-xs text-label-tertiary">
               By submitting, you agree to our{" "}
-              <Link href="/terms" className="text-treatment hover:underline">
+              <Link href="/terms" className="text-evergreen-700 hover:underline">
                 Terms of Service
               </Link>{" "}
               and{" "}
-              <Link href="/privacy" className="text-treatment hover:underline">
+              <Link href="/privacy" className="text-evergreen-700 hover:underline">
                 Privacy Policy
               </Link>
             </p>
@@ -363,14 +338,14 @@ export default function VendorClaimPage() {
       </section>
 
       {/* FAQ */}
-      <section className="bg-canvas px-4 py-16 sm:px-6 lg:px-8">
+      <section className="bg-canvas px-5 py-16 sm:px-8">
         <div className="mx-auto max-w-3xl">
-          <h2 className="text-center text-2xl font-semibold text-label-primary mb-8">
+          <h2 className="hp-heading text-center text-[28px] sm:text-[32px] mb-8">
             Frequently Asked Questions
           </h2>
 
           <div className="space-y-4">
-            <details className="group rounded-xl border border-separator bg-surface">
+            <details className="group rounded-[22px] bg-surface ring-1 ring-separator">
               <summary className="flex cursor-pointer items-center justify-between p-4 font-medium text-label-primary">
                 How does the claim verification process work?
                 <span className="ml-2 text-label-tertiary group-open:rotate-180 transition-transform">▼</span>
@@ -382,7 +357,7 @@ export default function VendorClaimPage() {
               </div>
             </details>
 
-            <details className="group rounded-xl border border-separator bg-surface">
+            <details className="group rounded-[22px] bg-surface ring-1 ring-separator">
               <summary className="flex cursor-pointer items-center justify-between p-4 font-medium text-label-primary">
                 What if my product isn't listed yet?
                 <span className="ml-2 text-label-tertiary group-open:rotate-180 transition-transform">▼</span>
@@ -393,7 +368,7 @@ export default function VendorClaimPage() {
               </div>
             </details>
 
-            <details className="group rounded-xl border border-separator bg-surface">
+            <details className="group rounded-[22px] bg-surface ring-1 ring-separator">
               <summary className="flex cursor-pointer items-center justify-between p-4 font-medium text-label-primary">
                 Can I edit my product information after claiming?
                 <span className="ml-2 text-label-tertiary group-open:rotate-180 transition-transform">▼</span>
@@ -404,7 +379,7 @@ export default function VendorClaimPage() {
               </div>
             </details>
 
-            <details className="group rounded-xl border border-separator bg-surface">
+            <details className="group rounded-[22px] bg-surface ring-1 ring-separator">
               <summary className="flex cursor-pointer items-center justify-between p-4 font-medium text-label-primary">
                 Does paying for a tier affect my ranking or comparison results?
                 <span className="ml-2 text-label-tertiary group-open:rotate-180 transition-transform">▼</span>

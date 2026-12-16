@@ -33,7 +33,7 @@ export const metadata: Metadata = {
   openGraph: {
     images: [
       {
-        url: "/images/og/heypsych.png",
+        url: "/images/og/heypsych.png?v=20261216",
         width: 1200,
         height: 630,
         alt: "HeyPsych, mental health made clearer: the two-leaf HeyPsych logo beside an original illustration of a person in profile among leaves.",
@@ -48,7 +48,7 @@ export const metadata: Metadata = {
   twitter: {
     images: [
       {
-        url: "/images/og/heypsych.png",
+        url: "/images/og/heypsych.png?v=20261216",
         width: 1200,
         height: 630,
         alt: "HeyPsych, mental health made clearer: the two-leaf HeyPsych logo beside an original illustration of a person in profile among leaves.",

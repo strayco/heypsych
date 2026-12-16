@@ -80,7 +80,7 @@ export async function generateMetadata({
     // Apply robots decision from central indexation firewall
     robots: robotsMeta,
     openGraph: {
-      images: ["/images/og/heypsych.png"],
+      images: ["/images/og/heypsych.png?v=20261216"],
       title: `${stripBrandTitleSuffix(seo.title)} | HeyPsych`,
       description: seo.description,
       url: canonicalUrl,
@@ -183,13 +183,13 @@ export default async function ToolPage({
         />
       ))}
 
-      <div className="min-h-screen bg-white">
+      <div className="min-h-screen bg-canvas">
         {/* Back Navigation */}
-        <nav className="border-b border-neutral-200 bg-white">
-          <div className="mx-auto max-w-6xl px-4 py-3 sm:px-6 lg:px-8">
+        <nav className="border-b border-separator bg-canvas">
+          <div className="mx-auto max-w-[1320px] px-5 py-3 sm:px-8">
             <Link
               href="/tools"
-              className="inline-flex items-center gap-2 text-sm text-neutral-600 hover:text-indigo-600 transition-colors"
+              className="inline-flex items-center gap-2 text-sm text-evergreen-700 hover:underline transition-colors"
             >
               <ArrowLeft className="h-4 w-4" />
               Back to Tools
@@ -201,8 +201,8 @@ export default async function ToolPage({
         <DirectAnswerBlock tool={tool} />
 
         {/* Board Attribution - MANDATORY */}
-        <div className="bg-neutral-50 border-b border-neutral-200">
-          <div className="mx-auto max-w-4xl px-4 py-3 sm:px-6 lg:px-8">
+        <div className="bg-ivory border-b border-separator">
+          <div className="mx-auto max-w-[1320px] px-5 py-3 sm:px-8">
             <BoardAttribution
               label={tool.governance.reviewed_by_label}
               url={tool.governance.reviewed_by_url}
@@ -215,10 +215,10 @@ export default async function ToolPage({
         <DecisionContext tool={tool} />
 
         {/* Main Content */}
-        <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-[1320px] px-5 py-8 sm:px-8">
           {/* Long Description */}
           <section className="mb-8">
-            <h2 className="text-xl font-bold text-neutral-900 mb-4">
+            <h2 className="hp-heading mb-4 text-[24px]">
               About {tool.name}
             </h2>
             <div className="prose prose-neutral max-w-none">
@@ -234,18 +234,18 @@ export default async function ToolPage({
           {/* Clinical Evidence */}
           {tool.clinical_metadata?.clinical_trials && tool.clinical_metadata.clinical_trials.length > 0 && (
             <section className="mb-8">
-              <h2 className="text-xl font-bold text-neutral-900 mb-4">
+              <h2 className="hp-heading mb-4 text-[24px]">
                 Clinical Evidence
               </h2>
               <div className="space-y-4">
                 {tool.clinical_metadata.clinical_trials.slice(0, 3).map((trial, i) => (
-                  <div key={i} className="p-4 bg-neutral-50 rounded-lg border border-neutral-200">
-                    <p className="font-medium text-neutral-900">{trial.study}</p>
+                  <div key={i} className="p-4 bg-white rounded-[20px] ring-1 ring-separator">
+                    <p className="font-medium text-label-primary">{trial.study}</p>
                     {trial.outcome && (
-                      <p className="mt-2 text-sm text-neutral-600">{trial.outcome}</p>
+                      <p className="mt-2 text-sm text-label-secondary">{trial.outcome}</p>
                     )}
                     {trial.citation && (
-                      <p className="mt-2 text-xs text-neutral-500">
+                      <p className="mt-2 text-xs text-label-tertiary">
                         {trial.citation.authors} ({trial.citation.year}). {trial.citation.journal}
                       </p>
                     )}
@@ -257,31 +257,31 @@ export default async function ToolPage({
 
           {/* Privacy Details */}
           <section className="mb-8">
-            <h2 className="text-xl font-bold text-neutral-900 mb-4">
+            <h2 className="hp-heading mb-4 text-[24px]">
               Privacy & Security
             </h2>
             <div className="grid sm:grid-cols-3 gap-4">
-              <div className="p-4 bg-neutral-50 rounded-lg">
-                <dt className="text-sm text-neutral-500">Privacy Grade</dt>
-                <dd className="mt-1 text-lg font-bold text-neutral-900">
+              <div className="p-4 bg-ivory rounded-[20px]">
+                <dt className="text-sm text-label-tertiary">Privacy Grade</dt>
+                <dd className="mt-1 text-lg font-bold text-label-primary">
                   {tool.privacy.grade !== "unknown" ? tool.privacy.grade : "Not rated"}
                 </dd>
               </div>
-              <div className="p-4 bg-neutral-50 rounded-lg">
-                <dt className="text-sm text-neutral-500">HIPAA Compliant</dt>
-                <dd className="mt-1 text-lg font-bold text-neutral-900">
+              <div className="p-4 bg-ivory rounded-[20px]">
+                <dt className="text-sm text-label-tertiary">HIPAA Compliant</dt>
+                <dd className="mt-1 text-lg font-bold text-label-primary">
                   {getComplianceDisplayText(tool.privacy.hipaa_compliant)}
                 </dd>
               </div>
-              <div className="p-4 bg-neutral-50 rounded-lg">
-                <dt className="text-sm text-neutral-500">Data Sold</dt>
-                <dd className="mt-1 text-lg font-bold text-neutral-900">
+              <div className="p-4 bg-ivory rounded-[20px]">
+                <dt className="text-sm text-label-tertiary">Data Sold</dt>
+                <dd className="mt-1 text-lg font-bold text-label-primary">
                   {tool.privacy.data_sold ? "Yes" : "No"}
                 </dd>
               </div>
             </div>
             {tool.privacy.notes && (
-              <p className="mt-4 text-sm text-neutral-600">{tool.privacy.notes}</p>
+              <p className="mt-4 text-sm text-label-secondary">{tool.privacy.notes}</p>
             )}
           </section>
         </div>
@@ -481,11 +481,11 @@ function PatientCompareSection({
   if (comparisonLinks.length === 0) return null;
 
   return (
-    <section className="border-t border-neutral-200 bg-neutral-50 px-4 py-8 sm:px-6 lg:px-8">
-      <div className="mx-auto max-w-4xl">
+    <section className="border-t border-separator bg-ivory px-5 py-8 sm:px-8">
+      <div className="mx-auto max-w-[1320px]">
         <div className="flex items-center gap-2 mb-4">
-          <Scale className="h-5 w-5 text-indigo-600" />
-          <h2 className="text-lg font-semibold text-neutral-900">
+          <Scale className="h-5 w-5 text-evergreen-700" />
+          <h2 className="text-[18px] font-semibold text-label-primary">
             Compare {toolName}
           </h2>
         </div>
@@ -494,7 +494,7 @@ function PatientCompareSection({
             <Link
               key={slug}
               href={href}
-              className="inline-flex items-center gap-2 rounded-lg border border-neutral-200 bg-white px-4 py-2.5 text-sm font-medium text-neutral-700 transition-all hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-surface px-4 py-2.5 text-sm font-medium text-label-primary ring-1 ring-separator transition-shadow hover:ring-label-tertiary"
             >
               {toolName} vs {name}
               <ArrowRight className="h-3.5 w-3.5" />
@@ -503,7 +503,7 @@ function PatientCompareSection({
         </div>
         <Link
           href="/tools/for-patients/compare"
-          className="mt-4 inline-flex items-center gap-2 text-sm font-medium text-indigo-600 hover:text-indigo-700"
+          className="mt-4 inline-flex items-center gap-2 text-sm font-medium text-evergreen-700 hover:text-evergreen-800"
         >
           View all comparisons
           <ArrowRight className="h-4 w-4" />

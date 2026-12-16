@@ -13,25 +13,25 @@ import { test, expect } from "@playwright/test";
  * - Demo request flow
  */
 
-test.describe("Tools Hub Page (patient app finder)", () => {
-  test("opens with the finder and a crisis line", async ({ page }) => {
+test.describe("Tools Hub Page (support ladder)", () => {
+  test("opens with the ladder and a crisis line", async ({ page }) => {
     const response = await page.goto("/tools");
     expect(response?.status()).toBe(200);
-    await expect(page.getByRole("heading", { level: 1, name: /right app/i })).toBeVisible();
-    await expect(page.getByRole("link", { name: "988" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: /right kind of help/i })).toBeVisible();
+    await expect(page.locator('main a[href="tel:988"]').first()).toBeVisible();
   });
 
-  test("narrows by need, help and payment", async ({ page }) => {
+  test("narrows by what is on your mind and how you pay, then opens a level", async ({ page }) => {
     await page.goto("/tools");
-    await page.getByRole("button", { name: "Anxiety or stress" }).click();
-    await page.getByRole("button", { name: /An app I use on my own/ }).click();
+    await page.getByRole("button", { name: /^Anxiety or stress/ }).click();
     await page.getByRole("button", { name: "Free", exact: true }).click();
-    await expect(page.locator("#finder-results")).toHaveText(/\d+ match/);
+    await page.getByRole("group", { name: "Levels of support" }).getByRole("button", { name: /Therapist/ }).click();
+    await expect(page.getByText(/Step 3 of 4/)).toBeVisible();
   });
 
   test("links clinicians to practice software", async ({ page }) => {
     await page.goto("/tools");
-    await expect(page.getByRole("link", { name: /practice software/i })).toBeVisible();
+    await expect(page.getByRole("link", { name: /practice software/i }).first()).toBeVisible();
   });
 });
 
@@ -148,22 +148,18 @@ test.describe("Product Page", () => {
     expect(foundWorkingPage).toBe(true);
   });
 
-  test("should display demo request CTA on product page", async ({ page }) => {
+  test("should lead a product page with comparing options and the vendor's site", async ({ page }) => {
     const response = await page.goto(
       "/tools/for-clinicians/ehr-practice-management/simplepractice/"
     );
 
     // SimplePractice should be an active tool
     expect(response?.status()).toBe(200);
-
-    // Should have the product heading
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
 
-    // Should have a demo request button visible
-    const demoCTA = page.getByRole("button", {
-      name: /demo|request|get started/i,
-    });
-    await expect(demoCTA.first()).toBeVisible();
+    // The primary action compares it in Practice Architect; the vendor's own site is beside it.
+    await expect(page.getByRole("link", { name: /compare options in practice architect/i }).first()).toHaveAttribute("href", /\/architect\?plan=choose-tool/);
+    await expect(page.getByRole("link", { name: /visit simplepractice/i }).first()).toBeVisible();
   });
 });
 
@@ -326,16 +322,16 @@ test.describe("Demo Request API Security", () => {
 });
 
 test.describe("Homepage Clinician Entry", () => {
-  test("clinician world enters Practice Architect", async ({ page }) => {
+  test("the Practice Architect band enters Practice Architect", async ({ page }) => {
     await page.goto("/");
-    await page.getByRole("link", { name: /build my practice/i }).click();
+    await page.getByRole("link", { name: /open practice architect/i }).click();
     await expect(page).toHaveURL(/\/architect$/);
   });
 
-  test("homepage links to clinician tools", async ({ page }) => {
+  test("homepage links to practice software", async ({ page }) => {
     await page.goto("/");
     await expect(
-      page.getByRole("link", { name: /^clinician tools/i }).first()
+      page.getByRole("region", { name: "Ways in" }).getByRole("link", { name: /^practice software/i }).first()
     ).toHaveAttribute("href", "/tools/for-clinicians");
   });
 });

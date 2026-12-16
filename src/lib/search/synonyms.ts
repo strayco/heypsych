@@ -10,6 +10,12 @@
 export const SYNONYMS: Record<string, string[]> = {
   // Conditions
   depression: ["/conditions/major-depressive-disorder"],
+  sad: ["/symptoms/low-mood", "/conditions/major-depressive-disorder"],
+  sadness: ["/symptoms/low-mood"],
+  "feeling sad": ["/symptoms/low-mood", "/conditions/major-depressive-disorder"],
+  "seasonal affective disorder": ["/conditions/major-depressive-disorder"],
+  "seasonal depression": ["/conditions/major-depressive-disorder"],
+  "winter depression": ["/conditions/major-depressive-disorder"],
   "clinical depression": ["/conditions/major-depressive-disorder"],
   mdd: ["/conditions/major-depressive-disorder"],
   "feeling down": ["/conditions/major-depressive-disorder"],
@@ -71,7 +77,11 @@ export const SYNONYMS: Record<string, string[]> = {
   "talk therapy": ["/treatments/therapy"],
   counseling: ["/treatments/therapy"],
   // Care
-  therapist: ["/find-support", "/tools"],
+  therapist: ["/find-support", "/tools", "/treatments/therapy"],
+  therapists: ["/find-support", "/tools"],
+  counselor: ["/find-support", "/tools"],
+  counsellor: ["/find-support", "/tools"],
+  therapy: ["/treatments/therapy", "/find-support"],
   "therapist near me": ["/find-support"],
   "psychiatrist near me": ["/psychiatrists"],
   "online therapy": ["/tools"],

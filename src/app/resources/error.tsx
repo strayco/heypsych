@@ -1,9 +1,8 @@
 "use client";
 
 import { useEffect } from "react";
-import { Button } from "@/components/ui/button";
-import { AlertTriangle, RefreshCw } from "lucide-react";
 import { logger } from "@/lib/utils/logger";
+import { SectionError } from "@/components/directory/SectionError";
 
 export default function ResourcesError({
   error,
@@ -16,25 +15,5 @@ export default function ResourcesError({
     logger.error("Resources page error", error);
   }, [error]);
 
-  return (
-    <div className="flex min-h-screen items-center justify-center bg-canvas p-4">
-      <div className="w-full max-w-md rounded-xl border border-separator bg-surface-grouped p-6">
-        <div className="flex items-center gap-3 mb-4">
-          <div className="rounded-lg bg-negative-tint border border-negative-700/30 p-2">
-            <AlertTriangle className="h-6 w-6 text-negative" />
-          </div>
-          <h1 className="text-lg font-semibold text-label-primary">Error Loading Resources</h1>
-        </div>
-        <div className="space-y-4">
-          <p className="text-sm text-label-tertiary">
-            We encountered an error while loading the resources. Please try again.
-          </p>
-          <Button onClick={reset} variant="primary" className="w-full">
-            <RefreshCw className="mr-2 h-4 w-4" />
-            Try Again
-          </Button>
-        </div>
-      </div>
-    </div>
-  );
+  return <SectionError what="these resources" hubHref="/resources" hubLabel="All resources" reset={reset} />;
 }

@@ -37,7 +37,7 @@ export function IntentionEntry({ ready, failed = false, onChoose }: { ready: boo
   }, [chosen, ready, role, onChoose]);
 
   return (
-    <section className="mx-auto grid w-full max-w-[1240px] gap-x-16 gap-y-8 px-5 pb-24 pt-10 [grid-template-areas:'head'_'role'_'list'_'notes'] sm:px-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:pt-16 lg:[grid-template-areas:'head_list'_'role_list'_'notes_list'] lg:[grid-template-rows:auto_auto_1fr]">
+    <section className="mx-auto grid w-full max-w-[1320px] gap-x-16 gap-y-8 px-5 pb-24 pt-10 [grid-template-areas:'head'_'role'_'list'_'notes'] sm:px-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:pt-16 lg:[grid-template-areas:'head_list'_'role_list'_'notes_list'] lg:[grid-template-rows:auto_auto_1fr]">
       <div className="[grid-area:head]">
         <p className="hp-eyebrow">Practice Architect</p>
         <h1 className="hp-display mt-3 text-[44px] sm:text-[58px]">What are you planning?</h1>
@@ -73,7 +73,7 @@ export function IntentionEntry({ ready, failed = false, onChoose }: { ready: boo
         <p className="mt-4 max-w-[30rem] text-[13px] leading-relaxed text-label-tertiary">
           Want to see the whole field first?{" "}
           <Link href="/explore" className="font-medium text-label-secondary underline decoration-separator underline-offset-4 hover:text-label-primary">
-            Explore the work of a practice and what does it
+            Explore the practice landscape
           </Link>
           . Looking for care rather than running a practice?{" "}
           <Link href="/browse" className="font-medium text-label-secondary underline decoration-separator underline-offset-4 hover:text-label-primary">

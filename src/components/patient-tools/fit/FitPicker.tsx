@@ -85,7 +85,7 @@ export function FitPicker({
 
   return (
     <div>
-      <h3 className="font-display text-label-primary text-[26px] leading-tight sm:text-[30px]">{title}</h3>
+      <h3 className="hp-heading text-[26px] sm:text-[30px]">{title}</h3>
       <p className="text-label-secondary mt-1.5 text-[15.5px]">
         {tiles.length > 1 ? "Pick what you want it to do. We'll show what each option is best at." : "What each option is best at, from its record."}
       </p>
@@ -94,7 +94,7 @@ export function FitPicker({
         <div
           role="group"
           aria-label="What you want it to do"
-          className="-mx-5 mt-5 flex snap-x gap-2 overflow-x-auto px-5 pb-2 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0 lg:grid-cols-4 [&::-webkit-scrollbar]:hidden"
+          className="-mx-5 mt-5 flex snap-x scroll-px-5 gap-2 overflow-x-auto px-5 pb-2 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0 lg:grid-cols-4 [&::-webkit-scrollbar]:hidden"
         >
           <TileButton on={approach === null} onClick={() => setApproach(null)} Icon={LayoutGrid} label="Show me everything" line={`All ${apps.length} ${noun}`} />
           {tiles.map(({ approach: a, count }) => (
@@ -111,9 +111,7 @@ export function FitPicker({
       )}
 
       <div className="mt-6" aria-live="polite">
-        <p className="text-label-tertiary text-[12px] font-semibold tracking-[0.06em] uppercase">
-          {current ? `${current.label}: what each is best at` : "What each is best at"}
-        </p>
+        <p className="hp-eyebrow">{current ? `${current.label}: what each is best at` : "What each is best at"}</p>
         <ul className={`mt-3 grid gap-3 sm:grid-cols-2 ${picks.length >= 4 ? "xl:grid-cols-4" : picks.length === 3 ? "xl:grid-cols-3" : ""}`}>
           {picks.map((p) => (
             <li key={p.app.slug} className="flex">
@@ -123,12 +121,12 @@ export function FitPicker({
         </ul>
         <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2 text-[15px]">
           {picks.length >= 2 && (
-            <Link href={`/tools/for-patients/compare/${picks[0].app.slug}-vs-${picks[1].app.slug}`} className="text-accent hover:text-accent-hover font-medium">
+            <Link href={`/tools/for-patients/compare/${picks[0].app.slug}-vs-${picks[1].app.slug}`} className="inline-flex min-h-[40px] items-center font-medium text-evergreen-700 underline decoration-evergreen-200 underline-offset-4 hover:decoration-evergreen-700">
               Compare {picks[0].app.name} and {picks[1].app.name} →
             </Link>
           )}
           {allHref && inView.length > picks.length && (
-            <Link href={allHref} className="text-label-secondary hover:text-label-primary">
+            <Link href={allHref} className="inline-flex min-h-[40px] items-center text-label-secondary underline decoration-separator-opaque underline-offset-4 hover:text-label-primary">
               See all {apps.length} {noun}
             </Link>
           )}
@@ -159,13 +157,13 @@ function TileButton({
       type="button"
       aria-pressed={on}
       onClick={onClick}
-      className={`focus-visible:ring-accent group flex w-[13.5rem] shrink-0 snap-start items-start gap-3 rounded-2xl border p-3.5 text-left transition-[background-color,border-color,transform] duration-200 focus-visible:ring-2 focus-visible:outline-none sm:w-auto ${
-        on ? "border-label-primary bg-label-primary text-white" : "border-separator bg-surface hover:border-label-tertiary hover:-translate-y-0.5"
+      className={`group flex min-h-[64px] w-[13.5rem] shrink-0 snap-start items-start gap-3 rounded-[18px] p-3.5 text-left transition-[background-color,box-shadow,transform] duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 motion-reduce:transition-none sm:w-auto ${
+        on ? "bg-evergreen-800 text-white shadow-elevated" : "bg-canvas ring-1 ring-separator hover:-translate-y-0.5 hover:ring-label-tertiary motion-reduce:hover:translate-y-0"
       }`}
     >
       <span
         aria-hidden="true"
-        className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition-colors ${on ? "bg-white/15 text-white" : "bg-accent/10 text-accent"}`}
+        className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-[12px] transition-colors ${on ? "bg-white/[0.12] text-botanical-200" : "bg-evergreen-50 text-evergreen-700"}`}
       >
         <Icon className="h-[18px] w-[18px]" strokeWidth={1.8} />
       </span>

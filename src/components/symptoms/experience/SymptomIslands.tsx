@@ -91,8 +91,8 @@ export function NoticedButton({ slug, name }: { slug: string; name: string }) {
         type="button"
         onClick={toggle}
         aria-pressed={Boolean(mine)}
-        className={`focus-visible:ring-accent inline-flex items-center gap-2 rounded-full border px-5 py-2.5 text-[15px] font-medium transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none motion-reduce:transition-none ${
-          mine ? "border-accent bg-accent text-white" : "border-separator bg-surface text-label-primary hover:border-label-tertiary"
+        className={`inline-flex min-h-11 items-center gap-2 rounded-full px-5 text-[15px] font-semibold transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 motion-reduce:transition-none ${
+          mine ? "bg-evergreen-800 text-white" : "bg-surface text-label-primary ring-1 ring-separator-opaque hover:ring-evergreen-400"
         }`}
       >
         <span aria-hidden="true">{mine ? "✓" : "+"}</span>
@@ -109,8 +109,8 @@ export function NoticedButton({ slug, name }: { slug: string; name: string }) {
                 type="button"
                 onClick={() => setDuration(d.id)}
                 aria-pressed={mine.duration === d.id}
-                className={`focus-visible:ring-accent rounded-full border px-3.5 py-1.5 text-[14px] focus-visible:ring-2 focus-visible:outline-none ${
-                  mine.duration === d.id ? "border-label-primary bg-label-primary text-canvas" : "border-separator bg-surface text-label-primary hover:border-label-tertiary"
+                className={`inline-flex min-h-10 items-center rounded-full px-4 text-[14px] font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+                  mine.duration === d.id ? "bg-evergreen-800 text-white" : "bg-surface text-label-primary ring-1 ring-separator hover:ring-evergreen-300"
                 }`}
               >
                 {d.label}
@@ -132,11 +132,11 @@ export function NoticedButton({ slug, name }: { slug: string; name: string }) {
 
       {notes.length > 0 && (
         <div className="mt-4">
-          <button type="button" onClick={() => setShowList((v) => !v)} aria-expanded={showList} className="text-accent hover:text-accent-hover text-[14px] font-medium">
+          <button type="button" onClick={() => setShowList((v) => !v)} aria-expanded={showList} className="inline-flex min-h-10 items-center text-[14px] font-medium text-evergreen-700 underline decoration-evergreen-200 underline-offset-4 hover:decoration-evergreen-700">
             {showList ? "Hide" : "See"} your list ({notes.length})
           </button>
           {showList && (
-            <div data-notes-print className="border-separator bg-surface mt-3 max-w-md rounded-2xl border p-5 shadow-card-1">
+            <div data-notes-print className="mt-2 max-w-md rounded-[22px] bg-surface p-5 shadow-elevated ring-1 ring-separator">
               <p className="text-label-primary text-[15px] font-semibold">Things you&apos;ve noticed</p>
               <ul className="mt-3 space-y-2">
                 {notes.map((n) => (
@@ -175,22 +175,22 @@ export function ExampleStepper({ examples }: { examples: string[] }) {
   const go = (delta: number) => setIndex((i) => (i + delta + examples.length) % examples.length);
 
   return (
-    <figure className="border-separator bg-surface rounded-3xl border p-7 shadow-card-1 sm:p-10">
-      <blockquote aria-live="polite" className="font-display text-label-primary text-[22px] leading-snug sm:text-[26px]">
+    <figure className="rounded-[28px] bg-ivory p-7 sm:p-10">
+      <blockquote aria-live="polite" className="font-display text-[22px] leading-snug text-label-primary sm:text-[27px]">
         {examples[index]}
       </blockquote>
       <figcaption className="mt-6 flex items-center justify-between gap-4">
         <span className="flex gap-1.5" aria-label={`Example ${index + 1} of ${examples.length}`}>
           {examples.map((_, i) => (
-            <span key={i} aria-hidden="true" className={`h-1.5 rounded-full transition-all duration-300 motion-reduce:transition-none ${i === index ? "bg-accent w-6" : "bg-fill-tertiary w-1.5"}`} />
+            <span key={i} aria-hidden="true" className={`h-1.5 rounded-full transition-all duration-300 motion-reduce:transition-none ${i === index ? "w-6 bg-evergreen-700" : "w-1.5 bg-fill-primary"}`} />
           ))}
         </span>
         {examples.length > 1 && (
           <span className="flex gap-2">
-            <button type="button" onClick={() => go(-1)} aria-label="Previous example" className="border-separator hover:bg-fill-quaternary focus-visible:ring-accent h-10 w-10 rounded-full border focus-visible:ring-2 focus-visible:outline-none">
+            <button type="button" onClick={() => go(-1)} aria-label="Previous example" className="h-11 w-11 rounded-full bg-surface text-label-primary ring-1 ring-separator hover:ring-evergreen-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
               ←
             </button>
-            <button type="button" onClick={() => go(1)} aria-label="Next example" className="border-separator hover:bg-fill-quaternary focus-visible:ring-accent h-10 w-10 rounded-full border focus-visible:ring-2 focus-visible:outline-none">
+            <button type="button" onClick={() => go(1)} aria-label="Next example" className="h-11 w-11 rounded-full bg-surface text-label-primary ring-1 ring-separator hover:ring-evergreen-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
               →
             </button>
           </span>
@@ -222,8 +222,8 @@ export function SourceExplorer({
       type="button"
       onClick={() => setView(id)}
       aria-pressed={view === id}
-      className={`focus-visible:ring-accent rounded-[10px] px-4 py-2 text-[14px] font-medium transition-colors focus-visible:ring-2 focus-visible:outline-none ${
-        view === id ? "bg-surface text-label-primary shadow-sm" : "text-label-secondary hover:text-label-primary"
+      className={`min-h-10 rounded-full px-4 text-[14px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+        view === id ? "bg-surface text-label-primary shadow-subtle" : "text-label-secondary hover:text-label-primary"
       }`}
     >
       {label} <span className="opacity-60 tabular-nums">{count}</span>
@@ -232,7 +232,7 @@ export function SourceExplorer({
 
   return (
     <div>
-      <div role="group" aria-label="Kinds of cause" className="bg-fill-quaternary inline-flex rounded-xl p-1">
+      <div role="group" aria-label="Kinds of cause" className="inline-flex rounded-full bg-fill-tertiary p-1">
         {conditions.length > 0 && tab("mental", "Mental health conditions", conditions.length)}
         {otherCauses.length > 0 && tab("other", "Other causes", otherCauses.length)}
       </div>
@@ -246,8 +246,8 @@ export function SourceExplorer({
                   type="button"
                   onClick={() => setSelected(c.slug)}
                   aria-pressed={c.slug === current.slug}
-                  className={`focus-visible:ring-accent w-full rounded-xl px-4 py-3 text-left text-[15px] font-medium transition-colors focus-visible:ring-2 focus-visible:outline-none ${
-                    c.slug === current.slug ? "bg-surface text-label-primary shadow-card-1" : "text-label-secondary hover:bg-fill-quaternary"
+                  className={`min-h-11 w-full rounded-[16px] px-4 py-3 text-left text-[15px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+                    c.slug === current.slug ? "bg-evergreen-800 text-white" : "text-label-secondary hover:bg-fill-quaternary hover:text-label-primary"
                   }`}
                 >
                   {c.name}
@@ -255,8 +255,8 @@ export function SourceExplorer({
               </li>
             ))}
           </ul>
-          <div aria-live="polite" className="border-separator bg-surface rounded-2xl border p-6 shadow-card-1">
-            <h3 className="font-display text-label-primary text-[24px] leading-tight">
+          <div aria-live="polite" className="rounded-[24px] bg-surface p-6 ring-1 ring-separator sm:p-7">
+            <h3 className="hp-heading text-[24px] sm:text-[26px]">
               {symptomName} in {current.name}
             </h3>
             <p className="text-label-secondary mt-3 text-[16px] leading-relaxed">{current.context}</p>
@@ -271,7 +271,7 @@ export function SourceExplorer({
               </div>
             )}
             {current.hasPage && (
-              <Link href={`/conditions/${current.slug}`} className="text-accent hover:text-accent-hover mt-5 inline-flex items-center gap-1 text-[15px] font-medium">
+              <Link href={`/conditions/${current.slug}`} className="mt-5 inline-flex min-h-10 items-center gap-1 text-[15px] font-semibold text-evergreen-800 underline decoration-evergreen-200 underline-offset-4 hover:decoration-evergreen-700">
                 About {current.name} <span aria-hidden="true">→</span>
               </Link>
             )}
@@ -286,7 +286,7 @@ export function SourceExplorer({
           </p>
           <ul className="mt-4 grid gap-3 sm:grid-cols-2">
             {otherCauses.map((cause) => (
-              <li key={cause} className="bg-fill-quaternary text-label-primary rounded-2xl px-5 py-4 text-[15px] leading-snug">
+              <li key={cause} className="rounded-[20px] bg-ivory px-5 py-4 text-[15px] leading-snug text-label-primary">
                 {cause}
               </li>
             ))}

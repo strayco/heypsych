@@ -12,6 +12,7 @@
  */
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { BookOpen, ChevronDown, Compass, LayoutGrid, LifeBuoy, MapPin, Menu, Phone, Search, X } from "lucide-react";
@@ -61,7 +62,7 @@ const CARE: MenuLink[] = [
 ];
 
 const TILES = [
-  { label: "Explore", href: "/explore", note: "The work of a practice and what does it", icon: Compass, tone: "bg-mist-100 text-mist-800" },
+  { label: "Explore", href: "/explore", note: "Every part of running a practice, and what does it", icon: Compass, tone: "bg-mist-100 text-mist-800" },
   { label: "Practice Architect", href: "/architect", note: "Work out a practice decision", icon: LayoutGrid, tone: "bg-evergreen-50 text-evergreen-800" },
   { label: "Reference", href: "/browse", note: "Conditions, treatments, medications", icon: BookOpen, tone: "bg-botanical-100 text-botanical-800" },
   { label: "Find care", href: "/find-support", note: "Care, support and crisis help", icon: MapPin, tone: "bg-terracotta-50 text-terracotta-800" },
@@ -194,8 +195,11 @@ export function Header() {
         </div>
       </div>
 
-      {menu && <MobileMenu onNavigate={() => setMenu(false)} onSearch={() => { setMenu(false); setSearch(true); }} />}
-      {search && <SearchOverlay onClose={() => setSearch(false)} />}
+      {/* The header's backdrop blur makes it the containing block for fixed children, so the menu and
+          the search overlay render at the top of the page instead. Both open only after a click, so
+          they never render on the server. */}
+      {menu && typeof document !== "undefined" && createPortal(<MobileMenu onNavigate={() => setMenu(false)} onSearch={() => { setMenu(false); setSearch(true); }} />, document.body)}
+      {search && typeof document !== "undefined" && createPortal(<SearchOverlay onClose={() => setSearch(false)} />, document.body)}
     </header>
   );
 }
@@ -305,13 +309,19 @@ function SearchOverlay({ onClose }: { onClose: () => void }) {
       if (e.key === "Escape") onClose();
     };
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    // The page behind stays put while searching.
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.body.style.overflow = overflow;
+    };
   }, [onClose]);
   return (
     <div role="dialog" aria-modal="true" aria-label="Search HeyPsych" className="fixed inset-0 z-[60]">
       <button type="button" aria-label="Close search" onClick={onClose} className="hp-fade absolute inset-0 bg-ink/30 backdrop-blur-[2px]" />
-      <div className="hp-panel-in relative mx-auto mt-0 w-full max-w-[680px] px-3 pt-3 sm:mt-[12vh] sm:px-5">
-        <div className="rounded-[28px] bg-canvas p-3 shadow-floating sm:p-4">
+      <div className="hp-panel-in relative mx-auto h-full w-full max-w-[680px] sm:mt-[12vh] sm:h-auto sm:px-5">
+        <div className="h-full overflow-y-auto bg-canvas p-3 sm:h-auto sm:overflow-visible sm:rounded-[28px] sm:p-4 sm:shadow-floating">
           <div className="flex items-center gap-2">
             <div className="min-w-0 flex-1">
               <SearchBox variant="overlay" autoFocus onNavigate={onClose} />

@@ -2528,9 +2528,75 @@ foundry for facts) are unchanged.
 
 **Removed:** `HomeHero`, `DiscoveryNavigation`, `DiscoveryLink`, `GlobalSearchEntry`, `TrustEditorial`, `TaxonomyHero`, `WorldChoice`, `LandscapeView`, `SituationRail`, `ChangeStory`.
 
-**Template sweeps:** <!-- filled in after the reference and care sweeps are integrated -->
+**Template sweeps** (two parallel passes, reviewed and integrated here):
+- *Reference and resources* (`src/components/directory/`, `HubBrowser`, and the browse, conditions, symptoms, treatments, learn, resources, about, legal and error pages):
+  - Shared parts: `DirectoryIntro` (breadcrumb, title, wave banner in the topic's colour), `TopicTile`, and an `AZIndex` that keeps every link in the HTML.
+  - Medications are grouped by family. Symptoms are grouped by kind of experience on one screen.
+  - Support pages lead with 988 and the Crisis Text Line as buttons. Crisis cards now show the number the record holds ("Text VOICE to 20121", from Boys Town's record), and the Veterans line dials 988, then 1.
+  - framer-motion was removed where it server-rendered crisis lines and guide text invisible until JavaScript loaded.
+  - Policy pages use a reading layout with unchanged text. Error pages have search, ways onward and 988.
+- *Care and tools* (`src/components/care/` and the tools, find-support, psychiatrists, for-clinicians, psychtrails and public blueprint pages):
+  - The practice-software hub is a job map coloured like Explore's stages.
+  - Product profiles open with fit, the published price range ("By quote" or "Not published", never $0) and trade-offs. "What it covers" is read from the atlas.
+  - `/tools` has a flat support ladder standing on a 988 band.
+  - `/find-support` opens with the crisis band first.
+  - `/psychiatrists` has a single search, and the profile shows registry facts. Names are in ordinary case with credentials kept as written.
+- The isometric Worlds art is gone from every public page these sweeps cover. The rest of PsychTrails' game screens and the commerce pages (`/blueprint/r`, `/thanks`, `/recover`) were left as they were.
 
-**Verification:** <!-- filled in after the final runs -->
+**Independent critique, and what changed because of it:**
+- *Clinical truthfulness:*
+  - Condition pages no longer group treatments under "Often offered first". That label sat on each record's primary-indication tier, which put MAOIs and investigational psychedelics among depression's first choices.
+  - Treatments are now grouped by kind: medications, therapies, procedures, supplements and complementary approaches, and in research.
+    - ✓ marks an FDA-approved use, and off-label uses are labelled.
+    - The usual first choices lead within each kind; long lists fold away.
+  - Unsourced first-person quotes are removed from condition pages.
+  - Narrative "Real stories" chapters are titled and introduced as composite examples, not real people.
+  - Treatment "what to expect" lines are no longer set as quotations.
+  - Therapy pages use therapy words: who to talk to, "What can be hard", "Worth knowing" instead of an urgent "Get help right away" box for risks like dropout, no off-label language, and Find care instead of Find a psychiatrist.
+  - Raw data keys ("physical neurovegetative", "toddler preschool") read as words.
+  - A medication count that disagreed with its list is gone.
+  - The ICD code is out of the condition header. ADHD's record gives F90.2, the combined-type code, for all ADHD; that is for the founder to correct through the foundry.
+- *Search:*
+  - The overlay and the phone menu render at the top of the page; the header's backdrop blur had clipped them to 68px.
+  - Rounded fields own their focus ring (`.hp-field`).
+  - Filler words are ignored ("therapy near me").
+  - A query no single entry holds is answered word by word ("anxiety therapist").
+  - Clinical kinds rank first.
+  - Short prefix hits inside a name are weak, and faint matches are dropped beside strong ones, so "sad" finds low mood and depression, not sadism.
+  - Treatments are found by the conditions they are approved for, with first-line uses first.
+  - The 988 line appears once, and app result lines stop at their first clause.
+- *Accessibility:* the closed chapter drawer is `inert` and casts no shadow, and the back-to-top button has full contrast.
+- *Architect:*
+  - The year at a full caseload is a caveated line under the opening figures, not a card beside them.
+  - The phone assumptions bar shows cash to open and break-even.
+  - The comparison leads with opening and the first year, and the margin row is gone.
+  - Undo appears at the bottom of the screen after a change.
+  - "What changes if…" names all four topics, saying "No change" where nothing changes.
+  - Stage choices are worked out first.
+  - Online-only practices can preview going back to in person, and a version that is not offered says so instead of spinning.
+- *Explore:*
+  - Choosing an area scrolls its detail into view.
+  - The platform table says that an empty bar means "not in the records", not "cannot", and that free plans may carry fees; on phones it says the table scrolls.
+- *Homepage:* phone shortcuts are labelled, the hero placeholder is short enough for a phone, and Guides is now its own way in.
+- *Naming:* links to Explore read "The practice landscape" everywhere.
+
+**For the founder to decide** (not changed here):
+- `/tools/claim` is indexed and sells $299 and $699 vendor tiers, including "Featured in category listings". The About page says sponsors cannot buy rankings. Its form is not wired to anything.
+- The product-profile estimate in `ClinicianToolIslands` multiplies a listed price by providers outside `practice-economics`. This was there before this work.
+- On `/guide/cymbalta-for-anxiety`, "Typical onset: about 5–6 hours after a dose" sits beside "improvement within 2–6 weeks". This is generator content.
+
+**Verification** (2026-12-16, on the integrated branch):
+- `tsc` is clean, and ESLint over `src` reports 0 errors.
+- Unit tests: 111 files, 2,089 passed, 59 skipped (database tests that need a local test database), 0 failed. There are new search tests for "sad", "anxiety therapist", "therapy near me", ADHD's medicines and a single 988 entry.
+- `next build` exits 0. Its four warnings ("dynamic filesystem access") are in files that predate this work.
+- `native-runtime-e2e.mjs` on `next start` with the egress recorder: PASS, with 0 connections, no model hosts, no bundle hits and no page errors. It covers Explore, an intention to the stages, taking insurance (consequences, compare, make it my plan, undo), every setup, and choosing a tool to the full model.
+- `scripts/verify/release.mjs` on `next start`, desktop 1440 and phone 390, 28 axe screens (WCAG 2.0–2.2 A/AA):
+  - Clean apart from one phone tap target, where back-to-top overlapped the Undo toast. That was fixed and rechecked with axe on that screen.
+  - No overflow and no page errors. The overflow check now ignores decorative, aria-hidden art clipped by its own frame.
+  - 38 screenshots and a decision PDF are in `Claude outputs/release-renaissance/`.
+- Playwright specs against the local server (no Supabase, no email or model keys): navigation, brand and clinician tools pass after updating expectations that were already stale. The demo-request API test returns 500 there because that server has no Supabase connection by design.
+
+**Not deployed.** Production stays on `02d69c97` until the founder approves the direction.
 
 <!-- END IMPLEMENTATION STATE -->
 

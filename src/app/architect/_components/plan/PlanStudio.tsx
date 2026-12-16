@@ -89,6 +89,13 @@ type Saved = Pick<PracticeProject, "profile" | "assignments" | "economics" | "de
 
 const STAGE_INTENTION: Record<string, PlanIntention> = { new: "start", expanding: "add-clinician", updating: "software", established: "start" };
 
+/** The what-ifs behind each stage's choices (delivery, payment, team), in the order they are offered. */
+const STAGE_WHATIFS = {
+  care: ["delivery:in-person", "delivery:telehealth", "delivery:hybrid"],
+  paid: ["payment:cash", "payment:both", "payment:insurance"],
+  run: ["team:+1", "team:-1"],
+} as const;
+
 /** How an uncarried function reads on paper. */
 const PRINT_STATE: Record<MapStation["state"], string> = {
   supported: "Covered",
@@ -190,7 +197,9 @@ export function PlanStudio({ live }: { live: ArchitectLive }) {
   const world = useMemo(() => (project ? deriveWorldState(project) : null), [project]);
   const now = project?.updatedAt ?? "";
 
-  const whatIfs = useWhatIfs({ project: active ? project : null, before, ctx, catalogVersion: live.catalogVersion, compose, first: compared });
+  // The choices the stages offer are worked out right after anything being compared, so a choice is ready when it is picked.
+  const stageFirst = stageSel === "paid" ? STAGE_WHATIFS.paid : stageSel === "run" ? STAGE_WHATIFS.run : STAGE_WHATIFS.care;
+  const whatIfs = useWhatIfs({ project: active ? project : null, before, ctx, catalogVersion: live.catalogVersion, compose, first: [...compared, ...stageFirst, ...STAGE_WHATIFS.care, ...STAGE_WHATIFS.paid, ...STAGE_WHATIFS.run] });
 
   // Choosing one tool: the part of the work, and the options for it.
   const applicableJobs = useMemo(() => (world ? CHOOSABLE_JOBS.filter((id) => world.byId.has(id)) : []), [world]);
@@ -656,6 +665,8 @@ export function PlanStudio({ live }: { live: ArchitectLive }) {
   const names = new Map(map.lanes.map((l) => [l.slug, l.name]));
   const metaOf = (id: string) => {
     const sc = scenarios.get(id);
+    // Everything has been worked out and this version is not among them: say so rather than spin.
+    if (!sc && !whatIfs.pending) return "Not offered for this plan";
     if (!sc || sc.stale) return "Working it out…";
     const h = headlineOf(sc)[0];
     return h ? plainFragment(h.text) : undefined;
@@ -714,6 +725,13 @@ export function PlanStudio({ live }: { live: ArchitectLive }) {
   const examples = answers.certainty.examples.length > 0;
   const salary = answers.salary;
 
+  // The year at a full caseload is context, not the answer: one line under the figures, with what it leaves out.
+  const fullYear = f ? (
+    <p className="mt-3 px-1 text-[14px] leading-relaxed text-label-secondary">
+      At a full caseload: <span className="font-semibold text-label-primary tabular-nums">{approx(f.annual.operatingProfitCents, examples)} a year</span> of operating profit, before income and self-employment tax and before costs not entered. A full caseload takes time to build and is not a forecast.
+    </p>
+  ) : null;
+
   const numbers = answers.withheld ? (
     <div className="rounded-[24px] bg-white p-6 ring-1 ring-separator">
       <p className="hp-title text-[30px]">Your visits and fees decide this</p>
@@ -723,20 +741,24 @@ export function PlanStudio({ live }: { live: ArchitectLive }) {
       </button>
     </div>
   ) : !f ? null : intentionId === "leave-job" ? (
-    <div className="grid gap-3 md:grid-cols-3">
-      {salary
-        ? numberCard(salary.levelMonth !== null ? `Month ${salary.levelMonth}` : "Not in 2 years", "When your practice draws level with your job", "It has paid back its setup costs and every month of salary you gave up, before tax and benefits.")
-        : numberCard("Your salary?", "Add what your job pays to see when you would draw level", undefined, <SalaryInline onSet={setSalary} />)}
-      {salary ? numberCard(approx(salary.savingsNeededCents, examples), "Savings to keep your salary until then", f.startup.reserveCents > 0 ? `Including a ${formatDollars(f.startup.reserveCents)} reserve.` : undefined, <SalaryInline onSet={setSalary} initial={salary.targetAnnualCents} />) : numberCard(approx(f.startup.totalCents, examples), "To open", "Setup, the shortfall while the caseload fills, and a reserve.")}
-      {numberCard(approx(f.annual.operatingProfitCents, examples), "A year at a full caseload", "Before income tax and self-employment tax, and before costs not entered. Not a guarantee: a full caseload takes time.")}
+    <div>
+      <div className="grid gap-3 md:grid-cols-2">
+        {salary
+          ? numberCard(salary.levelMonth !== null ? `Month ${salary.levelMonth}` : "Not in 2 years", "When your practice draws level with your job", "It has paid back its setup costs and every month of salary you gave up, before income tax, self-employment tax and the benefits a job pays for.")
+          : numberCard("Your salary?", "Add what your job pays to see when you would draw level", undefined, <SalaryInline onSet={setSalary} />)}
+        {salary ? numberCard(approx(salary.savingsNeededCents, examples), "Savings to keep your salary until then", f.startup.reserveCents > 0 ? `Including a ${formatDollars(f.startup.reserveCents)} reserve.` : undefined, <SalaryInline onSet={setSalary} initial={salary.targetAnnualCents} />) : numberCard(approx(f.startup.totalCents, examples), "To open", "Setup, the shortfall while the caseload fills, and a reserve.")}
+      </div>
+      {fullYear}
     </div>
   ) : intentionId === "add-clinician" && addLead ? (
     addLead
   ) : intentionId === "software" || intentionId === "choose-tool" ? null : (
-    <div className="grid gap-3 md:grid-cols-3">
-      {opening && numberCard(approx(f.startup.totalCents, examples), "To open", `Setup ${formatDollars(f.startup.oneTimeCents)}${f.startup.reserveCents ? `, a ${formatDollars(f.startup.reserveCents)} reserve` : ""}${f.startup.rampShortfallCents ? ` and ${formatDollars(f.startup.rampShortfallCents)} while the caseload fills` : ""}.`)}
-      {numberCard(f.breakEven.sessionsPerWeek === null ? "Never" : `${f.breakEven.sessionsPerWeek.toFixed(1)} a week`, "Held sessions to break even", "At this mix of fees and costs.")}
-      {numberCard(approx(f.annual.operatingProfitCents, examples), "A year at a full caseload", "Before tax and before costs not entered. Not a guarantee: a full caseload takes time.")}
+    <div>
+      <div className={`grid gap-3 ${opening ? "md:grid-cols-2" : ""}`}>
+        {opening && numberCard(approx(f.startup.totalCents, examples), "To open", `Setup ${formatDollars(f.startup.oneTimeCents)}${f.startup.reserveCents ? `, a ${formatDollars(f.startup.reserveCents)} reserve` : ""}${f.startup.rampShortfallCents ? ` and ${formatDollars(f.startup.rampShortfallCents)} while the caseload fills` : ""}.`)}
+        {numberCard(f.breakEven.sessionsPerWeek === null ? "Never" : `${f.breakEven.sessionsPerWeek.toFixed(1)} a week`, "Held sessions to break even", "Every cost covered, at this mix of fees and costs. Your own pay comes on top.")}
+      </div>
+      {fullYear}
     </div>
   );
 
@@ -773,14 +795,17 @@ export function PlanStudio({ live }: { live: ArchitectLive }) {
       </div>
 
       <div className="mx-auto max-w-[1320px] px-5 pb-24 pt-5 sm:px-8 print:px-0">
+        {/* The change just made, with Undo, held at the bottom of the screen: wherever the change was made, the way back is in view. */}
         {lastChange && (
-          <div role="status" className="mb-5 flex items-center justify-between gap-3 rounded-[18px] bg-evergreen-50 px-4 py-3 text-[14px] text-label-primary print:hidden">
-            <p>You {lastChange.phrase}. Everything has been worked out again.</p>
-            <span className="flex shrink-0 gap-1">
-              <button type="button" onClick={undo} className="rounded-full px-3 py-1.5 font-semibold text-evergreen-800 hover:bg-white">
+          <div role="status" className="hp-panel-in fixed inset-x-3 bottom-[84px] z-40 mx-auto flex max-w-[560px] items-center justify-between gap-3 rounded-[18px] bg-evergreen-900 py-2.5 pl-4 pr-2 text-[14px] text-white shadow-floating sm:bottom-6 print:hidden">
+            <p className="min-w-0">
+              You {lastChange.phrase}. <span className="text-white/70">Everything has been worked out again.</span>
+            </p>
+            <span className="flex shrink-0 items-center gap-2">
+              <button type="button" onClick={undo} className="rounded-full bg-white/10 px-4 py-2 font-semibold text-white hover:bg-white/20">
                 Undo
               </button>
-              <button type="button" onClick={() => setLastChange(null)} aria-label="Dismiss" className="rounded-full p-1.5 text-label-tertiary hover:bg-white">
+              <button type="button" onClick={() => setLastChange(null)} aria-label="Dismiss" className="rounded-full p-2.5 text-white/70 hover:bg-white/10 hover:text-white">
                 <X aria-hidden className="h-4 w-4" />
               </button>
             </span>

@@ -2,7 +2,9 @@
 // plus the curated head-to-heads. Not indexed with a selection; the bare page is.
 
 import type { Metadata } from "next";
-import Link from "next/link";
+import { PairList } from "@/components/care/Pairs";
+import { jobVisual } from "@/components/care/job-visuals";
+import { TONES } from "@/components/care/tones";
 import { siteConfig } from "@/lib/config/site";
 import { ClinicianToolService } from "@/lib/tools/clinician-tool-service";
 import { getAllPublishableCurated } from "@/lib/tools/curated-comparisons";
@@ -21,7 +23,7 @@ export const metadata: Metadata = {
   title,
   description,
   alternates: { canonical: canonicalUrl },
-  openGraph: { images: ["/images/og/heypsych.png"], title, description, url: canonicalUrl, type: "website" },
+  openGraph: { images: ["/images/og/heypsych.png?v=20261216"], title, description, url: canonicalUrl, type: "website" },
 };
 
 export const revalidate = 86400;
@@ -48,7 +50,7 @@ export default async function ComparePage() {
         job: jobSlugFor(t),
         jobKind: kind.get(jobSlugFor(t))!,
         href: hp.href,
-        price: x.pricing.display ?? (x.pricing.quoteRequired ? "By quote" : "Not stated"),
+        price: x.pricing.display ?? (x.pricing.quoteRequired ? "By quote" : "Not published"),
         trial: x.pricing.trialDays > 0 ? `${x.pricing.trialDays}-day trial` : x.pricing.freeTier ? "Free plan" : "None stated",
         suits: hp.fit.map((f) => f.label),
         groups: Object.fromEntries(caps.map((g) => [g.label, g.items])),
@@ -63,6 +65,7 @@ export default async function ComparePage() {
     .sort((a, b) => (order.get(a.job)! - order.get(b.job)!) || a.name.localeCompare(b.name));
 
   const heads = sameJobComparisons(curated, tools);
+  const slugByName = Object.fromEntries(tools.map((t) => [t.name, t.slug] as const));
 
   return (
     <div className="bg-canvas min-h-screen">
@@ -72,32 +75,33 @@ export default async function ComparePage() {
         parent={{ label: "Practice software", href: "/tools/for-clinicians" }}
         object="clinician"
       />
-      <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
+      <div className="mx-auto max-w-[1320px] px-5 pb-24 sm:px-8">
         <CompareBuilder products={products} groupOrder={groupOrder} />
 
         {heads.length > 0 && (
-          <section aria-labelledby="heads-title" className="mt-20">
-            <h2 id="heads-title" className="font-display text-label-primary text-[28px] leading-tight sm:text-[32px]">
-              Our head-to-heads
-            </h2>
-            <p className="text-label-secondary mt-2 text-[16px]">Written comparisons with a bottom line and the details that decide it.</p>
-            <div className="mt-6 grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
-              {CLINICIAN_JOBS.map((j) => ({ j, items: heads.filter((h) => h.job === j.slug) }))
-                .filter((g) => g.items.length)
-                .map(({ j, items }) => (
-                  <div key={j.slug}>
-                    <h3 className="text-label-tertiary text-[12px] font-semibold tracking-[0.06em] uppercase">{j.kind}</h3>
-                    <ul className="mt-3 space-y-2">
-                      {items.map((h) => (
-                        <li key={h.slug}>
-                          <Link href={h.href} className="text-label-primary hover:text-accent text-[15px]">
-                            {h.label}
-                          </Link>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                ))}
+          <section aria-labelledby="heads-title" className="mt-20 sm:mt-24">
+            <div className="grid gap-8 lg:grid-cols-[minmax(0,0.75fr)_minmax(0,2fr)] lg:gap-12">
+              <div className="min-w-0">
+                <h2 id="heads-title" className="hp-heading text-[28px] sm:text-[34px]">
+                  Our head-to-heads
+                </h2>
+                <p className="mt-3 max-w-[22rem] text-[16px] leading-relaxed text-label-secondary">Written comparisons with a bottom line and the details that decide it.</p>
+              </div>
+              <div className="min-w-0 space-y-7">
+                {CLINICIAN_JOBS.map((j) => ({ j, items: heads.filter((h) => h.job === j.slug) }))
+                  .filter((g) => g.items.length)
+                  .map(({ j, items }) => (
+                    <div key={j.slug}>
+                      <h3 className="flex items-center gap-2 text-[14px] font-semibold text-label-secondary">
+                        <span aria-hidden className={`h-2.5 w-2.5 rounded-full ${TONES[jobVisual(j.slug).tone].dot}`} />
+                        {j.kind}
+                      </h3>
+                      <div className="mt-3">
+                        <PairList pairs={items.map((h) => ({ href: h.href, label: h.label, slugs: slugByName }))} />
+                      </div>
+                    </div>
+                  ))}
+              </div>
             </div>
           </section>
         )}

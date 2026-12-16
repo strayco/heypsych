@@ -1,5 +1,5 @@
 import React from "react";
-import { Badge } from "@/components/ui/badge";
+import { Check } from "lucide-react";
 
 interface Props {
   categories: Array<{ id: string; label: string; count: number }>;
@@ -7,35 +7,27 @@ interface Props {
   onSelectCategory: (category: string | null) => void;
 }
 
+/** Who a line is for, as chips; on a phone they scroll sideways in one row. */
 export function CrisisCategoryFilter({ categories, selectedCategory, onSelectCategory }: Props) {
+  const chip = (on: boolean) =>
+    `inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-full px-4 text-[14px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 ${
+      on ? "bg-evergreen-800 text-white" : "bg-surface text-label-primary ring-1 ring-separator hover:ring-evergreen-300"
+    }`;
   return (
-    <div className="flex flex-wrap gap-2">
-      <button
-        onClick={() => onSelectCategory(null)}
-        className={`rounded-full px-4 py-2 text-sm font-medium transition-all focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-2 ${
-          selectedCategory === null
-            ? "bg-negative text-white shadow-md"
-            : "bg-surface-grouped text-label-secondary hover:bg-fill-secondary"
-        }`}
-        aria-pressed={selectedCategory === null}
-      >
+    <div role="group" aria-label="Who the line is for" className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 [&::-webkit-scrollbar]:hidden">
+      <button type="button" onClick={() => onSelectCategory(null)} className={chip(selectedCategory === null)} aria-pressed={selectedCategory === null}>
         All
       </button>
-      {categories.map((category) => (
-        <button
-          key={category.id}
-          onClick={() => onSelectCategory(category.id)}
-          className={`rounded-full px-4 py-2 text-sm font-medium transition-all focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-2 ${
-            selectedCategory === category.id
-              ? "bg-negative text-white shadow-md"
-              : "bg-surface-grouped text-label-secondary hover:bg-fill-secondary"
-          }`}
-          aria-pressed={selectedCategory === category.id}
-        >
-          {category.label}
-          <span className="ml-1.5 text-xs opacity-75">({category.count})</span>
-        </button>
-      ))}
+      {categories.map((category) => {
+        const on = selectedCategory === category.id;
+        return (
+          <button key={category.id} type="button" onClick={() => onSelectCategory(on ? null : category.id)} className={chip(on)} aria-pressed={on}>
+            {on && <Check aria-hidden className="h-3.5 w-3.5" />}
+            {category.label}
+            <span className={`tabular-nums ${on ? "text-white/70" : "text-label-tertiary"}`}>{category.count}</span>
+          </button>
+        );
+      })}
     </div>
   );
 }

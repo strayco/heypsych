@@ -1783,7 +1783,7 @@ export default function TreatmentClientWrapper({ entity, intro, guideOmit = [] }
               <>
                 <p className="hp-eyebrow">For clinicians and anyone who wants the depth</p>
                 <h2 className="hp-title mt-2 text-[34px] sm:text-[42px]">Clinical detail</h2>
-                <p className="text-label-secondary mt-2 max-w-2xl text-[16px]">Dosing, mechanism, evidence, interactions, monitoring and sources for {title}, section by section.</p>
+                <p className="text-label-secondary mt-2 max-w-2xl text-[16px]">{treatmentType === "medication" ? "Dosing, mechanism, evidence, interactions, monitoring and sources" : treatmentType === "therapy" ? "How it works, what sessions involve, the evidence, who provides it and sources" : "How it works, the evidence, safety and sources"} for {title}, section by section.</p>
               </>
             ) : (
               <h2 className="font-display text-label-primary text-[30px] leading-tight sm:text-[36px]">More about {title}</h2>
@@ -2061,9 +2061,9 @@ export default function TreatmentClientWrapper({ entity, intro, guideOmit = [] }
 
         {intro ? (
           <div className="border-separator mt-12 flex flex-wrap items-center justify-between gap-4 border-t pt-8">
-            <p className="text-label-secondary text-[15px]">Thinking about {title}? A prescriber can tell you if it fits.</p>
-            <Link href="/psychiatrists" className="bg-accent hover:bg-accent-hover rounded-full px-5 py-2.5 text-[15px] font-medium text-white">
-              Find a psychiatrist
+            <p className="text-label-secondary text-[15px]">Thinking about {title}? {treatmentType === "medication" ? "A prescriber" : "A clinician"} can tell you if it fits.</p>
+            <Link href={treatmentType === "medication" ? "/psychiatrists" : "/find-support"} className="rounded-full bg-evergreen-800 px-5 py-2.5 text-[15px] font-semibold text-white hover:bg-evergreen-900">
+              {treatmentType === "medication" ? "Find a psychiatrist" : "Find care"}
             </Link>
           </div>
         ) : (

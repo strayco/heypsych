@@ -21,7 +21,7 @@ export async function needMetadata(id: NeedId): Promise<Metadata> {
     title: need.title,
     description,
     alternates: { canonical: url },
-    openGraph: { images: ["/images/og/heypsych.png"], title: need.title, description, url, type: "website" },
+    openGraph: { images: ["/images/og/heypsych.png?v=20261216"], title: need.title, description, url, type: "website" },
   };
 }
 

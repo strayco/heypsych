@@ -10,7 +10,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import type { Outbound } from "@/lib/commercial/outbound";
-import { ToolMark } from "@/components/tools/ToolMark";
+import { ProductMonogram } from "@/components/catalog/ProductChip";
 import { GetItLinks } from "@/components/commercial/GetItLinks";
 
 export interface BuilderProduct {
@@ -105,7 +105,7 @@ export function CompareBuilder({ products, groupOrder }: { products: BuilderProd
                             : "border-separator bg-surface text-label-primary hover:border-label-tertiary"
                       }`}
                     >
-                      <ToolMark name={p.name} slug={p.slug} size="sm" className="!h-7 !w-7 !rounded-full !text-[11px]" />
+                      <ProductMonogram slug={p.slug} name={p.name} size={28} />
                       {p.name}
                     </button>
                   );
@@ -127,7 +127,7 @@ export function CompareBuilder({ products, groupOrder }: { products: BuilderProd
                 <span />
                 {chosen.map((p) => (
                   <div key={p.slug} className="flex items-center gap-2">
-                    <ToolMark name={p.name} slug={p.slug} size="sm" />
+                    <ProductMonogram slug={p.slug} name={p.name} size={36} />
                     <span className="text-label-primary text-[16px] font-semibold">{p.name}</span>
                   </div>
                 ))}

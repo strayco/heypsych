@@ -181,7 +181,7 @@ export function OptionCards({ title, subtitle, options, selected, onSelect }: { 
               </span>
               <span className="mt-2.5 text-[15px] font-semibold leading-tight text-label-primary">{o.label}</span>
               <span className="mt-1 text-[13px] leading-snug text-label-secondary">{o.note}</span>
-              {o.current ? <span className="mt-2 text-[12px] font-medium text-evergreen-700">Your plan now</span> : o.meta ? <span className="mt-2 text-[12px] text-label-tertiary">{o.meta}</span> : null}
+              {o.current ? <span className="mt-2 text-[12px] font-medium text-evergreen-800">Your plan now</span> : o.meta ? <span className="mt-2 text-[12px] text-label-secondary">{o.meta}</span> : null}
             </button>
           );
         })}
@@ -214,12 +214,14 @@ export function ConsequenceBar({
   onCompare: () => void;
   onClose: () => void;
 }) {
+  // Every topic is shown, so "nothing changes here" is said rather than left to be inferred.
+  const SAME: Partial<Record<ChangeTopic, string>> = { work: "The same work", tools: "Keeps the same tools", money: "No change to the money", steps: "No new steps" };
   const cells = TOPIC_UI.map((t) => {
-    if (t.id === "money" && withheld) return { ...t, text: "Shown once you set your visits and fees." };
+    if (t.id === "money" && withheld) return { ...t, text: "Shown once you set your visits and fees.", same: false };
+    if (t.id === "money" && headline.length) return { ...t, text: headline.map((h) => plainFragment(h.text)).join(" · "), same: false };
     const line = change.lines.find((l) => l.topic === t.id && l.text !== "Keeps the same tools.");
-    if (t.id === "money" && headline.length) return { ...t, text: headline.map((h) => plainFragment(h.text)).join(" · ") };
-    return line ? { ...t, text: line.text } : null;
-  }).filter((c): c is NonNullable<typeof c> => !!c);
+    return line ? { ...t, text: line.text, same: false } : { ...t, text: SAME[t.id] ?? "No change", same: true };
+  });
   const box = useRef<HTMLElement>(null);
   useEffect(() => {
     // The consequences open below the stage; bring them into view without jumping past the choice.
@@ -235,14 +237,14 @@ export function ConsequenceBar({
         </button>
       </div>
       <div className="mt-4 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between lg:gap-10">
-        <dl className={`grid flex-1 gap-4 ${cells.length > 1 ? "sm:grid-cols-2" : ""}`}>
+        <dl className="grid flex-1 gap-4 sm:grid-cols-2">
           {cells.map((c) => (
-            <div key={c.id} className="flex gap-3">
-              <c.icon aria-hidden className="mt-0.5 h-5 w-5 shrink-0 text-sky-700" />
-              <div>
-                <dt className="text-[13.5px] font-semibold text-label-primary">{c.label}</dt>
-                <dd className="mt-0.5 text-[14.5px] leading-snug text-label-secondary">{c.text}</dd>
-              </div>
+            <div key={c.id}>
+              <dt className="flex items-center gap-2.5 text-[13.5px] font-semibold text-label-primary">
+                <c.icon aria-hidden className={`h-5 w-5 shrink-0 ${c.same ? "text-label-tertiary" : "text-sky-700"}`} />
+                {c.label}
+              </dt>
+              <dd className={`mt-0.5 pl-[30px] text-[14.5px] leading-snug ${c.same ? "text-label-secondary" : "text-label-primary"}`}>{c.text}</dd>
             </div>
           ))}
         </dl>
@@ -255,7 +257,7 @@ export function ConsequenceBar({
               Compare side by side
             </button>
           </div>
-          <p className="mt-2.5 text-[12.5px] text-label-tertiary">Nothing changes until you make it your plan, and you can undo it.</p>
+          <p className="mt-2.5 text-[12.5px] text-label-secondary">Nothing changes until you make it your plan, and you can undo it.</p>
         </div>
       </div>
     </section>

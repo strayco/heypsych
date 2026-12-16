@@ -13,7 +13,7 @@ export const metadata: Metadata = {
     canonical: `${SITE_CONFIG.url}/conditions/other/gender-disorders`,
   },
   openGraph: {
-    images: ["/images/og/heypsych.png"],
+    images: ["/images/og/heypsych.png?v=20261216"],
     title: "Gender Identity Conditions",
     description: "Comprehensive guide to gender identity conditions and supportive care options.",
     url: `${SITE_CONFIG.url}/conditions/other/gender-disorders`,

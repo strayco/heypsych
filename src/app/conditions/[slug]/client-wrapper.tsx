@@ -52,6 +52,13 @@ import { getCategoryBySlug } from "@/lib/config/condition-categories";
 import { NextStepsSection } from "@/components/navigation";
 import type { NextStep } from "@/domains/navigation/types";
 
+/** "Real-Life Stories" → "Illustrative stories": the records' narrative examples are composites, so their titles say so. */
+function illustrativeTitle(title: string): string {
+  if (/what people say|lived experience|first-person/i.test(title)) return "Illustrative first-person accounts";
+  const rest = title.replace(/\breal[- ]?life\b|\breal\b/gi, "").replace(/\s+/g, " ").trim();
+  return `Illustrative ${rest ? rest.charAt(0).toLowerCase() + rest.slice(1) : "examples"}`;
+}
+
 /** The full guide's chapter groups, in reading order. */
 const CONDITION_GUIDE_GROUPS = ["Understanding it", "Signs & diagnosis", "Living with it", "Treatment", "Questions"];
 
@@ -965,14 +972,25 @@ export default function ConditionClientWrapper({ entity, nextSteps, intro }: Con
                       .map((ref) => ({ ref, data: resolveContentRef(content, ref) }))
                       .filter(({ data }) => data !== null && data !== undefined);
                     if (resolved.length === 0) return null;
+                    // Narrative examples in the records are written to illustrate common patterns,
+                    // not drawn from real people, so they are titled and introduced as such.
+                    const illustrative =
+                      /^(stories|real[-_]?(life|stories|examples))/i.test(tileId) ||
+                      refs.some((r) => /real_life|first_person|lived_experience/i.test(String(r))) ||
+                      /\breal\b.*(stories|examples|life)|first-person|lived experience|what people say/i.test(tileTitle);
                     return {
                       id: tileId,
-                      title: tileTitle,
-                      teaser: tile.teaser || tile.summary || teaserFrom(resolved.map((r) => r.data)),
+                      title: illustrative ? illustrativeTitle(tileTitle) : tileTitle,
+                      teaser: illustrative ? "Composite examples of common patterns, not real people" : tile.teaser || tile.summary || teaserFrom(resolved.map((r) => r.data)),
                       group: conditionGuideGroup(`${tileId} ${tileTitle}`),
                       minutes: readingMinutes(resolved.map((r) => r.data)),
                       content: (
                         <div className="space-y-6">
+                          {illustrative && (
+                            <p className="rounded-[14px] bg-ivory px-4 py-3 text-[13.5px] leading-relaxed text-label-secondary">
+                              These are composite examples written to show patterns that are common with this condition. They are not accounts of real people, and no one example will match any one person.
+                            </p>
+                          )}
                           {resolved.map(({ ref, data }, idx) => (
                             <div key={ref} className={idx > 0 ? "border-separator border-t pt-5" : ""}>
                               {renderContentRef(data, ref)}
@@ -988,7 +1006,7 @@ export default function ConditionClientWrapper({ entity, nextSteps, intro }: Con
                   const approaches = content.treatment_approaches || content.treatmentApproaches;
                   const medications = approaches?.linkedMedications || linkedMedications;
                   return medications && Array.isArray(medications) && medications.length > 0
-                    ? [{ id: "medications", title: "Medications", teaser: `${medications.length} medications used`, group: "Treatment", minutes: 1, content: <MedicationsList medications={medications} /> }]
+                    ? [{ id: "medications", title: "Medications", teaser: "Medications used for it", group: "Treatment", minutes: 1, content: <MedicationsList medications={medications} /> }]
                     : [];
                 })(),
                 ...(() => {

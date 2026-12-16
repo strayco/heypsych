@@ -23,7 +23,9 @@
 import { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { ArrowLeft, Phone } from "lucide-react";
 import { featureFlags } from "@/lib/config/feature-flags";
+import { Illustration } from "@/components/illustrations/Illustration";
 import { displayFont } from "@/components/brand/fonts";
 import { SupportJourney } from "./_components/SupportJourney";
 import { SupportEntry } from "./_components/SupportEntry";
@@ -54,85 +56,79 @@ export default async function FindSupportPage({ searchParams }: FindSupportPageP
   const { need } = await searchParams;
   const showSupportTypes = need === "support";
 
-  const linkClass =
-    "font-medium text-label-primary underline decoration-separator-opaque underline-offset-4 hover:decoration-label-primary focus-visible:rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent";
+  const crisisLink =
+    "font-semibold text-terracotta-800 underline decoration-terracotta-300 underline-offset-4 hover:decoration-terracotta-700 focus-visible:rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent";
+  const quietLink =
+    "font-medium text-evergreen-700 underline decoration-evergreen-200 underline-offset-4 hover:decoration-evergreen-700 focus-visible:rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent";
 
   return (
-    <div className={`${displayFont.variable} bg-canvas min-h-screen`}>
-      <div className="px-4 pt-8 pb-16 sm:px-6 sm:pt-12 lg:px-8">
-        <div className={`mx-auto ${showSupportTypes && featureFlags.pathWorkspace ? "max-w-6xl" : "max-w-3xl"}`}>
-          {/* Crisis information: always present, before any choice. */}
-          <aside
-            aria-label="Crisis support"
-            className="border-separator text-label-secondary mb-10 rounded-2xl border bg-white px-5 py-4 text-[14px] leading-relaxed"
-          >
-            <p>
-              <span className="text-label-primary font-semibold">
-                If you&apos;re in crisis or thinking about harming yourself,
-              </span>{" "}
-              call or text{" "}
-              <a href="tel:988" className={linkClass}>
-                988
-              </a>{" "}
-              (Suicide &amp; Crisis Lifeline, US) or text HOME to{" "}
-              <a href="sms:741741" className={linkClass}>
-                741741
-              </a>
-              . Both are free and available 24/7. If you&apos;re in immediate danger, call 911.{" "}
-              <Link href="/resources/support-community/immediate-crisis" className={linkClass}>
-                More crisis resources
-              </Link>
-            </p>
-          </aside>
-
-          {showSupportTypes ? (
-            <>
-              <Link
-                href="/find-support"
-                className="text-label-secondary hover:text-label-primary focus-visible:ring-accent mb-6 inline-flex items-center gap-1.5 text-[14px] font-medium focus-visible:rounded focus-visible:ring-2 focus-visible:outline-none"
-              >
-                <span aria-hidden="true">←</span> What brings you here?
-              </Link>
-              <h1 className="sr-only">Find your next step</h1>
-              {featureFlags.pathWorkspace ? (
-                <NextStepJourney categories={SYMPTOM_CATEGORIES} refs={symptomRefs()} />
-              ) : (
-                <SupportJourney />
-              )}
-            </>
-          ) : (
-            <>
-              <header className="mb-8">
-                <h1 className="font-display text-label-primary text-[34px] leading-tight font-normal tracking-[-0.015em] sm:text-[44px]">
-                  What brings you here?
-                </h1>
-                <p className="text-label-secondary mt-3 max-w-xl text-[16px] leading-relaxed sm:text-[17px]">
-                  Pick whatever fits best. You can change direction at any point, and none of this
-                  is a diagnosis.
-                </p>
-              </header>
-
-              <SupportEntry />
-
-              <p className="text-label-secondary mt-8 text-[14px]">
-                Prefer to look around?{" "}
-                <Link href="/browse" className={linkClass}>
-                  Browse everything
-                </Link>{" "}
-                or{" "}
-                <Link href="/search" className={linkClass}>
-                  search
-                </Link>
-                .
-              </p>
-            </>
-          )}
-
-          <p className="border-separator text-label-tertiary mt-12 border-t pt-6 text-[12px] leading-relaxed">
-            HeyPsych offers information and decision support. It is not a substitute for
-            professional medical advice, diagnosis, or treatment.
+    <div className={`${displayFont.variable} min-h-screen bg-canvas`}>
+      <div className="mx-auto max-w-[1320px] px-5 pb-20 pt-6 sm:px-8 sm:pt-10">
+        {/* Crisis information: always present, before any choice. */}
+        <aside aria-label="Crisis support" className="flex gap-3.5 rounded-[22px] bg-terracotta-50 px-4 py-4 ring-1 ring-terracotta-100 sm:items-center sm:px-6">
+          <span aria-hidden className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-terracotta-500 text-white">
+            <Phone className="h-4 w-4" />
+          </span>
+          <p className="text-[14.5px] leading-relaxed text-label-primary sm:text-[15px]">
+            <span className="font-semibold">If you&apos;re in crisis or thinking about harming yourself,</span> call or text{" "}
+            <a href="tel:988" className={crisisLink}>
+              988
+            </a>{" "}
+            (Suicide &amp; Crisis Lifeline, US) or text HOME to{" "}
+            <a href="sms:741741" className={crisisLink}>
+              741741
+            </a>
+            . Both are free and available 24/7. If you&apos;re in immediate danger, call 911.{" "}
+            <Link href="/resources/support-community/immediate-crisis" className={crisisLink}>
+              More crisis resources
+            </Link>
           </p>
-        </div>
+        </aside>
+
+        {showSupportTypes ? (
+          <div className="mt-8">
+            <Link
+              href="/find-support"
+              className="mb-6 inline-flex min-h-[36px] items-center gap-1.5 text-[14px] font-medium text-evergreen-700 hover:underline focus-visible:rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            >
+              <ArrowLeft aria-hidden className="h-4 w-4" /> What brings you here?
+            </Link>
+            <h1 className="sr-only">Find your next step</h1>
+            {featureFlags.pathWorkspace ? <NextStepJourney categories={SYMPTOM_CATEGORIES} refs={symptomRefs()} /> : <SupportJourney />}
+          </div>
+        ) : (
+          <>
+            <header className="grid items-center gap-8 pb-8 pt-8 sm:pt-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.72fr)] lg:gap-14 lg:pb-12">
+              <div>
+                <h1 className="hp-title hp-rise text-[42px] sm:text-[56px] lg:text-[68px]">What brings you here?</h1>
+                <p className="hp-lede hp-rise mt-4 max-w-[34rem] [animation-delay:60ms]">
+                  Pick whatever fits best. You can change direction at any point, and none of this is a diagnosis.
+                </p>
+              </div>
+              <div className="relative hidden aspect-[16/10] overflow-hidden rounded-[30px] bg-terracotta-50 lg:block">
+                <Illustration id="find-care" priority className="h-full w-full object-cover object-[60%_50%]" sizes="(min-width: 1024px) 480px, 0px" />
+              </div>
+            </header>
+
+            <SupportEntry />
+
+            <p className="mt-8 text-[15px] text-label-secondary">
+              Prefer to look around?{" "}
+              <Link href="/browse" className={quietLink}>
+                Browse everything
+              </Link>{" "}
+              or{" "}
+              <Link href="/search" className={quietLink}>
+                search
+              </Link>
+              .
+            </p>
+          </>
+        )}
+
+        <p className="mt-14 max-w-3xl border-t border-separator pt-6 text-[12.5px] leading-relaxed text-label-tertiary">
+          HeyPsych offers information and decision support. It is not a substitute for professional medical advice, diagnosis, or treatment.
+        </p>
       </div>
     </div>
   );

@@ -78,7 +78,7 @@ export function ResourceSearch({ resources }: ResourceSearchProps) {
   return (
     <div ref={searchRef} className="relative w-full">
       <div className="relative">
-        <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-4">
+        <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-5">
           <Search className="h-5 w-5 text-label-tertiary" />
         </div>
 
@@ -94,7 +94,7 @@ export function ResourceSearch({ resources }: ResourceSearchProps) {
             }
           }}
           placeholder="Search resources (PHQ-9, therapy, crisis support...)"
-          className="w-full rounded-xl border border-separator bg-surface-grouped py-3 pl-12 pr-12 text-label-primary placeholder:text-label-quaternary transition-all focus:border-separator focus:outline-none focus:ring-2 focus:ring-separator hover:border-separator"
+          className="h-14 w-full rounded-full border border-separator-opaque bg-surface pl-[3.25rem] pr-12 text-[16.5px] text-label-primary shadow-control placeholder:text-label-tertiary focus:border-evergreen-600 focus:outline-none"
         />
 
         {query && (
@@ -110,7 +110,7 @@ export function ResourceSearch({ resources }: ResourceSearchProps) {
 
       {/* Typeahead dropdown */}
       {isOpen && filteredResources.length > 0 && (
-        <div className="absolute z-50 mt-2 w-full rounded-xl border border-separator bg-surface-grouped shadow-card-2">
+        <div className="hp-panel-in absolute z-50 mt-2 w-full overflow-hidden rounded-[22px] border border-separator bg-surface shadow-floating">
           <div className="max-h-96 overflow-y-auto p-2">
             {filteredResources.map((resource) => (
               <Link
@@ -120,7 +120,7 @@ export function ResourceSearch({ resources }: ResourceSearchProps) {
                   setIsOpen(false);
                   setQuery("");
                 }}
-                className="block rounded-lg px-4 py-3 transition-colors hover:bg-fill-secondary"
+                className="block rounded-[14px] px-4 py-3 transition-colors hover:bg-ivory"
               >
                 <div className="flex items-start gap-3">
                   <div className="flex-1">
@@ -151,7 +151,7 @@ export function ResourceSearch({ resources }: ResourceSearchProps) {
 
       {/* No results message */}
       {isOpen && query && filteredResources.length === 0 && (
-        <div className="absolute z-50 mt-2 w-full rounded-xl border border-separator bg-surface-grouped p-6 text-center shadow-card-2">
+        <div className="hp-panel-in absolute z-50 mt-2 w-full rounded-[22px] border border-separator bg-surface p-6 text-center shadow-floating">
           <p className="text-sm text-label-secondary">
             No resources found for "{query}"
           </p>

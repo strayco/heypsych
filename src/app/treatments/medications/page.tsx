@@ -14,7 +14,7 @@ export const metadata: Metadata = {
     canonical: `${SITE_CONFIG.url}/treatments/medications`,
   },
   openGraph: {
-    images: ["/images/og/heypsych.png"],
+    images: ["/images/og/heypsych.png?v=20261216"],
     title: "Psychiatric Medications A-Z",
     description:
       "Complete guide to psychiatric medications: antidepressants, antipsychotics, mood stabilizers, and more.",
@@ -23,7 +23,7 @@ export const metadata: Metadata = {
     siteName: SITE_CONFIG.name,
   },
   twitter: {
-    images: ["/images/og/heypsych.png"],
+    images: ["/images/og/heypsych.png?v=20261216"],
     card: "summary_large_image",
     title: "Psychiatric Medications A-Z",
     description:

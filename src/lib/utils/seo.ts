@@ -45,7 +45,7 @@ export function generateResourceMetadata(resource: Resource): Metadata {
     description,
     keywords: keywords.join(", "),
     openGraph: {
-      images: ["/images/og/heypsych.png"],
+      images: ["/images/og/heypsych.png?v=20261216"],
       title,
       description,
       url,
@@ -53,7 +53,7 @@ export function generateResourceMetadata(resource: Resource): Metadata {
       siteName: SITE_NAME,
     },
     twitter: {
-      images: ["/images/og/heypsych.png"],
+      images: ["/images/og/heypsych.png?v=20261216"],
       card: "summary_large_image",
       title,
       description,

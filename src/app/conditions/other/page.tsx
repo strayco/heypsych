@@ -12,7 +12,7 @@ export const metadata: Metadata = {
     canonical: `${SITE_CONFIG.url}/conditions/other`,
   },
   openGraph: {
-    images: ["/images/og/heypsych.png"],
+    images: ["/images/og/heypsych.png?v=20261216"],
     title: "Other Mental Health Conditions",
     description: "Specialized mental health conditions: sleep, sexual health, dissociative, and more.",
     url: `${SITE_CONFIG.url}/conditions/other`,

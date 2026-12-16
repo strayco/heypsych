@@ -1,18 +1,22 @@
 /**
- * /tools/for-clinicians/<job>: one job, in the hub's system. The office object
- * for that function, what the software does in one line, the shortlist for
- * the visitor's kind of practice, products that also do this job inside a
- * larger system, head-to-heads, and the way back to the whole practice.
+ * /tools/for-clinicians/<job>: one job, in the hub's system. What the
+ * software does in one line, in the job's colour; the shortlist for the
+ * visitor's kind of practice; products that also do this job inside a larger
+ * system; head-to-heads; the way to the whole practice; and the other jobs.
  */
 
 import Link from "next/link";
-import { WorldDefs } from "@/components/home/worlds/WorldDefs";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import type { HubComparison, JobDefinition, JobView } from "@/domains/tools/clinician-hub/model";
 import { formatReviewDate } from "@/domains/tools/clinician-hub/model";
-import { ClinicianShortlist } from "./ClinicianShortlist";
-import { ArchitectInvite } from "./ArchitectInvite";
-import { JobObject } from "./JobObject";
+import { Waves } from "@/components/illustrations/Waves";
+import { ProductChip } from "@/components/catalog/ProductChip";
+import { ArchitectBand } from "@/components/care/ArchitectBand";
+import { PairList } from "@/components/care/Pairs";
+import { jobVisual } from "@/components/care/job-visuals";
+import { BUTTON, CONTAINER, TONES } from "@/components/care/tones";
 import type { SponsoredPlacement } from "@/lib/commercial/placements";
+import { ClinicianShortlist } from "./ClinicianShortlist";
 
 export function JobPage({
   job,
@@ -26,57 +30,62 @@ export function JobPage({
   comparisons: HubComparison[];
 }) {
   const reviewed = formatReviewDate(job.lastReviewed);
+  const visual = jobVisual(job.slug);
+  const tone = TONES[visual.tone];
+  const Icon = visual.icon;
+  const slugByName = Object.fromEntries(job.products.map((p) => [p.name, p.slug] as const));
 
   return (
-    <div className="bg-canvas min-h-screen">
-      <WorldDefs />
-      <section className="border-separator border-b px-4 pt-8 pb-10 sm:px-6 sm:pt-12 sm:pb-12 lg:px-8 lg:pt-14">
-        <div className="mx-auto grid max-w-6xl items-center gap-6 lg:grid-cols-[minmax(0,1fr)_260px] lg:gap-12">
-          <div className="min-w-0">
-            <Link
-              href="/tools/for-clinicians"
-              className="text-label-secondary hover:text-label-primary focus-visible:ring-accent mb-5 inline-flex items-center gap-1.5 text-[14px] font-medium focus-visible:rounded focus-visible:ring-2 focus-visible:outline-none"
-            >
-              <span aria-hidden="true">←</span> Practice software
+    <div className="min-h-screen bg-canvas">
+      {/* Opening ------------------------------------------------------------ */}
+      <section className="relative isolate overflow-hidden">
+        <Waves
+          tone={tone.wave}
+          seed={job.slug}
+          className="absolute right-0 top-0 -z-10 h-[120px] w-full opacity-60 [mask-image:linear-gradient(to_right,transparent,black_45%)] sm:h-[240px] sm:w-[58%] sm:opacity-90"
+        />
+        <div className={`${CONTAINER} pb-10 pt-8 sm:pb-12 sm:pt-12 lg:pt-14`}>
+          <Link
+            href="/tools/for-clinicians"
+            className="mb-6 inline-flex min-h-[32px] items-center gap-1.5 text-[14px] font-medium text-evergreen-700 hover:underline focus-visible:rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+          >
+            <ArrowLeft aria-hidden className="h-4 w-4" /> Practice software
+          </Link>
+          <div className="flex items-center gap-3">
+            <span className={`flex h-11 w-11 items-center justify-center rounded-[14px] ${tone.well} ${tone.icon}`}>
+              <Icon aria-hidden className="h-5 w-5" />
+            </span>
+            <p className="text-[15px] font-medium text-label-secondary">{job.kind}</p>
+          </div>
+          <h1 className="hp-title mt-4 max-w-[20ch] text-[40px] sm:text-[54px] lg:text-[62px]">{job.name}</h1>
+          <p className="hp-lede mt-4 max-w-[40rem]">{job.line}</p>
+          <div className="mt-7 flex flex-wrap gap-3">
+            <Link href="/architect?plan=choose-tool" className={BUTTON.primary}>
+              Compare options for my practice <ArrowRight aria-hidden className="h-4 w-4" />
             </Link>
-            <JobObject object={job.object} className="mb-4 block h-16 w-24 lg:hidden" />
-            <p className="text-label-tertiary text-[15px] font-medium">{job.kind}</p>
-            <h1 className="font-display text-label-primary mt-1 text-[34px] leading-[1.06] font-normal tracking-[-0.02em] sm:text-[44px] lg:text-[52px]">
-              {job.name}
-            </h1>
-            <p className="text-label-secondary mt-3 max-w-2xl text-[16px] leading-relaxed sm:mt-4 sm:text-[18px]">{job.line}</p>
-            <p className="text-label-tertiary mt-4 text-[13px] leading-relaxed">
-              {job.products.length} {job.products.length === 1 ? "product" : "products"}.
-              {reviewed ? ` Most recent review ${reviewed}.` : ""}
-            </p>
+            <Link href={`/explore#${visual.area}`} className={BUTTON.secondary}>
+              See this work in the landscape
+            </Link>
           </div>
-          <div className="hidden h-[200px] lg:block">
-            <JobObject object={job.object} className="h-full w-full" />
-          </div>
+          <p className="mt-5 text-[13px] leading-relaxed text-label-tertiary">
+            {job.products.length} {job.products.length === 1 ? "product" : "products"}.{reviewed ? ` Most recent review ${reviewed}.` : ""}
+          </p>
         </div>
       </section>
 
-      <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
+      <div className={`${CONTAINER} pb-24`}>
         <ClinicianShortlist jobs={[job]} initialJob={job.slug} showJobs={false} placement={placement} />
 
         {job.alsoIn.length > 0 && (
-          <section aria-labelledby="also-title" className="mt-16">
-            <h2 id="also-title" className="text-label-primary text-[17px] font-semibold">
+          <section aria-labelledby="also-title" className={`mt-14 rounded-[26px] px-5 py-6 sm:px-7 ${tone.ground}`}>
+            <h2 id="also-title" data-heading="sans" className="text-[17px] font-semibold text-label-primary">
               Also built into
             </h2>
-            <p className="text-label-secondary mt-1 text-[15px]">
-              These are filed under another job, but their records say they do this one too.
-            </p>
-            <ul className="mt-4 flex flex-wrap gap-2">
+            <p className="mt-1 max-w-[42rem] text-[14.5px] text-label-secondary">These are filed under another job, but their records say they do this one too.</p>
+            <ul className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
               {job.alsoIn.map((p) => (
-                <li key={p.slug}>
-                  <Link
-                    href={p.href}
-                    prefetch={false}
-                    className="border-separator bg-surface text-label-primary hover:border-label-tertiary rounded-full border px-3.5 py-1.5 text-[14px]"
-                  >
-                    {p.name}
-                  </Link>
+                <li key={p.slug} className="min-w-0">
+                  <ProductChip slug={p.slug} name={p.name} href={p.href} />
                 </li>
               ))}
             </ul>
@@ -84,40 +93,49 @@ export function JobPage({
         )}
 
         {comparisons.length > 0 && (
-          <section id="compare" aria-labelledby="compare-title" className="mt-16 scroll-mt-28">
-            <h2 id="compare-title" className="font-display text-label-primary text-[28px] leading-tight sm:text-[32px]">
-              Head-to-heads
-            </h2>
-            <ul className="mt-5 grid gap-x-10 gap-y-2 sm:grid-cols-2 lg:grid-cols-3">
-              {comparisons.map((c) => (
-                <li key={c.slug}>
-                  <Link href={c.href} prefetch={false} className="text-label-primary hover:text-accent text-[15px]">
-                    {c.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
+          <section id="compare" aria-labelledby="compare-title" className="mt-16 scroll-mt-28 sm:mt-20">
+            <div className="grid gap-6 lg:grid-cols-[minmax(0,0.75fr)_minmax(0,2fr)] lg:gap-12">
+              <div className="min-w-0">
+                <h2 id="compare-title" className="hp-heading text-[28px] sm:text-[34px]">
+                  Head-to-heads
+                </h2>
+                <p className="mt-3 max-w-[22rem] text-[16px] leading-relaxed text-label-secondary">Two or three of these side by side: plans, prices, fit and trade-offs.</p>
+              </div>
+              <div className="min-w-0">
+                <PairList pairs={comparisons.map((c) => ({ href: c.href, label: c.label, slugs: slugByName }))} prefetch={false} />
+              </div>
+            </div>
           </section>
         )}
 
-        <div className="mt-16">
-          <ArchitectInvite compact />
+        <div className="mt-16 sm:mt-20">
+          <ArchitectBand />
         </div>
 
-        <nav aria-label="Other jobs" className="mt-16">
-          <h2 className="text-label-tertiary text-[12px] font-semibold tracking-[0.06em] uppercase">Other jobs</h2>
-          <ul className="mt-3 flex flex-wrap gap-2">
-            {otherJobs.map((j) => (
-              <li key={j.slug}>
-                <Link
-                  href={`/tools/for-clinicians/${j.slug}`}
-                  prefetch={false}
-                  className="border-separator text-label-secondary hover:text-label-primary hover:bg-fill-quaternary rounded-full border px-3 py-1.5 text-[14px]"
-                >
-                  {j.name}
-                </Link>
-              </li>
-            ))}
+        <nav aria-labelledby="other-jobs-title" className="mt-16 sm:mt-20">
+          <h2 id="other-jobs-title" className="hp-heading text-[24px] sm:text-[28px]">
+            Other jobs in a practice
+          </h2>
+          <ul className="mt-5 grid grid-cols-1 gap-2.5 min-[480px]:grid-cols-2 lg:grid-cols-4">
+            {otherJobs.map((j) => {
+              const v = jobVisual(j.slug);
+              const t = TONES[v.tone];
+              const JobIcon = v.icon;
+              return (
+                <li key={j.slug}>
+                  <Link
+                    href={`/tools/for-clinicians/${j.slug}`}
+                    prefetch={false}
+                    className={`group flex min-h-[60px] items-center gap-3 rounded-[18px] px-3.5 py-3 ring-1 ring-transparent transition-shadow ${t.ground} ${t.ring} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent`}
+                  >
+                    <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-[12px] ${t.well} ${t.icon}`}>
+                      <JobIcon aria-hidden className="h-[18px] w-[18px]" />
+                    </span>
+                    <span className="text-[15px] font-medium leading-snug text-label-primary group-hover:text-evergreen-800">{j.name}</span>
+                  </Link>
+                </li>
+              );
+            })}
           </ul>
         </nav>
       </div>

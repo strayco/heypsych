@@ -9,7 +9,7 @@ import type { Outbound } from "@/lib/commercial/outbound";
 import { trackToolsVendorOutboundClick } from "@/lib/analytics/product-events";
 
 const secondary =
-  "border-separator bg-surface text-label-primary hover:border-label-tertiary focus-visible:ring-accent inline-flex items-center rounded-full border px-4 py-2.5 text-[15px] font-medium focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none";
+  "inline-flex min-h-[44px] items-center rounded-full bg-surface px-4 py-2.5 text-[15px] font-medium text-label-primary ring-1 ring-separator-opaque transition-shadow hover:ring-label-tertiary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2";
 
 export function GetItLinks({
   slug,
@@ -36,7 +36,7 @@ export function GetItLinks({
             target="_blank"
             rel={primary.rel}
             onClick={() => trackToolsVendorOutboundClick(slug, primary.partner ? "affiliate" : "website", source)}
-            className="bg-label-primary text-white focus-visible:ring-accent inline-flex items-center rounded-full px-5 py-2.5 text-[15px] font-medium focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
+            className="inline-flex min-h-[44px] items-center rounded-full bg-evergreen-700 px-5 py-2.5 text-[15px] font-semibold text-white transition-colors hover:bg-evergreen-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
           >
             Visit {name}
             <span aria-hidden="true" className="ml-1.5">↗</span>

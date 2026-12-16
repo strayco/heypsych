@@ -907,6 +907,11 @@ button:focus-visible {
   outline: none;
   box-shadow: var(--hp-focus-ring);
 }
+/* A field whose wrapper draws the focus state (rounded search fields, unit inputs)
+   takes no ring of its own, or a square ring shows inside the rounded field. */
+.hp-field input:focus {
+  box-shadow: none;
+}
 
 /* ============================================================================
    LINK STYLES

@@ -1,25 +1,23 @@
 "use client";
 
 import React, { useState, useEffect, ChangeEvent, useCallback } from "react";
-import { ProviderCard } from "@/components/blocks/provider-card";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { logger, analytics } from "@/lib/utils/logger";
-import {
-  MapPin,
-  Search,
-  Filter,
-  Users,
-  Grid,
-  List,
-  X,
-  AlertCircle,
-  Phone,
-} from "lucide-react";
 import Link from "next/link";
-import { PageIntro } from "@/components/brand/PageIntro";
+import { ArrowLeft, ArrowRight, Compass, LayoutGrid, List, MapPin, Phone, Search, SlidersHorizontal, Stethoscope, X } from "lucide-react";
+import { logger, analytics } from "@/lib/utils/logger";
+import { Illustration } from "@/components/illustrations/Illustration";
+import { ProviderResult, ProviderSkeleton } from "@/components/care/ProviderResult";
+
+const STATES: [string, string][] = [
+  ["AL", "Alabama"], ["AK", "Alaska"], ["AZ", "Arizona"], ["AR", "Arkansas"], ["CA", "California"], ["CO", "Colorado"], ["CT", "Connecticut"], ["DE", "Delaware"], ["FL", "Florida"], ["GA", "Georgia"],
+  ["HI", "Hawaii"], ["ID", "Idaho"], ["IL", "Illinois"], ["IN", "Indiana"], ["IA", "Iowa"], ["KS", "Kansas"], ["KY", "Kentucky"], ["LA", "Louisiana"], ["ME", "Maine"], ["MD", "Maryland"],
+  ["MA", "Massachusetts"], ["MI", "Michigan"], ["MN", "Minnesota"], ["MS", "Mississippi"], ["MO", "Missouri"], ["MT", "Montana"], ["NE", "Nebraska"], ["NV", "Nevada"], ["NH", "New Hampshire"], ["NJ", "New Jersey"],
+  ["NM", "New Mexico"], ["NY", "New York"], ["NC", "North Carolina"], ["ND", "North Dakota"], ["OH", "Ohio"], ["OK", "Oklahoma"], ["OR", "Oregon"], ["PA", "Pennsylvania"], ["RI", "Rhode Island"], ["SC", "South Carolina"],
+  ["SD", "South Dakota"], ["TN", "Tennessee"], ["TX", "Texas"], ["UT", "Utah"], ["VT", "Vermont"], ["VA", "Virginia"], ["WA", "Washington"], ["WV", "West Virginia"], ["WI", "Wisconsin"], ["WY", "Wyoming"],
+];
+
+const field =
+  "h-12 w-full rounded-[14px] border border-separator-opaque bg-surface px-4 text-[16px] text-label-primary placeholder:text-label-tertiary focus:border-evergreen-700 focus:shadow-[0_0_0_4px_rgba(36,97,74,0.12)] focus:outline-none";
+const fieldLabel = "mb-1.5 block text-[13px] font-medium text-label-secondary";
 
 // Transform API data to match component expectations
 interface TransformedProvider {
@@ -52,7 +50,8 @@ export default function ProvidersPage() {
   const [cityFilter, setCityFilter] = useState<string>("");
   const [zipFilter, setZipFilter] = useState<string>("");
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
-  const [showFilters, setShowFilters] = useState<boolean>(true); // Show filters by default
+  // On a phone the location and specialty fields open from "Filters"; on larger screens they always show.
+  const [showFilters, setShowFilters] = useState<boolean>(false);
 
   // Refs to hold current values for synchronous access
   // These are updated synchronously in onChange handlers to avoid React batching issues
@@ -276,19 +275,6 @@ export default function ProvidersPage() {
   // All filtering is now done server-side - just use providers as-is
   const filteredProviders = providers || [];
 
-  const handleContactProvider = (provider: TransformedProvider) => {
-    analytics.trackContact(provider.slug, "phone");
-    const phone = provider.data.phone;
-    if (phone) {
-      window.open(`tel:${phone}`, "_self");
-    }
-  };
-
-  const handleViewProfile = (provider: TransformedProvider) => {
-    analytics.trackProfileView(provider.slug);
-    window.location.href = `/psychiatrists/${provider.slug}`;
-  };
-
   const clearFilters = () => {
     setSelectedSpecialties([]);
     setSearchQuery("");
@@ -306,6 +292,18 @@ export default function ProvidersPage() {
     setCurrentPage(1);
   };
 
+  // "Try a wider area": keep the state, drop city and ZIP, and search again.
+  const widenSearch = () => {
+    setCityFilter("");
+    setZipFilter("");
+    cityFilterRef.current = "";
+    zipFilterRef.current = "";
+    handleSearch();
+  };
+
+  const toggleSpecialty = (specialty: string) =>
+    setSelectedSpecialties((prev) => (prev.includes(specialty) ? prev.filter((s) => s !== specialty) : [...prev, specialty]));
+
   const activeFiltersCount = [
     selectedSpecialties.length > 0,
     searchQuery.length > 0,
@@ -314,537 +312,355 @@ export default function ProvidersPage() {
     zipFilter.length > 0,
   ].filter(Boolean).length;
 
+  const pageCount = Math.ceil(totalCount / PROVIDERS_PER_PAGE);
+  const chip = (on: boolean) =>
+    `inline-flex min-h-[40px] items-center gap-1.5 rounded-full px-4 text-[14px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 ${
+      on ? "bg-evergreen-800 text-white" : "bg-surface text-label-primary ring-1 ring-separator hover:ring-label-tertiary"
+    }`;
+  const removable =
+    "inline-flex min-h-[36px] items-center gap-1.5 rounded-full bg-surface pl-3 pr-2 text-[13.5px] text-label-primary ring-1 ring-separator hover:ring-label-tertiary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent";
+  const onEnter = (e: React.KeyboardEvent) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      handleSearch();
+    }
+  };
+
   return (
     <div className="min-h-screen bg-canvas">
-      <PageIntro
-        title="Find a psychiatrist"
-        object="care"
-        description="Psychiatrists are medical doctors who can diagnose, prescribe medication, and provide ongoing mental health care. Search by name, location, or specialty."
-        footnote="Directory listings come from the national provider registry (NPPES). Check insurance, availability, and telehealth directly with each practice."
-      />
-      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-        {/* Page Header */}
-        <div className="mb-8 text-center">
-          {/* Search Stats - only shown after search */}
-          {hasSearched && (
-            <div className="mb-4 flex items-center justify-center gap-4 text-xs text-label-tertiary">
-              <div className="flex items-center gap-1.5">
-                {isLoading ? (
-                  <div className="inline-block h-3 w-3 animate-spin rounded-full border-2 border-positive-500 border-t-transparent"></div>
-                ) : (
-                  <>
-                    <div className="h-1.5 w-1.5 rounded-full bg-positive-500"></div>
-                    {totalCount.toLocaleString()} Matching Psychiatrists
-                  </>
-                )}
-              </div>
-              <div className="flex items-center gap-1.5">
-                <div className="h-1.5 w-1.5 rounded-full bg-label-tertiary"></div>
-                Data from NPPES
+      {/* Opening and search ------------------------------------------------- */}
+      <section className="mx-auto max-w-[1320px] px-5 pb-8 pt-8 sm:px-8 sm:pt-12 lg:pt-14">
+        <div className="grid items-center gap-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.75fr)] lg:gap-14">
+          <div>
+            <h1 className="hp-title hp-rise text-[42px] sm:text-[56px] lg:text-[64px]">Find a psychiatrist</h1>
+            <p className="hp-lede hp-rise mt-4 max-w-[40rem] [animation-delay:60ms]">
+              Psychiatrists are medical doctors who can diagnose, prescribe medication, and provide ongoing mental health care. Search by name, location, or specialty.
+            </p>
+            <p className="mt-4 flex items-center gap-2 text-[14px] text-label-secondary">
+              <Phone aria-hidden className="h-4 w-4 shrink-0 text-terracotta-600" />
+              <span>
+                Need help right now?{" "}
+                <a href="tel:988" className="font-semibold text-terracotta-800 underline decoration-terracotta-300 underline-offset-4 hover:decoration-terracotta-700">
+                  Call or text 988
+                </a>{" "}
+                in the US, any time.
+              </span>
+            </p>
+          </div>
+          <div className="relative hidden aspect-[16/10] overflow-hidden rounded-[30px] bg-terracotta-50 lg:block">
+            <Illustration id="find-care" priority className="h-full w-full object-cover object-[64%_50%]" sizes="(min-width: 1024px) 460px, 0px" />
+          </div>
+        </div>
+
+        <form
+          role="search"
+          aria-label="Search the psychiatrist directory"
+          onSubmit={(e) => {
+            e.preventDefault();
+            setShowFilters(false);
+            handleSearch();
+          }}
+          className="mt-8 rounded-[28px] bg-white p-4 shadow-elevated ring-1 ring-separator sm:p-6"
+        >
+          <div className="grid gap-3 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,0.9fr)_minmax(0,0.9fr)_minmax(0,0.6fr)_auto] lg:items-end">
+            <div>
+              <label htmlFor="name-search" className={fieldLabel}>
+                Name
+              </label>
+              <div className="relative">
+                <Search aria-hidden className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-label-tertiary" />
+                <input id="name-search" type="text" placeholder="Search by name" value={searchQuery} onChange={handleSearchChange} onKeyDown={handleSearchKeyDown} className={`${field} pl-11`} />
               </div>
             </div>
-          )}
-        </div>
-
-        {/* Search and Filters */}
-        <div className="mb-8">
-          <Card className="border-separator bg-surface">
-            <CardContent className="p-6">
-              {/* Search Bar */}
-              <div className="relative mb-6">
-                <Search className="absolute top-1/2 left-3 h-5 w-5 -translate-y-1/2 transform text-label-tertiary" />
-                <Input
+            <div className={`${showFilters ? "grid" : "hidden"} gap-3 sm:grid sm:grid-cols-3 lg:contents`}>
+              <div>
+                <label htmlFor="state-filter" className={fieldLabel}>
+                  State
+                </label>
+                <select
+                  id="state-filter"
+                  value={stateFilter}
+                  onChange={(e) => {
+                    const newState = e.target.value;
+                    logger.debug("📍 State filter changed to:", newState);
+                    setStateFilter(newState);
+                    stateFilterRef.current = newState; // Update ref synchronously
+                  }}
+                  onKeyDown={onEnter}
+                  className={field}
+                >
+                  <option value="">All states</option>
+                  {STATES.map(([code, name]) => (
+                    <option key={code} value={code}>
+                      {name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label htmlFor="city-filter" className={fieldLabel}>
+                  City
+                </label>
+                <input
+                  id="city-filter"
                   type="text"
-                  placeholder="Search by name"
-                  value={searchQuery}
-                  onChange={handleSearchChange}
-                  onKeyDown={handleSearchKeyDown}
-                  className="h-12 pl-10 text-lg bg-surface-grouped border-separator text-label-primary placeholder:text-label-tertiary"
+                  placeholder="City"
+                  value={cityFilter}
+                  onChange={(e) => {
+                    setCityFilter(e.target.value);
+                    cityFilterRef.current = e.target.value; // Update ref synchronously
+                  }}
+                  className={field}
                 />
-                <Button
-                  onClick={handleSearch}
-                  className="absolute top-1/2 right-2 h-8 -translate-y-1/2 transform"
-                  size="sm"
-                >
-                  Search
-                </Button>
               </div>
-
-              {/* Filter Controls */}
-              <div className="mb-4 flex flex-wrap items-center gap-4">
-                <Button
-                  variant={showFilters ? "primary" : "outline"}
-                  onClick={() => setShowFilters(!showFilters)}
-                  className="flex items-center space-x-2"
-                >
-                  <Filter className="h-4 w-4" />
-                  <span>Filters</span>
-                  {activeFiltersCount > 0 && (
-                    <Badge variant="outline" className="ml-1">
-                      {activeFiltersCount}
-                    </Badge>
-                  )}
-                </Button>
-
-                {/* Loading indicator */}
-                {isLoading && (
-                  <div className="flex items-center space-x-2 text-label-secondary">
-                    <div className="h-4 w-4 animate-spin rounded-full border-2 border-accent-500 border-t-transparent"></div>
-                    <span className="text-sm">Loading...</span>
-                  </div>
-                )}
-
-                {/* View Mode Toggle */}
-                <div className="ml-auto flex items-center space-x-2">
-                  <Button
-                    variant={viewMode === "grid" ? "primary" : "outline"}
-                    size="sm"
-                    onClick={() => setViewMode("grid")}
-                  >
-                    <Grid className="h-4 w-4" />
-                  </Button>
-                  <Button
-                    variant={viewMode === "list" ? "primary" : "outline"}
-                    size="sm"
-                    onClick={() => setViewMode("list")}
-                  >
-                    <List className="h-4 w-4" />
-                  </Button>
-                </div>
+              <div>
+                <label htmlFor="zip-filter" className={fieldLabel}>
+                  ZIP code
+                </label>
+                <input
+                  id="zip-filter"
+                  type="text"
+                  inputMode="numeric"
+                  placeholder="5 digits"
+                  value={zipFilter}
+                  onChange={(e) => {
+                    // Only allow digits
+                    const value = e.target.value.replace(/\D/g, "");
+                    setZipFilter(value);
+                    zipFilterRef.current = value; // Update ref synchronously
+                  }}
+                  maxLength={5}
+                  className={field}
+                />
               </div>
+            </div>
+            <div className="flex gap-2">
+              <button
+                type="button"
+                onClick={() => setShowFilters(!showFilters)}
+                aria-expanded={showFilters}
+                className="inline-flex h-12 items-center gap-2 rounded-[14px] bg-surface px-4 text-[15px] font-medium text-label-primary ring-1 ring-separator-opaque sm:hidden"
+              >
+                <SlidersHorizontal aria-hidden className="h-4 w-4" />
+                Filters{activeFiltersCount > 0 ? ` (${activeFiltersCount})` : ""}
+              </button>
+              <button
+                type="submit"
+                disabled={isLoading}
+                className="inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-[14px] bg-evergreen-700 px-6 text-[15px] font-semibold text-white transition-colors hover:bg-evergreen-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 disabled:opacity-60 lg:flex-none"
+              >
+                <Search aria-hidden className="h-4 w-4" />
+                {isLoading ? "Searching…" : "Search"}
+              </button>
+            </div>
+          </div>
 
-              {/* Expanded Filters */}
-              {showFilters && (
-                <div className="border-t border-separator pt-4">
-                    <div className="grid grid-cols-1 gap-4 md:grid-cols-4">
-                      {/* Location Filters */}
-                      <div className="space-y-3">
-                        <label className="mb-2 block text-sm font-medium text-label-secondary">
-                          Location
-                        </label>
-
-                        {/* State Filter */}
-                        <div>
-                          <label htmlFor="state-filter" className="mb-1 block text-xs text-label-secondary">
-                            State
-                          </label>
-                          <select
-                            id="state-filter"
-                            value={stateFilter}
-                            onChange={(e) => {
-                              const newState = e.target.value;
-                              logger.debug("📍 State filter changed to:", newState);
-                              setStateFilter(newState);
-                              stateFilterRef.current = newState; // Update ref synchronously
-                            }}
-                            onKeyDown={(e) => {
-                              if (e.key === "Enter") {
-                                e.preventDefault();
-                                handleSearch();
-                              }
-                            }}
-                            className="w-full rounded-md border border-separator bg-surface-grouped px-3 py-2 text-sm text-label-primary focus:border-accent-500 focus:outline-none focus:ring-1 focus:ring-accent-500"
-                          >
-                            <option value="">All States</option>
-                            <option value="AL">Alabama</option>
-                            <option value="AK">Alaska</option>
-                            <option value="AZ">Arizona</option>
-                            <option value="AR">Arkansas</option>
-                            <option value="CA">California</option>
-                            <option value="CO">Colorado</option>
-                            <option value="CT">Connecticut</option>
-                            <option value="DE">Delaware</option>
-                            <option value="FL">Florida</option>
-                            <option value="GA">Georgia</option>
-                            <option value="HI">Hawaii</option>
-                            <option value="ID">Idaho</option>
-                            <option value="IL">Illinois</option>
-                            <option value="IN">Indiana</option>
-                            <option value="IA">Iowa</option>
-                            <option value="KS">Kansas</option>
-                            <option value="KY">Kentucky</option>
-                            <option value="LA">Louisiana</option>
-                            <option value="ME">Maine</option>
-                            <option value="MD">Maryland</option>
-                            <option value="MA">Massachusetts</option>
-                            <option value="MI">Michigan</option>
-                            <option value="MN">Minnesota</option>
-                            <option value="MS">Mississippi</option>
-                            <option value="MO">Missouri</option>
-                            <option value="MT">Montana</option>
-                            <option value="NE">Nebraska</option>
-                            <option value="NV">Nevada</option>
-                            <option value="NH">New Hampshire</option>
-                            <option value="NJ">New Jersey</option>
-                            <option value="NM">New Mexico</option>
-                            <option value="NY">New York</option>
-                            <option value="NC">North Carolina</option>
-                            <option value="ND">North Dakota</option>
-                            <option value="OH">Ohio</option>
-                            <option value="OK">Oklahoma</option>
-                            <option value="OR">Oregon</option>
-                            <option value="PA">Pennsylvania</option>
-                            <option value="RI">Rhode Island</option>
-                            <option value="SC">South Carolina</option>
-                            <option value="SD">South Dakota</option>
-                            <option value="TN">Tennessee</option>
-                            <option value="TX">Texas</option>
-                            <option value="UT">Utah</option>
-                            <option value="VT">Vermont</option>
-                            <option value="VA">Virginia</option>
-                            <option value="WA">Washington</option>
-                            <option value="WV">West Virginia</option>
-                            <option value="WI">Wisconsin</option>
-                            <option value="WY">Wyoming</option>
-                          </select>
-                        </div>
-
-                        {/* City Filter */}
-                        <div>
-                          <label htmlFor="city-filter" className="mb-1 block text-xs text-label-secondary">
-                            City
-                          </label>
-                          <Input
-                            id="city-filter"
-                            type="text"
-                            placeholder="Enter city name"
-                            value={cityFilter}
-                            onChange={(e) => {
-                              setCityFilter(e.target.value);
-                              cityFilterRef.current = e.target.value; // Update ref synchronously
-                            }}
-                            className="h-9 text-sm bg-surface-grouped border-separator text-label-primary placeholder:text-label-tertiary"
-                          />
-                        </div>
-
-                        {/* Zip Code Filter */}
-                        <div>
-                          <label htmlFor="zip-filter" className="mb-1 block text-xs text-label-secondary">
-                            Zip Code
-                          </label>
-                          <Input
-                            id="zip-filter"
-                            type="text"
-                            placeholder="Enter 5-digit zip"
-                            value={zipFilter}
-                            onChange={(e) => {
-                              // Only allow digits
-                              const value = e.target.value.replace(/\D/g, '');
-                              setZipFilter(value);
-                              zipFilterRef.current = value; // Update ref synchronously
-                            }}
-                            className="h-9 text-sm bg-surface-grouped border-separator text-label-primary placeholder:text-label-tertiary"
-                            maxLength={5}
-                          />
-                        </div>
-                      </div>
-
-                      {/* Specialty Filter */}
-                      <div>
-                        <label className="mb-2 block text-sm font-medium text-label-secondary">
-                          Specialties
-                        </label>
-                        <div className="max-h-60 overflow-y-auto rounded-md border border-separator bg-surface-grouped p-3">
-                          <div className="space-y-2">
-                            {allAvailableSpecialties.map((specialty) => {
-                              const isSelected = selectedSpecialties.includes(specialty);
-                              return (
-                                <label
-                                  key={specialty}
-                                  className="flex cursor-pointer items-center space-x-2 rounded p-1 hover:bg-fill-secondary"
-                                >
-                                  <input
-                                    type="checkbox"
-                                    checked={isSelected}
-                                    onChange={(e) => {
-                                      if (e.target.checked) {
-                                        setSelectedSpecialties((prev) => [...prev, specialty]);
-                                      } else {
-                                        setSelectedSpecialties((prev) =>
-                                          prev.filter((s) => s !== specialty)
-                                        );
-                                      }
-                                    }}
-                                    className="h-4 w-4 rounded border-separator bg-fill-tertiary text-accent-500 focus:ring-accent-500"
-                                  />
-                                  <span className="text-sm text-label-secondary">
-                                    {specialtyNames[specialty] || specialty}
-                                  </span>
-                                </label>
-                              );
-                            })}
-                          </div>
-
-                          {/* Quick actions */}
-                          {selectedSpecialties.length > 0 && (
-                            <div className="mt-3 border-t border-separator pt-2">
-                              <button
-                                onClick={() => setSelectedSpecialties([])}
-                                className="text-xs text-label-tertiary hover:text-label-secondary"
-                              >
-                                Clear all ({selectedSpecialties.length})
-                              </button>
-                            </div>
-                          )}
-                        </div>
-                      </div>
-
-                      {/* Apply Filters and Clear Filters */}
-                      <div className="flex flex-col items-start justify-end gap-2">
-                        <Button
-                          onClick={handleSearch}
-                          className="w-full"
-                          disabled={isLoading}
-                        >
-                          <Search className="mr-2 h-4 w-4" />
-                          Apply Filters
-                        </Button>
-                        {activeFiltersCount > 0 && (
-                          <Button
-                            variant="ghost"
-                            onClick={clearFilters}
-                            className="w-full text-label-secondary hover:text-label-primary hover:bg-fill-secondary"
-                          >
-                            <X className="mr-2 h-4 w-4" />
-                            Clear All ({activeFiltersCount})
-                          </Button>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                )}
-            </CardContent>
-          </Card>
-        </div>
-
-        {/* Results Summary */}
-        {hasSearched && (
-          <div className="mb-6">
-            <div className="flex items-center justify-between">
-              {totalCount > 0 && (
-                <p className="text-label-secondary">
-                  Showing <span className="font-semibold text-label-primary">{((currentPage - 1) * PROVIDERS_PER_PAGE) + 1}-{Math.min(currentPage * PROVIDERS_PER_PAGE, totalCount)}</span> of{" "}
-                  <span className="font-semibold text-label-primary">{totalCount.toLocaleString()}</span> psychiatrists
-                </p>
-              )}
-
-              {/* Active Filters Display */}
+          <div className={`${showFilters ? "flex" : "hidden"} mt-4 flex-wrap items-center gap-2 border-t border-separator pt-4 sm:flex`} role="group" aria-label="Specialties">
+            <span className="mr-1 text-[13px] font-medium text-label-secondary">Specialty</span>
+            {allAvailableSpecialties.map((specialty) => (
+              <button key={specialty} type="button" aria-pressed={selectedSpecialties.includes(specialty)} onClick={() => toggleSpecialty(specialty)} className={chip(selectedSpecialties.includes(specialty))}>
+                {specialtyNames[specialty] || specialty}
+              </button>
+            ))}
             {activeFiltersCount > 0 && (
-              <div className="flex items-center space-x-2">
-                <span className="text-sm text-label-secondary">Active filters:</span>
-                <div className="flex flex-wrap gap-2">
-                  {searchQuery && (
-                    <Badge variant="outline" className="flex items-center space-x-1">
-                      <span>"{searchQuery}"</span>
-                      <X className="h-3 w-3 cursor-pointer" onClick={() => setSearchQuery("")} />
-                    </Badge>
-                  )}
-                  {stateFilter && (
-                    <Badge variant="outline" className="flex items-center space-x-1">
-                      <MapPin className="h-3 w-3" />
-                      <span>{stateFilter}</span>
-                      <X className="h-3 w-3 cursor-pointer" onClick={() => {
-                        setStateFilter("");
-                        stateFilterRef.current = "";
-                      }} />
-                    </Badge>
-                  )}
-                  {cityFilter && (
-                    <Badge variant="outline" className="flex items-center space-x-1">
-                      <MapPin className="h-3 w-3" />
-                      <span>{cityFilter}</span>
-                      <X className="h-3 w-3 cursor-pointer" onClick={() => {
-                        setCityFilter("");
-                        cityFilterRef.current = "";
-                      }} />
-                    </Badge>
-                  )}
-                  {zipFilter && (
-                    <Badge variant="outline" className="flex items-center space-x-1">
-                      <MapPin className="h-3 w-3" />
-                      <span>ZIP: {zipFilter}</span>
-                      <X className="h-3 w-3 cursor-pointer" onClick={() => {
-                        setZipFilter("");
-                        zipFilterRef.current = "";
-                      }} />
-                    </Badge>
-                  )}
-                  {selectedSpecialties.length > 0 && (
-                    <div className="flex flex-wrap gap-1">
-                      {selectedSpecialties.map((specialty) => (
-                        <Badge
-                          key={specialty}
-                          variant="outline"
-                          className="flex items-center space-x-1"
-                        >
-                          <span>{specialtyNames[specialty]}</span>
-                          <X
-                            className="h-3 w-3 cursor-pointer"
-                            onClick={() =>
-                              setSelectedSpecialties((prev) => prev.filter((s) => s !== specialty))
-                            }
-                          />
-                        </Badge>
-                      ))}
-                    </div>
-                  )}
-                </div>
+              <button type="button" onClick={clearFilters} className="ml-auto inline-flex min-h-[40px] items-center gap-1.5 rounded-full px-3 text-[14px] text-label-secondary hover:text-label-primary">
+                <X aria-hidden className="h-4 w-4" />
+                Clear all ({activeFiltersCount})
+              </button>
+            )}
+          </div>
+          <p className="mt-4 text-[13px] leading-relaxed text-label-tertiary">
+            Listings come from the national provider registry (NPPES). Check insurance, availability, and telehealth directly with each practice.
+          </p>
+        </form>
+      </section>
+
+      <div className="mx-auto max-w-[1320px] px-5 pb-24 sm:px-8">
+        {/* Results summary */}
+        {hasSearched && (
+          <div className="mb-5 flex flex-wrap items-center justify-between gap-x-6 gap-y-3" aria-live="polite">
+            <p className="text-[15px] text-label-secondary">
+              {isLoading ? (
+                "Searching the registry…"
+              ) : totalCount > 0 ? (
+                <>
+                  Showing{" "}
+                  <span className="font-semibold text-label-primary">
+                    {(currentPage - 1) * PROVIDERS_PER_PAGE + 1}–{Math.min(currentPage * PROVIDERS_PER_PAGE, totalCount)}
+                  </span>{" "}
+                  of <span className="font-semibold text-label-primary">{totalCount.toLocaleString()}</span> psychiatrists
+                </>
+              ) : (
+                "No matches"
+              )}
+            </p>
+            <div className="hidden items-center gap-1 rounded-full bg-fill-quaternary p-1 sm:flex" role="group" aria-label="Layout">
+              <button type="button" aria-pressed={viewMode === "grid"} aria-label="Show as a grid" onClick={() => setViewMode("grid")} className={`inline-flex h-9 w-10 items-center justify-center rounded-full ${viewMode === "grid" ? "bg-surface text-label-primary shadow-subtle" : "text-label-secondary"}`}>
+                <LayoutGrid aria-hidden className="h-4 w-4" />
+              </button>
+              <button type="button" aria-pressed={viewMode === "list"} aria-label="Show as a list" onClick={() => setViewMode("list")} className={`inline-flex h-9 w-10 items-center justify-center rounded-full ${viewMode === "list" ? "bg-surface text-label-primary shadow-subtle" : "text-label-secondary"}`}>
+                <List aria-hidden className="h-4 w-4" />
+              </button>
+            </div>
+            {activeFiltersCount > 0 && (
+              <div className="flex w-full flex-wrap items-center gap-2">
+                <span className="text-[13px] text-label-tertiary">Your search:</span>
+                {searchQuery && (
+                  <button type="button" className={removable} onClick={() => setSearchQuery("")} aria-label={`Remove name: ${searchQuery}`}>
+                    “{searchQuery}” <X aria-hidden className="h-3.5 w-3.5" />
+                  </button>
+                )}
+                {stateFilter && (
+                  <button type="button" className={removable} aria-label={`Remove state: ${stateFilter}`} onClick={() => { setStateFilter(""); stateFilterRef.current = ""; }}>
+                    <MapPin aria-hidden className="h-3.5 w-3.5" /> {stateFilter} <X aria-hidden className="h-3.5 w-3.5" />
+                  </button>
+                )}
+                {cityFilter && (
+                  <button type="button" className={removable} aria-label={`Remove city: ${cityFilter}`} onClick={() => { setCityFilter(""); cityFilterRef.current = ""; }}>
+                    <MapPin aria-hidden className="h-3.5 w-3.5" /> {cityFilter} <X aria-hidden className="h-3.5 w-3.5" />
+                  </button>
+                )}
+                {zipFilter && (
+                  <button type="button" className={removable} aria-label={`Remove ZIP: ${zipFilter}`} onClick={() => { setZipFilter(""); zipFilterRef.current = ""; }}>
+                    ZIP {zipFilter} <X aria-hidden className="h-3.5 w-3.5" />
+                  </button>
+                )}
+                {selectedSpecialties.map((specialty) => (
+                  <button key={specialty} type="button" className={removable} aria-label={`Remove specialty: ${specialtyNames[specialty]}`} onClick={() => setSelectedSpecialties((prev) => prev.filter((s) => s !== specialty))}>
+                    {specialtyNames[specialty]} <X aria-hidden className="h-3.5 w-3.5" />
+                  </button>
+                ))}
               </div>
             )}
           </div>
-        </div>
         )}
 
-        {/* Providers Grid/List */}
-        <div>
-          {!hasSearched ? (
-            <Card className="py-12 text-center border-separator bg-surface">
-              <CardContent>
-                <Users className="mx-auto mb-4 h-16 w-16 text-label-quaternary" />
-                <h3 className="mb-2 text-xl font-semibold text-label-primary">
-                  Ready to find psychiatrists
-                </h3>
-                <p className="mb-4 text-label-secondary">
-                  Use the filters above to search by location, specialty, or name. Click "Apply Filters" or "Search" to see results.
-                </p>
-                <Button onClick={handleSearch} size="lg" className="mt-2">
-                  <Search className="mr-2 h-5 w-5" />
-                  Search All Psychiatrists
-                </Button>
-              </CardContent>
-            </Card>
-          ) : isLoading ? (
-            <Card className="py-16 text-center border-separator bg-surface">
-              <CardContent>
-                <div className="flex flex-col items-center space-y-6">
-                  {/* Animated Loading Spinner */}
-                  <div className="relative">
-                    <div className="h-20 w-20 animate-spin rounded-full border-8 border-separator border-t-accent-500"></div>
-                    <div className="absolute inset-0 flex items-center justify-center">
-                      <Users className="h-8 w-8 text-accent" />
-                    </div>
-                  </div>
-
-                  {/* Loading Text */}
-                  <div className="space-y-2">
-                    <h3 className="text-2xl font-bold text-label-primary">Searching Psychiatrists...</h3>
-                    <p className="text-base text-label-secondary">
-                      Searching NPPES provider database
-                    </p>
-                    <p className="text-sm text-label-tertiary">
-                      This may take a few seconds. Please wait...
-                    </p>
-                  </div>
-
-                  {/* Progress Dots */}
-                  <div className="flex space-x-2">
-                    <div className="h-3 w-3 animate-bounce rounded-full bg-accent-500" style={{ animationDelay: '0ms' }}></div>
-                    <div className="h-3 w-3 animate-bounce rounded-full bg-accent-500" style={{ animationDelay: '150ms' }}></div>
-                    <div className="h-3 w-3 animate-bounce rounded-full bg-accent-500" style={{ animationDelay: '300ms' }}></div>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          ) : filteredProviders.length === 0 ? (
-            <Card className="py-12 text-center border-separator bg-surface">
-              <CardContent>
-                <AlertCircle className="mx-auto mb-4 h-12 w-12 text-label-tertiary" />
-                <h3 className="mb-2 text-lg font-semibold text-label-primary">No psychiatrists found</h3>
-                <p className="mb-4 text-label-secondary">
-                  We couldn't find any psychiatrists matching your search criteria.
-                </p>
-                <div className="mb-6 text-sm text-label-tertiary">
-                  <p className="mb-2">Try these tips:</p>
-                  <ul className="mx-auto max-w-md list-inside list-disc space-y-1 text-left">
-                    <li>Use only state filter instead of city or zip code</li>
-                    <li>Clear some filters to expand your search</li>
-                    <li>Check spelling of city names</li>
-                    <li>Try nearby cities or zip codes</li>
-                  </ul>
-                </div>
-                <Button onClick={clearFilters} variant="outline">
-                  Clear All Filters
-                </Button>
-              </CardContent>
-            </Card>
-          ) : (
-            <div
-              className={
-                viewMode === "grid"
-                  ? "grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3"
-                  : "space-y-4"
-              }
-            >
-              {filteredProviders.map((provider) => (
-                <div key={provider.id}>
-                  <ProviderCard
-                    provider={provider as any}
-                    variant={viewMode === "list" ? "detailed" : "default"}
-                    onContact={() => handleContactProvider(provider)}
-                    onViewProfile={() => handleViewProfile(provider)}
-                  />
-                </div>
-              ))}
+        {/* Results */}
+        {!hasSearched ? (
+          <div className="grid gap-3 lg:grid-cols-3">
+            <div className="flex flex-col rounded-[26px] bg-evergreen-800 p-6 text-white sm:p-7 lg:col-span-1">
+              <Stethoscope aria-hidden className="h-6 w-6 text-botanical-200" />
+              <h2 className="hp-heading mt-4 text-[26px] text-white">Search the whole registry</h2>
+              <p className="mt-2 text-[15px] leading-relaxed text-white/80">Every psychiatrist listed in NPPES, or narrow it by state, city, ZIP or specialty above.</p>
+              <button
+                type="button"
+                onClick={handleSearch}
+                className="mt-6 inline-flex min-h-[48px] w-fit items-center gap-2 rounded-full bg-surface px-5 text-[15px] font-semibold text-evergreen-800 hover:bg-botanical-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-evergreen-800"
+              >
+                Search all psychiatrists <ArrowRight aria-hidden className="h-4 w-4" />
+              </button>
             </div>
-          )}
-        </div>
+            <Link href="/tools/online-psychiatry" className="group flex flex-col rounded-[26px] bg-terracotta-50 p-6 ring-1 ring-transparent transition-shadow hover:ring-terracotta-200 sm:p-7">
+              <Phone aria-hidden className="h-6 w-6 text-terracotta-600" />
+              <h2 className="hp-heading mt-4 text-[24px]">Prefer to be seen online?</h2>
+              <p className="mt-2 text-[15px] leading-relaxed text-label-secondary">Online psychiatry services compared on cost, insurance and what they treat.</p>
+              <span className="mt-auto inline-flex items-center gap-1 pt-5 text-[15px] font-medium text-terracotta-800 group-hover:underline">
+                Online psychiatry <ArrowRight aria-hidden className="h-4 w-4" />
+              </span>
+            </Link>
+            <Link href="/find-support" className="group flex flex-col rounded-[26px] bg-ivory p-6 ring-1 ring-transparent transition-shadow hover:ring-separator-opaque sm:p-7">
+              <Compass aria-hidden className="h-6 w-6 text-label-secondary" />
+              <h2 className="hp-heading mt-4 text-[24px]">Not sure a psychiatrist is the right first step?</h2>
+              <p className="mt-2 text-[15px] leading-relaxed text-label-secondary">A guided start, in plain language, for you or someone you care about.</p>
+              <span className="mt-auto inline-flex items-center gap-1 pt-5 text-[15px] font-medium text-evergreen-700 group-hover:underline">
+                Find support <ArrowRight aria-hidden className="h-4 w-4" />
+              </span>
+            </Link>
+          </div>
+        ) : isLoading ? (
+          <div className={viewMode === "grid" ? "grid gap-3 sm:grid-cols-2 lg:grid-cols-3" : "space-y-3"} aria-busy="true">
+            {Array.from({ length: 6 }, (_, i) => (
+              <ProviderSkeleton key={i} />
+            ))}
+            <span className="sr-only">Searching the registry</span>
+          </div>
+        ) : filteredProviders.length === 0 ? (
+          <div className="rounded-[26px] bg-white p-6 ring-1 ring-separator sm:p-8">
+            <h2 className="hp-heading text-[26px]">No psychiatrists found</h2>
+            <p className="mt-2 text-[15.5px] text-label-secondary">We couldn&apos;t find any psychiatrists matching your search.</p>
+            <ul className="mt-4 space-y-1.5 text-[15px] text-label-secondary">
+              <li>Search by state only, instead of a city or ZIP code.</li>
+              <li>Clear some filters to widen your search.</li>
+              <li>Check the spelling of the city, or try a nearby one.</li>
+            </ul>
+            <div className="mt-6 flex flex-wrap gap-3">
+              <button type="button" onClick={clearFilters} className="inline-flex min-h-[44px] items-center rounded-full bg-surface px-5 text-[15px] font-medium text-label-primary ring-1 ring-separator-opaque hover:ring-label-tertiary">
+                Clear all filters
+              </button>
+              {(cityFilter || zipFilter) && (
+                <button type="button" onClick={widenSearch} className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-evergreen-700 px-5 text-[15px] font-semibold text-white hover:bg-evergreen-800">
+                  <MapPin aria-hidden className="h-4 w-4" /> Try a wider area
+                </button>
+              )}
+            </div>
+          </div>
+        ) : (
+          <ul className={viewMode === "grid" ? "grid gap-3 sm:grid-cols-2 lg:grid-cols-3" : "space-y-3"}>
+            {filteredProviders.map((provider) => (
+              <li key={provider.id}>
+                <ProviderResult
+                  provider={{
+                    slug: provider.slug,
+                    name: provider.data.full_name,
+                    credentials: provider.data.credentials,
+                    specialties: provider.data.specialties,
+                    city: provider.data.address.city,
+                    state: provider.data.address.state,
+                    phone: provider.data.phone,
+                  }}
+                  layout={viewMode}
+                  specialtyLabel={(k) => specialtyNames[k] || k.replace(/^Psychiatry & Neurology, /, "").replace(/_/g, " ")}
+                  onCall={() => analytics.trackContact(provider.slug, "phone")}
+                  onOpen={() => analytics.trackProfileView(provider.slug)}
+                />
+              </li>
+            ))}
+          </ul>
+        )}
 
-        {/* Pagination Controls */}
+        {/* Pagination */}
         {hasSearched && totalCount > PROVIDERS_PER_PAGE && (
-          <div className="mt-8 flex items-center justify-center gap-4">
-            <Button
-              variant="outline"
+          <nav aria-label="Pages of results" className="mt-8 flex flex-wrap items-center justify-center gap-3">
+            <button
+              type="button"
               disabled={currentPage === 1 || isLoading}
               onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-surface px-4 text-[15px] font-medium text-label-primary ring-1 ring-separator-opaque hover:ring-label-tertiary disabled:opacity-40"
             >
-              Previous
-            </Button>
-
-            <div className="flex items-center gap-2">
-              <span className="text-label-secondary">
-                Page {currentPage} of {Math.ceil(totalCount / PROVIDERS_PER_PAGE)}
-              </span>
-              <span className="text-label-tertiary">•</span>
-              <span className="text-label-secondary">
-                {totalCount.toLocaleString()} total psychiatrists
-              </span>
-            </div>
-
-            <Button
-              variant="outline"
-              disabled={currentPage >= Math.ceil(totalCount / PROVIDERS_PER_PAGE) || isLoading}
+              <ArrowLeft aria-hidden className="h-4 w-4" /> Previous
+            </button>
+            <span className="px-2 text-[14.5px] text-label-secondary">
+              Page {currentPage} of {pageCount} · {totalCount.toLocaleString()} psychiatrists
+            </span>
+            <button
+              type="button"
+              disabled={currentPage >= pageCount || isLoading}
               onClick={() => setCurrentPage((p) => p + 1)}
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-surface px-4 text-[15px] font-medium text-label-primary ring-1 ring-separator-opaque hover:ring-label-tertiary disabled:opacity-40"
             >
-              Next
-            </Button>
-          </div>
+              Next <ArrowRight aria-hidden className="h-4 w-4" />
+            </button>
+          </nav>
         )}
 
-        {/* Call to Action */}
+        {/* When the right person isn't here */}
         {providers && providers.length > 0 && (
-          <div className="mt-12">
-            <Card className="border-separator bg-surface">
-              <CardContent className="p-8 text-center">
-                <h3 className="mb-2 text-xl font-semibold text-label-primary">
-                  Can't find the right psychiatrist?
-                </h3>
-                <p className="mb-4 text-label-secondary">
-                  We're always adding new providers to our directory. Check back soon or contact us
-                  for help finding the right care.
-                </p>
-                <div className="flex flex-col justify-center gap-4 sm:flex-row">
-                  <Button variant="outline">
-                    <MapPin className="mr-2 h-4 w-4" />
-                    Expand Search Area
-                  </Button>
-                  <Button variant="primary">
-                    <Phone className="mr-2 h-4 w-4" />
-                    Get Help Finding Care
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
-          </div>
+          <aside className="mt-12 flex flex-col gap-4 rounded-[26px] bg-ivory p-6 sm:flex-row sm:items-center sm:justify-between sm:p-7">
+            <div>
+              <h2 className="hp-heading text-[24px]">Can&apos;t find the right psychiatrist?</h2>
+              <p className="mt-1.5 max-w-[40rem] text-[15px] text-label-secondary">Try a wider area, or start from what you need and we&apos;ll show other ways to get care.</p>
+            </div>
+            <div className="flex flex-wrap gap-3">
+              {(cityFilter || zipFilter) && (
+                <button type="button" onClick={widenSearch} className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-surface px-5 text-[15px] font-medium text-label-primary ring-1 ring-separator-opaque hover:ring-label-tertiary">
+                  <MapPin aria-hidden className="h-4 w-4" /> Try a wider area
+                </button>
+              )}
+              <Link href="/find-support" className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-evergreen-700 px-5 text-[15px] font-semibold text-white hover:bg-evergreen-800">
+                Get help finding care <ArrowRight aria-hidden className="h-4 w-4" />
+              </Link>
+            </div>
+          </aside>
         )}
       </div>
     </div>

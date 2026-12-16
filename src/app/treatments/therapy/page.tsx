@@ -14,7 +14,7 @@ export const metadata: Metadata = {
     canonical: `${SITE_CONFIG.url}/treatments/therapy`,
   },
   openGraph: {
-    images: ["/images/og/heypsych.png"],
+    images: ["/images/og/heypsych.png?v=20261216"],
     title: "Psychotherapy Types",
     description:
       "Evidence-based psychotherapy approaches: CBT, DBT, EMDR, ACT, and other modalities.",
@@ -23,7 +23,7 @@ export const metadata: Metadata = {
     siteName: SITE_CONFIG.name,
   },
   twitter: {
-    images: ["/images/og/heypsych.png"],
+    images: ["/images/og/heypsych.png?v=20261216"],
     card: "summary_large_image",
     title: "Psychotherapy Types",
     description: "Explore psychotherapy approaches: CBT, DBT, EMDR, ACT, and more.",

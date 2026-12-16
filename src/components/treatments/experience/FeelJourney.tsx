@@ -128,14 +128,15 @@ function Stage({ stage }: { stage: FeelStage }) {
         {stage.when && <span className="text-label-tertiary">{stage.when} · </span>}
         {stage.title}
       </h3>
+      {/* Typical experiences written as examples, so they are not set as quotations. */}
       <ul className="mt-5 grid gap-3 sm:grid-cols-3">
         {stage.quotes.map((quote, i) => (
           <li
             key={quote}
-            className="bg-surface border-separator relative rounded-2xl rounded-bl-md border px-5 py-4 shadow-card-1 motion-safe:animate-[fadeInUp_420ms_cubic-bezier(0.22,0.61,0.36,1)_both]"
+            className="bg-surface border-separator relative rounded-2xl border px-5 py-4 motion-safe:animate-[fadeInUp_420ms_cubic-bezier(0.22,0.61,0.36,1)_both]"
             style={{ animationDelay: `${i * 70}ms` }}
           >
-            <p className="text-label-primary text-[16px] leading-snug">“{quote}”</p>
+            <p className="text-label-primary text-[15.5px] leading-snug">{quote.replace(/^["“]|["”]$/g, "")}</p>
           </li>
         ))}
       </ul>

@@ -110,7 +110,7 @@ export abstract class MetadataGenerator {
       keywords: entity.seo?.keywords?.join(', '),
       alternates: { canonical },
       openGraph: {
-        images: ["/images/og/heypsych.png"],
+        images: ["/images/og/heypsych.png?v=20261216"],
         title: entity.seo?.title || entity.name,
         description: entity.seo?.description,
         url: canonical,
@@ -118,7 +118,7 @@ export abstract class MetadataGenerator {
         siteName: SITE_CONFIG.name
       },
       twitter: {
-        images: ["/images/og/heypsych.png"],
+        images: ["/images/og/heypsych.png?v=20261216"],
         card: 'summary_large_image',
         title: entity.seo?.title || entity.name,
         description: entity.seo?.description

@@ -12,7 +12,7 @@
  */
 
 import Link from "next/link";
-import { ArrowRight, BookMarked, LifeBuoy } from "lucide-react";
+import { ArrowRight, BookMarked, Check, LifeBuoy } from "lucide-react";
 import type { ConditionExperience as Model, Group } from "@/domains/conditions/experience/model";
 import { labelFor } from "@/domains/conditions/experience/model";
 import type { TreatmentForCondition } from "@/domains/treatments/experience/treatments-for-condition";
@@ -125,11 +125,57 @@ function Links({ items }: { items: RelatedLink[] }) {
   );
 }
 
-const USE_LABEL: Record<TreatmentForCondition["use"], string> = {
-  primary: "Often offered first",
-  secondary: "Other options",
-  off_label: "Sometimes used off-label",
-};
+/**
+ * Treatments are grouped by kind, never by a claimed tier: the records say which
+ * conditions a treatment is used for and whether that use is FDA-approved, not
+ * what is offered first. Within a kind, approved uses come first (the order the
+ * domain gives).
+ */
+const KINDS: { id: string; label: string; note?: string; match: (m: string) => boolean }[] = [
+  { id: "medication", label: "Medications", match: (m) => m === "medication" },
+  { id: "therapy", label: "Therapies", match: (m) => m === "therapy" },
+  { id: "interventional", label: "Brain stimulation and procedures", match: (m) => m === "interventional" },
+  { id: "complementary", label: "Supplements and complementary approaches", note: "Not approved as treatments; each page says what the evidence shows.", match: (m) => m === "supplement" || m === "alternative" },
+  { id: "research", label: "In research", note: "Studied in clinical trials; not approved for this condition.", match: (m) => m === "investigational" },
+];
+
+function TreatmentGroup({ label, note, items }: { label: string; note?: string; items: TreatmentForCondition[] }) {
+  const shown = items.slice(0, 8);
+  const rest = items.slice(8);
+  const pill = (t: TreatmentForCondition) => (
+    <li key={t.slug}>
+      <Link href={`/treatments/${t.slug}`} className="inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 text-[14px] text-label-primary ring-1 ring-separator transition-colors hover:text-evergreen-800 hover:ring-evergreen-300">
+        {t.name}
+        {t.fdaApproved && (
+          <>
+            <Check aria-hidden className="h-3.5 w-3.5 text-evergreen-700" />
+            <span className="sr-only">(FDA-approved for this condition)</span>
+          </>
+        )}
+        {t.use === "off_label" && <span className="text-[12px] text-label-tertiary">off-label</span>}
+      </Link>
+    </li>
+  );
+  return (
+    <div>
+      <p className="flex items-baseline justify-between gap-3">
+        <span className="text-[15px] font-semibold text-label-primary">{label}</span>
+        <span className="text-[12.5px] tabular-nums text-label-tertiary">{items.length}</span>
+      </p>
+      {note && <p className="mt-0.5 text-[12.5px] leading-snug text-label-tertiary">{note}</p>}
+      <ul className="mt-2.5 flex flex-wrap gap-2">{shown.map(pill)}</ul>
+      {rest.length > 0 && (
+        <details className="group mt-2">
+          <summary className="cursor-pointer list-none text-[13.5px] font-medium text-evergreen-700 [&::-webkit-details-marker]:hidden">
+            <span className="group-open:hidden">Show all {items.length}</span>
+            <span className="hidden group-open:inline">Show fewer</span>
+          </summary>
+          <ul className="mt-2.5 flex flex-wrap gap-2">{rest.map(pill)}</ul>
+        </details>
+      )}
+    </div>
+  );
+}
 
 export function ConditionReference(props: Props) {
   const { slug, name, experience: x, content, treatments, category, pathFacts, relatedSymptoms = [], relatedConditions = [], confusedWith = [] } = props;
@@ -172,7 +218,7 @@ export function ConditionReference(props: Props) {
                   : sentences(overview, 2) ?? definition}
                 {plainFacts ? ` ${plainFacts}` : ""}
               </p>
-              <p className="mt-3 text-[15px] leading-relaxed text-label-secondary">Only a clinician can make a diagnosis; this is to help you recognise what to ask about.</p>
+              <p className="mt-3 text-[15px] leading-relaxed text-label-secondary">Only a clinician can make a diagnosis; this is to help you recognize what to ask about.</p>
               <div className="mt-6 flex flex-wrap gap-3">
                 {treatments.length > 0 && (
                   <a href="#treatment" className="inline-flex items-center gap-2 rounded-full bg-evergreen-800 px-5 py-3 text-[15px] font-semibold text-white hover:bg-evergreen-900">
@@ -188,7 +234,6 @@ export function ConditionReference(props: Props) {
                   x.symptoms.length ? { href: "#common-signs", label: "Common signs" } : null,
                   stages.length ? { href: "#across-ages", label: "Across ages" } : null,
                   x.impact.length ? { href: "#everyday-impact", label: "Everyday impact" } : null,
-                  x.quotes.length ? { href: "#in-their-words", label: "In their words" } : null,
                 ].filter((l): l is { href: string; label: string } => !!l)}
               />
             </div>
@@ -234,19 +279,6 @@ export function ConditionReference(props: Props) {
             </div>
           )}
 
-          {x.quotes.length > 0 && (
-            <div className="mt-14">
-              <SubHeading id="in-their-words">In their words</SubHeading>
-              <div className="mt-5 grid gap-4 md:grid-cols-2">
-                {x.quotes.slice(0, 4).map((q) => (
-                  <blockquote key={q} className="rounded-[22px] bg-ivory p-6 font-display text-[19px] leading-snug text-label-primary">
-                    {q.replace(/^["“]|["”]$/g, "")}
-                  </blockquote>
-                ))}
-              </div>
-              <p className="mt-3 text-[12.5px] text-label-tertiary">Illustrative accounts of common experiences, not individual case reports.</p>
-            </div>
-          )}
         </div>
       ),
     });
@@ -322,7 +354,13 @@ export function ConditionReference(props: Props) {
   }
 
   if (x.approaches.length || treatments.length) {
-    const byUse = (["primary", "secondary", "off_label"] as const).map((u) => ({ use: u, items: treatments.filter((t) => t.use === u) })).filter((g) => g.items.length > 0);
+    // Within a kind, the usual first choices (the domain's ordering weight) lead, then approved uses, then the rest A–Z.
+    const tier = (t: TreatmentForCondition) => (t.use === "primary" ? 0 : t.use === "secondary" ? 2 : 4) + (t.fdaApproved ? 0 : 1);
+    const byKind = KINDS.map((k) => ({
+      ...k,
+      items: treatments.filter((t) => k.match(t.modality)).sort((a, b) => a.weight - b.weight || tier(a) - tier(b) || a.name.localeCompare(b.name)),
+    })).filter((g) => g.items.length > 0);
+    const anyApproved = treatments.some((t) => t.fdaApproved);
     tabs.push({
       id: "treatment",
       label: "Treatment options",
@@ -357,24 +395,19 @@ export function ConditionReference(props: Props) {
                 </Link>
               </div>
             </div>
-            <div className="space-y-6">
-              {byUse.map((g) => (
-                <div key={g.use}>
-                  <p className="hp-eyebrow">{USE_LABEL[g.use]}</p>
-                  <ul className="mt-3 grid gap-2.5 sm:grid-cols-2">
-                    {g.items.map((t) => (
-                      <li key={t.slug}>
-                        <Link href={`/treatments/${t.slug}`} className="group flex h-full flex-col rounded-[18px] bg-white px-4 py-3 ring-1 ring-separator transition-shadow hover:shadow-elevated">
-                          <span className="text-[15px] font-semibold text-label-primary group-hover:text-evergreen-800">{t.name}</span>
-                          <span className="mt-0.5 text-[12.5px] text-label-secondary">
-                            {t.modality}
-                            {t.fdaApproved ? " · FDA-approved for this use" : ""}
-                          </span>
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
+            <div className="space-y-7">
+              <p className="text-[13.5px] leading-relaxed text-label-secondary">
+                Treatments HeyPsych’s records connect to this condition, by kind.
+                {anyApproved && (
+                  <>
+                    {" "}
+                    <Check aria-hidden className="inline h-3.5 w-3.5 align-[-2px] text-evergreen-700" /> marks an FDA-approved use.
+                  </>
+                )}{" "}
+                Off-label means a prescriber may use it for this outside its approval. A list is not a recommendation.
+              </p>
+              {byKind.map((g) => (
+                <TreatmentGroup key={g.id} label={g.label} note={g.note} items={g.items} />
               ))}
             </div>
           </div>
@@ -510,7 +543,6 @@ export function ConditionReference(props: Props) {
                 <BookMarked aria-hidden className="h-3.5 w-3.5" /> {props.sourceCount} sources
               </a>
             ) : null}
-            {props.codes?.icd10 && <span>ICD-10 {props.codes.icd10}</span>}
             {pathFacts && <SaveToPath kind="condition" slug={slug} name={name} facts={pathFacts} relatedSymptoms={relatedSymptoms.map((s) => s.slug)} />}
           </div>
         </div>

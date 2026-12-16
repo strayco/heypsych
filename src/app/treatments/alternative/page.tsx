@@ -14,7 +14,7 @@ export const metadata: Metadata = {
     canonical: `${SITE_CONFIG.url}/treatments/alternative`,
   },
   openGraph: {
-    images: ["/images/og/heypsych.png"],
+    images: ["/images/og/heypsych.png?v=20261216"],
     title: "Alternative Mental Health Treatments",
     description:
       "Evidence-based alternative treatments: light therapy, acupuncture, mindfulness, and complementary approaches.",
@@ -23,7 +23,7 @@ export const metadata: Metadata = {
     siteName: SITE_CONFIG.name,
   },
   twitter: {
-    images: ["/images/og/heypsych.png"],
+    images: ["/images/og/heypsych.png?v=20261216"],
     card: "summary_large_image",
     title: "Alternative Mental Health Treatments",
     description: "Explore alternative treatments: light therapy, acupuncture, mindfulness, and more.",

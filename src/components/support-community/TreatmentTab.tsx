@@ -1,8 +1,6 @@
 import React, { useState, useMemo } from "react";
-import { motion } from "framer-motion";
-import { Search } from "lucide-react";
-import { Input } from "@/components/ui/input";
-import { Card, CardContent } from "@/components/ui/card";
+import Link from "next/link";
+import { ArrowRight, Search } from "lucide-react";
 import { Pagination } from "@/components/ui/pagination";
 import type { Resource } from "@/lib/types/support-community";
 import { ResourceCard } from "./ResourceCard";
@@ -43,72 +41,67 @@ export function TreatmentTab({ resources, page = 1 }: Props) {
   }, [paginatedResources]);
 
   return (
-    <div className="space-y-8">
-      <Card className="border-positive-border bg-green-50">
-        <CardContent className="p-6">
-          <h2 className="mb-2 text-xl font-bold text-label-primary">Professional Treatment Resources</h2>
-          <p className="text-sm text-label-secondary">
+    <section aria-labelledby="treatment-title">
+      <div className="grid gap-x-12 gap-y-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,420px)] lg:items-end">
+        <div>
+          <h2 id="treatment-title" className="hp-title text-[30px] sm:text-[38px]">
+            Professional treatment resources
+          </h2>
+          <p className="mt-2 max-w-2xl text-[16px] leading-relaxed text-label-secondary">
             Search directories, find treatment centers, and connect with professional care providers.
           </p>
-        </CardContent>
-      </Card>
+        </div>
+        <div className="relative">
+          <Search aria-hidden className="pointer-events-none absolute left-5 top-1/2 h-5 w-5 -translate-y-1/2 text-label-tertiary" />
+          <input
+            type="search"
+            placeholder="Search treatment resources and directories"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            autoComplete="off"
+            aria-label="Search treatment resources and directories"
+            className="h-12 w-full rounded-full border border-separator-opaque bg-surface pl-[3.25rem] pr-5 text-[16px] text-label-primary shadow-control placeholder:text-label-tertiary focus:border-evergreen-600 focus:outline-none"
+          />
+        </div>
+      </div>
 
-      {/* Search */}
-      <Card>
-        <CardContent className="p-4">
-          <div className="relative">
-            <Search className="absolute top-1/2 left-3 h-5 w-5 -translate-y-1/2 text-label-tertiary" />
-            <Input
-              type="text"
-              placeholder="Search treatment resources and directories..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-10"
-            />
-          </div>
-        </CardContent>
-      </Card>
+      <Link
+        href="/psychiatrists"
+        className="group mt-6 flex items-center justify-between gap-4 rounded-[22px] bg-evergreen-50 px-5 py-4 ring-1 ring-evergreen-100 transition-colors hover:bg-evergreen-100 sm:px-6"
+      >
+        <span>
+          <span className="block text-[16px] font-semibold text-label-primary">Find a psychiatrist on HeyPsych</span>
+          <span className="mt-0.5 block text-[14px] text-label-secondary">Search a directory of psychiatrists.</span>
+        </span>
+        <ArrowRight aria-hidden className="h-5 w-5 shrink-0 text-evergreen-700 transition-transform group-hover:translate-x-0.5" />
+      </Link>
 
       {/* Grouped Resources */}
       {Object.entries(groupedResources).map(([category, categoryResources]) => (
-        <motion.div
-          key={category}
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-        >
-          <h3 className="mb-4 text-xl font-bold text-label-primary">{category}</h3>
-          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        <div key={category} className="mt-10">
+          <h3 className="hp-heading text-[24px] sm:text-[26px]">{category}</h3>
+          <ul className="mt-4 grid gap-3 md:grid-cols-2 lg:grid-cols-3">
             {categoryResources.map((resource) => (
-              <ResourceCard key={resource.id} resource={resource} />
+              <li key={resource.id}>
+                <ResourceCard resource={resource} />
+              </li>
             ))}
-          </div>
-        </motion.div>
+          </ul>
+        </div>
       ))}
 
       {Object.keys(groupedResources).length === 0 && searchQuery && (
-        <Card>
-          <CardContent className="p-8 text-center text-label-primary">
-            <p>No results found for "{searchQuery}"</p>
-          </CardContent>
-        </Card>
+        <div className="mt-6 rounded-[22px] bg-ivory px-6 py-10 text-center">
+          <p className="text-[15px] text-label-secondary">No results found for &ldquo;{searchQuery}&rdquo;</p>
+        </div>
       )}
 
       {/* Pagination */}
       {totalPages > 1 && (
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.4 }}
-          className="mt-8"
-        >
-          <Pagination
-            currentPage={page}
-            totalPages={totalPages}
-            baseUrl="/resources/support-community"
-            tabParam="treatment"
-          />
-        </motion.div>
+        <div className="mt-8">
+          <Pagination currentPage={page} totalPages={totalPages} baseUrl="/resources/support-community" tabParam="treatment" />
+        </div>
       )}
-    </div>
+    </section>
   );
 }

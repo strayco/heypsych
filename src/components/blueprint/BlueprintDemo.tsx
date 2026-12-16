@@ -60,7 +60,7 @@ function Slider({
         step={step}
         value={value}
         onChange={(e) => onChange(Number(e.target.value))}
-        className="mt-2 w-full accent-[var(--color-label-primary)]"
+        className="mt-2 h-8 w-full accent-[var(--color-accent)]"
       />
     </div>
   );
@@ -132,10 +132,10 @@ export function BlueprintDemo({
   const changeText = result.status === "complete" ? describe(result.figures) : null;
 
   return (
-    <div className="grid gap-6 rounded-3xl border border-separator bg-surface p-5 shadow-card-1 sm:p-7 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
+    <div className="grid gap-6 rounded-[30px] bg-surface p-5 shadow-elevated ring-1 ring-separator sm:p-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
       <div className="space-y-5">
         <div>
-          <p className="text-[13px] font-medium uppercase tracking-wide text-label-tertiary">Try it · fictional practice</p>
+          <p className="hp-eyebrow">Try it · fictional practice</p>
           <p className="mt-1 text-[15px] text-label-secondary">
             Maple Street Counseling: an owner and associates, hybrid, private pay and insurance. Move anything.
           </p>
@@ -143,11 +143,11 @@ export function BlueprintDemo({
         <div>
           <span id="demo-associates-label" className="text-[14px] text-label-secondary">Associate therapists</span>
           <div className="mt-2 flex items-center gap-2" role="group" aria-labelledby="demo-associates-label">
-            <button type="button" aria-label="Remove an associate" disabled={associates <= 0} onClick={() => record("One fewer associate", () => setAssociates(associates - 1))} className="rounded-full border border-separator p-2 disabled:opacity-40">
+            <button type="button" aria-label="Remove an associate" disabled={associates <= 0} onClick={() => record("One fewer associate", () => setAssociates(associates - 1))} className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-surface ring-1 ring-separator-opaque hover:ring-label-tertiary disabled:opacity-40">
               <Minus className="h-4 w-4" />
             </button>
             <output aria-live="polite" className="w-10 text-center text-[20px] font-semibold tabular-nums text-label-primary">{associates}</output>
-            <button type="button" aria-label="Add an associate" disabled={associates >= 9} onClick={() => record("One more associate", () => setAssociates(associates + 1))} className="rounded-full border border-separator p-2 disabled:opacity-40">
+            <button type="button" aria-label="Add an associate" disabled={associates >= 9} onClick={() => record("One more associate", () => setAssociates(associates + 1))} className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-surface ring-1 ring-separator-opaque hover:ring-label-tertiary disabled:opacity-40">
               <Plus className="h-4 w-4" />
             </button>
           </div>

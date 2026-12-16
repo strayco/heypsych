@@ -21,7 +21,8 @@ export interface ScenarioHead {
   stale?: boolean;
 }
 
-const GROUP_ORDER: RowGroup[] = ["choice", "year", "start", "capacity", "tools"];
+// What opening takes and the first year lead; the year at a full caseload is context after them.
+const GROUP_ORDER: RowGroup[] = ["choice", "start", "year", "capacity", "tools"];
 
 /** A scenario's value that is the same as the plan's recedes, so what differs stands out. */
 function same(row: ComparisonRow, i: number): boolean {

@@ -15,7 +15,7 @@ import type { DigitalToolV3 } from "@/lib/schemas/digital-tool-v3";
 import { KEY_COMPARISONS, REGULATORY_WARNINGS } from "@/lib/seo/patient-programmatic-seo-engine";
 import { compareRows } from "@/domains/patient-tools/compare/model";
 import { resolveOutbound } from "@/lib/commercial/outbound";
-import { ToolMark } from "@/components/tools/ToolMark";
+import { ProductMonogram } from "@/components/catalog/ProductChip";
 import { GetItLinks } from "@/components/commercial/GetItLinks";
 import { ComparisonTracker } from "./ComparisonTracker";
 
@@ -63,7 +63,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     description,
     alternates: { canonical: url },
     robots: isKey(a.slug, b.slug) ? undefined : { index: false, follow: true },
-    openGraph: { images: ["/images/og/heypsych.png"], title, description, url, type: "article" },
+    openGraph: { images: ["/images/og/heypsych.png?v=20261216"], title, description, url, type: "article" },
   };
 }
 
@@ -138,20 +138,20 @@ export default async function PatientVsPage({ params }: PageProps) {
       ))}
 
       <div className="bg-canvas min-h-screen">
-        <header className="border-separator border-b px-4 pt-8 pb-10 sm:px-6 sm:pt-12 lg:px-8">
-          <div className="mx-auto max-w-5xl">
-            <Link href="/tools#compare" className="text-label-secondary hover:text-label-primary text-[14px] font-medium">
+        <header>
+          <div className="mx-auto max-w-[1320px] px-5 pb-10 pt-8 sm:px-8 sm:pb-12 sm:pt-12">
+            <Link href="/tools#compare" className="inline-flex min-h-[32px] items-center gap-1.5 text-[14px] font-medium text-evergreen-700 hover:underline">
               <span aria-hidden="true">←</span> Apps and online care
             </Link>
             <div className="mt-6 flex items-center gap-3" aria-hidden="true">
-              <ToolMark name={a.name} slug={a.slug} size="lg" />
-              <span className="text-label-quaternary text-[15px]">vs</span>
-              <ToolMark name={b.name} slug={b.slug} size="lg" />
+              <ProductMonogram slug={a.slug} name={a.name} size={52} />
+              <span className="text-[15px] text-label-tertiary">vs</span>
+              <ProductMonogram slug={b.slug} name={b.name} size={52} />
             </div>
-            <h1 className="font-display text-label-primary mt-5 text-[38px] leading-[1.05] tracking-[-0.025em] sm:text-[52px]">
+            <h1 className="hp-title mt-5 text-[40px] sm:text-[54px] lg:text-[62px]">
               {a.name} vs {b.name}
             </h1>
-            <p className="text-label-secondary mt-3 max-w-2xl text-[17px] leading-relaxed sm:text-[19px]">
+            <p className="hp-lede mt-4 max-w-[44rem]">
               {different.length > 0
                 ? `They differ on ${different.length} of ${rows.length} things we check. No winner here: the better one is the one that fits what you need and how you'd pay.`
                 : "On the things we check, the two records read the same. Try both profiles for the details."}
@@ -159,11 +159,11 @@ export default async function PatientVsPage({ params }: PageProps) {
           </div>
         </header>
 
-        <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
+        <div className="mx-auto max-w-[1320px] px-5 pb-24 sm:px-8">
           {warnings.length > 0 && (
             <div className="mb-10 space-y-3">
               {warnings.map(({ tool, warning }) => (
-                <aside key={tool.slug} className="border-caution-200 bg-caution-50 rounded-2xl border p-5">
+                <aside key={tool.slug} className="rounded-[22px] bg-caution-50 p-5">
                   <p className="text-label-primary text-[15px] font-semibold">
                     {tool.name}: {warning!.summary}
                   </p>
@@ -191,9 +191,9 @@ export default async function PatientVsPage({ params }: PageProps) {
 
           <div className="grid gap-4 sm:grid-cols-2">
             {[a, b].map((t) => (
-              <section key={t.slug} aria-labelledby={`card-${t.slug}`} className="border-separator bg-surface flex flex-col rounded-2xl border p-6 shadow-card-1">
+              <section key={t.slug} aria-labelledby={`card-${t.slug}`} className="flex flex-col rounded-[24px] bg-white p-6 ring-1 ring-separator">
                 <div className="flex items-center gap-3">
-                  <ToolMark name={t.name} slug={t.slug} />
+                  <ProductMonogram slug={t.slug} name={t.name} size={44} />
                   <h2 id={`card-${t.slug}`} className="text-label-primary text-[20px] font-semibold">
                     {t.name}
                   </h2>
@@ -212,7 +212,7 @@ export default async function PatientVsPage({ params }: PageProps) {
           </div>
 
           <section aria-labelledby="diff-title" className="mt-14">
-            <h2 id="diff-title" className="font-display text-label-primary text-[28px] leading-tight sm:text-[32px]">
+            <h2 id="diff-title" className="hp-heading text-[28px] sm:text-[34px]">
               Where they differ
             </h2>
             <dl className="border-separator mt-6 divide-y divide-[var(--color-separator)] border-y">
@@ -239,13 +239,13 @@ export default async function PatientVsPage({ params }: PageProps) {
 
           {others.length > 0 && (
             <nav aria-label="Other comparisons" className="mt-14">
-              <h2 className="text-label-tertiary text-[12px] font-semibold tracking-[0.06em] uppercase">Other comparisons</h2>
+              <h2 className="hp-heading text-[24px] sm:text-[28px]">Other comparisons</h2>
               <ul className="mt-3 flex flex-wrap gap-2">
                 {others.map((c) => (
                   <li key={`${c.a}-${c.b}`}>
                     <Link
                       href={`/tools/for-patients/compare/${c.a}-vs-${c.b}`}
-                      className="border-separator text-label-secondary hover:text-label-primary hover:bg-fill-quaternary rounded-full border px-3 py-1.5 text-[14px]"
+                      className="inline-flex min-h-[40px] items-center rounded-full bg-white px-4 text-[14.5px] font-medium text-label-primary ring-1 ring-separator hover:ring-label-tertiary"
                     >
                       {names.get(c.a) ?? c.a} vs {names.get(c.b) ?? c.b}
                     </Link>
@@ -257,7 +257,7 @@ export default async function PatientVsPage({ params }: PageProps) {
 
           <p className="text-label-tertiary mt-14 text-[13px] leading-relaxed">
             In crisis or thinking about suicide? In the US, call or text{" "}
-            <a href="tel:988" className="underline underline-offset-2">
+            <a href="tel:988" className="font-semibold text-terracotta-800 underline decoration-terracotta-300 underline-offset-4">
               988
             </a>
             . This page is information from our reviews, not medical advice.

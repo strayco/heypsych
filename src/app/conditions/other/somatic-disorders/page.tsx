@@ -13,7 +13,7 @@ export const metadata: Metadata = {
     canonical: `${SITE_CONFIG.url}/conditions/other/somatic-disorders`,
   },
   openGraph: {
-    images: ["/images/og/heypsych.png"],
+    images: ["/images/og/heypsych.png?v=20261216"],
     title: "Somatic Symptom Disorders",
     description: "Comprehensive guide to somatic disorders: symptoms, causes, and treatment options.",
     url: `${SITE_CONFIG.url}/conditions/other/somatic-disorders`,

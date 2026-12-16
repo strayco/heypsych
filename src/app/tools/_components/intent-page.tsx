@@ -12,7 +12,6 @@ import { siteConfig } from "@/lib/config/site";
 import { INTENTS, getIntent, glance, matchesIntent, shelfOrder, type IntentId } from "@/domains/patient-tools/shelves/model";
 import { loadPatientFinder } from "@/lib/tools/patient-finder-data";
 import { PageIntro } from "@/components/brand/PageIntro";
-import { WorldDefs } from "@/components/home/worlds/WorldDefs";
 import { GlanceStrip, IntentTiles } from "@/components/patient-tools/shelves/Shelves";
 import { OptionList } from "@/components/patient-tools/shelves/OptionList";
 import { FitPicker } from "@/components/patient-tools/fit/FitPicker";
@@ -21,6 +20,7 @@ import { AppSearch } from "@/components/patient-tools/shelves/AppSearch";
 import { SavedTray } from "@/components/patient-tools/shelves/SavedTray";
 import { AllAppsIndex, CrisisLine, HowThisWorks } from "@/components/patient-tools/finder/PatientHub";
 import { formatReviewDate } from "@/domains/tools/clinician-hub/model";
+import { CONTAINER } from "@/components/care/tones";
 
 export async function intentMetadata(id: IntentId): Promise<Metadata> {
   const intent = getIntent(id);
@@ -33,7 +33,7 @@ export async function intentMetadata(id: IntentId): Promise<Metadata> {
     title: intent.title,
     description,
     alternates: { canonical: url },
-    openGraph: { images: ["/images/og/heypsych.png"], title: intent.title, description, url, type: "website" },
+    openGraph: { images: ["/images/og/heypsych.png?v=20261216"], title: intent.title, description, url, type: "website" },
   };
 }
 
@@ -80,7 +80,6 @@ export async function IntentPage({ id }: { id: IntentId }) {
   return (
     <div className="bg-canvas min-h-screen">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }} />
-      <WorldDefs />
       <PageIntro
         title={intent.title}
         object="tools"
@@ -91,21 +90,21 @@ export async function IntentPage({ id }: { id: IntentId }) {
         <AppSearch apps={inScope} placeholder={`Search ${inScope.length} options by name or word`} />
       </PageIntro>
 
-      <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
+      <div className={`${CONTAINER} pb-24`}>
         <CrisisLine crisis={data.crisis} />
 
-        <div className="mt-10 grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
-          <section aria-label="At a glance">
+        <div className="mt-8 grid gap-3 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-stretch">
+          <section aria-label="At a glance" className="min-w-0">
             <GlanceStrip glance={g} />
           </section>
-          <aside aria-labelledby="checklist-title" className="border-separator bg-surface rounded-2xl border p-5">
-            <h2 id="checklist-title" className="text-label-primary text-[16px] font-semibold">
+          <aside aria-labelledby="checklist-title" className="rounded-[22px] bg-ivory p-5 sm:p-6">
+            <h2 id="checklist-title" data-heading="sans" className="text-[16px] font-semibold text-label-primary">
               Before you choose
             </h2>
             <ul className="mt-3 space-y-2">
               {intent.checklist.map((item) => (
-                <li key={item} className="text-label-secondary flex gap-2.5 text-[14.5px] leading-snug">
-                  <span aria-hidden="true" className="bg-accent mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full" />
+                <li key={item} className="flex gap-2.5 text-[14.5px] leading-snug text-label-secondary">
+                  <span aria-hidden="true" className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-evergreen-500" />
                   {item}
                 </li>
               ))}
@@ -113,12 +112,12 @@ export async function IntentPage({ id }: { id: IntentId }) {
           </aside>
         </div>
 
-        <section aria-label="Which one is right for you" className="border-separator bg-surface shadow-card-1 mt-14 rounded-[28px] border px-5 py-8 sm:px-8 sm:py-10">
+        <section aria-label="Which one is right for you" className="mt-12 rounded-[30px] bg-white px-5 py-8 ring-1 ring-separator sm:px-8 sm:py-10">
           <FitPicker apps={inScope} step={STEP_OF[intent.id]} noun="options" />
         </section>
 
-        <section aria-labelledby="all-title" className="mt-16">
-          <h2 id="all-title" className="font-display text-label-primary text-[24px] leading-tight sm:text-[28px]">
+        <section aria-labelledby="all-title" className="mt-16 sm:mt-20">
+          <h2 id="all-title" className="hp-heading text-[28px] sm:text-[34px]">
             Every option, narrowed your way
           </h2>
           <div className="mt-5">
@@ -126,18 +125,20 @@ export async function IntentPage({ id }: { id: IntentId }) {
           </div>
         </section>
 
-        <section aria-labelledby="else-title" className="mt-20">
-          <h2 id="else-title" className="font-display text-label-primary text-[24px] leading-tight sm:text-[28px]">
-            Looking for something else?
-          </h2>
-          <div className="mt-6">
-            <IntentTiles intents={INTENTS} counts={otherCounts} current={intent.id} />
+        <section aria-labelledby="else-title" className="mt-20 sm:mt-24">
+          <div className="grid gap-8 lg:grid-cols-[minmax(0,0.75fr)_minmax(0,2fr)] lg:gap-12">
+            <div className="min-w-0">
+              <h2 id="else-title" className="hp-heading text-[28px] sm:text-[34px]">
+                Looking for something else?
+              </h2>
+              <Link href="/tools" className="mt-4 inline-flex min-h-[40px] items-center text-[15px] font-medium text-evergreen-700 underline decoration-evergreen-200 underline-offset-4 hover:decoration-evergreen-700">
+                Browse everything
+              </Link>
+            </div>
+            <div className="min-w-0">
+              <IntentTiles intents={INTENTS} counts={otherCounts} current={intent.id} />
+            </div>
           </div>
-          <p className="mt-6 text-[15px]">
-            <Link href="/tools" className="text-accent hover:underline">
-              Browse everything
-            </Link>
-          </p>
         </section>
 
         <AllAppsIndex apps={inScope} label="Every option here" />

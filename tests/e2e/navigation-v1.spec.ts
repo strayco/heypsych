@@ -152,14 +152,14 @@ test.describe('Find Care (Psychiatrists)', () => {
   test('should show NPPES data attribution after search', async ({ page }) => {
     await page.goto('/psychiatrists');
 
-    // Click search to trigger results
-    await page.getByRole('button', { name: /search/i }).first().click();
+    // Click the directory's own search (the header has a site search button too)
+    await page.locator('main').getByRole('button', { name: /search/i }).first().click();
 
     // Wait for loading to complete (either results or no results message)
     await page.waitForSelector('.animate-spin', { state: 'detached', timeout: 30000 }).catch(() => {});
 
     // After search, NPPES attribution should be visible
-    const nppesRef = page.getByText(/NPPES/i);
+    const nppesRef = page.getByText(/NPPES/i).first();
     await expect(nppesRef).toBeVisible();
   });
 

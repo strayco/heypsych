@@ -1,7 +1,5 @@
 import React, { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
 import { ChevronDown, Globe2 } from "lucide-react";
-import { Card, CardContent } from "@/components/ui/card";
 import { CrisisCard } from "./CrisisCard";
 
 interface Hotline {
@@ -61,56 +59,37 @@ export function InternationalToggle({ hotlines }: Props) {
   }
 
   return (
-    <div className="space-y-4">
-      <Card
-        className="cursor-pointer transition-all hover:shadow-md"
+    <div>
+      <button
+        type="button"
         onClick={toggleExpanded}
+        aria-expanded={isExpanded}
+        aria-controls="international-content"
+        className="flex w-full items-center justify-between gap-4 rounded-[22px] bg-surface p-5 text-left ring-1 ring-separator transition-shadow hover:shadow-elevated focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent sm:p-6"
       >
-        <CardContent className="p-6">
-          <button
-            className="flex w-full items-center justify-between text-left focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-2 rounded"
-            aria-expanded={isExpanded}
-            aria-controls="international-content"
-          >
-            <div className="flex items-center gap-3">
-              <Globe2 className="h-6 w-6 text-accent" aria-hidden="true" />
-              <div>
-                <h3 className="text-lg font-bold text-label-primary">
-                  Outside the U.S.? International Crisis Support
-                </h3>
-                <p className="text-sm text-label-primary">
-                  Find crisis hotlines and resources in other countries
-                </p>
-              </div>
-            </div>
-            <motion.div
-              animate={{ rotate: isExpanded ? 180 : 0 }}
-              transition={{ duration: 0.2 }}
-            >
-              <ChevronDown className="h-5 w-5 text-label-tertiary" aria-hidden="true" />
-            </motion.div>
-          </button>
-        </CardContent>
-      </Card>
+        <span className="flex items-center gap-4">
+          <span aria-hidden className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-sky-50 text-sky-700">
+            <Globe2 className="h-5 w-5" />
+          </span>
+          <span>
+            <span className="block text-[17px] font-semibold text-label-primary">Outside the U.S.? International crisis support</span>
+            <span className="mt-0.5 block text-[14.5px] text-label-secondary">
+              Find crisis hotlines and resources in other countries
+            </span>
+          </span>
+        </span>
+        <ChevronDown aria-hidden className={`h-5 w-5 shrink-0 text-label-tertiary transition-transform duration-200 ${isExpanded ? "rotate-180" : ""}`} />
+      </button>
 
-      <AnimatePresence>
-        {isExpanded && (
-          <motion.div
-            id="international-content"
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: "auto" }}
-            exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.3 }}
-            className="overflow-hidden"
-          >
-            <div className="space-y-4">
-              {hotlines.map((hotline) => (
-                <CrisisCard key={hotline.id} hotline={hotline} />
-              ))}
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      <div id="international-content" hidden={!isExpanded} className="hp-panel-in mt-4">
+        <ul className="grid gap-3 md:grid-cols-2">
+          {hotlines.map((hotline) => (
+            <li key={hotline.id}>
+              <CrisisCard hotline={hotline} />
+            </li>
+          ))}
+        </ul>
+      </div>
     </div>
   );
 }

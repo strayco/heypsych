@@ -14,7 +14,7 @@ export const metadata: Metadata = {
     canonical: `${SITE_CONFIG.url}/treatments/interventional`,
   },
   openGraph: {
-    images: ["/images/og/heypsych.png"],
+    images: ["/images/og/heypsych.png?v=20261216"],
     title: "Interventional Mental Health Treatments",
     description:
       "Brain stimulation treatments: TMS, ECT, deep brain stimulation, and VNS for treatment-resistant conditions.",
@@ -23,7 +23,7 @@ export const metadata: Metadata = {
     siteName: SITE_CONFIG.name,
   },
   twitter: {
-    images: ["/images/og/heypsych.png"],
+    images: ["/images/og/heypsych.png?v=20261216"],
     card: "summary_large_image",
     title: "Interventional Mental Health Treatments",
     description: "Explore brain stimulation treatments: TMS, ECT, DBS, and VNS therapy.",

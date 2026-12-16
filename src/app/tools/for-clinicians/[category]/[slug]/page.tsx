@@ -17,7 +17,8 @@ import {
 import { SCHEMA_TO_TAXONOMY_CATEGORY } from "@/lib/schemas/clinician-tool-v4";
 import clinicianCategoriesData from "../../../../../../data/tools-v4/taxonomies/clinician-categories.json";
 import { ClinicianDecisionContext } from "@/components/tools/clinician/ClinicianDecisionContext";
-import { ToolMark } from "@/components/tools/ToolMark";
+import { ProductChip } from "@/components/catalog/ProductChip";
+import { coverageFor } from "@/components/care/coverage";
 import { ClinicianToolExperience } from "@/components/tools/clinician/experience/ClinicianToolExperience";
 import { buildClinicianToolExperience } from "@/domains/tools/clinician-experience/model";
 import type { GuideChapter } from "@/components/guide/GuideChapters";
@@ -85,7 +86,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       canonical: canonicalUrl,
     },
     openGraph: {
-      images: ["/images/og/heypsych.png"],
+      images: ["/images/og/heypsych.png?v=20261216"],
       title: tool.name,
       description: tool.short_description || tool.one_liner,
       url: canonicalUrl,
@@ -180,7 +181,8 @@ export default async function ToolDetailPage({ params }: PageProps) {
   }));
 
   const x = buildClinicianToolExperience(tool, categoryLabel);
-  const consensus = (await getPublicConsensus())[slug] ?? null;
+  const [consensusAll, coverage] = await Promise.all([getPublicConsensus(), coverageFor(slug)]);
+  const consensus = consensusAll[slug] ?? null;
   const guide = buildGuide(tool, x.audience);
 
   // Related tools that are not already listed as alternatives.
@@ -209,20 +211,14 @@ export default async function ToolDetailPage({ params }: PageProps) {
           comparisons={comparisons}
           related={
             related.length > 0 ? (
-              <div className="mt-10">
-                <h3 data-heading="sans" className="text-label-tertiary text-[12px] font-semibold tracking-[0.06em] uppercase">
+              <div className="mt-8">
+                <h3 data-heading="sans" className="text-[14.5px] font-semibold text-label-secondary">
                   Also in {categoryLabel}
                 </h3>
-                <ul className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                <ul className="mt-3 grid gap-2 sm:grid-cols-2">
                   {related.map((r) => (
-                    <li key={r.slug}>
-                      <Link href={profileHref(r)} className="border-separator bg-surface hover:border-accent flex h-full items-center gap-3 rounded-2xl border p-4 transition-colors">
-                        <ToolMark name={r.name} slug={r.slug} size="sm" />
-                        <span className="min-w-0">
-                          <span className="text-label-primary block truncate text-[15px] font-medium">{r.name}</span>
-                          <span className="text-label-tertiary block truncate text-[13px]">{r.one_liner || r.short_description}</span>
-                        </span>
-                      </Link>
+                    <li key={r.slug} className="min-w-0">
+                      <ProductChip slug={r.slug} name={r.name} href={profileHref(r)} meta={r.one_liner || r.short_description || undefined} />
                     </li>
                   ))}
                 </ul>
@@ -231,11 +227,12 @@ export default async function ToolDetailPage({ params }: PageProps) {
           }
           guide={guide}
           consensus={consensus}
+          coverage={coverage}
         />
 
         {/* Back Link */}
-        <div className="mx-auto max-w-5xl px-4 pb-10 sm:px-6 lg:px-8">
-          <Link href={`/tools/for-clinicians/${categorySlug}`} className="text-accent hover:text-accent-hover text-[15px] font-medium">
+        <div className="mx-auto max-w-[1320px] px-5 pb-12 sm:px-8">
+          <Link href={`/tools/for-clinicians/${categorySlug}`} className="inline-flex min-h-[40px] items-center gap-1.5 text-[15px] font-medium text-evergreen-700 hover:underline">
             <span aria-hidden="true">←</span> Back to {categoryLabel}
           </Link>
         </div>

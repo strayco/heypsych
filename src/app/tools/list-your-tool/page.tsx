@@ -25,7 +25,7 @@ export const metadata: Metadata = {
     canonical: canonicalUrl,
   },
   openGraph: {
-    images: ["/images/og/heypsych.png"],
+    images: ["/images/og/heypsych.png?v=20261216"],
     title: "List Your Tool",
     description: "Submit your mental health app or software for listing on HeyPsych.",
     url: canonicalUrl,
@@ -39,7 +39,7 @@ export default function ListYourToolPage() {
       {/* Hero */}
       <section className="border-b border-separator bg-surface px-4 py-12 sm:px-6 sm:py-16 lg:px-8 lg:py-20">
         <div className="mx-auto max-w-3xl text-center">
-          <h1 className="text-3xl font-bold tracking-tight text-label-primary sm:text-4xl lg:text-5xl">
+          <h1 className="hp-title text-[40px] sm:text-[54px]">
             List Your Tool on HeyPsych
           </h1>
           <p className="mx-auto mt-4 max-w-2xl text-lg text-label-secondary">
@@ -51,15 +51,15 @@ export default function ListYourToolPage() {
       </section>
 
       {/* What We List */}
-      <section className="border-b border-separator bg-canvas px-4 py-12 sm:px-6 lg:px-8">
+      <section className="border-b border-separator bg-canvas px-5 py-12 sm:px-8">
         <div className="mx-auto max-w-4xl">
-          <h2 className="text-2xl font-bold text-label-primary">What We List</h2>
+          <h2 className="hp-heading text-[28px] sm:text-[32px]">What We List</h2>
           <p className="mt-2 text-label-secondary">
             We consider mental health technology products across several categories:
           </p>
 
           <div className="mt-6 grid gap-4 sm:grid-cols-2">
-            <div className="rounded-xl border border-separator bg-surface p-5">
+            <div className="rounded-[22px] bg-surface ring-1 ring-separator p-5">
               <h3 className="font-semibold text-label-primary">For Patients & Consumers</h3>
               <ul className="mt-3 space-y-2 text-sm text-label-secondary">
                 <li className="flex items-start gap-2">
@@ -85,27 +85,27 @@ export default function ListYourToolPage() {
               </ul>
             </div>
 
-            <div className="rounded-xl border border-separator bg-surface p-5">
+            <div className="rounded-[22px] bg-surface ring-1 ring-separator p-5">
               <h3 className="font-semibold text-label-primary">For Clinicians</h3>
               <ul className="mt-3 space-y-2 text-sm text-label-secondary">
                 <li className="flex items-start gap-2">
-                  <CheckCircle className="mt-0.5 h-4 w-4 shrink-0 text-treatment" />
+                  <CheckCircle className="mt-0.5 h-4 w-4 shrink-0 text-evergreen-700" />
                   <span>AI scribes and documentation tools</span>
                 </li>
                 <li className="flex items-start gap-2">
-                  <CheckCircle className="mt-0.5 h-4 w-4 shrink-0 text-treatment" />
+                  <CheckCircle className="mt-0.5 h-4 w-4 shrink-0 text-evergreen-700" />
                   <span>EHR and practice management software</span>
                 </li>
                 <li className="flex items-start gap-2">
-                  <CheckCircle className="mt-0.5 h-4 w-4 shrink-0 text-treatment" />
+                  <CheckCircle className="mt-0.5 h-4 w-4 shrink-0 text-evergreen-700" />
                   <span>Billing and coding solutions</span>
                 </li>
                 <li className="flex items-start gap-2">
-                  <CheckCircle className="mt-0.5 h-4 w-4 shrink-0 text-treatment" />
+                  <CheckCircle className="mt-0.5 h-4 w-4 shrink-0 text-evergreen-700" />
                   <span>Clinical decision support</span>
                 </li>
                 <li className="flex items-start gap-2">
-                  <CheckCircle className="mt-0.5 h-4 w-4 shrink-0 text-treatment" />
+                  <CheckCircle className="mt-0.5 h-4 w-4 shrink-0 text-evergreen-700" />
                   <span>Patient engagement platforms</span>
                 </li>
               </ul>
@@ -115,9 +115,9 @@ export default function ListYourToolPage() {
       </section>
 
       {/* Listing Process */}
-      <section className="border-b border-separator bg-surface px-4 py-12 sm:px-6 lg:px-8">
+      <section className="border-b border-separator bg-surface px-5 py-12 sm:px-8">
         <div className="mx-auto max-w-4xl">
-          <h2 className="text-2xl font-bold text-label-primary">Listing Process</h2>
+          <h2 className="hp-heading text-[28px] sm:text-[32px]">Listing Process</h2>
           <p className="mt-2 text-label-secondary">
             Our process ensures accurate, trustworthy information for users.
           </p>
@@ -179,9 +179,9 @@ export default function ListYourToolPage() {
       </section>
 
       {/* Review States */}
-      <section className="border-b border-separator bg-canvas px-4 py-12 sm:px-6 lg:px-8">
+      <section className="border-b border-separator bg-canvas px-5 py-12 sm:px-8">
         <div className="mx-auto max-w-4xl">
-          <h2 className="text-2xl font-bold text-label-primary">Review States</h2>
+          <h2 className="hp-heading text-[28px] sm:text-[32px]">Review States</h2>
           <p className="mt-2 text-label-secondary">
             Listings have different review levels based on verification depth.
             We do not claim uniform review for all tools.
@@ -223,9 +223,9 @@ export default function ListYourToolPage() {
       </section>
 
       {/* Required Information */}
-      <section className="border-b border-separator bg-surface px-4 py-12 sm:px-6 lg:px-8">
+      <section className="border-b border-separator bg-surface px-5 py-12 sm:px-8">
         <div className="mx-auto max-w-4xl">
-          <h2 className="text-2xl font-bold text-label-primary">Required Information</h2>
+          <h2 className="hp-heading text-[28px] sm:text-[32px]">Required Information</h2>
           <p className="mt-2 text-label-secondary">
             To list your tool, please prepare the following:
           </p>
@@ -264,9 +264,9 @@ export default function ListYourToolPage() {
       </section>
 
       {/* Editorial Independence */}
-      <section className="border-b border-separator bg-canvas px-4 py-12 sm:px-6 lg:px-8">
+      <section className="border-b border-separator bg-canvas px-5 py-12 sm:px-8">
         <div className="mx-auto max-w-4xl">
-          <h2 className="text-2xl font-bold text-label-primary">Editorial Independence</h2>
+          <h2 className="hp-heading text-[28px] sm:text-[32px]">Editorial Independence</h2>
           <div className="mt-4 rounded-xl border border-caution/30 bg-caution/5 p-5">
             <p className="text-sm text-label-primary">
               <strong>Important:</strong> Listing is separate from sponsorship.
@@ -291,9 +291,9 @@ export default function ListYourToolPage() {
       </section>
 
       {/* CTA */}
-      <section className="bg-accent/5 px-4 py-12 sm:px-6 lg:px-8">
+      <section className="bg-accent/5 px-5 py-12 sm:px-8">
         <div className="mx-auto max-w-2xl text-center">
-          <h2 className="text-2xl font-bold text-label-primary">Ready to Get Listed?</h2>
+          <h2 className="hp-heading text-[28px] sm:text-[32px]">Ready to Get Listed?</h2>
           <p className="mt-2 text-label-secondary">
             Contact us to submit your tool for listing.
           </p>

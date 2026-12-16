@@ -50,36 +50,36 @@ export default async function PlatformDetailPage({ params }: PageProps) {
   const gotchas = (platform as any).hidden_gotchas;
 
   return (
-    <div className="max-w-4xl mx-auto px-4 py-12">
+    <div className="mx-auto max-w-[1320px] px-5 pb-24 pt-8 sm:px-8 sm:pt-12 [&>*]:max-w-[920px]">
       {/* Breadcrumb */}
-      <nav className="text-sm text-gray-500 mb-6">
-        <Link href="/for-clinicians/platforms" className="hover:text-gray-700">
+      <nav className="text-sm text-label-tertiary mb-6">
+        <Link href="/for-clinicians/platforms" className="hover:text-label-secondary">
           Platforms
         </Link>
         <span className="mx-2">/</span>
-        <span className="text-gray-900">{platform.name}</span>
+        <span className="text-label-primary">{platform.name}</span>
       </nav>
 
       {/* Header */}
       <header className="mb-8">
-        <h1 className="text-4xl font-bold text-gray-900 mb-4">{platform.name}</h1>
+        <h1 className="hp-title mb-4 text-[40px] sm:text-[54px]">{platform.name}</h1>
         {platform.one_liner && (
-          <p className="text-xl text-gray-600">{platform.one_liner}</p>
+          <p className="hp-lede">{platform.one_liner}</p>
         )}
       </header>
 
       {/* Key Info Card */}
-      <div className="bg-gray-50 rounded-lg p-6 mb-8">
+      <div className="bg-ivory rounded-[24px] p-6 mb-8">
         <div className="grid md:grid-cols-3 gap-6">
           {pricing?.starting_price_display && (
             <div>
-              <p className="text-sm text-gray-500 mb-1">Cost to join</p>
+              <p className="text-sm text-label-tertiary mb-1">Cost to join</p>
               <p className="font-semibold text-lg">{pricing.starting_price_display}</p>
             </div>
           )}
           {pricing?.model && (
             <div>
-              <p className="text-sm text-gray-500 mb-1">Pricing model</p>
+              <p className="text-sm text-label-tertiary mb-1">Pricing model</p>
               <p className="font-semibold text-lg capitalize">
                 {pricing.model.replace(/-/g, " ")}
               </p>
@@ -87,7 +87,7 @@ export default async function PlatformDetailPage({ params }: PageProps) {
           )}
           {company?.founded_year && (
             <div>
-              <p className="text-sm text-gray-500 mb-1">Founded</p>
+              <p className="text-sm text-label-tertiary mb-1">Founded</p>
               <p className="font-semibold text-lg">{company.founded_year}</p>
             </div>
           )}
@@ -97,8 +97,8 @@ export default async function PlatformDetailPage({ params }: PageProps) {
       {/* Description */}
       {platform.long_description && (
         <section className="mb-8">
-          <h2 className="text-2xl font-bold text-gray-900 mb-4">Overview</h2>
-          <p className="text-gray-700 leading-relaxed">{platform.long_description}</p>
+          <h2 className="hp-heading mb-4 text-[26px] sm:text-[30px]">Overview</h2>
+          <p className="text-label-secondary leading-relaxed">{platform.long_description}</p>
         </section>
       )}
 
@@ -106,11 +106,11 @@ export default async function PlatformDetailPage({ params }: PageProps) {
       <div className="grid md:grid-cols-2 gap-8 mb-8">
         {platform.best_for && platform.best_for.length > 0 && (
           <section>
-            <h2 className="text-xl font-bold text-gray-900 mb-4">Best for</h2>
+            <h2 className="hp-heading mb-4 text-[22px]">Best for</h2>
             <ul className="space-y-2">
               {platform.best_for.map((item, i) => (
-                <li key={i} className="flex items-start text-gray-700">
-                  <span className="text-green-500 mr-3 mt-1">✓</span>
+                <li key={i} className="flex items-start text-label-secondary">
+                  <span className="text-botanical-600 mr-3 mt-1">✓</span>
                   <span>{item}</span>
                 </li>
               ))}
@@ -120,11 +120,11 @@ export default async function PlatformDetailPage({ params }: PageProps) {
 
         {platform.not_for && platform.not_for.length > 0 && (
           <section>
-            <h2 className="text-xl font-bold text-gray-900 mb-4">Not ideal for</h2>
+            <h2 className="hp-heading mb-4 text-[22px]">Not ideal for</h2>
             <ul className="space-y-2">
               {platform.not_for.map((item, i) => (
-                <li key={i} className="flex items-start text-gray-700">
-                  <span className="text-amber-500 mr-3 mt-1">!</span>
+                <li key={i} className="flex items-start text-label-secondary">
+                  <span className="text-caution-600 mr-3 mt-1">!</span>
                   <span>{item}</span>
                 </li>
               ))}
@@ -136,29 +136,29 @@ export default async function PlatformDetailPage({ params }: PageProps) {
       {/* Pricing Details */}
       {pricing?.notes && (
         <section className="mb-8">
-          <h2 className="text-2xl font-bold text-gray-900 mb-4">Pricing details</h2>
-          <p className="text-gray-700">{pricing.notes}</p>
+          <h2 className="hp-heading mb-4 text-[26px] sm:text-[30px]">Pricing details</h2>
+          <p className="text-label-secondary">{pricing.notes}</p>
         </section>
       )}
 
       {/* Fairness Rating */}
       {fairness && (
         <section className="mb-8">
-          <h2 className="text-2xl font-bold text-gray-900 mb-4">HeyPsych Fairness Rating</h2>
-          <div className="bg-gray-50 rounded-lg p-6">
+          <h2 className="hp-heading mb-4 text-[26px] sm:text-[30px]">HeyPsych Fairness Rating</h2>
+          <div className="bg-ivory rounded-[24px] p-6">
             <div className="flex items-center gap-4 mb-6">
               <div className={`text-4xl font-bold px-4 py-2 rounded-lg ${
-                fairness.grade === 'A' ? 'bg-green-100 text-green-800' :
-                fairness.grade === 'B' ? 'bg-blue-100 text-blue-800' :
-                fairness.grade?.startsWith('C') ? 'bg-yellow-100 text-yellow-800' :
-                fairness.grade === 'D' ? 'bg-orange-100 text-orange-800' :
-                'bg-red-100 text-red-800'
+                fairness.grade === 'A' ? 'bg-botanical-100 text-botanical-800' :
+                fairness.grade === 'B' ? 'bg-sky-100 text-sky-800' :
+                fairness.grade?.startsWith('C') ? 'bg-caution-100 text-caution-800' :
+                fairness.grade === 'D' ? 'bg-terracotta-100 text-terracotta-800' :
+                'bg-terracotta-200 text-terracotta-900'
               }`}>
                 {fairness.grade}
               </div>
               <div>
-                <p className="text-2xl font-semibold text-gray-900">{fairness.overall_score}/100</p>
-                <p className="text-sm text-gray-500">Overall fairness score</p>
+                <p className="text-2xl font-semibold text-label-primary">{fairness.overall_score}/100</p>
+                <p className="text-sm text-label-tertiary">Overall fairness score</p>
               </div>
             </div>
 
@@ -167,19 +167,19 @@ export default async function PlatformDetailPage({ params }: PageProps) {
                 {Object.entries(fairness.breakdown).map(([key, data]: [string, any]) => (
                   <div key={key} className="flex items-center justify-between">
                     <div className="flex-1">
-                      <p className="text-sm font-medium text-gray-700 capitalize">
+                      <p className="text-sm font-medium text-label-secondary capitalize">
                         {key.replace(/_/g, ' ')}
                       </p>
-                      <p className="text-xs text-gray-500">{data.notes}</p>
+                      <p className="text-xs text-label-tertiary">{data.notes}</p>
                     </div>
                     <div className="flex items-center gap-2 ml-4">
-                      <div className="w-24 bg-gray-200 rounded-full h-2">
+                      <div className="w-24 bg-fill-tertiary rounded-full h-2">
                         <div
                           className={`h-2 rounded-full ${
-                            data.score >= 70 ? 'bg-green-500' :
-                            data.score >= 50 ? 'bg-yellow-500' :
-                            data.score >= 30 ? 'bg-orange-500' :
-                            'bg-red-500'
+                            data.score >= 70 ? 'bg-botanical-500' :
+                            data.score >= 50 ? 'bg-caution-400' :
+                            data.score >= 30 ? 'bg-terracotta-400' :
+                            'bg-terracotta-600'
                           }`}
                           style={{ width: `${data.score}%` }}
                         />
@@ -192,7 +192,7 @@ export default async function PlatformDetailPage({ params }: PageProps) {
             )}
 
             {fairness.methodology && (
-              <p className="text-xs text-gray-500 mt-4 pt-4 border-t">{fairness.methodology}</p>
+              <p className="text-xs text-label-tertiary mt-4 pt-4 border-t border-separator">{fairness.methodology}</p>
             )}
           </div>
         </section>
@@ -201,18 +201,18 @@ export default async function PlatformDetailPage({ params }: PageProps) {
       {/* Hidden Gotchas */}
       {gotchas && Object.keys(gotchas).length > 0 && (
         <section className="mb-8">
-          <h2 className="text-2xl font-bold text-gray-900 mb-4">What to watch out for</h2>
+          <h2 className="hp-heading mb-4 text-[26px] sm:text-[30px]">What to watch out for</h2>
           <div className="space-y-4">
             {Object.entries(gotchas).map(([key, data]: [string, any]) => (
-              <div key={key} className="border border-amber-200 bg-amber-50 rounded-lg p-4">
-                <h3 className="font-semibold text-amber-900 mb-2 capitalize">
+              <div key={key} className="rounded-[20px] bg-caution-50 p-4">
+                <h3 className="font-semibold text-caution-900 mb-2 capitalize">
                   {key.replace(/_/g, ' ')}
                 </h3>
-                {data.issue && <p className="text-amber-800 text-sm mb-1"><strong>Issue:</strong> {data.issue}</p>}
-                {data.impact && <p className="text-amber-800 text-sm mb-1"><strong>Impact:</strong> {data.impact}</p>}
-                {data.mitigation && <p className="text-amber-800 text-sm"><strong>Mitigation:</strong> {data.mitigation}</p>}
-                {data.context && <p className="text-amber-700 text-sm italic">{data.context}</p>}
-                {data.note && <p className="text-amber-700 text-sm italic">{data.note}</p>}
+                {data.issue && <p className="text-caution-800 text-sm mb-1"><strong>Issue:</strong> {data.issue}</p>}
+                {data.impact && <p className="text-caution-800 text-sm mb-1"><strong>Impact:</strong> {data.impact}</p>}
+                {data.mitigation && <p className="text-caution-800 text-sm"><strong>Mitigation:</strong> {data.mitigation}</p>}
+                {data.context && <p className="text-caution-700 text-sm italic">{data.context}</p>}
+                {data.note && <p className="text-caution-700 text-sm italic">{data.note}</p>}
               </div>
             ))}
           </div>
@@ -222,14 +222,14 @@ export default async function PlatformDetailPage({ params }: PageProps) {
       {/* FAQs */}
       {faqs && faqs.length > 0 && (
         <section className="mb-8">
-          <h2 className="text-2xl font-bold text-gray-900 mb-4">
+          <h2 className="hp-heading mb-4 text-[26px] sm:text-[30px]">
             Frequently asked questions
           </h2>
           <div className="space-y-6">
             {faqs.map((faq, i) => (
               <div key={i}>
-                <h3 className="font-semibold text-gray-900 mb-2">{faq.q}</h3>
-                <p className="text-gray-700">{faq.a}</p>
+                <h3 className="font-semibold text-label-primary mb-2">{faq.q}</h3>
+                <p className="text-label-secondary">{faq.a}</p>
               </div>
             ))}
           </div>
@@ -238,49 +238,49 @@ export default async function PlatformDetailPage({ params }: PageProps) {
 
       {/* Company Info */}
       {company && (
-        <section className="bg-gray-50 rounded-lg p-6 mb-8">
-          <h2 className="text-lg font-bold text-gray-900 mb-4">Company info</h2>
+        <section className="bg-ivory rounded-[24px] p-6 mb-8">
+          <h2 className="mb-4 text-[17px] font-semibold text-label-primary">Company info</h2>
           <dl className="grid grid-cols-2 gap-4 text-sm mb-6">
             {company.headquarters && (
               <>
-                <dt className="text-gray-500">Headquarters</dt>
-                <dd className="text-gray-900">{company.headquarters}</dd>
+                <dt className="text-label-tertiary">Headquarters</dt>
+                <dd className="text-label-primary">{company.headquarters}</dd>
               </>
             )}
             {company.employee_count && (
               <>
-                <dt className="text-gray-500">Employees</dt>
-                <dd className="text-gray-900">{company.employee_count}</dd>
+                <dt className="text-label-tertiary">Employees</dt>
+                <dd className="text-label-primary">{company.employee_count}</dd>
               </>
             )}
             {company.funding_status && (
               <>
-                <dt className="text-gray-500">Funding status</dt>
-                <dd className="text-gray-900">{company.funding_status}</dd>
+                <dt className="text-label-tertiary">Funding status</dt>
+                <dd className="text-label-primary">{company.funding_status}</dd>
               </>
             )}
             {company.funding?.total_raised && (
               <>
-                <dt className="text-gray-500">Total raised</dt>
-                <dd className="text-gray-900 font-medium">{company.funding.total_raised}</dd>
+                <dt className="text-label-tertiary">Total raised</dt>
+                <dd className="text-label-primary font-medium">{company.funding.total_raised}</dd>
               </>
             )}
             {company.funding?.valuation && (
               <>
-                <dt className="text-gray-500">Valuation</dt>
-                <dd className="text-gray-900 font-medium">{company.funding.valuation}</dd>
+                <dt className="text-label-tertiary">Valuation</dt>
+                <dd className="text-label-primary font-medium">{company.funding.valuation}</dd>
               </>
             )}
             {company.funding?.latest_round && (
               <>
-                <dt className="text-gray-500">Latest round</dt>
-                <dd className="text-gray-900">{company.funding.latest_round}{company.funding.latest_round_amount ? ` (${company.funding.latest_round_amount})` : ''}</dd>
+                <dt className="text-label-tertiary">Latest round</dt>
+                <dd className="text-label-primary">{company.funding.latest_round}{company.funding.latest_round_amount ? ` (${company.funding.latest_round_amount})` : ''}</dd>
               </>
             )}
             {company.clinician_founded !== undefined && (
               <>
-                <dt className="text-gray-500">Clinician-founded</dt>
-                <dd className={company.clinician_founded ? "text-green-700 font-medium" : "text-gray-600"}>
+                <dt className="text-label-tertiary">Clinician-founded</dt>
+                <dd className={company.clinician_founded ? "text-botanical-700 font-medium" : "text-label-secondary"}>
                   {company.clinician_founded ? "Yes ✓" : "No"}
                 </dd>
               </>
@@ -289,20 +289,20 @@ export default async function PlatformDetailPage({ params }: PageProps) {
 
           {/* Founders */}
           {company.founders && company.founders.length > 0 && (
-            <div className="border-t pt-4">
-              <h3 className="text-sm font-semibold text-gray-700 mb-3">Founders</h3>
+            <div className="border-t border-separator pt-4">
+              <h3 className="text-sm font-semibold text-label-secondary mb-3">Founders</h3>
               <div className="space-y-3">
                 {company.founders.map((founder: any, i: number) => (
                   <div key={i} className="flex items-start gap-3">
-                    <div className={`w-2 h-2 rounded-full mt-2 ${founder.is_clinician ? 'bg-green-500' : 'bg-gray-400'}`} />
+                    <div className={`w-2 h-2 rounded-full mt-2 ${founder.is_clinician ? 'bg-botanical-500' : 'bg-label-quaternary'}`} />
                     <div>
-                      <p className="font-medium text-gray-900">
+                      <p className="font-medium text-label-primary">
                         {founder.name}
-                        {founder.credentials && <span className="text-gray-500 ml-1">({founder.credentials.join(', ')})</span>}
+                        {founder.credentials && <span className="text-label-tertiary ml-1">({founder.credentials.join(', ')})</span>}
                       </p>
-                      <p className="text-sm text-gray-600">{founder.title}</p>
-                      {founder.background && <p className="text-xs text-gray-500">{founder.background}</p>}
-                      {founder.status === 'departed' && <span className="text-xs text-gray-400 italic">(departed)</span>}
+                      <p className="text-sm text-label-secondary">{founder.title}</p>
+                      {founder.background && <p className="text-xs text-label-tertiary">{founder.background}</p>}
+                      {founder.status === 'departed' && <span className="text-xs text-label-tertiary italic">(departed)</span>}
                     </div>
                   </div>
                 ))}
@@ -312,24 +312,24 @@ export default async function PlatformDetailPage({ params }: PageProps) {
 
           {/* Investors */}
           {company.funding?.key_investors && company.funding.key_investors.length > 0 && (
-            <div className="border-t pt-4 mt-4">
-              <h3 className="text-sm font-semibold text-gray-700 mb-2">Key investors</h3>
-              <p className="text-sm text-gray-600">{company.funding.key_investors.join(', ')}</p>
+            <div className="border-t border-separator pt-4 mt-4">
+              <h3 className="text-sm font-semibold text-label-secondary mb-2">Key investors</h3>
+              <p className="text-sm text-label-secondary">{company.funding.key_investors.join(', ')}</p>
             </div>
           )}
 
           {/* Context note */}
           {company.funding?.context && (
-            <p className="text-xs text-gray-500 mt-4 pt-4 border-t italic">{company.funding.context}</p>
+            <p className="text-xs text-label-tertiary mt-4 pt-4 border-t italic">{company.funding.context}</p>
           )}
         </section>
       )}
 
       {/* Back link */}
-      <div className="mt-12 pt-8 border-t">
+      <div className="mt-12 pt-8 border-t border-separator">
         <Link
           href="/for-clinicians/platforms"
-          className="text-blue-600 hover:text-blue-800 font-medium"
+          className="inline-flex min-h-[40px] items-center font-medium text-evergreen-700 hover:underline"
         >
           ← Compare all platforms
         </Link>

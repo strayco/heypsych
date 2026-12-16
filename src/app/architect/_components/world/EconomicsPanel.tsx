@@ -94,7 +94,7 @@ function NumberField({
       <label htmlFor={id} className="block text-[13px] text-label-secondary">
         {label}
       </label>
-      <div className={`mt-1 flex items-center rounded-lg border bg-surface px-2.5 focus-within:ring-2 focus-within:ring-accent ${invalid ? "border-negative" : "border-separator"}`}>
+      <div className={`hp-field mt-1 flex items-center rounded-lg border bg-surface px-2.5 focus-within:ring-2 focus-within:ring-accent ${invalid ? "border-negative" : "border-separator"}`}>
         {unit === "dollars" && <span aria-hidden className="text-[14px] text-label-tertiary">$</span>}
         <input
           id={id}
@@ -535,16 +535,16 @@ export function EconomicsPanel({
       </div>
 
       {result.status === "complete" && (
-        // Phones: the full result sits below the form, so keep the two
-        // numbers that move most in view while editing. right-22 keeps it
-        // clear of the site-wide back-to-top button (right-6, 56px wide).
+        // Phones: the full result sits below the form, so keep what opening
+        // takes and what covers the costs in view while editing. right-20
+        // keeps it clear of the site-wide back-to-top button (right-6, 48px).
         <a
           href="#economics-result-title"
-          className="fixed left-3 right-22 bottom-3 z-30 flex items-center justify-between gap-3 rounded-2xl bg-label-primary px-4 py-3 text-white shadow-card-1 lg:hidden"
+          className="fixed left-3 right-20 bottom-3 z-30 flex items-center justify-between gap-3 rounded-2xl bg-evergreen-900 px-4 py-3 text-white shadow-card-1 lg:hidden"
         >
           <span className="min-w-0">
-            <span className="block text-[12px] text-white/70">Operating profit · a year</span>
-            <span className="block text-[18px] font-semibold tabular-nums">{formatDollars(result.figures.annual.operatingProfitCents)}</span>
+            <span className="block text-[12px] text-white/70">To open</span>
+            <span className="block text-[17px] font-semibold tabular-nums">{formatDollars(result.figures.startup.totalCents)}</span>
           </span>
           <span className="text-right">
             <span className="block text-[12px] text-white/70">Break-even</span>

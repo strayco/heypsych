@@ -191,7 +191,7 @@ export function TreatmentExperience({ treatment }: { treatment: TreatmentV3 }) {
           <Section
             id="feels-like"
             title="What it feels like"
-            intro={x.feel.intro ?? "What people describe, week by week. Step along to see what's normal at each point."}
+            intro="What is common week by week. The lines are typical experiences written as examples, not quotes from individuals."
           >
             <FeelJourney journey={x.feel} />
           </Section>

@@ -36,8 +36,8 @@ export function SaveButton({
         type="button"
         onClick={() => toggle({ slug, name })}
         aria-pressed={on}
-        className={`focus-visible:ring-accent inline-flex items-center gap-2 rounded-full border px-4 py-2.5 text-[15px] font-medium transition-colors focus-visible:ring-2 focus-visible:outline-none ${
-          on ? "border-accent bg-accent/10 text-accent" : "border-separator text-label-primary hover:bg-fill-quaternary"
+        className={`inline-flex min-h-[44px] items-center gap-2 rounded-full px-4 py-2.5 text-[15px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 ${
+          on ? "bg-evergreen-50 text-evergreen-800 ring-1 ring-evergreen-200" : "bg-white text-label-primary ring-1 ring-separator-opaque hover:ring-label-tertiary"
         } ${className}`}
       >
         {heart}
@@ -57,8 +57,8 @@ export function SaveButton({
       aria-pressed={on}
       aria-label={label}
       title={label}
-      className={`focus-visible:ring-accent relative z-10 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-colors focus-visible:ring-2 focus-visible:outline-none ${
-        on ? "text-accent bg-accent/10" : "text-label-tertiary hover:text-label-primary hover:bg-fill-quaternary"
+      className={`relative z-10 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+        on ? "bg-terracotta-50 text-terracotta-600" : "text-label-tertiary hover:bg-fill-quaternary hover:text-label-primary"
       } ${className}`}
     >
       {heart}

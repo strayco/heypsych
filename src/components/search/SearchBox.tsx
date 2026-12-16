@@ -138,7 +138,7 @@ export function SearchBox({ variant = "compact", autoFocus = false, placeholder 
           e.preventDefault();
           submit();
         }}
-        className={`group flex items-center gap-3 rounded-full border bg-white transition-shadow focus-within:border-evergreen-700 focus-within:shadow-[0_0_0_4px_rgba(36,97,74,0.12)] ${
+        className={`hp-field group flex items-center gap-3 rounded-full border bg-white transition-shadow focus-within:border-evergreen-700 focus-within:shadow-[0_0_0_4px_rgba(36,97,74,0.12)] ${
           hero ? "border-label-primary/25 py-2 pl-5 pr-2 shadow-elevated" : "border-separator-opaque py-1.5 pl-4 pr-1.5"
         }`}
       >

@@ -157,14 +157,14 @@ export async function generateMetadata({
       canonical: `${SITE_CONFIG.url}/treatments/compare/${slug}`,
     },
     openGraph: {
-      images: ["/images/og/heypsych.png"],
+      images: ["/images/og/heypsych.png?v=20261216"],
       title: data.seo.title,
       description: data.seo.description,
       url: `${SITE_CONFIG.url}/treatments/compare/${slug}`,
       type: "article",
     },
     twitter: {
-      images: ["/images/og/heypsych.png"],
+      images: ["/images/og/heypsych.png?v=20261216"],
       card: "summary_large_image",
       title: data.seo.title,
       description: data.seo.description,
