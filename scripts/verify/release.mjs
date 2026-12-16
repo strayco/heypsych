@@ -28,7 +28,23 @@ async function audit(page, name) {
     (await window.axe.run(document, { runOnly: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"] })).violations.map((x) => ({ id: x.id, n: x.nodes.length, t: x.nodes.slice(0, 3).map((n) => n.target.join(" ")) }))
   );
   results.axe[name] = v;
-  if (await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1)) results.overflow.push(name);
+  // Overflow the page hides is still overflow: anything wider than the screen outside a scroller is cut off.
+  const cut = await page.evaluate(() => {
+    const vw = document.documentElement.clientWidth;
+    const inScroller = (e) => {
+      for (let p = e.parentElement; p; p = p.parentElement) {
+        const o = getComputedStyle(p).overflowX;
+        if (o === "auto" || o === "scroll") return true;
+      }
+      return false;
+    };
+    const over = [...document.querySelectorAll("main *")].filter((e) => {
+      const r = e.getBoundingClientRect();
+      return r.width > 0 && r.right > vw + 1 && !inScroller(e) && getComputedStyle(e).position !== "fixed";
+    });
+    return { page: document.documentElement.scrollWidth > window.innerWidth + 1, cut: over.slice(0, 3).map((e) => `${e.tagName}.${String(e.className).slice(0, 60)}`) };
+  });
+  if (cut.page || cut.cut.length) results.overflow.push(`${name}: ${cut.page ? "page scrolls sideways" : ""} ${cut.cut.join(" | ")}`);
 }
 async function shot(page, name, opts = {}) {
   const file = path.join(OUT, `${name}.png`);
@@ -41,7 +57,7 @@ async function settle(page) {
 }
 async function to(page, text) {
   // The heading at the top of the screen, below the sticky site header.
-  await page.getByRole("heading", { name: text }).first().evaluate((el) => window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 88));
+  await page.getByRole("heading", { name: text }).first().evaluate((el) => window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 88, behavior: "instant" }));
   await page.waitForTimeout(300);
 }
 async function fresh(page, url = "/architect") {
@@ -62,6 +78,8 @@ async function open(page, role, intention) {
 for (const [tag, viewport] of [["d", { width: 1440, height: 900 }], ["m", { width: 390, height: 844 }]]) {
   const phone = tag === "m";
   const page = await browser.newPage({ viewport, deviceScaleFactor: phone ? 2 : 1 });
+  // Against a live site, keep this check out of its analytics.
+  if (!/localhost|127\.0\.0\.1/.test(BASE)) await page.route("**/_vercel/**", (route) => route.abort());
   page.on("pageerror", (e) => results.pageErrors.push(`${tag}: ${e.message}`));
   page.on("console", (m) => m.type() === "error" && results.consoleErrors.push(`${tag}: ${m.text().slice(0, 200)}`));
 
@@ -125,6 +143,12 @@ for (const [tag, viewport] of [["d", { width: 1440, height: 900 }], ["m", { widt
   await audit(page, `${tag} choose a tool`);
   await to(page, "Side by side");
   await shot(page, `${tag}14-choose-tool-side-by-side`);
+
+  // A psychiatrist opening a practice: the money waits for their own visits and fees.
+  await open(page, "Psychiatrist", /Start my own practice/);
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await shot(page, `${tag}14b-psychiatrist-start`);
+  await audit(page, `${tag} prescriber, figures withheld`);
 
   // Scenario C: a therapist rethinking software to cut admin.
   await open(page, "Therapist", /Rethink my software/);

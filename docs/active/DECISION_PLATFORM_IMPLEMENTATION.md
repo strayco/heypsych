@@ -2388,7 +2388,39 @@ map-era verify scripts (`plan-map`, `plan-journey`, `plan-axe`) are deleted.
 - The admin path is deliberately not listed.
 - Tests now check behaviour rather than source text.
 
+**Independent review, acted on (before release).** A reviewer with a practicing psychiatrist's lens and a designer's lens replayed the flows on the dev and production builds. It found seven must-fix items; all are fixed:
+- *Software priced at the cheapest plan.* The catalog's tiers are prose, with no structured link from capabilities to plans. ICANotes is $35 to $213 by role and hours.
+  - The adapter now maps published tier prices into a range (`maxPriceCents`, same unit only).
+  - The cost summary carries `maxMonthlyCents` and `knownMaxMonthlyCents`.
+  - Software rows show "lowest to highest plan" and are not marked better or worse when ranges overlap.
+  - Choosing a tool shows each product's published price range and compares software only, "at each tool's lowest published plan", naming the plans that differ.
+  - Economics still uses the lowest plan, and says so.
+- *"Month 6" counted early cash twice.* The early months repaid setup costs and were also counted as income.
+  - `compareWithSalary` now adds `levelMonth` (cumulative cash after setup costs catches up with the salary given up), `peakGapCents` and `savingsNeededCents` (peak plus reserve).
+  - The leave-job answer is the month you draw level (13 in the example, not 6) and the savings needed, before tax and benefits.
+  - The month that first covers a salary is stated as not the same as catching up.
+- *Prescribers got a therapy practice.* For prescribing practices, malpractice is now not entered, never guessed (`examples.ts`).
+  - Their money is withheld (`answers.withheld`) until their own visits and fees are set. Until then only what runs the practice is compared, and the rail asks for visits and fees.
+  - E-prescribing (`prescribing_station`) is a tool choice.
+- *Adding a clinician overstated the gain.*
+  - The answer is now what the clinician adds after their pay, with the example split and contractor basis stated. A new caseload's fill time, employee payroll tax and benefits, a room and supervision time are named as not included.
+  - What-ifs about the practice keep the current tools (`keepTools`); changing tools is its own what-if.
+- *Costs nobody entered vanished into an 87% margin.* A "Costs not entered: not known" row is added, and profit is labelled "before costs not entered".
+- *The example ramp was stated as fact.* It now reads "in this example the caseload fills by month 10…". The rail says the ramp moves the first year more than any listed number.
+- *Print.* The release check now prints from `next start`. The runway chart scales to the page, the capacity scale and chevrons stay off paper, and the sheet carries a dated header.
+
+Should-fix items also done:
+- A materiality threshold for opening cash (at least $100 and 2%), and draw-level changes in each version's story.
+- "Billed" is defined as fee or insurer's allowed rate. Insurance versions are labelled "same caseload".
+- Gap wording says "by HeyPsych's records".
+- "No vendor pays to appear or rank in Practice Architect" (enforced by `commercial-isolation.test.ts`).
+- Explore footprint bars show each platform's share of each part's work, with a legend and corrected copy.
+- "Show only what differs" in the comparison.
+
 **Known limits (not implemented):**
+- Which plan a practice needs is not modeled. The catalog needs structured plan-to-capability data through the foundry.
+- Blueprint's catalog record says `enterprise-custom` while listing a free EHR tier, so it shows "Quote". This is a catalog fix for the foundry queue.
+- "The numbers that move this most" are still ranked by full-caseload profit, not by each decision's own measure.
 - Income tax, self-employment tax and benefits are named but not computed.
 - The decision artifact is the browser's print/PDF, not a generated file or a shareable link.
 - Example provenance is per assumption group.
@@ -2398,16 +2430,16 @@ map-era verify scripts (`plan-map`, `plan-journey`, `plan-axe`) are deleted.
 
 **Verified by execution (local Postgres, never production):**
 - Unit tests:
-  - `plan.test.ts`: 21 tests on the real catalog. They cover comparison rows matching the engine, a slower start changing the first year only, a replacement never leaving work open, and the two kinds of option alternating.
+  - `plan.test.ts`: 26 tests on the real catalog. Beyond comparison rows matching the engine, a slower start changing the first year only, a replacement never leaving work open and the two kinds of option alternating, they now cover the draw-level month and savings counting setup costs once, prescriber money withheld and malpractice not entered, price ranges bracketing the real cost, and what-ifs keeping the tools.
   - `landscape.test.ts`: 5 tests.
   - Robots tests now check behaviour.
-  - Full suite: 111 files, 2,093 passed, 83 skipped, 0 failed.
+  - Full suite: 111 files, 2,098 passed, 83 skipped, 0 failed.
 - Static checks: `tsc` clean; ESLint 0 errors on changed files.
 - Build: `next build` exit 0, with `/architect`, `/browse` and `/explore` static.
 - `native-runtime-e2e.mjs` on `next start` with the egress recorder: PASS. It covers explore, intention to decision sheet, compare insurance → make it my plan → undo, every setup, and choose a tool → full model. Result: 0 connections, no model hosts, no bundle hits, no page errors.
 - `scripts/verify/release.mjs` on `next start`, desktop 1440 and phone 390: PASS.
-  - The 14 axe screens (WCAG 2.0–2.2 A/AA) are clean, with no overflow and no page errors.
-  - It saved 34 screenshots and a 6-page decision-sheet PDF to `Claude outputs/release/`.
+  - The 16 axe screens (WCAG 2.0–2.2 A/AA) are clean. The overflow check now also catches content a page clips, which found and fixed an Explore phone bug. There are no page errors.
+  - It saved 36 screenshots and a decision-sheet PDF to `Claude outputs/release/`.
   - Console errors: only the Vercel Analytics scripts, which exist only on Vercel.
 
 <!-- END IMPLEMENTATION STATE -->

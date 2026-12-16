@@ -111,7 +111,7 @@ function Area({ area, landscape, relevance }: { area: LandscapeArea; landscape: 
             )}
             {area.platforms.length > 0 && (
               <p className={area.specialists.length ? "mt-1" : ""}>
-                <button type="button" aria-expanded={open} onClick={() => setOpen((v) => !v)} className="inline-flex items-center gap-1 text-label-secondary hover:text-label-primary">
+                <button type="button" aria-expanded={open} onClick={() => setOpen((v) => !v)} className="inline-flex items-center gap-1 text-left text-label-secondary hover:text-label-primary">
                   {area.platforms.length === 1 ? "One platform does this" : `${area.platforms.length} platforms do this`} as part of running the practice
                   <ChevronDown aria-hidden className={`h-3.5 w-3.5 transition-transform ${open ? "rotate-180" : ""}`} />
                 </button>
@@ -267,7 +267,7 @@ export function LandscapeView({ landscape }: { landscape: Landscape }) {
           The platforms that run most of a practice
         </h2>
         <p className="mt-2 max-w-[44rem] text-[15.5px] leading-relaxed text-label-secondary">
-          Each does the work fully in at least three of the four parts a client passes through. They are listed once here, not in every row below. Prices are published prices for one clinician, a month.
+          Each does some of the work fully in at least three of the four parts a client passes through (starting care, staying in touch, delivering care, getting paid). They are listed once here, not in every row below. Each bar shows how much of that part’s work the platform does fully, by HeyPsych’s records. Prices are the lowest published plan for one clinician, a month.
         </p>
         <div className="mt-6 overflow-x-auto">
           <table className="w-full min-w-[560px] text-[14.5px]">
@@ -292,11 +292,18 @@ export function LandscapeView({ landscape }: { landscape: Landscape }) {
                         {p.name}
                       </Link>
                     </th>
-                    {landscape.domains.map((d) => (
-                      <td key={d.id} className="py-2.5 text-center">
-                        <span role="img" aria-label={p.domains.includes(d.id) ? `Does work in ${d.title}` : `Not in ${d.title}`} className={`inline-block h-2 w-8 rounded-full ${p.domains.includes(d.id) ? "bg-label-primary/75" : "bg-fill-tertiary"}`} />
-                      </td>
-                    ))}
+                    {landscape.domains.map((d) => {
+                      const share = p.share[d.id] ?? 0;
+                      const parts = d.capabilities.length;
+                      const done = Math.round(share * parts);
+                      return (
+                        <td key={d.id} className="py-2.5 text-center">
+                          <span role="img" aria-label={`${d.title}: does ${done} of ${parts} parts fully`} className="relative inline-block h-2 w-10 overflow-hidden rounded-full bg-fill-tertiary align-middle">
+                            <span className="absolute inset-y-0 left-0 rounded-full bg-label-primary/75" style={{ width: `${Math.round(share * 100)}%` }} />
+                          </span>
+                        </td>
+                      );
+                    })}
                     <td className="py-2.5 pl-4 text-right tabular-nums text-label-secondary">
                       {p.monthlyCents !== null ? `${formatDollars(p.monthlyCents)}/mo` : p.priceNote === "quote" ? "Quote" : "Not published"}
                     </td>
@@ -309,9 +316,10 @@ export function LandscapeView({ landscape }: { landscape: Landscape }) {
       </section>
 
       {/* The work ------------------------------------------------------------- */}
-      <div className="mt-20 grid gap-12 lg:grid-cols-[13rem_minmax(0,1fr)]">
-        <nav aria-label="Parts of the work" className="lg:sticky lg:top-24 lg:self-start">
-          <ol className="flex gap-1 overflow-x-auto pb-1 lg:flex-col lg:gap-0 lg:overflow-visible">
+      {/* One column that never grows past the screen on a phone: the index scrolls inside it. */}
+      <div className="mt-20 grid grid-cols-[minmax(0,1fr)] gap-12 lg:grid-cols-[13rem_minmax(0,1fr)]">
+        <nav aria-label="Parts of the work" className="min-w-0 lg:sticky lg:top-24 lg:self-start">
+          <ol className="flex gap-1 overflow-x-auto pb-1 [scrollbar-width:none] lg:flex-col lg:gap-0 lg:overflow-visible [&::-webkit-scrollbar]:hidden">
             {landscape.domains.map((d) => {
               const needed = relevance ? d.areas.filter((a) => relevance(a.capabilityId) === "needed").length : null;
               return (

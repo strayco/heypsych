@@ -424,6 +424,17 @@ function derivePricing(tool: ClinicianToolV4): StructuredPricingInput | undefine
     }
   }
 
+  // A subscription's published plans set the top of its price range: plans
+  // differ in what they include, and the catalog does not say which plan a
+  // given set of work needs. Only plans priced in the same unit count (a
+  // plan quoted per year, per session or as a share is left out).
+  const SUBSCRIPTION = new Set(["per-provider-month", "per-practice-month", "flat-monthly"]);
+  if (SUBSCRIPTION.has(basis) && minPriceCents !== undefined) {
+    const sameUnit = (tool.pricing.tiers ?? []).filter((t) => t.price_cents !== undefined && !/year|annual|session|encounter|claim|%/i.test(t.price ?? ""));
+    const top = Math.max(minPriceCents, ...sameUnit.map((t) => t.price_cents as number));
+    if (top > minPriceCents) maxPriceCents = top;
+  }
+
   return {
     productSlug: tool.slug,
     basis,

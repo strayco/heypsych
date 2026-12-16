@@ -68,7 +68,19 @@ export function SituationRail({
         </p>
       </section>
 
-      <KeyNumbers model={model} onChange={onNumbers} onOpenModel={() => onOpen("numbers")} stacked />
+      {answers.withheld ? (
+        <section aria-labelledby="visits-title">
+          <h3 id="visits-title" className="text-[13.5px] font-medium text-label-primary">
+            Visits and fees
+          </h3>
+          <p className="mt-1.5 text-[13px] leading-snug text-label-secondary">Not set. A prescribing practice’s figures start from your own visits a week, visit lengths and fees, not HeyPsych’s therapy examples.</p>
+          <button type="button" onClick={() => onOpen("numbers")} className="mt-3 text-[13.5px] font-medium text-accent-700 hover:underline">
+            Set visits and fees
+          </button>
+        </section>
+      ) : (
+        <KeyNumbers model={model} onChange={onNumbers} onOpenModel={() => onOpen("numbers")} stacked />
+      )}
 
       <section aria-labelledby="certainty-title">
         <h3 id="certainty-title" className="text-[13.5px] font-medium text-label-primary">
@@ -90,6 +102,12 @@ export function SituationRail({
             </li>
           )}
           {answers.certainty.unpriced > 0 && <li>{answers.certainty.unpriced === 1 ? "One tool has" : `${answers.certainty.unpriced} tools have`} no published price, so software is a floor.</li>}
+          {examples.includes("ramp") && answers.runway?.fullCaseloadMonth != null && answers.runway.fullCaseloadMonth > 1 && (
+            <li>
+              <span className="font-medium text-label-primary">The caseload filling by month {answers.runway.fullCaseloadMonth}</span> is an example, and it moves the first year (cash to open, catching up with a salary) more than any number above.
+            </li>
+          )}
+          <li>Prices: each tool’s lowest published plan; the plan this work needs may cost more.</li>
           <li>Not modeled: income and self-employment tax, benefits you would pay yourself, how fast demand fills, and the wait to be credentialed with insurers.</li>
         </ul>
         <button type="button" onClick={() => onOpen("numbers")} className="mt-3 text-[13.5px] font-medium text-accent-700 hover:underline">

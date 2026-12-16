@@ -36,6 +36,7 @@ import {
   bucketFor,
   CHOOSABLE_JOBS,
   choiceRows,
+  priceRangeText,
   compareScenarios,
   explainChange,
   intention as intentionOf,
@@ -66,7 +67,7 @@ import { ProductInspector } from "../studio/ProductInspector";
 import { assignLaneColors } from "../studio/lane-colors";
 import type { ArchitectLive } from "../studio/live";
 import { IntentionEntry } from "./IntentionEntry";
-import { CapacitySection, ModelNote, PracticeHead, RunwaySection, StepsSection, ToolsSection, type SheetId } from "./PracticeView";
+import { approx, CapacitySection, ModelNote, PracticeHead, RunwaySection, StepsSection, ToolsSection, type SheetId } from "./PracticeView";
 import { DepthSheet } from "./DepthSheet";
 import { SoftwareIntake } from "./SoftwareIntake";
 import { ScenarioTable, type ScenarioHead } from "./ScenarioTable";
@@ -214,11 +215,12 @@ export function PlanStudio({ live }: { live: ArchitectLive }) {
       const s = scenarios.get(resolve(id) ?? "");
       return !!s && !s.stale;
     };
-    const wanted = contract.compareFirst.filter((id) => resolve(id) !== null);
+    // A prescribing practice's money waits for its visits and fees, so a slower start has nothing to show yet.
+    const wanted = contract.compareFirst.filter((id) => resolve(id) !== null && !(answers?.withheld && id.startsWith("pace:")));
     if (whatIfs.pending && !wanted.every(live)) return;
     comparedFor.current = planKey;
     setCompared(wanted.filter(live).slice(0, MAX_COMPARED));
-  }, [planKey, contract, resolve, scenarios, whatIfs.pending, whatIfs.rows.length]);
+  }, [planKey, contract, resolve, scenarios, whatIfs.pending, whatIfs.rows.length, answers?.withheld]);
 
   const columns = useMemo(() => {
     if (!before || !answers) return [];
@@ -232,7 +234,7 @@ export function PlanStudio({ live }: { live: ArchitectLive }) {
     if (!before) return [];
     const figures = compareScenarios(columns.map((c) => ({ snapshot: c.scenario?.after ?? before, answers: c.answers })));
     // Choosing one tool: how each column does that part of the work comes first.
-    return tools ? [...choiceRows(tools, columns.map((c) => c.scenario?.id ?? null)), ...figures] : figures;
+    return tools ? [...choiceRows(tools, columns.map((c) => c.scenario?.id ?? null), columns.map((c) => (c.scenario?.after ?? before).model.cost)), ...figures] : figures;
   }, [before, columns, tools]);
 
   // --- Changes ------------------------------------------------------------------
@@ -522,9 +524,15 @@ export function PlanStudio({ live }: { live: ArchitectLive }) {
     intentionId === "add-clinician" ? "Your practice today" : intentionId === "software" || intentionId === "choose-tool" ? (current.length ? "What you use now" : "Starting setup") : "Your plan";
   const heads: ScenarioHead[] = [{ id: "base", name: baseName, isBase: true }, ...columns.slice(1).map((c) => ({ id: c.scenario!.id, name: c.scenario!.name, isBase: false, stale: c.scenario!.stale }))];
   const shown = new Set(columns.slice(1).map((c) => c.scenario!.id));
+  // While a prescribing practice's money waits for its visits and fees, a version is described by what is not money.
+  const headlineOf = (s: Scenario) => {
+    if (!answers.withheld) return s.change.headline;
+    const rest = s.change.headline.filter((h) => !h.text.includes("$") && !/a year|to open|breaks even/.test(h.text));
+    return rest.length ? rest : [{ text: "money once you set visits and fees", tone: "neutral" as const }];
+  };
   const pickerItems: PickerItem[] = [...scenarios.values()]
-    .filter((s) => !s.stale && !shown.has(s.id))
-    .map((s) => ({ id: s.id, label: s.name, group: s.group, headline: s.change.headline, detail: s.detail }));
+    .filter((s) => !s.stale && !shown.has(s.id) && !(answers.withheld && s.kind === "pace"))
+    .map((s) => ({ id: s.id, label: s.name, group: s.group, headline: headlineOf(s), detail: s.detail }));
   const canAdd = shown.size < MAX_COMPARED && pickerItems.length > 0;
   const useScenario = (id: string) => {
     const s = scenarios.get(id);
@@ -532,6 +540,38 @@ export function PlanStudio({ live }: { live: ArchitectLive }) {
   };
   const stopComparing = (id: string) => setCompared((c) => c.filter((x) => resolve(x) !== id));
   const startComparing = (id: string) => setCompared((c) => [...c.filter((x) => resolve(x) !== id), id].slice(-MAX_COMPARED));
+  // Adding a clinician answers with what the clinician adds, and says what that leaves out.
+  const addLead = (() => {
+    if (intentionId !== "add-clinician" || answers.withheld) return undefined;
+    const s = scenarios.get("team:+1");
+    if (!s || s.stale) return undefined;
+    const fb = before.model.economics.status === "complete" ? before.model.economics.figures : null;
+    const fa = s.after.model.economics.status === "complete" ? s.after.model.economics.figures : null;
+    if (!fb || !fa) return undefined;
+    const delta = fa.annual.operatingProfitCents - fb.annual.operatingProfitCents;
+    const examples = answers.certainty.examples.length > 0;
+    const added = s.after.model.assumptions.clinicians.find((c) => c.pay.kind !== "owner");
+    const pay = added?.pay;
+    const payText = !pay ? "their pay" : pay.kind === "percent-of-collections" ? `${Math.round(pay.rate * 100)}% of what their sessions collect` : pay.kind === "per-session" ? `${formatDollars(pay.cents)} a session` : pay.kind === "salary" ? `a ${formatDollars(pay.annualCents)} salary with its payroll costs` : "their pay";
+    const payIsExample = s.after.model.economics.status === "complete" && s.after.model.economics.examples.includes("clinicians");
+    const contractor = pay?.kind !== "salary";
+    return (
+      <>
+        <p className="font-display text-[52px] leading-none tracking-[-0.02em] text-label-primary tabular-nums sm:text-[64px]">
+          {approx(Math.abs(delta), examples)} {delta >= 0 ? "more" : "less"}
+        </p>
+        <p className="mt-3 max-w-[38rem] text-[17px] leading-relaxed text-label-secondary">
+          a year for the practice at full caseloads, after paying the new clinician {payText}
+          {payIsExample ? " (an example)" : ""}, before tax.
+        </p>
+        <p className="mt-3 max-w-[38rem] text-[15px] leading-relaxed text-label-secondary">
+          That counts them fully booked from their first month{contractor ? ", paid as a contractor would be" : ""}. Not included: the months a new caseload takes to fill
+          {contractor ? ", the payroll tax and benefits of hiring an employee instead" : ""}, another room, and your time to supervise and manage. Each lowers the figure.
+        </p>
+      </>
+    );
+  })();
+
   const viewProps = {
     intention: heading,
     profile: before.project.profile,
@@ -545,30 +585,38 @@ export function PlanStudio({ live }: { live: ArchitectLive }) {
     onDismissChange: () => setLastChange(null),
     onSalary: setSalary,
     onOpen: openSheet,
+    lead: addLead,
   };
   const printedOn = new Date().toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
 
-  // Choosing one tool: the answer, from the recommendation engine's fit and the economics engine's figures.
+
+  // Choosing one tool: the answer, from the recommendation engine's fit and the cost engine's published prices.
   const choiceAnswer = (() => {
     if (!tools) return null;
     if (!tools.options.length) return "No other product in HeyPsych’s catalog does this for a practice like yours.";
     const RANK = { strong: 3, good: 2, possible: 1, weak: 0 } as const;
     const fitWord = (t: keyof typeof RANK) => ({ strong: "a strong", good: "a good", possible: "a possible", weak: "a weak" })[t];
-    const profitOf = (snap: PracticeSnapshot) => (snap.model.economics.status === "complete" ? snap.model.economics.figures.annual.operatingProfitCents : null);
-    const unpriced = (snap: PracticeSnapshot) => snap.model.cost.unknownCount + snap.model.cost.quoteCount;
     const compared = tools.options.slice(0, 2);
+    // Software only, at each tool's lowest published plan: that is all a tool changes, and it holds for any caseload.
     const money = compared
       .map((o) => {
         const after = scenarios.get(o.id)?.after;
-        const a = after ? profitOf(after) : null;
-        const b = profitOf(before);
-        if (!after || a === null || b === null) return null;
+        if (!after) return null;
+        const unpriced = (snap: PracticeSnapshot) => snap.model.cost.unknownCount + snap.model.cost.quoteCount;
         if (unpriced(after) > unpriced(before)) return `${o.name}’s price is not published`;
-        const d = b - a;
+        const d = (after.model.cost.knownMonthlyCents - before.model.cost.knownMonthlyCents) * 12;
         return Math.abs(d) < 100 ? `${o.name} costs about the same` : `${o.name} ${d > 0 ? `costs ${formatDollars(d)} more` : `saves ${formatDollars(-d)}`} a year`;
       })
       .filter((x): x is string => !!x);
-    const moneyText = money.length ? ` ${money.join("; ")}, with everything else in the practice counted.` : "";
+    const ranged = [...new Set([...tools.current, ...compared.map((o) => o.slug)])]
+      .map((slug) => {
+        const line = [before, ...compared.map((o) => scenarios.get(o.id)?.after)].flatMap((snap) => snap?.model.cost.lines ?? []).find((l) => l.productSlug === slug);
+        return line && line.monthlyCents !== null && (line.maxMonthlyCents ?? 0) > line.monthlyCents ? `${line.productName} ${priceRangeText(line).replace(/ a month$/, "")}` : null;
+      })
+      .filter((x): x is string => !!x);
+    const moneyText = money.length
+      ? ` At each tool’s lowest published plan, ${money.join("; ")}.${ranged.length ? ` Plans differ in what they include (${ranged.join(", ")} a month), and which plan this work needs is not in HeyPsych’s records, so the real difference can be larger or the other way.` : ""}`
+      : "";
     const how = (o: (typeof compared)[number]) => (o.replaces.length ? `in place of ${o.replaces.map((slug) => displayMap.get(slug)?.name ?? slug).join(" and ")}` : tools.current.length ? `beside ${tools.currentFit.map((f) => f.name).join(" and ")}` : "");
     const options = compared.map((o) => `${o.name} (${fitWord(o.fitTier).replace(/^an? /, "")} fit${how(o) ? `, ${how(o)}` : ""})`).join(" and ");
     if (tools.current.length === 0) return `The closest options for your practice: ${options}.${moneyText}`;
@@ -681,9 +729,11 @@ export function PlanStudio({ live }: { live: ArchitectLive }) {
               {columns.length > 1 ? "Side by side" : "The figures"}
             </h2>
             <p className="mt-1.5 max-w-[42rem] text-[14px] leading-relaxed text-label-secondary">
-              {columns.length > 1
-                ? "Each column is the whole practice worked out again: its work, its tools and its money."
-                : "Add a version of the practice to compare: another way of being paid, another clinician, other tools, or a slower start."}
+              {answers.withheld
+                ? "Each column is the whole practice worked out again. Until you set your visits and fees, it compares what runs the practice, not its money."
+                : columns.length > 1
+                  ? "Each column is the whole practice worked out again: its work, its tools and its money."
+                  : "Add a version of the practice to compare: another way of being paid, another clinician, other tools, or a slower start."}
             </p>
             <div className="mt-6">
               <ScenarioTable heads={heads} rows={rows} onRemove={stopComparing} onUse={useScenario} onAdd={() => setSheet("compare")} canAdd={canAdd} />
@@ -705,9 +755,9 @@ export function PlanStudio({ live }: { live: ArchitectLive }) {
                     <h3 data-heading="sans" className="text-[16px] font-semibold text-label-primary">
                       If you {c.scenario!.phrase}
                     </h3>
-                    {c.scenario!.change.headline.length > 0 && (
+                    {headlineOf(c.scenario!).length > 0 && (
                       <p className="mt-1 text-[14.5px] tabular-nums">
-                        {c.scenario!.change.headline.map((h, k) => (
+                        {headlineOf(c.scenario!).map((h, k) => (
                           <span key={h.text} className={h.tone === "better" ? "text-positive-700" : h.tone === "worse" ? "text-negative-600" : "text-label-secondary"}>
                             {k > 0 && <span className="text-label-quaternary"> · </span>}
                             {h.text}
@@ -728,7 +778,10 @@ export function PlanStudio({ live }: { live: ArchitectLive }) {
           {/* The practice, in detail ----------------------------------------------- */}
           <h2 className="mt-16 font-display text-[28px] leading-tight text-label-primary">{baseName === "Your plan" ? "Your plan, in detail" : `${baseName}, in detail`}</h2>
           <div className="mt-8 space-y-14">
-            <CapacitySection answers={answers} ghost={null} />
+            {/* On paper the table already carries capacity; the scale is for the screen. */}
+            <div className="print:hidden">
+              <CapacitySection answers={answers} ghost={null} />
+            </div>
             <RunwaySection profile={before.project.profile} answers={answers} ghost={null} />
             <ToolsSection profile={before.project.profile} answers={answers} ghost={null} onOpen={openSheet} toolsNote={toolsNote} />
             <StepsSection profile={before.project.profile} answers={answers} onOpen={openSheet} />

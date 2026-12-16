@@ -70,8 +70,9 @@ const VERSION_PHRASES: Record<string, string> = {
 export const versionWhatIfId = (label: string) => `tools:${label.toLowerCase().replace(/[^a-z]+/g, "-")}`;
 
 const SHORT: Record<string, string> = {
-  "payment:both": "Take insurance too",
-  "payment:insurance": "Insurance only",
+  // The same caseload at insurers' rates: how much faster insurance fills a caseload is not modeled.
+  "payment:both": "Take insurance too, same caseload",
+  "payment:insurance": "Insurance only, same caseload",
   "payment:cash": "Private pay only",
   "delivery:telehealth": "Online only",
   "delivery:in-person": "In person only",
@@ -122,7 +123,7 @@ export function planWhatIfs({ project, ctx, decision, opts }: WhatIfInput): What
       build: () => ({ id, kind, phrase, project: make() ?? project }),
     });
   const reshape = (id: string, kind: WhatIfKind, phrase: string, profile: PracticeProject["profile"]) =>
-    add(id, kind, phrase, () => withProfile(project, profile, ctx, opts));
+    add(id, kind, phrase, () => withProfile(project, profile, ctx, { ...opts, keepTools: true }));
 
   for (const [to, phrase] of PAYMENT_MOVES[p.payment ?? "cash"]) reshape(`payment:${to}`, "payment", phrase, { ...p, payment: to });
   for (const [to, phrase] of DELIVERY_MOVES[p.delivery ?? "hybrid"]) reshape(`delivery:${to}`, "delivery", phrase, { ...p, delivery: to });

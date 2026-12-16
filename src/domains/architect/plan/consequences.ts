@@ -19,7 +19,7 @@ import { derivePracticeModel, type DerivedPracticeModel } from "../services/prac
 import { WORLD_OBJECTS, type WorldObjectId } from "../world/object-registry";
 import { derivePracticeMap, type PracticeMap } from "../world/practice-map";
 import { deriveWorldState } from "../world/world-state";
-import { firstYearOperatingCash, formatDollars, formatPercent, formatSessions, type AssumptionKey, type EconomicsFigures } from "@/domains/practice-economics";
+import { compareWithSalary, firstYearOperatingCash, formatDollars, formatPercent, formatSessions, type AssumptionKey, type EconomicsFigures } from "@/domains/practice-economics";
 import { capabilityPhrase, capitalize, list, plural, shortWorkName, workName, workTitle, workVerb } from "./language";
 import type { WhatIfKind } from "./what-ifs";
 
@@ -219,12 +219,28 @@ export function explainChange(before: PracticeSnapshot, after: PracticeSnapshot,
     }
     const startDelta = fa.startup.totalCents - fb.startup.totalCents;
     const opening = pa.stage === "new" || pa.stage === undefined;
-    if (Math.abs(startDelta) >= (kind === "tools" ? 50_000 : 100) && (fa.startup.totalCents > 0 || fb.startup.totalCents > 0)) {
+    // Only a material difference: $100 and 2% of what opening takes ($500 for a tool change).
+    const material = Math.max(kind === "tools" ? 50_000 : 10_000, Math.round(0.02 * Math.max(fa.startup.totalCents, fb.startup.totalCents)));
+    if (Math.abs(startDelta) >= material && (fa.startup.totalCents > 0 || fb.startup.totalCents > 0)) {
       lines.push({
         topic: "money",
         text: opening
           ? `Needs ${formatDollars(fa.startup.totalCents)} to open instead of ${formatDollars(fb.startup.totalCents)}${startupCause(before, after)}.`
           : `Needs ${formatDollars(fa.startup.totalCents)} in cash to carry the change instead of ${formatDollars(fb.startup.totalCents)}${startupCause(before, after)}.`,
+      });
+    }
+    // Leaving a job: when the practice draws level with it, counting setup costs once.
+    const salaryB = compareWithSalary(fb);
+    const salaryA = compareWithSalary(fa);
+    if (salaryA && salaryB && salaryA.levelMonth !== salaryB.levelMonth) {
+      lines.push({
+        topic: "money",
+        text:
+          salaryA.levelMonth === null
+            ? "No longer draws level with your job within two years."
+            : salaryB.levelMonth === null
+              ? `Now draws level with your job by month ${salaryA.levelMonth}.`
+              : `Draws level with your job by month ${salaryA.levelMonth} instead of ${salaryB.levelMonth}.`,
       });
     }
     // How fast the caseload fills changes the first year, not a full one.
@@ -243,7 +259,7 @@ export function explainChange(before: PracticeSnapshot, after: PracticeSnapshot,
         text: pbA === null ? "Setup costs are not repaid within two years." : pbB === null ? `Setup costs repaid by month ${pbA}.` : `Setup costs repaid by month ${pbA} instead of ${pbB}.`,
       });
     }
-    headline.push(...headlineFor(kind, { profitDelta, startDelta, beA, beB, softwareDelta, before, after, added, haveFigures: true, firstYearDelta, pbA, pbB }));
+    headline.push(...headlineFor(kind, { profitDelta, startDelta, beA, beB, softwareDelta, before, after, added, haveFigures: true, firstYearDelta, pbA, pbB, levelA: salaryA?.levelMonth, levelB: salaryB?.levelMonth }));
   }
   const unpricedNow = after.model.cost.unknownCount + after.model.cost.quoteCount;
   if (softwareDelta !== 0) {
@@ -368,10 +384,17 @@ function headlineFor(
     firstYearDelta?: number;
     pbA?: number | null;
     pbB?: number | null;
+    /** The month the practice draws level with a salary, after and before; undefined without a salary. */
+    levelA?: number | null;
+    levelB?: number | null;
   }
 ): ChangeFragment[] {
+  const level = (): ChangeFragment | null =>
+    d.levelA !== undefined && d.levelB !== undefined && d.levelA !== d.levelB
+      ? { text: d.levelA === null ? "not level with your job in two years" : `level with your job by month ${d.levelA}`, tone: d.levelB === null || (d.levelA !== null && d.levelA < d.levelB) ? "better" : "worse" }
+      : null;
   const startup = (): ChangeFragment | null =>
-    Math.abs(d.startDelta) >= 100 ? { text: `${money(d.startDelta)} ${d.startDelta > 0 ? "more" : "less"} to open`, tone: d.startDelta > 0 ? "worse" : "better" } : null;
+    Math.abs(d.startDelta) >= 10_000 ? { text: `${money(d.startDelta)} ${d.startDelta > 0 ? "more" : "less"} to open`, tone: d.startDelta > 0 ? "worse" : "better" } : null;
   const breakEven = (): ChangeFragment | null =>
     d.beA !== null && d.beB !== null && Math.abs(d.beA - d.beB) >= 0.05 ? { text: `breaks even at ${formatSessions(d.beA)} a week`, tone: d.beA > d.beB ? "worse" : "better" } : null;
   const unpricedUp = d.after.model.cost.unknownCount + d.after.model.cost.quoteCount > d.before.model.cost.unknownCount + d.before.model.cost.quoteCount;
@@ -418,7 +441,7 @@ function headlineFor(
     delivery: [startup, breakEven, work],
     service: [work, software],
     tools: [vendors, covered, software],
-    pace: [payback, startup, breakEven],
+    pace: [level, payback, startup, breakEven],
     assumption: [breakEven],
     other: [breakEven, software],
   };

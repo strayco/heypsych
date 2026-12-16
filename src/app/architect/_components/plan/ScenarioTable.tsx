@@ -62,7 +62,19 @@ export function ScenarioTable({
   const picked = heads.findIndex((h) => h.id === chosen);
   const col = picked > 0 ? picked : heads.length - 1;
   const setMobileCol = (k: number) => setChosen(heads[k]?.id ?? null);
-  const groups = GROUP_ORDER.map((g) => ({ g, rows: rows.filter((r) => r.group === g) })).filter((x) => x.rows.length > 0);
+  // When comparing, rows that read the same in every column step aside (the anchors stay), so what differs stands out.
+  const [everyRow, setEveryRow] = useState(false);
+  const comparing = heads.length > 1;
+  const rowDiffers = (r: ComparisonRow) => r.values.some((v, i) => i > 0 && v !== r.values[0]);
+  const visible = comparing && !everyRow ? rows.filter((r) => r.emphasis || r.group === "choice" || r.id === "not-entered" || rowDiffers(r)) : rows;
+  const hiddenCount = rows.length - visible.length;
+  const groups = GROUP_ORDER.map((g) => ({ g, rows: visible.filter((r) => r.group === g) })).filter((x) => x.rows.length > 0);
+  const toggle =
+    comparing && (hiddenCount > 0 || everyRow) ? (
+      <button type="button" onClick={() => setEveryRow((v) => !v)} className="mt-4 text-[13.5px] font-medium text-accent-700 underline decoration-accent-border underline-offset-4 hover:decoration-accent print:hidden">
+        {everyRow ? "Show only what differs" : `Show all ${rows.length} rows (${hiddenCount} read the same in every column)`}
+      </button>
+    ) : null;
 
   return (
     <div>
@@ -129,6 +141,7 @@ export function ScenarioTable({
             </tbody>
           ))}
         </table>
+        {toggle}
       </div>
 
       {/* Phone: the plan against one scenario at a time. */}
@@ -188,6 +201,7 @@ export function ScenarioTable({
             </tbody>
           ))}
         </table>
+        {toggle}
         {col > 0 && (
           <div className="mt-4 flex gap-2">
             <button type="button" disabled={heads[col]?.stale} onClick={() => onUse(heads[col].id)} className="rounded-full bg-label-primary px-4 py-2.5 text-[14px] font-medium text-white disabled:opacity-40">

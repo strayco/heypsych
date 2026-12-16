@@ -69,10 +69,12 @@ export function parseScenarioPayload(value: unknown): ScenarioPayload | null {
 }
 
 function summaryFrom(snapshot: ScenarioSnapshot): ProjectCostSummary {
-  const lines = snapshot.lines.map((l) => ({ ...l, isEstimate: false }));
+  // A saved snapshot records the price used, not the range of plans.
+  const lines = snapshot.lines.map((l) => ({ ...l, isEstimate: false, maxMonthlyCents: l.monthlyCents }));
   return {
     lines,
     knownMonthlyCents: snapshot.knownMonthlyCents,
+    knownMaxMonthlyCents: snapshot.knownMonthlyCents,
     unknownCount: lines.filter((l) => l.monthlyCents === null && !l.requiresQuote).length,
     quoteCount: lines.filter((l) => l.requiresQuote).length,
     isIncomplete: lines.some((l) => l.monthlyCents === null || l.requiresQuote),

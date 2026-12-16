@@ -20,8 +20,15 @@ import type { PracticeProject } from "../schemas/practice-project";
 export interface ProjectCostLine {
   productSlug: string;
   productName: string;
-  /** Null when the price is unknown or quote-based. */
+  /** Null when the price is unknown or quote-based. The lowest published plan at this headcount. */
   monthlyCents: number | null;
+  /**
+   * The highest published plan at this headcount, with the same add-ons; null
+   * when unknown. Plans differ in what they include, and the catalog does not
+   * say which plan a given set of work needs, so the price of the plan a
+   * practice actually needs lies between the two.
+   */
+  maxMonthlyCents: number | null;
   /** Vendor-published display text, used when a total cannot be computed. */
   priceDisplayText?: string;
   requiresQuote: boolean;
@@ -36,6 +43,9 @@ export interface ProjectCostSummary {
 
   /** Sum of every line with a known price. */
   knownMonthlyCents: number;
+
+  /** The same lines at their highest published plans: the top of the range the real cost falls in. */
+  knownMaxMonthlyCents: number;
 
   /** Products whose price could not be determined. */
   unknownCount: number;
@@ -72,6 +82,7 @@ export function calculateProjectCost(
   const assumptions = new Set<string>();
 
   let knownMonthlyCents = 0;
+  let knownMaxMonthlyCents = 0;
   let unknownCount = 0;
   let quoteCount = 0;
   let hasEstimatedLines = false;
@@ -94,6 +105,7 @@ export function calculateProjectCost(
     // misleading as one that understates it, and min is the figure vendors
     // publish.
     let monthlyCents = cost.minMonthlyCents;
+    let maxMonthlyCents = cost.maxMonthlyCents ?? cost.minMonthlyCents;
 
     // Paid add-ons the practice relies on: a capability this product carries
     // here only as an add-on is paid for, exactly as the setup optimizer
@@ -107,10 +119,12 @@ export function calculateProjectCost(
     if (addons.length > 0 && monthlyCents !== null && !cost.requiresQuote) {
       if (addons.some((c) => c.addonPriceCents === undefined)) {
         monthlyCents = null;
+        maxMonthlyCents = null;
         addonNote = "Relies on a paid add-on without a published price";
       } else {
         const extra = addons.reduce((t, c) => t + (c.addonPriceCents ?? 0), 0);
         monthlyCents += extra;
+        if (maxMonthlyCents !== null) maxMonthlyCents += extra;
         addonNote = `Includes $${Math.round(extra / 100)}/mo in paid add-ons`;
       }
     }
@@ -121,6 +135,7 @@ export function calculateProjectCost(
       unknownCount++;
     } else {
       knownMonthlyCents += monthlyCents;
+      knownMaxMonthlyCents += Math.max(monthlyCents, maxMonthlyCents ?? monthlyCents);
     }
 
     if (cost.isEstimate) {
@@ -135,6 +150,7 @@ export function calculateProjectCost(
       productSlug: assignment.productSlug,
       productName: assignment.productName,
       monthlyCents: cost.requiresQuote ? null : monthlyCents,
+      maxMonthlyCents: cost.requiresQuote || monthlyCents === null ? null : Math.max(monthlyCents, maxMonthlyCents ?? monthlyCents),
       priceDisplayText: cost.priceDisplayText,
       requiresQuote: cost.requiresQuote,
       isEstimate: cost.isEstimate,
@@ -154,6 +170,7 @@ export function calculateProjectCost(
   return {
     lines,
     knownMonthlyCents,
+    knownMaxMonthlyCents,
     unknownCount,
     quoteCount,
     isIncomplete: unknownCount > 0 || quoteCount > 0,

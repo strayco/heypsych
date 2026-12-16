@@ -83,15 +83,32 @@ export interface PracticeAnswers {
     paybackMonth: number | null;
     fullCaseloadMonth: number | null;
     salaryMatchMonth: number | null;
+    /** When cumulative practice cash, after setup costs, has caught up with the salary given up. */
+    salaryLevelMonth: number | null;
   } | null;
   salary: SalaryComparison | null;
   roster: RosterTool[];
   open: { id: WorldObjectId; name: string }[];
   /** Work partly carried: the parts of it no tool here does. */
   gaps: { id: WorldObjectId; name: string; parts: string[] }[];
-  software: { knownMonthlyCents: number; unpriced: number };
+  /** Software at each tool's lowest published plan, and at its highest: the real cost lies between. */
+  software: { knownMonthlyCents: number; knownMaxMonthlyCents: number; unpriced: number };
   steps: { total: number; next: SetupTask[] };
   certainty: { examples: AssumptionKey[]; excluded: ExcludedItem[]; unpriced: number };
+  /**
+   * Why the practice's money is not shown, or null when it is. HeyPsych's
+   * example caseload and fees describe a therapy schedule; for a prescribing
+   * practice they would be invented, so its money waits for the clinician's
+   * own visits and fees.
+   */
+  withheld: string | null;
+}
+
+/** A prescribing practice's money waits for its own visits and fees: HeyPsych's examples describe therapy. */
+export function withheldFor(profile: PracticeProject["profile"], examples: AssumptionKey[]): string | null {
+  const prescribing = (profile.services ?? []).includes("medication-management") || (profile.roles ?? []).some((r) => r === "psychiatrist" || r === "psychiatric-np");
+  if (!prescribing || !(examples.includes("clinicians") || examples.includes("payers"))) return null;
+  return "HeyPsych’s example caseload and fees describe a therapy schedule, not medication management, so a prescribing practice’s money is shown once you set your own visits a week and fees.";
 }
 
 export function answerPractice(project: PracticeProject, model: DerivedPracticeModel, map: PracticeMap): PracticeAnswers {
@@ -135,6 +152,7 @@ export function answerPractice(project: PracticeProject, model: DerivedPracticeM
       paybackMonth: s.paybackMonth,
       fullCaseloadMonth: figures.monthly.find((m) => m.caseloadShare >= 0.999)?.month ?? null,
       salaryMatchMonth: salary?.matchMonth ?? null,
+      salaryLevelMonth: salary?.levelMonth ?? null,
     };
   }
 
@@ -171,12 +189,13 @@ export function answerPractice(project: PracticeProject, model: DerivedPracticeM
     gaps: map.stations
       .filter((s) => s.state === "partial" && s.missingCapabilityIds.length > 0)
       .map((s) => ({ id: s.objectId, name: workName(s.objectId, profile), parts: s.missingCapabilityIds.map(capabilityPhrase) })),
-    software: { knownMonthlyCents: model.cost.knownMonthlyCents, unpriced: model.cost.unknownCount + model.cost.quoteCount },
+    software: { knownMonthlyCents: model.cost.knownMonthlyCents, knownMaxMonthlyCents: model.cost.knownMaxMonthlyCents, unpriced: model.cost.unknownCount + model.cost.quoteCount },
     steps: { total: plan.totalTasks, next },
     certainty: {
       examples: model.economics.status === "complete" ? model.economics.examples : [],
       excluded: model.economics.status === "complete" ? model.economics.excluded : [],
       unpriced: model.cost.unknownCount + model.cost.quoteCount,
     },
+    withheld: withheldFor(profile, model.economics.status === "complete" ? model.economics.examples : []),
   };
 }

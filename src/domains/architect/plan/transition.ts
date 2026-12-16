@@ -27,6 +27,12 @@ export interface TransitionOptions {
   /** Whether HeyPsych may compose and fill tools (the live draft flag). */
   compose: boolean;
   now: string;
+  /**
+   * Keep every current tool, suggested or chosen: a "what if" about the
+   * practice (how it is paid, who works there) changes only that, and fills
+   * only the work it opens. Changing tools is its own what-if.
+   */
+  keepTools?: boolean;
 }
 
 /** The practice with a different profile, its numbers and tools following. */
@@ -48,7 +54,7 @@ const openFunctions = (p: PracticeProject) =>
  * already open (that is its own change, "covered what is open").
  */
 export function withToolsFollowingWork(next: PracticeProject, ctx: MoveContext, opts: TransitionOptions, previous?: PracticeProject): PracticeProject {
-  const chosen = next.assignments.filter((a) => !a.suggested);
+  const chosen = opts.keepTools ? next.assignments : next.assignments.filter((a) => !a.suggested);
   if (chosen.length === 0) {
     if (!opts.compose) return next;
     const move = composeMove(next, ctx, opts.now);

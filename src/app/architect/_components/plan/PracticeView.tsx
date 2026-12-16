@@ -48,7 +48,7 @@ function SalaryField({ initial, onSet, label }: { initial: number | null; onSet:
   };
   return (
     <form onSubmit={submit} className="mt-4 flex flex-wrap items-center gap-2">
-      <label htmlFor="plan-salary" className="text-[14.5px] text-label-secondary">
+      <label htmlFor="plan-salary" className="w-full text-[14.5px] text-label-secondary sm:w-auto">
         {label}
       </label>
       <span className="relative">
@@ -93,6 +93,8 @@ export interface PracticeViewProps {
   afterCapacity?: React.ReactNode;
   /** How the tools were found, from the decision artifact's own search disclosure. */
   toolsNote?: string | null;
+  /** The intention's own answer, in place of a year's profit (adding a clinician answers with what it adds). */
+  lead?: React.ReactNode;
 }
 
 /** Who the practice is and what it would earn, with the preview and undo bars. */
@@ -109,6 +111,7 @@ export function PracticeHead({
   onDismissChange,
   onSalary,
   onOpen,
+  lead,
 }: PracticeViewProps) {
   const f = answers.figures;
   const g = ghost?.figures ?? null;
@@ -166,32 +169,47 @@ export function PracticeHead({
       </p>
 
       {/* The answer -------------------------------------------------------- */}
-      {f ? (
+      {answers.withheld ? (
+        <div className="mt-9">
+          <p className="font-display text-[34px] leading-tight tracking-[-0.015em] text-label-primary sm:text-[42px]">Your visits and fees decide this</p>
+          <p className="mt-3 max-w-[38rem] text-[16px] leading-relaxed text-label-secondary">{answers.withheld}</p>
+          <button type="button" onClick={() => onOpen("numbers")} className="mt-5 rounded-full bg-label-primary px-4 py-2.5 text-[14px] font-medium text-white hover:bg-label-primary/90">
+            Set visits and fees
+          </button>
+          <p className="mt-4 max-w-[38rem] text-[13.5px] leading-relaxed text-label-tertiary">Until then, the comparison below covers what runs the practice: the tools, their published prices and the work they cover.</p>
+        </div>
+      ) : f ? (
         <div className="mt-9">
           {salary && intention.id === "leave-job" ? (
             <>
               <p className="font-display text-[52px] leading-none tracking-[-0.02em] text-label-primary tabular-nums sm:text-[64px]">
-                {salary.matchMonth !== null ? `Month ${salary.matchMonth}` : "Not in two years"}
-                {ghost?.salary && ghost.salary.matchMonth !== salary.matchMonth && (
-                  <Was before={ghost.salary.matchMonth ?? 99} after={salary.matchMonth ?? 99} text={`currently ${ghost.salary.matchMonth !== null ? `month ${ghost.salary.matchMonth}` : "not in two years"}`} />
+                {salary.levelMonth !== null ? `Month ${salary.levelMonth}` : "Not in two years"}
+                {ghost?.salary && ghost.salary.levelMonth !== salary.levelMonth && (
+                  <Was before={ghost.salary.levelMonth ?? 99} after={salary.levelMonth ?? 99} text={`currently ${ghost.salary.levelMonth !== null ? `month ${ghost.salary.levelMonth}` : "not in two years"}`} />
                 )}
               </p>
               <p className="mt-3 max-w-[38rem] text-[17px] leading-relaxed text-label-secondary">
-                {salary.matchMonth !== null ? (
+                {salary.levelMonth !== null ? (
                   <>
-                    is when your own practice would first pay a month of your {formatDollars(salary.targetAnnualCents)} salary. Until then you would be about <strong className="font-semibold text-label-primary">{formatDollars(salary.bridgeCents)}</strong> short of your job’s pay in total.
+                    is when your own practice would draw level with staying in your job: by then it has paid back its setup costs and every month of the {formatDollars(salary.targetAnnualCents)} salary you gave up. To keep that income until then you would need about{" "}
+                    <strong className="font-semibold text-label-primary">{approx(salary.savingsNeededCents, exampleCount > 0).replace(/^about /, "")}</strong> in savings
+                    {f.startup.reserveCents > 0 ? `, including a ${approx(f.startup.reserveCents, exampleCount > 0).replace(/^about /, "")} reserve` : ""}.
                   </>
                 ) : (
                   <>
-                    At these numbers it does not pay a month of your {formatDollars(salary.targetAnnualCents)} salary within two years; over those two years you would be about <strong className="font-semibold text-label-primary">{formatDollars(salary.bridgeCents)}</strong> short of your job’s pay.
+                    At these numbers your own practice does not catch up with your {formatDollars(salary.targetAnnualCents)} salary within two years, counting its setup costs. Keeping that income for two years would take about{" "}
+                    <strong className="font-semibold text-label-primary">{approx(salary.savingsNeededCents, exampleCount > 0).replace(/^about /, "")}</strong> in savings, and more after.
                   </>
                 )}
               </p>
               <p className="mt-3 max-w-[38rem] text-[15px] leading-relaxed text-label-secondary">
-                At a full caseload it would earn {approx(f.annual.operatingProfitCents, exampleCount > 0)} a year before tax, {approx(Math.abs(salary.fullCaseloadGapCents), exampleCount > 0)} {salary.fullCaseloadGapCents >= 0 ? "more" : "less"} than your salary. That compares the practice’s profit with your pay before self-employment tax and the benefits a job pays for; neither is included, so the real crossover comes later.
+                {salary.matchMonth !== null ? `It first brings in a month of your salary in month ${salary.matchMonth}, which is not the same as having caught up. ` : ""}
+                At a full caseload it would earn {approx(f.annual.operatingProfitCents, exampleCount > 0)} a year, {approx(Math.abs(salary.fullCaseloadGapCents), exampleCount > 0)} {salary.fullCaseloadGapCents >= 0 ? "more" : "less"} than your salary. All of this is before income tax, the self-employment tax an employer would have shared, and the benefits your job pays for; counting them moves the month later.
               </p>
               <SalaryField initial={salary.targetAnnualCents} onSet={onSalary} label="Your salary" />
             </>
+          ) : lead ? (
+            lead
           ) : (
             <>
               <p className="font-display text-[52px] leading-none tracking-[-0.02em] text-label-primary tabular-nums sm:text-[64px]">
@@ -243,7 +261,7 @@ const salaryLabelOf = (answers: PracticeAnswers) => (answers.salary ? `pays your
 
 /** Sessions a week: break-even, the salary and a full caseload on one scale. */
 export function CapacitySection({ answers, ghost, afterCapacity, showLabel = true }: Omit<SectionProps, "profile" | "onOpen"> & { afterCapacity?: React.ReactNode; showLabel?: boolean }) {
-  if (!answers.capacity) return null;
+  if (!answers.capacity || answers.withheld) return null;
   const salary = answers.salary;
   return (
     <section aria-labelledby="plan-capacity">
@@ -267,7 +285,9 @@ export function RunwaySection({ profile, answers, ghost, showLabel = true }: Omi
   const g = ghost?.figures ?? null;
   const salary = answers.salary;
   const opening = profile.stage === "new" || profile.stage === undefined;
-  if (!opening || !answers.runway || !f) return null;
+  const exampleCount = answers.certainty.examples.length;
+  const examplesInclude = (key: string) => (answers.certainty.examples as string[]).includes(key);
+  if (!opening || !answers.runway || !f || answers.withheld) return null;
   return (
     <section aria-labelledby="plan-runway">
       {showLabel && (
@@ -276,8 +296,8 @@ export function RunwaySection({ profile, answers, ghost, showLabel = true }: Omi
         </span>
       )}
       <p className={`max-w-[40rem] text-[15.5px] leading-relaxed text-label-primary ${showLabel ? "mt-3" : ""}`}>
-        Opening takes about <strong className="font-semibold">{formatDollars(answers.runway.totalCents)}</strong>
-        {g && g.startup.totalCents !== f.startup.totalCents && <span className="text-label-tertiary"> (now {formatDollars(g.startup.totalCents)})</span>}: {formatDollars(answers.runway.oneTimeCents)} to set up
+        Opening takes {exampleCount > 0 ? "about " : ""}<strong className="font-semibold">{approx(answers.runway.totalCents, exampleCount > 0).replace(/^about /, "")}</strong>
+        {g && g.startup.totalCents !== f.startup.totalCents && <span className="text-label-tertiary"> (now {approx(g.startup.totalCents, exampleCount > 0)})</span>}: {formatDollars(answers.runway.oneTimeCents)} to set up
         {answers.runway.rampShortfallCents > 0 ? `, ${formatDollars(answers.runway.rampShortfallCents)} while the caseload builds` : ""}
         {answers.runway.reserveCents > 0 ? ` and a ${formatDollars(answers.runway.reserveCents)} reserve` : ""}.{" "}
         {answers.runway.firstPositiveMonth !== null ? (
@@ -288,11 +308,25 @@ export function RunwaySection({ profile, answers, ghost, showLabel = true }: Omi
         ) : (
           <>It does not cover its monthly costs within two years at these numbers, so the cash it needs keeps growing past what is shown.</>
         )}
-        {answers.runway.fullCaseloadMonth !== null && answers.runway.fullCaseloadMonth > 1 && <> The caseload is full by month {answers.runway.fullCaseloadMonth}.</>}
+        {answers.runway.fullCaseloadMonth !== null && answers.runway.fullCaseloadMonth > 1 && (
+          <>
+            {" "}
+            {exampleCount > 0 && examplesInclude("ramp") ? "In this example the" : "The"} caseload fills by month {answers.runway.fullCaseloadMonth}
+            {exampleCount > 0 && examplesInclude("ramp") ? "; how fast a caseload really fills is not known, and it moves every month below." : "."}
+          </>
+        )}
         {salary && (
           <>
             {" "}
-            {salary.matchMonth !== null ? <>It pays a month of your salary from month {salary.matchMonth}; until then you would be about <strong className="font-semibold">{formatDollars(salary.bridgeCents)}</strong> short of your job’s pay in total.</> : <>It does not pay a month of your salary within two years; over them you would be about <strong className="font-semibold">{formatDollars(salary.bridgeCents)}</strong> short.</>}
+            {salary.levelMonth !== null ? (
+              <>
+                Counting the setup costs once, it catches up with your job’s pay by month {salary.levelMonth}; the most you would be behind along the way is about <strong className="font-semibold">{formatDollars(salary.peakGapCents)}</strong>.
+              </>
+            ) : (
+              <>
+                Counting the setup costs once, it does not catch up with your job’s pay within two years; by then you would be about <strong className="font-semibold">{formatDollars(salary.peakGapCents)}</strong> behind.
+              </>
+            )}
           </>
         )}
       </p>
@@ -324,6 +358,7 @@ export function ToolsSection({ profile, answers, ghost, onOpen, toolsNote, showL
         </button>
       </div>
       {toolsNote && <p className="mt-2 max-w-[40rem] text-[13.5px] leading-relaxed text-label-secondary">{toolsNote}</p>}
+      <p className="mt-1 max-w-[40rem] text-[12.5px] leading-relaxed text-label-tertiary">No vendor pays to appear or rank in Practice Architect. Prices are each tool’s lowest published plan; the plan this work needs may cost more.</p>
       <div className="mt-3">
         <Roster
           tools={answers.roster}

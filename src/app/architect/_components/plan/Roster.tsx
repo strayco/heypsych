@@ -96,7 +96,7 @@ export function Roster({
                     return was && was.monthlyCents !== t.monthlyCents ? <span className="block text-[12px] text-label-tertiary">was {was.priceText}</span> : null;
                   })()}
                 </span>
-                <ChevronRight aria-hidden className="h-4 w-4 shrink-0 text-label-quaternary transition-transform group-hover:translate-x-0.5" />
+                <ChevronRight aria-hidden className="h-4 w-4 shrink-0 text-label-quaternary transition-transform group-hover:translate-x-0.5 print:hidden" />
               </button>
             </li>
           );
@@ -121,7 +121,7 @@ export function Roster({
               ½
             </span>
             <span className="text-[14px] text-label-secondary">
-              <span className="font-medium text-label-primary">{g.name.charAt(0).toUpperCase() + g.name.slice(1)}, in part:</span> no tool here does {g.parts.join(", ")}. What covering {g.parts.length === 1 ? "it" : "them"} costs is not included.
+              <span className="font-medium text-label-primary">{g.name.charAt(0).toUpperCase() + g.name.slice(1)}, in part:</span> by HeyPsych’s records, no tool here does {g.parts.join(", ")}. What covering {g.parts.length === 1 ? "it" : "them"} costs is not included.
             </span>
           </li>
         ))}

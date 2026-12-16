@@ -1,9 +1,10 @@
 /**
  * Practice economics — the practice against the salary it would replace.
  *
- * For a clinician leaving a salaried job, the question is not only what the
- * practice earns but when it pays what the job pays, and how much income is
- * missing until then. Everything here is read from the authoritative
+ * For a clinician leaving a salaried job, the question is not what the
+ * practice earns in a good month but when it has paid for itself against the
+ * job (its setup costs and every month of salary given up, each dollar
+ * counted once) and how much savings that takes. Everything here is read from the authoritative
  * engine's own figures (the owner's income target, break-even with that
  * target, and the monthly projection); nothing models money another way.
  *
@@ -26,9 +27,26 @@ export interface SalaryComparison {
   /**
    * Over the months before `matchMonth` (or the whole projection), a month's
    * salary minus what the practice leaves for the owner that month, never
-   * below zero: the income to bridge while the caseload builds.
+   * below zero. It does not count the setup costs, which the same early cash
+   * also repays; for the cash a clinician actually needs, use
+   * `savingsNeededCents`.
    */
   bridgeCents: number;
+  /**
+   * First month the practice's cumulative operating cash, after its one-time
+   * setup costs, has caught up with the salary the job would have paid over
+   * the same months: when leaving has paid for itself, before tax. Null when
+   * that does not happen within the projection.
+   */
+  levelMonth: number | null;
+  /**
+   * The most the clinician would be behind staying in the job at any point
+   * (the salary not earned plus the setup costs, less what the practice has
+   * brought in), counting each dollar once.
+   */
+  peakGapCents: number;
+  /** `peakGapCents` plus the reserve held back: the savings that keep their income level until `levelMonth`. */
+  savingsNeededCents: number;
 }
 
 export function compareWithSalary(figures: EconomicsFigures): SalaryComparison | null {
@@ -39,11 +57,26 @@ export function compareWithSalary(figures: EconomicsFigures): SalaryComparison |
   const bridge = figures.monthly
     .filter((m) => !match || m.month < match.month)
     .reduce((t, m) => t + Math.max(0, monthly - Math.max(0, m.netCents)), 0);
+  // Each dollar once: the setup costs are spent at opening, every month the
+  // practice's operating cash comes in, and a month's salary is what staying
+  // would have paid. The gap is how far behind the job the clinician is.
+  let cumulative = -figures.startup.oneTimeCents;
+  let peak = figures.startup.oneTimeCents;
+  let level: number | null = null;
+  for (const m of figures.monthly) {
+    cumulative += m.netCents;
+    const gap = m.month * monthly - cumulative;
+    if (gap > peak) peak = gap;
+    if (level === null && gap <= 0) level = m.month;
+  }
   return {
     targetAnnualCents: target.targetCents,
     fullCaseloadGapCents: target.gapCents,
     sessionsPerWeek: figures.breakEven.withOwnerTarget?.sessionsPerWeek ?? null,
     matchMonth: match?.month ?? null,
     bridgeCents: Math.round(bridge),
+    levelMonth: level,
+    peakGapCents: Math.round(Math.max(0, peak)),
+    savingsNeededCents: Math.round(Math.max(0, peak) + figures.startup.reserveCents),
   };
 }

@@ -91,6 +91,8 @@ export interface LandscapeProduct {
   priceNote: "published" | "quote" | "not published";
   /** Domains where it does at least one part of the work fully. */
   domains: DomainId[];
+  /** For each domain, the share of its parts of the work this product does fully (0 to 1). */
+  share: Record<DomainId, number>;
   isPlatform: boolean;
 }
 
@@ -203,11 +205,16 @@ export function buildLandscape(
     const display = displayMap.get(slug);
     if (!display) continue;
     const domains = new Set<DomainId>();
+    const fully = new Set<CapabilityId>();
     for (const c of metadata.capabilities) {
       const s = c.requiresAddon ? "addon" : c.strength;
       const d = domainOf.get(c.capabilityId);
-      if (d && DOES.has(s)) domains.add(d);
+      if (d && DOES.has(s)) {
+        domains.add(d);
+        fully.add(c.capabilityId);
+      }
     }
+    const share = Object.fromEntries(LANDSCAPE_DOMAINS.map((x) => [x.id, x.capabilities.filter((c) => fully.has(c)).length / x.capabilities.length])) as Record<DomainId, number>;
     const price = priceOf(slug, display.name, metadataMap);
     products[slug] = {
       slug,
@@ -216,6 +223,7 @@ export function buildLandscape(
       monthlyCents: price.monthlyCents,
       priceNote: price.priceNote,
       domains: LANDSCAPE_DOMAINS.map((x) => x.id).filter((id) => domains.has(id)),
+      share,
       isPlatform: [...domains].filter((d) => PRACTICE_DOMAINS.has(d)).length >= PLATFORM_DOMAINS,
     };
   }

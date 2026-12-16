@@ -185,6 +185,30 @@ describe("the practice against a salary", () => {
     expect(s.fullCaseloadGapCents).toBe(r.figures.annual.operatingProfitCents - 7_200_000);
   });
 
+  it("draws level with the job counting the setup costs once, and the savings cover the deepest point plus the reserve", () => {
+    const a = confirmAssumption({ ...exampleAssumptions(startingProfile("leave-job")), ownerTargetAnnualCents: 9_500_000 }, "ownerIncome");
+    const r = computeEconomics(a, { knownMonthlyCents: 18_800, unpricedCount: 0, toolCount: 3 });
+    if (r.status !== "complete") throw new Error("incomplete");
+    const s = compareWithSalary(r.figures)!;
+    const monthly = 9_500_000 / 12;
+    // Independently: behind the job by the salary not earned plus setup costs, less what the practice brought in.
+    let cash = -r.figures.startup.oneTimeCents;
+    let peak = r.figures.startup.oneTimeCents;
+    let level: number | null = null;
+    for (const m of r.figures.monthly) {
+      cash += m.netCents;
+      const gap = m.month * monthly - cash;
+      peak = Math.max(peak, gap);
+      if (level === null && gap <= 0) level = m.month;
+    }
+    expect(s.levelMonth).toBe(level);
+    expect(s.peakGapCents).toBe(Math.round(peak));
+    expect(s.savingsNeededCents).toBe(Math.round(peak + r.figures.startup.reserveCents));
+    // A month that covers a month of salary is not having caught up.
+    expect(s.levelMonth === null || s.matchMonth === null || s.levelMonth > s.matchMonth).toBe(true);
+    expect(s.peakGapCents).toBeGreaterThan(s.bridgeCents);
+  });
+
   it("has nothing to say without a salary", () => {
     const r = computeEconomics(exampleAssumptions(startingProfile("start")));
     expect(r.status === "complete" && compareWithSalary(r.figures)).toBeNull();
@@ -246,6 +270,50 @@ describe("scenarios side by side", () => {
     const rows = compareScenarios([{ snapshot: s, answers: answerPractice(project, s.model, s.map) }]);
     expect(rows.some((r) => r.id === "to-open")).toBe(false);
     expect(generateWhatIfs({ project, ctx: c, decision: null, opts: OPTS }).some((x) => x.id === "pace:slower")).toBe(false);
+  });
+});
+
+describe("a prescribing practice", () => {
+  it("leaves malpractice not entered and withholds its money until its own visits and fees are set", async () => {
+    const profile = { ...startingProfile("start", "psychiatrist") };
+    expect(exampleAssumptions(profile).fixedMonthly.malpractice).toBeNull();
+    const { c, project } = await composed(profile);
+    const s = snapshotOf(project, c.metadataMap);
+    const answers = answerPractice(project, s.model, s.map);
+    expect(answers.withheld).toMatch(/visits a week and fees/);
+    // Only what runs the practice is compared until then.
+    const rows = compareScenarios([{ snapshot: s, answers }]);
+    expect(rows.every((r) => r.group === "tools")).toBe(true);
+    // Once the clinician sets them, the money is shown.
+    const own = confirmAssumption(confirmAssumption(s.model.assumptions, "clinicians"), "payers");
+    const mine = snapshotOf({ ...project, economics: own }, c.metadataMap);
+    expect(answerPractice(mine.project, mine.model, mine.map).withheld).toBeNull();
+  });
+
+  it("a therapy practice is not withheld", async () => {
+    const { c, project } = await composed();
+    const s = snapshotOf(project, c.metadataMap);
+    expect(answerPractice(project, s.model, s.map).withheld).toBeNull();
+  });
+});
+
+describe("prices are a range of plans, never one plan claimed as the price", () => {
+  it("each tool carries its lowest and highest published plan, and the totals bracket the real cost", async () => {
+    const { c, project } = await composed();
+    const s = snapshotOf(project, c.metadataMap);
+    for (const l of s.model.cost.lines) if (l.monthlyCents !== null) expect(l.maxMonthlyCents ?? 0).toBeGreaterThanOrEqual(l.monthlyCents);
+    expect(s.model.cost.knownMaxMonthlyCents).toBeGreaterThanOrEqual(s.model.cost.knownMonthlyCents);
+    const software = compareScenarios([{ snapshot: s, answers: answerPractice(project, s.model, s.map) }]).find((r) => r.id === "software")!;
+    if (s.model.cost.knownMaxMonthlyCents > s.model.cost.knownMonthlyCents) expect(software.values[0]).toMatch(/ to /);
+  });
+});
+
+describe("a what-if changes only what it says", () => {
+  it("adding a clinician keeps the tools; only work it opens is filled", async () => {
+    const { c, project } = await composed();
+    const before = new Set(project.assignments.map((a) => a.productSlug));
+    const w = generateWhatIfs({ project, ctx: c, decision: null, opts: OPTS }).find((x) => x.id === "team:+1")!;
+    for (const slug of before) expect(w.project.assignments.some((a) => a.productSlug === slug), slug).toBe(true);
   });
 });
 

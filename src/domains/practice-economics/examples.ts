@@ -69,6 +69,9 @@ export function exampleAssumptions(profile: PracticeProfile): EconomicsAssumptio
   const hasInsurance = payers.some((p) => p.kind === "insurance");
   const telehealthOnly = profile.delivery === "telehealth";
   const isNew = profile.stage === undefined || profile.stage === "new";
+  // A prescriber's malpractice cover costs far more than a therapist's, and
+  // HeyPsych has no example for it: it is left not entered, never guessed.
+  const prescribing = (profile.services ?? []).includes("medication-management") || (profile.roles ?? []).some((r) => r === "psychiatrist" || r === "psychiatric-np");
 
   return {
     modelVersion: ECONOMICS_MODEL_VERSION,
@@ -95,7 +98,7 @@ export function exampleAssumptions(profile: PracticeProfile): EconomicsAssumptio
     fixedMonthly: {
       rent: telehealthOnly ? 0 : 120_000,
       staff: headcount > 5 ? 400_000 : null,
-      malpractice: 2_500 * headcount,
+      malpractice: prescribing ? null : 2_500 * headcount,
       marketing: 10_000,
       other: null,
     },

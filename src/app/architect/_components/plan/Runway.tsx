@@ -72,7 +72,7 @@ export function RunwayChart({ runway, ghost, label }: { runway: Runway; ghost?: 
     <figure className="m-0">
       <div ref={ref} className="w-full">
         {width > 0 && (
-          <svg width={width} height={H} role="img" aria-label={label} className="block">
+          <svg width={width} height={H} viewBox={`0 0 ${width} ${H}`} role="img" aria-label={label} className="block h-auto max-w-full">
             <defs>
               <pattern id="runway-hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
                 <rect width="5" height="5" fill="rgba(169,130,67,0.16)" />
