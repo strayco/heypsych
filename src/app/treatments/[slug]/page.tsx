@@ -25,7 +25,7 @@ import { getEntityType, isTreatmentType } from "@/lib/utils/entity-type";
 // Canonical treatment loader - single source of truth
 import { loadTreatment, getAllTreatmentSlugs } from "@/lib/comparison/treatment-loader";
 import { treatmentV3ToEntity } from "@/lib/comparison/treatment-entity-adapter";
-import { TreatmentExperience } from "@/components/treatments/experience/TreatmentExperience";
+import { TreatmentReference } from "@/components/reference/TreatmentReference";
 import { buildTreatmentExperience, feelJourney } from "@/domains/treatments/experience/model";
 
 // Generate static params for ALL treatments
@@ -133,7 +133,7 @@ export default async function TreatmentPage({ params }: { params: Promise<{ slug
   let intro: React.ReactNode = undefined;
   try {
     buildTreatmentExperience(treatment);
-    intro = <TreatmentExperience treatment={treatment} />;
+    intro = <TreatmentReference treatment={treatment} />;
   } catch (error) {
     console.error("[TreatmentPage] Experience failed; using the original layout:", slug, error);
   }

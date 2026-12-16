@@ -21,13 +21,34 @@ import { SchemaFactory, safeJsonLd } from "@/lib/seo/schema-factory";
 import { enhanceEntityContent } from "@/lib/linking/content-enhancer";
 import { pruneDeadLinks } from "@/lib/linking/live-paths";
 import ConditionClientWrapper from "./client-wrapper";
-import { ConditionExperience } from "@/components/conditions/experience/ConditionExperience";
+import { ConditionReference } from "@/components/reference/ConditionReference";
+import { linkConditions } from "@/domains/conditions/experience/related";
 import { buildConditionExperience } from "@/domains/conditions/experience/model";
 import { conditionFacts } from "@/domains/path/facts";
 import { SYMPTOM_REGISTRY } from "@/domains/symptoms/registry";
 import { getTreatmentsForCondition } from "@/domains/treatments/experience/treatments-for-condition";
 import { getAppsForCondition } from "@/lib/tools/apps-for-condition";
 import { getCategoryBySlug } from "@/lib/config/condition-categories";
+
+/** Short names for breadcrumbs. */
+const CATEGORY_SHORT: Record<string, string> = {
+  "mood-depression": "Depression and bipolar",
+  "anxiety-fear": "Anxiety and panic",
+  "attention-learning": "ADHD and learning",
+  "trauma-stress": "Trauma and PTSD",
+  "obsessive-compulsive": "OCD and related",
+  "eating-body-image": "Eating and body image",
+  "psychotic-disorders": "Psychosis",
+  "personality-disorders": "Personality",
+  "substance-use-disorders": "Substance use",
+  "autism-development": "Autism and development",
+  "dementia-memory": "Memory and dementia",
+  "behavioral-disorders": "Behavior",
+  "sleep-disorders": "Sleep",
+  "sexual-health": "Sexual health",
+  "dissociative-disorders": "Dissociation",
+  "somatic-health-anxiety": "Health anxiety",
+};
 
 import { getEntityType } from "@/lib/utils/entity-type";
 import { featureFlags } from "@/lib/config/feature-flags";
@@ -159,20 +180,31 @@ export default async function ConditionPage({ params }: { params: Promise<{ slug
   try {
     const content = (entity.data ?? {}) as Record<string, unknown>;
     const metadata = (entity.metadata ?? {}) as Record<string, unknown>;
-    const category = typeof metadata.category === "string" ? getCategoryBySlug(metadata.category) : undefined;
+    const categorySlug = typeof metadata.category === "string" ? metadata.category : undefined;
+    const category = categorySlug ? getCategoryBySlug(categorySlug) : undefined;
+    const misdiagnosis = (content.misdiagnosis_explained ?? {}) as Record<string, unknown>;
+    const editorial = ((entity as { editorial?: Record<string, unknown> }).editorial ?? {}) as Record<string, unknown>;
+    const citations = Array.isArray(content.citations) ? content.citations : Array.isArray(content.references) ? content.references : [];
     intro = (
-      <ConditionExperience
+      <ConditionReference
         slug={slug}
+        name={entity.name}
         experience={buildConditionExperience(entity.name, content, metadata)}
+        content={content}
         treatments={await getTreatmentsForCondition(slug)}
-        apps={await getAppsForCondition(slug, typeof metadata.category === "string" ? metadata.category : undefined)}
-        category={category ? { title: category.displayTitle, href: category.href } : undefined}
+        apps={await getAppsForCondition(slug, categorySlug)}
+        category={category ? { slug: category.slug, title: CATEGORY_SHORT[category.slug] ?? category.displayTitle, href: category.href } : undefined}
         pathFacts={featureFlags.pathWorkspace ? conditionFacts(content, (entity as { editorial?: unknown }).editorial) : null}
-        relatedSymptoms={SYMPTOM_REGISTRY.filter((sym) => sym.conditionRelationships.some((r) => r.conditionSlug === slug)).map((sym) => sym.slug)}
+        relatedSymptoms={SYMPTOM_REGISTRY.filter((sym) => sym.conditionRelationships.some((r) => r.conditionSlug === slug)).map((sym) => ({ slug: sym.slug, name: sym.name }))}
+        relatedConditions={linkConditions(content.comorbidities, slug)}
+        confusedWith={linkConditions(misdiagnosis.commonly_confused_with, slug)}
+        lastReviewed={typeof editorial.lastReviewed === "string" ? editorial.lastReviewed : null}
+        sourceCount={citations.length}
+        codes={{ icd10: typeof metadata.icd10_code === "string" ? metadata.icd10_code : undefined }}
       />
     );
   } catch (error) {
-    console.error("[ConditionPage] Experience failed; using the original layout:", slug, error);
+    console.error("[ConditionPage] Reference failed; using the original layout:", slug, error);
   }
 
   return (

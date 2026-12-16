@@ -884,8 +884,9 @@ export default function ConditionClientWrapper({ entity, nextSteps, intro }: Con
       <div className={`mx-auto ${intro ? "max-w-5xl" : "max-w-6xl"} px-4 py-12 sm:px-6 lg:px-8`}>
         {intro ? (
           <div id="full-guide" className="scroll-mt-32 pb-6">
-            <h2 className="font-display text-label-primary text-[30px] leading-tight sm:text-[36px]">The full guide</h2>
-            <p className="text-label-secondary mt-2 text-[16px]">Everything we know about {entity.name}, section by section.</p>
+            <p className="hp-eyebrow">For clinicians and anyone who wants the depth</p>
+            <h2 className="hp-title mt-2 text-[34px] sm:text-[42px]">Clinical detail</h2>
+            <p className="text-label-secondary mt-2 max-w-2xl text-[16px]">Criteria, evaluation, differential diagnosis, course, treatment evidence and sources for {entity.name}, section by section.</p>
           </div>
         ) : (
         <>
