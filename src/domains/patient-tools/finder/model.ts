@@ -11,8 +11,6 @@
  */
 
 import type { DigitalToolV3, HubSlug } from "@/lib/schemas/digital-tool-v3";
-import { approachesOf, costTier, type ApproachId, type CostTier } from "../fit/model";
-import { monthlyFigure } from "../shelves/model";
 
 // ============================================================================
 // QUESTIONS
@@ -140,6 +138,45 @@ export function payOf(pricing: DigitalToolV3["pricing"]): PayId[] {
   return [...out];
 }
 
+// ============================================================================
+// KIND OF HELP — never interchangeable, so always named
+// ============================================================================
+
+export type CareKindId = "self-guided" | "peer" | "coaching" | "therapy" | "psychiatry" | "therapy-psychiatry";
+
+export const CARE_KIND_LABEL: Record<CareKindId, string> = {
+  "self-guided": "Self-guided app",
+  peer: "Peer support",
+  coaching: "Coaching",
+  therapy: "Therapy",
+  psychiatry: "Psychiatry",
+  "therapy-psychiatry": "Therapy and psychiatry",
+};
+
+/** The one kind of help a record offers, the one with the most clinical contact winning. */
+export function kindOf(tool: Pick<DigitalToolV3, "tool_types" | "sub_hubs" | "support_level">): CareKindId {
+  const help = helpOf(tool);
+  if (help.includes("prescriber") && help.includes("therapist")) return "therapy-psychiatry";
+  if (help.includes("prescriber")) return "psychiatry";
+  if (help.includes("therapist")) return "therapy";
+  if (help.includes("peer")) return tool.tool_types.includes("peer-support") ? "peer" : "coaching";
+  return "self-guided";
+}
+
+/** Groups the kinds are shown in, side by side: what you do on your own, with peers, with a therapist, with a prescriber. */
+export type CareGroupId = "self-guided" | "peer" | "therapy" | "psychiatry";
+
+export const CARE_GROUPS: { id: CareGroupId; title: string; kinds: CareKindId[] }[] = [
+  { id: "self-guided", title: "Apps you use on your own", kinds: ["self-guided"] },
+  { id: "peer", title: "Peer support and coaching", kinds: ["peer", "coaching"] },
+  { id: "therapy", title: "Therapy", kinds: ["therapy"] },
+  { id: "psychiatry", title: "Psychiatry and medication", kinds: ["psychiatry", "therapy-psychiatry"] },
+];
+
+export function groupOf(kind: CareKindId): CareGroupId {
+  return CARE_GROUPS.find((g) => g.kinds.includes(kind))!.id;
+}
+
 /** Same wording as the app profile's evidence meter. */
 export type EvidenceLabel = "Strong research support" | "Some research support" | "Limited research" | "Early research";
 
@@ -160,12 +197,13 @@ export function evidenceOf(level: string | undefined | null): { rank: number; la
 
 const PRIVACY_RANK: Record<string, number> = { "A+": 0, A: 1, "B+": 2, B: 3, C: 4, D: 5, F: 6 };
 
+/** The first sentence, whole, or null when it runs longer than `max` (never cut with an ellipsis). */
 function firstSentence(text: string | null | undefined, max = 170): string | null {
   if (!text) return null;
   const t = text.trim();
   const m = t.match(/^.+?[.!?](?=\s|$)/);
   const s = (m ? m[0] : t).trim();
-  return s.length > max ? `${s.slice(0, max - 1).trimEnd()}…` : s;
+  return s.length > max ? null : s;
 }
 
 function costLine(pricing: DigitalToolV3["pricing"]): string {
@@ -175,7 +213,12 @@ function costLine(pricing: DigitalToolV3["pricing"]): string {
   // Researched prices often already say "Free; Premium $39.99/year".
   if (pricing.starting_price)
     return `${pricing.free_tier && !/^free\b/i.test(pricing.starting_price) ? "Free, or " : ""}${pricing.starting_price}`;
-  return pricing.free_tier ? "Free to start" : "Paid";
+  return pricing.free_tier ? "Free to start" : "Price not published";
+}
+
+/** True when a person can see what it costs: free, a free version, or a stated dollar figure. */
+export function pricePublished(pricing: DigitalToolV3["pricing"]): boolean {
+  return pricing.model === "free" || pricing.free_tier || /\$\s?\d/.test(pricing.starting_price ?? "");
 }
 
 function platformsLine(p: DigitalToolV3["platforms"]): string | null {
@@ -187,6 +230,14 @@ export interface FinderApp {
   slug: string;
   name: string;
   href: string;
+  /** What it is, in one complete line: the record's one-liner, never cut. */
+  line: string;
+  /** The kind of help, always named on the page. */
+  kind: CareKindId;
+  /** Software you chat with (an AI companion), not a person. */
+  ai: boolean;
+  /** The record states what it costs (free, a free version or a dollar figure). */
+  pricePublished: boolean;
   summary: string | null;
   goodFor: string | null;
   cost: string;
@@ -207,12 +258,6 @@ export interface FinderApp {
    * where to start. From the record's name and one-liner.
    */
   notFirstStop: boolean;
-  /** What you do with it (see fit/model), from the record's own wording. */
-  approaches: ApproachId[];
-  /** One comparable price level. */
-  costTier: CostTier;
-  /** Rating as published by the store, with its source. Never our own. */
-  storeRating: { store: string; rating: number; count: number | null } | null;
   /** Sort key; see the module comment. */
   rank: number;
 }
@@ -298,7 +343,11 @@ export function toFinderApp(tool: DigitalToolV3): FinderApp {
     slug: tool.slug,
     name: tool.name,
     href: `/tools/${tool.slug}`,
-    summary: firstSentence(tool.patient_summary) ?? firstSentence(tool.one_liner),
+    line: tool.one_liner.trim(),
+    kind: kindOf(tool),
+    ai: tool.tool_types.includes("ai-therapist") || (tool.ai_attributes ?? []).includes("chatbot"),
+    pricePublished: pricePublished(tool.pricing),
+    summary: firstSentence(tool.patient_summary) ?? tool.one_liner.trim(),
     goodFor: tool.best_for?.[0] ?? null,
     cost: costLine(tool.pricing),
     needs: tool.primary_hubs.filter((h) => NEED_IDS.has(h)),
@@ -310,17 +359,56 @@ export function toFinderApp(tool: DigitalToolV3): FinderApp {
     open,
     limited: tool.availability?.state === "limited" ? tool.availability.note ?? "Limited availability" : null,
     notFirstStop: NOT_FIRST_STOP.test(`${tool.name} ${tool.one_liner}`),
-    approaches: approachesOf(tool),
-    costTier: costTier(tool.pricing, monthlyFigure(tool.pricing.starting_price)),
-    storeRating: tool.store_ratings?.[0]
-      ? { store: tool.store_ratings[0].store, rating: tool.store_ratings[0].rating, count: tool.store_ratings[0].count ?? null }
-      : null,
     rank: (open ? 0 : 1000) + ev.rank * 100 + privacyRank * 10,
   };
 }
 
 export function byRank(a: FinderApp, b: FinderApp): number {
   return a.rank - b.rank || a.name.localeCompare(b.name);
+}
+
+const PICK_EVIDENCE: Record<EvidenceLabel, number> = {
+  "Strong research support": 0,
+  "Some research support": 1,
+  "Limited research": 2,
+  "Early research": 3,
+};
+
+/**
+ * The order options are offered in on Find care pages, stated on the page:
+ * regular care before intensive programs and prescription-only products
+ * (few people start there); then the research on the record (none recorded
+ * comes last); then whether the price is published; then the privacy grade
+ * (ungraded last); then name. Never popularity, payment or any commercial
+ * field, and a missing fact never lifts an option.
+ */
+export function pickOrder(a: FinderApp, b: FinderApp): number {
+  const ev = (x: FinderApp) => (x.evidence ? PICK_EVIDENCE[x.evidence] : 4);
+  const priv = (x: FinderApp) => (x.privacy ? PRIVACY_RANK[x.privacy] ?? 6 : 7);
+  return (
+    Number(!a.open) - Number(!b.open) ||
+    Number(a.notFirstStop) - Number(b.notFirstStop) ||
+    ev(a) - ev(b) ||
+    Number(!a.pricePublished) - Number(!b.pricePublished) ||
+    priv(a) - priv(b) ||
+    a.name.localeCompare(b.name)
+  );
+}
+
+/** The order, in words, for the page that uses it. */
+export const PICK_ORDER_NOTE =
+  "In each group, options with stronger research on record come first, then those that publish a price, then by privacy grade. Intensive programs and prescription-only products come after regular care. Payment and popularity never change the order.";
+
+/**
+ * A few options for a need, a few from each kind of help it has, so an app
+ * never stands in for a therapist or a prescriber. Groups keep their fixed
+ * order (side by side on wide screens) and only appear when they have options.
+ */
+export function picksByGroup(apps: FinderApp[], perGroup: number): { group: (typeof CARE_GROUPS)[number]; picks: FinderApp[]; total: number }[] {
+  return CARE_GROUPS.map((group) => {
+    const all = apps.filter((a) => group.kinds.includes(a.kind)).sort(pickOrder);
+    return { group, picks: all.slice(0, perGroup), total: all.length };
+  }).filter((g) => g.total > 0);
 }
 
 // ============================================================================

@@ -7,9 +7,8 @@
  */
 
 import { useMemo, useState } from "react";
-import type { FinderApp } from "@/domains/patient-tools/finder/model";
-import { shelfOrder, whatYouGet } from "@/domains/patient-tools/shelves/model";
-import { AppCard } from "./AppCard";
+import { CARE_KIND_LABEL, pickOrder, type FinderApp } from "@/domains/patient-tools/finder/model";
+import { OptionRow } from "../OptionRow";
 
 const norm = (s: string) => s.toLowerCase().normalize("NFKD").replace(/[^a-z0-9 ]+/g, " ");
 
@@ -24,16 +23,17 @@ const WORDS: Record<string, (a: FinderApp) => boolean> = {
   medication: (a) => a.help.includes("prescriber"),
   psychiatrist: (a) => a.help.includes("prescriber"),
   coach: (a) => a.help.includes("peer"),
+  peer: (a) => a.help.includes("peer"),
 };
 
 export function AppSearch({ apps, placeholder }: { apps: FinderApp[]; placeholder: string }) {
   const [q, setQ] = useState("");
-  const [shown, setShown] = useState(12);
+  const [shown, setShown] = useState(8);
 
   const results = useMemo(() => {
     const words = norm(q).split(/\s+/).filter((w) => w && !STOP.has(w));
     if (!words.length) return [];
-    const hay = (a: FinderApp) => norm(`${a.name} ${a.summary ?? ""} ${a.goodFor ?? ""} ${whatYouGet(a)} ${a.needs.join(" ")}`);
+    const hay = (a: FinderApp) => norm(`${a.name} ${a.line} ${a.summary ?? ""} ${a.goodFor ?? ""} ${CARE_KIND_LABEL[a.kind]} ${a.needs.join(" ")}`);
     const scored = apps
       .filter((a) =>
         words.every((w) => {
@@ -42,7 +42,7 @@ export function AppSearch({ apps, placeholder }: { apps: FinderApp[]; placeholde
         })
       )
       .map((a) => ({ a, title: norm(a.name).includes(words.join(" ")) ? 0 : 1 }));
-    return scored.sort((x, y) => x.title - y.title || shelfOrder(x.a, y.a)).map((x) => x.a);
+    return scored.sort((x, y) => x.title - y.title || pickOrder(x.a, y.a)).map((x) => x.a);
   }, [apps, q]);
 
   return (
@@ -61,7 +61,7 @@ export function AppSearch({ apps, placeholder }: { apps: FinderApp[]; placeholde
           value={q}
           onChange={(e) => {
             setQ(e.target.value);
-            setShown(12);
+            setShown(8);
           }}
           placeholder={placeholder}
           autoComplete="off"
@@ -76,10 +76,10 @@ export function AppSearch({ apps, placeholder }: { apps: FinderApp[]; placeholde
               : `${results.length} ${results.length === 1 ? "match" : "matches"}`}
           </p>
           {results.length > 0 && (
-            <ul className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            <ul role="list" className="mt-2 divide-y divide-separator border-y border-separator">
               {results.slice(0, shown).map((a) => (
                 <li key={a.slug}>
-                  <AppCard app={a} wide />
+                  <OptionRow app={a} />
                 </li>
               ))}
             </ul>

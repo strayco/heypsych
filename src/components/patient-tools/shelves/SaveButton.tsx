@@ -57,7 +57,7 @@ export function SaveButton({
       aria-pressed={on}
       aria-label={label}
       title={label}
-      className={`relative z-10 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+      className={`relative z-10 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
         on ? "bg-terracotta-50 text-terracotta-600" : "text-label-tertiary hover:bg-fill-quaternary hover:text-label-primary"
       } ${className}`}
     >

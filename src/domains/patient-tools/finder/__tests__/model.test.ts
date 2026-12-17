@@ -3,15 +3,22 @@ import { join } from "path";
 import { describe, expect, it } from "vitest";
 import type { DigitalToolV3 } from "@/lib/schemas/digital-tool-v3";
 import {
+  CARE_GROUPS,
   NEEDS,
   filterApps,
   isClinicianFacing,
   isCrisisTool,
   isListable,
+  kindOf,
   optionCounts,
   payOf,
+  pickOrder,
+  picksByGroup,
+  pricePublished,
   toFinderApp,
+  type FinderApp,
 } from "../model";
+import { CARE_NEEDS } from "../../needs";
 import { compareRows } from "../../compare/model";
 
 const DIR = join(process.cwd(), "data/resources/tools");
@@ -81,11 +88,60 @@ describe("patient app finder (real catalog)", () => {
     for (const s of ["wysa", "finch", "how-we-feel"]) expect(slugs.has(s)).toBe(true);
   });
 
-  it("only shows a rating the store published, with the store named", () => {
+  it("names every option's kind of help, and never calls an app a therapist", () => {
+    for (const t of tools.filter((x) => !isCrisisTool(x) && !isClinicianFacing(x))) {
+      const kind = kindOf(t);
+      if (kind === "self-guided") {
+        expect(t.tool_types.includes("therapy-platform"), t.slug).toBe(false);
+        expect(t.tool_types.includes("psychiatry-platform"), t.slug).toBe(false);
+      }
+      if (kind === "psychiatry" || kind === "therapy-psychiatry") expect(toFinderApp(t).help).toContain("prescriber");
+    }
+    const kinds = new Set(apps.map((a) => a.kind));
+    for (const k of ["self-guided", "therapy", "psychiatry"]) expect(kinds.has(k as FinderApp["kind"])).toBe(true);
+  });
+
+  it("gives every option one complete line, never cut with an ellipsis", () => {
     for (const a of apps) {
-      if (!a.storeRating) continue;
-      expect(["App Store", "Google Play"]).toContain(a.storeRating.store);
-      expect(a.storeRating.rating).toBeLessThan(5.01);
+      expect(a.line.length, a.slug).toBeGreaterThan(19);
+      expect(a.line.endsWith("…"), a.slug).toBe(false);
+      expect(a.summary?.endsWith("…") ?? false, a.slug).toBe(false);
+      expect(a.cost, a.slug).not.toMatch(/^\$0\b|^Paid$/);
+    }
+  });
+
+  it("says when a price is not published instead of inventing one", () => {
+    expect(pricePublished({ model: "subscription", free_tier: false, starting_price: "Copay with insurance; self-pay price not published" } as Parameters<typeof pricePublished>[0])).toBe(false);
+    expect(pricePublished({ model: "free", free_tier: false } as Parameters<typeof pricePublished>[0])).toBe(true);
+    expect(pricePublished({ model: "subscription", free_tier: false, starting_price: "$69.99/year" } as Parameters<typeof pricePublished>[0])).toBe(true);
+    const unpriced = toFinderApp({ ...tools.find((t) => t.slug === "talkspace")!, pricing: { model: "subscription", free_tier: false } });
+    expect(unpriced.cost).toBe("Price not published");
+  });
+
+  it("orders by research, then a published price, then privacy, and never by popularity", () => {
+    const base = apps.find((a) => a.slug === "headspace")!;
+    const strong = { ...base, slug: "a", name: "Zed", evidence: "Strong research support" as const, privacy: "D" };
+    const none = { ...base, slug: "b", name: "Abe", evidence: null, privacy: "A+" };
+    expect([none, strong].sort(pickOrder).map((a) => a.slug)).toEqual(["a", "b"]);
+    const priced = { ...base, slug: "c", name: "Zoe", evidence: "Early research" as const, pricePublished: true, privacy: "F" };
+    const unpriced = { ...base, slug: "d", name: "Ada", evidence: "Early research" as const, pricePublished: false, privacy: "A+" };
+    expect([unpriced, priced].sort(pickOrder).map((a) => a.slug)).toEqual(["c", "d"]);
+    // Regular care before intensive programs, whatever the research.
+    const iop = { ...strong, slug: "e", notFirstStop: true };
+    expect([iop, none].sort(pickOrder).map((a) => a.slug)).toEqual(["b", "e"]);
+  });
+
+  it("offers a few from each kind of help a need has, in the fixed group order", () => {
+    for (const need of CARE_NEEDS) {
+      const inScope = apps.filter(need.matches);
+      const groups = picksByGroup(inScope, 2);
+      expect(groups.map((g) => g.group.id)).toEqual(CARE_GROUPS.map((g) => g.id).filter((id) => groups.some((x) => x.group.id === id)));
+      for (const g of groups) {
+        expect(g.picks.length).toBeLessThanOrEqual(2);
+        expect(g.picks.every((p) => g.group.kinds.includes(p.kind))).toBe(true);
+        expect(g.picks).toEqual([...inScope.filter((a) => g.group.kinds.includes(a.kind))].sort(pickOrder).slice(0, 2));
+      }
+      expect(groups.reduce((n, g) => n + g.total, 0)).toBe(inScope.length);
     }
   });
 });

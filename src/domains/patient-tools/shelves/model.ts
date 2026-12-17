@@ -1,16 +1,13 @@
 /**
- * Patient app shelves
+ * What people look for, and what a listed price comes to
  *
  * People arrive looking for something ("a therapist I can see online",
- * "something free for sleep"), not to fill in a form. This model turns the
- * finder's record-derived fields into what they are looking for: intents
- * (each with its own page), shelves of real options, honest at-a-glance
- * numbers for a set, and what a listed price works out to over a year.
+ * "something free"), not to fill in a form. This model holds those intents
+ * (each with its own page, matched on record fields only), a plain label for
+ * the kind of help, and what a listed price works out to over a year.
  *
  * Pure. Everything comes from the record; prices are only restated (weekly or
- * monthly → per year) and labelled as based on the listed price. Order within
- * a shelf is the finder's order (open sign-up, research, privacy, name),
- * never commercial.
+ * monthly → per year) and labelled as based on the listed price.
  */
 
 import { type FinderApp, type HelpId, type PayId } from "../finder/model";
@@ -165,62 +162,6 @@ export function whatYouGet(app: Pick<FinderApp, "help">): string {
 }
 
 // ============================================================================
-// SHELVES
-// ============================================================================
-
-export interface Shelf {
-  id: string;
-  title: string;
-  line: string;
-  href: string | null;
-  items: FinderApp[];
-  total: number;
-}
-
-const EVIDENCE_RANK: Record<string, number> = {
-  "Strong research support": 0,
-  "Some research support": 1,
-  "Limited research": 2,
-  "Early research": 2,
-};
-const PRIVACY_RANK: Record<string, number> = { "A+": 0, A: 1, "B+": 2, B: 3, C: 4, D: 5, F: 6 };
-
-/**
- * Shelf order. Anyone can sign up first; intensive programs (IOP, PHP,
- * residential) and prescription-only products after regular care, since few
- * people start there; then
- * research, then reach: published store review counts (sourced) and how
- * many of the needs we cover it serves, so a general service leads a
- * general shelf ahead of a niche one. Then privacy, then name. Never by
- * commercial relationship.
- */
-export function shelfOrder(a: FinderApp, b: FinderApp): number {
-  const ev = (x: FinderApp) => (x.evidence ? EVIDENCE_RANK[x.evidence] ?? 3 : 3);
-  const reviews = (x: FinderApp) => x.storeRating?.count ?? 0;
-  const priv = (x: FinderApp) => (x.privacy ? PRIVACY_RANK[x.privacy] ?? 6 : 7);
-  return (
-    Number(!a.open) - Number(!b.open) ||
-    Number(a.notFirstStop) - Number(b.notFirstStop) ||
-    ev(a) - ev(b) ||
-    Math.sign(reviews(b) - reviews(a)) ||
-    b.needs.length - a.needs.length ||
-    priv(a) - priv(b) ||
-    a.name.localeCompare(b.name)
-  );
-}
-
-export function shelf(
-  apps: FinderApp[],
-  def: { id: string; title: string; line: string; href: string | null },
-  predicate: (a: FinderApp) => boolean,
-  limit = 12
-): Shelf | null {
-  const all = apps.filter(predicate).sort(shelfOrder);
-  if (all.length < 2) return null;
-  return { ...def, items: all.slice(0, limit), total: all.length };
-}
-
-// ============================================================================
 // PRICES — what a listed price works out to
 // ============================================================================
 
@@ -317,37 +258,4 @@ export function monthlyFigure(text: string | null | undefined): number | null {
   if (p.perWeek) return (p.perWeek[0] * 52) / 12;
   if (p.perYear) return p.perYear[0] / 12;
   return null;
-}
-
-// ============================================================================
-// AT A GLANCE — honest numbers for a set
-// ============================================================================
-
-export interface Glance {
-  total: number;
-  insurance: number;
-  freeToStart: number;
-  withPeople: number;
-  onYourOwn: number;
-  /** Median listed starting price per month, among apps that state one. */
-  typicalMonthly: number | null;
-  priced: number;
-}
-
-export function glance(apps: FinderApp[], priceOf: (slug: string) => string | null): Glance {
-  const monthly = apps
-    .filter((a) => !a.pay.includes("free") || a.pay.length > 1)
-    .map((a) => monthlyFigure(priceOf(a.slug)))
-    .filter((n): n is number => n !== null && n > 0)
-    .sort((a, b) => a - b);
-  const median = monthly.length ? monthly[Math.floor((monthly.length - 1) / 2)] : null;
-  return {
-    total: apps.length,
-    insurance: apps.filter((a) => a.pay.includes("insurance")).length,
-    freeToStart: apps.filter((a) => a.pay.includes("free")).length,
-    withPeople: apps.filter((a) => a.help.some((h) => h !== "self-guided")).length,
-    onYourOwn: apps.filter((a) => a.help.includes("self-guided")).length,
-    typicalMonthly: monthly.length >= 5 && median !== null ? Math.round(median) : null,
-    priced: monthly.length,
-  };
 }

@@ -4,9 +4,9 @@ import { SITE_CONFIG } from "@/lib/seo/config";
 export const FIND_SUPPORT_CANONICAL = `${SITE_CONFIG.url}/find-support`;
 
 const BASE = {
-  title: "Find Your Way",
+  title: "Find care: kinds of help and where to start",
   description:
-    "Choose a starting point: understand what you're experiencing, explore treatment and support, help someone you care about, or find a professional. Not a diagnosis.",
+    "Therapists, psychiatrists, online care, apps and support lines: what each is, who provides it and how people pay. Urgent help first. Not a diagnosis.",
   alternates: { canonical: FIND_SUPPORT_CANONICAL },
 } satisfies Metadata;
 

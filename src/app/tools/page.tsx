@@ -1,10 +1,11 @@
-// /tools — the patient app finder. Clinicians: /tools/for-clinicians.
-// See src/domains/patient-tools/finder/model.ts.
+// /tools: Apps and online care, inside Find care. Practice software: /tools/for-clinicians.
+// See src/components/patient-tools/finder/PatientHub.tsx and src/domains/patient-tools/needs.ts.
 
 import type { Metadata } from "next";
 import { siteConfig } from "@/lib/config/site";
 import { loadPatientFinder } from "@/lib/tools/patient-finder-data";
 import { PatientHub } from "@/components/patient-tools/finder/PatientHub";
+import { loadUrgentLines } from "@/components/care/urgent";
 
 const canonicalUrl = `${siteConfig.url}/tools`;
 const title = "Mental health apps and online care, compared";
@@ -21,7 +22,7 @@ export const metadata: Metadata = {
 export const revalidate = 86400;
 
 export default async function ToolsPage() {
-  const data = await loadPatientFinder(null);
+  const [data, urgent] = await Promise.all([loadPatientFinder(null), loadUrgentLines()]);
   const structuredData = {
     "@context": "https://schema.org",
     "@type": "CollectionPage",
@@ -32,14 +33,15 @@ export default async function ToolsPage() {
       "@type": "BreadcrumbList",
       itemListElement: [
         { "@type": "ListItem", position: 1, name: "Home", item: siteConfig.url },
-        { "@type": "ListItem", position: 2, name: "Apps and online care", item: canonicalUrl },
+        { "@type": "ListItem", position: 2, name: "Find care", item: `${siteConfig.url}/find-support` },
+        { "@type": "ListItem", position: 3, name: "Apps and online care", item: canonicalUrl },
       ],
     },
   };
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }} />
-      <PatientHub data={data} need={null} />
+      <PatientHub data={data} urgent={urgent} />
     </>
   );
 }

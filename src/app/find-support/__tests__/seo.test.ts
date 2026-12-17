@@ -3,12 +3,14 @@ import path from "path";
 import { describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { findSupportMetadata, FIND_SUPPORT_CANONICAL } from "../_lib/seo";
-import { SUPPORT_STARTING_POINTS } from "../_components/SupportEntry";
+import { CARE_ROUTES, GUIDED_ROUTE } from "../_lib/routes";
 import robots from "@/app/robots";
 import { getSitemapGenerator } from "@/lib/seo/sitemap-generator";
 
 // next/font has no runtime in tests.
 vi.mock("@/components/brand/fonts", () => ({ displayFont: { variable: "" }, interfaceFont: { variable: "" } }));
+// The hub's search field uses the app router, which is not mounted when rendering to a string.
+vi.mock("next/navigation", async (importOriginal) => ({ ...(await importOriginal<typeof import("next/navigation")>()), useRouter: () => ({ push: () => {} }) }));
 
 describe("/find-support SEO", () => {
   it("indexes the bare public entry with a self-referencing canonical", () => {
@@ -43,19 +45,30 @@ describe("/find-support SEO", () => {
 
 describe("/find-support privacy", () => {
   it("starting points are generic links that carry no answers in the URL", () => {
-    for (const p of SUPPORT_STARTING_POINTS) {
+    for (const p of [...CARE_ROUTES, GUIDED_ROUTE]) {
       const url = new URL(p.href, "https://heypsych.com");
       for (const key of url.searchParams.keys()) expect(key, p.href).toBe("need");
     }
   });
 
-  it("server-renders the public entry with crisis information first and no personal state", async () => {
+  it("server-renders the hub with urgent help before any choice and no personal state", async () => {
     const { default: FindSupportPage } = await import("../page");
     const html = renderToStaticMarkup(await FindSupportPage({ searchParams: Promise.resolve({}) }));
-    expect(html).toContain("What brings you here?");
+    expect(html).toContain("Find care");
+    const firstRoute = html.indexOf(CARE_ROUTES[0].title);
     expect(html.indexOf("tel:988")).toBeGreaterThan(-1);
-    expect(html.indexOf("tel:988")).toBeLessThan(html.indexOf("What brings you here?"));
-    for (const p of SUPPORT_STARTING_POINTS) expect(html).toContain(p.label.replace(/'/g, "&#x27;"));
+    expect(html.indexOf("tel:988")).toBeLessThan(firstRoute);
+    expect(html).toContain("/resources/support-community/immediate-crisis");
+    for (const p of CARE_ROUTES) expect(html).toContain(p.title);
+    expect(html).toContain(GUIDED_ROUTE.title);
+    expect(html).toContain("Who does what");
     expect(html).not.toMatch(/localStorage|my-path|brief|saved/i);
+  });
+
+  it("keeps urgent help on the guided start, above the journey", async () => {
+    const { default: FindSupportPage } = await import("../page");
+    const html = renderToStaticMarkup(await FindSupportPage({ searchParams: Promise.resolve({ need: "support" }) }));
+    expect(html.indexOf("tel:988")).toBeGreaterThan(-1);
+    expect(html.indexOf("tel:988")).toBeLessThan(html.indexOf("Find your next step"));
   });
 });
