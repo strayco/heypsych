@@ -26,7 +26,7 @@ test.describe('Homepage', () => {
       ['Understand', '/conditions'],
       ['Treatment', '/treatments'],
       ['Find care', '/find-support'],
-      ['Professional tools', '/explore'],
+      ['Practice', '/practice'],
     ] as const) {
       await expect(ways.getByRole('link', { name, exact: true })).toHaveAttribute('href', href);
     }
@@ -44,25 +44,28 @@ test.describe('Homepage', () => {
 });
 
 test.describe('Primary Navigation', () => {
-  test('has Explore, Practice Architect, Reference and Find care menus, and search', async ({ page }) => {
+  test('has the four destinations, search and urgent help', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto('/');
     const nav = page.getByRole('navigation', { name: 'Main' });
-    await expect(nav.getByRole('link', { name: 'Explore' })).toHaveAttribute('href', '/explore');
-    await expect(nav.getByRole('link', { name: 'Practice Architect' })).toHaveAttribute('href', '/architect');
-    await nav.getByRole('button', { name: 'Reference' }).click();
-    await expect(page.locator('#menu-reference').getByRole('link', { name: /^conditions/i }).first()).toHaveAttribute('href', '/conditions');
-    await nav.getByRole('button', { name: 'Find care' }).click();
-    await expect(page.locator('#menu-care a[href="tel:988"]')).toBeVisible();
+    for (const [name, href] of [
+      ['Understand', '/conditions'],
+      ['Treatment', '/treatments'],
+      ['Find care', '/find-support'],
+      ['Practice', '/practice'],
+    ] as const) {
+      await expect(nav.getByRole('link', { name, exact: true })).toHaveAttribute('href', href);
+    }
+    await expect(page.locator('#site-header').getByRole('link', { name: 'Help now' })).toHaveAttribute('href', '/resources/support-community/immediate-crisis');
     await page.locator('#site-header').getByRole('button', { name: /search/i }).first().click();
     await expect(page.getByRole('dialog', { name: 'Search HeyPsych' })).toBeVisible();
   });
 
-  test('Reference lists every area of the site', async ({ page }) => {
-    await page.goto('/browse');
-    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-    await expect(page.getByRole('link', { name: /^conditions/i }).first()).toHaveAttribute('href', '/conditions');
-    await expect(page.getByRole('link', { name: /practice architect/i }).first()).toHaveAttribute('href', '/architect');
+  test('retired hubs redirect to their destinations', async ({ page }) => {
+    for (const [from, to] of [['/explore', '/practice'], ['/browse', '/conditions'], ['/how-it-works', '/psychtrails']] as const) {
+      await page.goto(from);
+      await expect(page).toHaveURL(new RegExp(`${to}$`));
+    }
   });
 
   test('skip link moves focus to the main content', async ({ page }) => {

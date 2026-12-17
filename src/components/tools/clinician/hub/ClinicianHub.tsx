@@ -52,7 +52,7 @@ export function ClinicianHub({
                 <Link href="/architect?plan=choose-tool" className={BUTTON.primary}>
                   Choose a tool for my practice <ArrowRight aria-hidden className="h-4 w-4" />
                 </Link>
-                <Link href="/explore" className={BUTTON.secondary}>
+                <Link href="/practice" className={BUTTON.secondary}>
                   See the whole landscape
                 </Link>
               </div>

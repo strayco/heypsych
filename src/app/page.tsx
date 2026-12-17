@@ -91,11 +91,11 @@ const PATHWAYS = [
     id: "tools",
     title: "Professional tools",
     subtitle: "Technology and workflows",
-    href: "/explore",
+    href: "/practice",
     illustration: "professional-tools" as const,
     ground: "bg-teal-50",
     links: [
-      { label: "The practice landscape", href: "/explore" },
+      { label: "The practice landscape", href: "/practice" },
       { label: "Practice software", href: "/tools/for-clinicians" },
     ],
   },

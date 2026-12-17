@@ -76,7 +76,7 @@ export function ConditionsCategoryClient({ conditions, category }: ConditionsCat
         tone={tone}
         seed={category.slug}
         trail={[
-          { label: "Reference", href: "/browse" },
+          { label: "Understand", href: "/conditions" },
           { label: "Conditions", href: "/conditions" },
         ]}
         current={short}

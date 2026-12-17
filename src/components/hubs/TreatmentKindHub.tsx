@@ -52,7 +52,7 @@ export async function TreatmentKindHub({
         tone={treatmentKindTone(modality)}
         seed={modality}
         trail={[
-          { label: "Reference", href: "/browse" },
+          { label: "Treatment", href: "/treatments" },
           { label: "Treatments", href: "/treatments" },
         ]}
         description={description}

@@ -77,7 +77,7 @@ export default async function ConditionsPage() {
         title="Conditions"
         tone="sky"
         seed="conditions"
-        trail={[{ label: "Reference", href: "/browse" }]}
+        trail={[]}
         description={`Plain-language guides to ${items.length} mental health conditions: what they can feel like, how they're diagnosed, and how they're treated.`}
         compact
       />

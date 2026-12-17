@@ -937,7 +937,7 @@ export function PlanStudio({ live }: { live: ArchitectLive }) {
                     Choosing tools here
                   </h3>
                   <p className="mt-1 text-[14px] leading-relaxed text-label-secondary">Choose or change the tool for any function on the left; each choice shows its price and what else it covers before you keep it.</p>
-                  <Link href={`/explore#${selectedStage === "found" ? "being-found" : "scheduling"}`} className="mt-3 inline-flex items-center gap-1.5 text-[14px] font-medium text-evergreen-700 underline decoration-evergreen-200 underline-offset-4">
+                  <Link href={`/practice#${selectedStage === "found" ? "being-found" : "scheduling"}`} className="mt-3 inline-flex items-center gap-1.5 text-[14px] font-medium text-evergreen-700 underline decoration-evergreen-200 underline-offset-4">
                     See every option in the landscape <ArrowRight aria-hidden className="h-3.5 w-3.5" />
                   </Link>
                 </div>

@@ -149,7 +149,7 @@ export default function ForCliniciansPage() {
         {/* The practice --------------------------------------------------------- */}
         <section aria-label="Your practice" className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
           <Link
-            href="/explore"
+            href="/practice"
             className="group relative isolate flex min-h-[260px] flex-col justify-between overflow-hidden rounded-[30px] bg-teal-50 p-6 ring-1 ring-transparent transition-shadow hover:ring-teal-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent sm:p-8"
           >
             <Illustration

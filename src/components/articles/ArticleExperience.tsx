@@ -143,7 +143,7 @@ export function ArticleExperience({
       <header className="relative isolate overflow-hidden">
         <Waves tone="ochre" seed={x.title} className="absolute right-0 top-0 -z-10 h-[120px] w-full opacity-60 sm:h-[240px] sm:w-[52%] sm:opacity-90 [mask-image:linear-gradient(to_right,transparent,black_45%)]" />
         <div className="mx-auto max-w-[1320px] px-5 pb-10 pt-6 sm:px-8 sm:pt-8">
-          <Breadcrumbs trail={[{ label: "Reference", href: "/browse" }, back]} />
+          <Breadcrumbs trail={[{ label: "Understand", href: "/conditions" }, back]} />
           {kicker && <p className="mt-6 text-[13px] font-semibold uppercase tracking-[0.08em] text-caution-800">{kicker}</p>}
           <h1 className={`hp-title max-w-[24ch] text-[38px] sm:text-[54px] ${kicker ? "mt-3" : "mt-6"}`}>{x.title}</h1>
           {x.standfirst && <p className="mt-5 max-w-[62ch] text-[19px] leading-relaxed text-label-primary sm:text-[21px]">{x.standfirst}</p>}

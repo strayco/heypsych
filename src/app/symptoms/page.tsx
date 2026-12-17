@@ -47,7 +47,7 @@ export default async function SymptomsPage() {
           title="Symptoms"
           tone="mist"
           seed="symptoms"
-          trail={[{ label: "Reference", href: "/browse" }]}
+          trail={[{ label: "Understand", href: "/conditions" }]}
           description="Describe what you've been noticing, in your own words. See what it can feel like, and what it can relate to."
           footnote="This helps you put words to an experience. It can't diagnose a condition or replace a professional evaluation."
         >

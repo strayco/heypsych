@@ -306,6 +306,12 @@ const nextConfig: NextConfig = {
         destination: "/resources/articles-guides",
         permanent: true,
       },
+      // HeyPsych 1.0: four destinations (docs/active/PRODUCT.md §2). Explore
+      // became the Practice home; the Reference map and PsychTrails' "how it
+      // works" page duplicated hubs that already exist.
+      { source: "/explore", destination: "/practice", permanent: true },
+      { source: "/browse", destination: "/conditions", permanent: true },
+      { source: "/how-it-works", destination: "/psychtrails", permanent: true },
       // SEO: Domain canonicalization (www → non-www) handled at Vercel DNS level
       // Canonical domain: heypsych.com (non-www)
 

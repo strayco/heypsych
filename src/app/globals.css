@@ -246,6 +246,18 @@
   --color-mist-800: #3A3850;
   --color-mist-900: #272636;
   --color-mist-950: #1A1924;
+  /* Bronze: the warm metal accent (a selected state, a single highlight in a
+     composition). Not for text on paper below 700. */
+  --color-bronze-50: #FAF5EE;
+  --color-bronze-100: #F3E7D5;
+  --color-bronze-200: #E6CDA8;
+  --color-bronze-300: #D5AE7A;
+  --color-bronze-400: #C19055;
+  --color-bronze-500: #A6763C;
+  --color-bronze-600: #8A5F30;
+  --color-bronze-700: #6E4B27;
+  --color-bronze-800: #52391F;
+  --color-bronze-900: #3A2817;
   --color-brand-sage: #8AB98C;
   --color-brand-evergreen: #1E5640;
   --color-white: #FFFFFF;
@@ -810,7 +822,7 @@ h1:not([data-heading="sans"]) {
   text-transform: uppercase;
 }
 .hp-lede {
-  font-size: clamp(17px, 1.35vw, 19px);
+  font-size: clamp(17px, 0.95rem + 0.4vw, 20px);
   line-height: 1.55;
   text-wrap: pretty;
 }
@@ -829,6 +841,41 @@ h1:not([data-heading="sans"]) {
   .hp-lede {
     color: var(--hp-label-secondary);
   }
+  /* HeyPsych 1.0 type scale (docs/active/PRODUCT.md §4). Fluid sizes live in
+     this layer so a page can still override one with a utility; new pages
+     should not need to. Phone headings stay short enough to leave room for
+     the content under them. */
+  .hp-display { font-size: clamp(2.75rem, 1.9rem + 3.6vw, 5.25rem); }
+  .hp-title { font-size: clamp(2.125rem, 1.6rem + 2.2vw, 3.5rem); }
+  .hp-heading { font-size: clamp(1.5rem, 1.25rem + 0.9vw, 2rem); }
+  .hp-subheading {
+    font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+    font-size: 1.0625rem;
+    font-weight: 600;
+    letter-spacing: -0.006em;
+    line-height: 1.35;
+    color: var(--hp-label-primary);
+  }
+  /* Reading text: articles, reference explanations, profile prose. */
+  .hp-reading {
+    font-size: 1.0625rem;
+    line-height: 1.65;
+    color: var(--hp-label-primary);
+    text-wrap: pretty;
+  }
+  .hp-reading p + p { margin-top: 0.9em; }
+  /* Figures in tables and comparisons line up. */
+  .hp-figures { font-variant-numeric: lining-nums tabular-nums; }
+  /* An inline link inside text: underlined, evergreen, never a button. */
+  .hp-link {
+    color: var(--color-evergreen-700);
+    text-decoration: underline;
+    text-decoration-color: rgba(30, 86, 64, 0.35);
+    text-underline-offset: 3px;
+    text-decoration-thickness: 1px;
+    transition: text-decoration-color var(--hp-duration-hover) ease;
+  }
+  .hp-link:hover { text-decoration-color: currentColor; }
 }
 
 /* Motion: selection, context changes and arrivals, never decoration. */

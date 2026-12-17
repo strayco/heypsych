@@ -63,7 +63,7 @@ export function JobPage({
             <Link href="/architect?plan=choose-tool" className={BUTTON.primary}>
               Compare options for my practice <ArrowRight aria-hidden className="h-4 w-4" />
             </Link>
-            <Link href={`/explore#${visual.area}`} className={BUTTON.secondary}>
+            <Link href={`/practice#${visual.area}`} className={BUTTON.secondary}>
               See this work in the landscape
             </Link>
           </div>

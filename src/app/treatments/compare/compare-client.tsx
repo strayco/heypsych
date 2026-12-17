@@ -124,7 +124,7 @@ export function ComparePageClient({
           <div className="min-w-0">
             <Breadcrumbs
               trail={[
-                { label: "Reference", href: "/browse" },
+                { label: "Treatment", href: "/treatments" },
                 { label: "Treatments", href: "/treatments" },
               ]}
               current="Compare"

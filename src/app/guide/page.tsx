@@ -137,7 +137,7 @@ export default async function GuidePage() {
         title="Treatment guides"
         tone="ochre"
         seed="guide"
-        trail={[{ label: "Reference", href: "/browse" }, { label: "Treatments", href: "/treatments" }]}
+        trail={[{ label: "Treatment", href: "/treatments" }, { label: "Treatments", href: "/treatments" }]}
         current="Guides"
         description="Guides to medications, therapies, and other treatments for specific conditions, ages, and goals, with the evidence behind each."
         footnote={stats.total > 0 ? `${stats.total.toLocaleString()} guides.` : undefined}

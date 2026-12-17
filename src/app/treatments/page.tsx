@@ -57,7 +57,7 @@ export default async function TreatmentsPage() {
         title="Treatments"
         tone="sage"
         seed="treatments"
-        trail={[{ label: "Reference", href: "/browse" }]}
+        trail={[]}
         description="Therapy, medication, and other approaches, with what the evidence says about each and how they compare."
         compact
       />

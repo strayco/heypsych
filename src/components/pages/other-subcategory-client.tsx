@@ -40,7 +40,7 @@ export function OtherSubcategoryClient({ conditions, config }: OtherSubcategoryC
         tone="sage"
         seed={config.title}
         trail={[
-          { label: "Reference", href: "/browse" },
+          { label: "Understand", href: "/conditions" },
           { label: "Conditions", href: "/conditions" },
         ]}
         description={config.description}

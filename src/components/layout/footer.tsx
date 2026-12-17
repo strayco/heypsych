@@ -16,35 +16,41 @@ import { Phone } from "lucide-react";
 export function Footer() {
   const currentYear = new Date().getFullYear();
 
+  // The four destinations (docs/active/PRODUCT.md §2), then HeyPsych itself.
   const footerSections = [
     {
-      title: "Explore and plan",
-      links: [
-        { name: "The practice landscape", href: "/explore" },
-        { name: "Practice Architect", href: "/architect" },
-        { name: "Practice software", href: "/tools/for-clinicians" },
-        { name: "Launch Blueprint", href: "/blueprint" },
-        { name: "Clinician resources", href: "/for-clinicians" },
-      ],
-    },
-    {
-      title: "Reference",
+      title: "Understand",
       links: [
         { name: "Conditions", href: "/conditions" },
         { name: "Symptoms", href: "/symptoms" },
-        { name: "Treatments", href: "/treatments" },
-        { name: "Medications", href: "/treatments/medications" },
         { name: "Assessments", href: "/resources/assessments-screeners" },
-        { name: "Learn", href: "/learn" },
+        { name: "Guides", href: "/learn" },
+      ],
+    },
+    {
+      title: "Treatment",
+      links: [
+        { name: "All treatments", href: "/treatments" },
+        { name: "Medications", href: "/treatments/medications" },
+        { name: "Therapies", href: "/treatments/therapy" },
+        { name: "Compare treatments", href: "/treatments/compare" },
       ],
     },
     {
       title: "Find care",
       links: [
-        { name: "Find support", href: "/find-support" },
-        { name: "Find a psychiatrist", href: "/psychiatrists" },
+        { name: "Kinds of help", href: "/find-support" },
+        { name: "Psychiatrists", href: "/psychiatrists" },
         { name: "Apps and online care", href: "/tools" },
-        { name: "Support and crisis", href: "/resources/support-community" },
+        { name: "Support lines and groups", href: "/resources/support-community" },
+      ],
+    },
+    {
+      title: "Practice",
+      links: [
+        { name: "Technology landscape", href: "/practice" },
+        { name: "Practice Architect", href: "/architect" },
+        { name: "All practice software", href: "/tools/for-clinicians" },
       ],
     },
     {
@@ -52,6 +58,7 @@ export function Footer() {
       links: [
         { name: "About", href: "/about" },
         { name: "How we review", href: "/about/review-methodology" },
+        { name: "Sponsorship policy", href: "/about/sponsorship-policy" },
         { name: "Privacy", href: "/privacy" },
         { name: "Terms", href: "/terms" },
         { name: "Contact", href: "mailto:hello@heypsych.com" },
@@ -88,17 +95,17 @@ export function Footer() {
       </div>
 
       <div className="relative mx-auto max-w-[1320px] px-5 py-14 sm:px-8">
-        <div className="grid gap-10 lg:grid-cols-[minmax(0,1.2fr)_repeat(4,minmax(0,1fr))]">
+        <div className="grid gap-10 lg:grid-cols-[minmax(0,1.1fr)_repeat(5,minmax(0,1fr))]">
           <div>
             <Wordmark size={24} tone="reverse" />
-            <p className="mt-4 max-w-[17rem] text-[14.5px] leading-relaxed text-white/75">Mental health, made clearer: the conditions, the treatments, the care, and the work of practice.</p>
+            <p className="mt-4 max-w-[17rem] text-[14.5px] leading-relaxed text-white/75">Mental health, made clearer: what is going on, the treatments, the care, and the work of practice.</p>
             <p className="mt-4 text-[13px] text-white/60">
               <Link href="/about/review-methodology" prefetch={false} className="underline decoration-white/25 underline-offset-4 hover:text-white">
                 How clinical pages are reviewed and sourced
               </Link>
             </p>
           </div>
-          <div className="grid grid-cols-2 gap-8 sm:grid-cols-4 lg:col-span-4">
+          <div className="grid grid-cols-2 gap-8 sm:grid-cols-3 lg:col-span-5 lg:grid-cols-5">
             {footerSections.map((section) => (
               <div key={section.title}>
                 <h2 data-heading="sans" className="text-[12px] font-semibold uppercase tracking-[0.09em] text-white/55">

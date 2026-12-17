@@ -14,7 +14,7 @@ import { SearchBox } from "@/components/search/SearchBox";
 
 const WAYS_ON = [
   { href: "/", label: "Home", note: "Start from the beginning" },
-  { href: "/browse", label: "Reference", note: "Conditions, symptoms, treatments" },
+  { href: "/conditions", label: "Reference", note: "Conditions, symptoms, treatments" },
   { href: "/find-support", label: "Find my way", note: "A short guided start to finding support" },
   { href: "/architect", label: "Build my practice", note: "Practice Architect" },
 ];

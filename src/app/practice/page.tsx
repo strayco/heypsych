@@ -14,7 +14,7 @@ import { buildAtlas } from "@/domains/landscape/atlas";
 import { formatDollars } from "@/domains/practice-economics";
 import { AtlasView } from "./_components/AtlasView";
 
-const canonicalUrl = `${siteConfig.url}/explore`;
+const canonicalUrl = `${siteConfig.url}/practice`;
 const title = "The mental health practice landscape";
 const description =
   "A living atlas of the work of a mental health practice, from the first inquiry to getting paid, and the software, platforms, networks and insurers that do each part, with published prices.";

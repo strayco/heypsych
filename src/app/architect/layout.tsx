@@ -3,6 +3,7 @@
 // Landing page shows normal site header; workspace routes have their own layout
 
 import { Metadata } from "next";
+import { PracticeNav } from "@/components/practice/PracticeNav";
 
 export const metadata: Metadata = {
   title: {
@@ -18,5 +19,10 @@ export default function ArchitectLayout({
 }) {
   // Landing page uses normal site layout with header/footer
   // Workspace routes under (workspace)/ have their own layout that hides them
-  return <>{children}</>;
+  return (
+    <>
+      <PracticeNav />
+      {children}
+    </>
+  );
 }

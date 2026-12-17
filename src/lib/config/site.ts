@@ -2,20 +2,19 @@ import { featureFlags } from "./feature-flags";
 
 export const siteConfig = {
   name: "HeyPsych",
-  description: "Make better mental health decisions. For patients: find the right care, apps, and treatments. For clinicians: build the right practice stack with transparent pricing.",
+  description: "Mental health, made clearer: understand what is going on, compare treatments, find care, and design a practice. Plain language, sourced, free.",
   url: process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000",
   email: "hello@heypsych.com",
 
-  // Navigation V3 - one product family on one foundation, by what people
-  // come to do rather than who they are: Explore the work of a practice and
-  // what does it, Architect a decision, look things up in the Reference, find
-  // care. Search is rendered as the header's search control.
+  // HeyPsych 1.0 navigation: four destinations by what people come to do
+  // (docs/active/PRODUCT.md §2). The header renders its own copy of these
+  // (src/components/layout/header.tsx DESTINATIONS); this list serves
+  // anything that reads the site config.
   navigationInverted: [
-    { name: "Explore", href: "/explore", icon: "compass" },
-    { name: "Architect", href: "/architect", icon: "stethoscope" },
-    { name: "Reference", href: "/browse", icon: "book-open" },
-    { name: "Find care", href: "/psychiatrists", icon: "map-pin" },
-    { name: "About", href: "/about", icon: "info" },
+    { name: "Understand", href: "/conditions", icon: "book-open" },
+    { name: "Treatment", href: "/treatments", icon: "pill" },
+    { name: "Find care", href: "/find-support", icon: "map-pin" },
+    { name: "Practice", href: "/practice", icon: "layout-grid" },
   ],
 
   // Navigation V1 - Taxonomy-first navigation (rollback option)

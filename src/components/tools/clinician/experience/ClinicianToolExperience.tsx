@@ -249,7 +249,7 @@ export function ClinicianToolExperience({
             </TrackedOutboundLink>
           )}
           <span className="flex flex-wrap items-center gap-x-5 gap-y-1 px-1">
-            <Link href={coverage ? "#covers" : "/explore"} className={BUTTON.quiet}>
+            <Link href={coverage ? "#covers" : "/practice"} className={BUTTON.quiet}>
               See it in the landscape
             </Link>
             <Link href={`/tools/alternatives/${slug}`} className={BUTTON.quiet}>

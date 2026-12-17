@@ -36,7 +36,7 @@ describe("the search catalog", () => {
 
   it("finds therapies and practice work by their shorthand", () => {
     expect(hrefs("cbt")).toContain("/treatments/cognitive-behavioral-therapy");
-    expect(hrefs("ai scribe")).toContain("/explore#ai-documentation-scribe");
+    expect(hrefs("ai scribe")).toContain("/practice#ai-documentation-scribe");
   });
 
   it("reads everyday words as people mean them, not as the nearest spelling", () => {

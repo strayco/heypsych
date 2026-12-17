@@ -296,8 +296,7 @@ export class SitemapGenerator {
       '/find-support',
       '/psychiatrists',
       '/search',
-      '/browse',
-      '/explore',
+      '/practice',
     ];
 
     const urls = generateStaticSitemapUrls(hubPaths, this.options);

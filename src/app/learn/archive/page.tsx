@@ -69,7 +69,7 @@ export default function LearnArchive() {
         tone="ochre"
         seed="learn-archive"
         trail={[
-          { label: "Reference", href: "/browse" },
+          { label: "Understand", href: "/conditions" },
           { label: "Learn", href: "/learn" },
         ]}
         current="All articles"

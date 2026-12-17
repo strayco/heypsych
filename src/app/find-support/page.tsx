@@ -140,7 +140,7 @@ export default async function FindSupportPage({ searchParams }: FindSupportPageP
 
             <p className="mt-8 text-[15px] text-label-secondary">
               Prefer to look around?{" "}
-              <Link href="/browse" className={quietLink}>
+              <Link href="/conditions" className={quietLink}>
                 Browse everything
               </Link>{" "}
               or{" "}

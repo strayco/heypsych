@@ -39,7 +39,7 @@ export default async function ArticlesGuidesPage() {
           tone="ochre"
           seed="articles-guides"
           trail={[
-            { label: "Reference", href: "/browse" },
+            { label: "Understand", href: "/conditions" },
             { label: "Resources", href: "/resources" },
           ]}
           description="Plain-language articles and practical guides on treatments, conditions and wellbeing."

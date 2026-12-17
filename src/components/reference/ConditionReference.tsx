@@ -509,7 +509,7 @@ export function ConditionReference(props: Props) {
           <nav aria-label="Breadcrumb" className="text-[14px] text-label-tertiary">
             <ol className="flex flex-wrap items-center gap-1.5">
               <li>
-                <Link href="/browse" className="font-medium text-evergreen-700 hover:underline">
+                <Link href="/conditions" className="font-medium text-evergreen-700 hover:underline">
                   Reference
                 </Link>
               </li>

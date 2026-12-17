@@ -54,7 +54,7 @@ export function SymptomExperience({ symptom: x }: { symptom: Model }) {
         <div className="mx-auto max-w-[1320px] px-5 pb-10 pt-6 sm:px-8 sm:pt-8">
           <Breadcrumbs
             trail={[
-              { label: "Reference", href: "/browse" },
+              { label: "Understand", href: "/conditions" },
               { label: "Symptoms", href: "/symptoms" },
               ...(x.category ? [{ label: x.category.name, href: `/symptoms#${x.category.id}` }] : []),
             ]}

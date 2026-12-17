@@ -50,7 +50,7 @@ export function CoverageMap({ coverage, name }: { coverage: ProductCoverage; nam
                 {stage.areas.map((a) => (
                   <li key={a.id}>
                     <Link
-                      href={`/explore#${a.id}`}
+                      href={`/practice#${a.id}`}
                       prefetch={false}
                       className={`group flex min-h-[36px] items-center gap-2 rounded-[12px] px-2 py-1.5 text-[13px] leading-snug transition-colors sm:px-2.5 sm:text-[14px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
                         a.level === "full"
@@ -79,7 +79,7 @@ export function CoverageMap({ coverage, name }: { coverage: ProductCoverage; nam
       </div>
       <p className="mt-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 text-[13px] text-label-tertiary">
         <span>From the capabilities in HeyPsych&rsquo;s catalog record for {name}; not listed means the record doesn&rsquo;t say, not that it can&rsquo;t.</span>
-        <Link href="/explore" className="inline-flex min-h-[36px] items-center gap-1.5 text-[14px] font-medium text-evergreen-700 underline decoration-evergreen-200 underline-offset-4 hover:decoration-evergreen-700">
+        <Link href="/practice" className="inline-flex min-h-[36px] items-center gap-1.5 text-[14px] font-medium text-evergreen-700 underline decoration-evergreen-200 underline-offset-4 hover:decoration-evergreen-700">
           See it in the landscape <ArrowRight aria-hidden className="h-4 w-4" />
         </Link>
       </p>

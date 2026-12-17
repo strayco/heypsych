@@ -77,7 +77,7 @@ export function AssessmentsClient({ assessments, screensFor = {} }: AssessmentsC
         title="Assessments & screeners"
         tone="sky"
         seed="assessments"
-        trail={[{ label: "Reference", href: "/browse" }]}
+        trail={[{ label: "Understand", href: "/conditions" }]}
         current="Assessments"
         description="Short, validated questionnaires for common conditions, explained. A screener can't diagnose anything, but it can help you put words to what you're experiencing before an appointment."
         compact

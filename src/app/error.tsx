@@ -56,7 +56,7 @@ export default function Error({
             <Link href="/" className="inline-flex min-h-12 items-center gap-2 rounded-full bg-surface px-6 text-[15px] font-semibold text-label-primary ring-1 ring-separator-opaque transition-shadow hover:shadow-elevated">
               Go home
             </Link>
-            <Link href="/browse" className="inline-flex min-h-12 items-center gap-1.5 px-3 text-[15px] font-medium text-evergreen-700 underline decoration-evergreen-200 underline-offset-4 hover:decoration-evergreen-700">
+            <Link href="/conditions" className="inline-flex min-h-12 items-center gap-1.5 px-3 text-[15px] font-medium text-evergreen-700 underline decoration-evergreen-200 underline-offset-4 hover:decoration-evergreen-700">
               Reference <ArrowRight aria-hidden className="h-4 w-4" />
             </Link>
           </div>

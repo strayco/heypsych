@@ -23,7 +23,7 @@ export function ComparisonClientWrapper({ data }: ComparisonClientWrapperProps) 
         <div className="mx-auto max-w-[1320px] px-5 pb-10 pt-6 sm:px-8 sm:pt-8">
           <Breadcrumbs
             trail={[
-              { label: "Reference", href: "/browse" },
+              { label: "Treatment", href: "/treatments" },
               { label: "Treatments", href: "/treatments" },
               { label: "Compare", href: "/treatments/compare" },
             ]}

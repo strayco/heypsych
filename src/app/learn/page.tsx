@@ -91,7 +91,7 @@ export default async function LearnHub({ searchParams }: PageProps) {
         title={active ? LEARN_KINDS[active].label : "Learn"}
         tone="ochre"
         seed="learn"
-        trail={active ? [{ label: "Reference", href: "/browse" }, { label: "Learn", href: "/learn" }] : [{ label: "Reference", href: "/browse" }]}
+        trail={active ? [{ label: "Understand", href: "/conditions" }, { label: "Learn", href: "/learn" }] : [{ label: "Understand", href: "/conditions" }]}
         description="Short, plain-language guides to mental health, from how therapy works to what new research actually shows."
         compact
       >

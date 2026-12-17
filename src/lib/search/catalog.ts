@@ -129,7 +129,7 @@ const PAGES: SearchEntry[] = [
   { id: "page:assessments", kind: "page", title: "Assessments and screeners", subtitle: "Validated questionnaires, explained", href: "/resources/assessments-screeners", terms: ["quiz", "test", "screening", "questionnaire"], weight: 3 },
   { id: "page:apps", kind: "page", title: "Apps and online care", subtitle: "Online therapy, psychiatry and apps, matched to what you need", href: "/tools", terms: ["online therapy", "therapy apps", "telehealth", "virtual care"], weight: 3 },
   { id: "page:learn", kind: "page", title: "Learn", subtitle: "Short, plain-language guides and research explained", href: "/learn", terms: ["guides", "articles", "education"], weight: 2 },
-  { id: "page:explore", kind: "page", title: "Explore the practice landscape", subtitle: "Every part of running a practice and the software that does it", href: "/explore", terms: ["practice software", "ehr", "landscape", "health tech", "atlas"], weight: 3 },
+  { id: "page:explore", kind: "page", title: "Explore the practice landscape", subtitle: "Every part of running a practice and the software that does it", href: "/practice", terms: ["practice software", "ehr", "landscape", "health tech", "atlas"], weight: 3 },
   { id: "page:architect", kind: "page", title: "Practice Architect", subtitle: "Work out a practice decision: opening, leaving a job, hiring, choosing a tool", href: "/architect", terms: ["start a practice", "private practice", "open a practice", "leave my job", "practice plan"], weight: 4 },
   { id: "page:clinician-software", kind: "page", title: "Practice software, by the job it does", subtitle: "EHRs, AI notes, billing, telehealth and more, reviewed", href: "/tools/for-clinicians", terms: ["clinician tools", "software", "ehr", "emr"], weight: 3 },
   { id: "page:about", kind: "page", title: "About HeyPsych", subtitle: "Who we are and how the site is reviewed", href: "/about", terms: ["about", "who", "team"], weight: 1 },
@@ -186,7 +186,7 @@ export async function buildSearchCatalog(): Promise<SearchEntry[]> {
     for (const id of d.capabilities) {
       const cap = getCapability(id);
       if (!cap) continue;
-      entries.push({ id: `workflow:${id}`, kind: "workflow", title: cap.name, subtitle: `${d.title} · practice landscape`, href: `/explore#${id}`, terms: [], weight: 2 });
+      entries.push({ id: `workflow:${id}`, kind: "workflow", title: cap.name, subtitle: `${d.title} · practice landscape`, href: `/practice#${id}`, terms: [], weight: 2 });
     }
   }
 

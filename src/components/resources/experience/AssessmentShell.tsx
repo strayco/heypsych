@@ -29,7 +29,7 @@ export function AssessmentShell({ shell: x, entity }: { shell: AssessmentShellVi
         <div className="mx-auto max-w-[1320px] px-5 pb-10 pt-6 sm:px-8 sm:pt-8">
           <Breadcrumbs
             trail={[
-              { label: "Reference", href: "/browse" },
+              { label: "Understand", href: "/conditions" },
               { label: "Assessments", href: "/resources/assessments-screeners" },
             ]}
             current={x.name}

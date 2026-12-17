@@ -30,7 +30,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..")
 // Pages that must load, carry the release and share one global stylesheet.
 export const PAGES = [
   "/",
-  "/explore",
+  "/practice",
   "/architect",
   "/about",
   "/conditions/attention-deficit-hyperactivity-disorder",

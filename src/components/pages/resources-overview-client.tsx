@@ -54,7 +54,7 @@ export function ResourcesOverviewClient({ resources }: ResourcesOverviewClientPr
         title="Resources"
         tone="ochre"
         seed="resources"
-        trail={[{ label: "Reference", href: "/browse" }]}
+        trail={[{ label: "Understand", href: "/conditions" }]}
         description="Assessments and screeners, support communities, crisis lines, digital tools, and articles, gathered in one place."
         compact
       >
