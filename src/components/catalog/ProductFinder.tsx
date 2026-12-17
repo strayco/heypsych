@@ -46,11 +46,17 @@ export function ProductFinder({
   placeholder = "Find a product by name",
   label = "Find a product by name",
   className = "",
+  onPick,
+  exclude,
 }: {
   products: FinderProduct[];
   placeholder?: string;
   label?: string;
   className?: string;
+  /** Called with the chosen product instead of opening its profile (a comparison adds it). */
+  onPick?: (product: FinderProduct) => void;
+  /** Slugs not to offer (already chosen). */
+  exclude?: string[];
 }) {
   const router = useRouter();
   const id = useId();
@@ -59,12 +65,20 @@ export function ProductFinder({
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
-  const matches = useMemo(() => findProducts(products, query), [products, query]);
+  const pool = useMemo(() => (exclude?.length ? products.filter((p) => !exclude.includes(p.slug)) : products), [products, exclude]);
+  const matches = useMemo(() => findProducts(pool, query), [pool, query]);
   const showPanel = open && query.trim().length > 0;
 
   const go = (href: string) => {
     setOpen(false);
     router.push(href);
+  };
+  const choose = (p: FinderProduct) => {
+    if (!onPick) return go(p.href);
+    onPick(p);
+    setQuery("");
+    setActive(-1);
+    setOpen(false);
   };
 
   const onKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
@@ -78,8 +92,8 @@ export function ProductFinder({
     } else if (e.key === "Enter") {
       e.preventDefault();
       const pick = matches[active >= 0 ? active : 0];
-      if (pick) go(pick.href);
-      else if (query.trim()) go(`/search?q=${encodeURIComponent(query.trim())}`);
+      if (pick) choose(pick);
+      else if (query.trim() && !onPick) go(`/search?q=${encodeURIComponent(query.trim())}`);
     } else if (e.key === "Escape") {
       if (query) setQuery("");
       setOpen(false);
@@ -126,7 +140,7 @@ export function ProductFinder({
                 aria-selected={active === i}
                 onMouseDown={(e) => e.preventDefault()}
                 onMouseEnter={() => setActive(i)}
-                onClick={() => go(p.href)}
+                onClick={() => choose(p)}
                 className={`mx-1.5 flex min-h-[48px] cursor-pointer flex-col justify-center rounded-[14px] px-3.5 py-2 ${active === i ? "bg-ivory" : ""}`}
               >
                 <span className="text-[15.5px] font-medium leading-snug text-label-primary">{p.name}</span>
@@ -139,7 +153,7 @@ export function ProductFinder({
               </li>
             )}
           </ul>
-          {matches.length === 0 && (
+          {matches.length === 0 && !onPick && (
             <button
               type="button"
               onMouseDown={(e) => e.preventDefault()}
