@@ -57,28 +57,36 @@ export function TitleBlock({
             <Breadcrumbs trail={trail} current={heading} />
             <h1 className="mt-4 md:mt-6">
               <span className={`${role} block`}>{heading}</span>
-              {short && <span className="mt-3 block text-[19px] font-normal leading-snug text-label-secondary sm:text-[22px]">{name}</span>}
+              {short && <span className="mt-3 block font-sans text-[19px] font-normal leading-snug tracking-normal text-label-secondary sm:text-[22px]">{name}</span>}
             </h1>
             {definition && <p className="hp-lede mt-5 max-w-[44rem] text-label-primary">{definition}</p>}
             {(meta.length > 0 || review.sources > 0) && (
-              <p className="mt-5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[14px] text-label-tertiary">
-                {meta.length > 0 && <span>{meta.join(", ")}</span>}
-                {review.sources > 0 && (
-                  <>
-                    {meta.length > 0 && <span aria-hidden>·</span>}
-                    <a href="#cd-references" className="underline decoration-separator-opaque underline-offset-4 hover:text-label-secondary">
-                      {review.sources} {review.sources === 1 ? "source" : "sources"}
-                    </a>
-                  </>
-                )}
-                {meta.length > 0 && (
-                  <>
-                    <span aria-hidden>·</span>
-                    <Link href="/about/review-methodology" className="underline decoration-separator-opaque underline-offset-4 hover:text-label-secondary">
-                      How we review
-                    </Link>
-                  </>
-                )}
+              <p className="mt-5 text-[14px] leading-relaxed text-label-tertiary">
+                {meta.length > 0 && <span className="mr-2 block sm:inline">{meta.join(", ")}</span>}
+                <span className="inline-flex flex-wrap items-center gap-x-2">
+                  {review.sources > 0 && (
+                    <>
+                      {meta.length > 0 && (
+                        <span aria-hidden className="hidden sm:inline">
+                          ·
+                        </span>
+                      )}
+                      <a href="#cd-references" className="underline decoration-separator-opaque underline-offset-4 hover:text-label-secondary">
+                        {review.sources} {review.sources === 1 ? "source" : "sources"}
+                      </a>
+                    </>
+                  )}
+                  {meta.length > 0 && (
+                    <>
+                      <span aria-hidden className={review.sources > 0 ? "" : "hidden sm:inline"}>
+                        ·
+                      </span>
+                      <Link href="/about/review-methodology" className="underline decoration-separator-opaque underline-offset-4 hover:text-label-secondary">
+                        How we review
+                      </Link>
+                    </>
+                  )}
+                </span>
               </p>
             )}
             {crisis && (

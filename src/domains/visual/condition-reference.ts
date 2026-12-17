@@ -10,7 +10,7 @@
  * Checked on every condition record in `__tests__/condition-reference.test.ts`.
  */
 
-import { classificationOf, icdCodes, ICD_SYSTEM } from "@/domains/conditions/classification";
+import { classificationOf, icdCodes } from "@/domains/conditions/classification";
 import { labelFor } from "@/domains/conditions/experience/model";
 import { isClinicianFacing, isCrisisTool, isListable, toFinderApp } from "@/domains/patient-tools/finder/model";
 import type { DigitalToolV3 } from "@/lib/schemas/digital-tool-v3";
@@ -184,6 +184,8 @@ export interface ToolCandidate {
   conditions: string[];
   open: boolean;
   notFirstStop: boolean;
+  /** Needs a prescription (a digital therapeutic): a treatment, not a tool for daily life. */
+  prescribed: boolean;
   /** The finder's order: open first, then research on the record, then privacy, never commercial fields. */
   rank: number;
 }
@@ -221,6 +223,7 @@ export function toolCandidate(tool: DigitalToolV3): ToolCandidate {
     conditions: named,
     open: f.open,
     notFirstStop: f.notFirstStop,
+    prescribed: /\b(prescription|prescribes?|prescribed)\b/i.test(`${tool.one_liner ?? ""} ${tool.patient_summary ?? ""}`) && !f.help.includes("prescriber"),
     rank: f.rank,
   };
 }
@@ -248,7 +251,7 @@ const NEED_FOR: { need: string; label: string; href: string; slugs: RegExp }[] =
  */
 export function everydayTools(slug: string, displayName: string, tools: ToolCandidate[], limit = 3): EverydayTools | null {
   const need = NEED_FOR.find((n) => n.slugs.test(slug)) ?? null;
-  const daily = tools.filter((t) => t.open && !t.notFirstStop && t.help.some((h) => h === "self-guided" || h === "peer"));
+  const daily = tools.filter((t) => t.open && !t.notFirstStop && !t.prescribed && t.help.some((h) => h === "self-guided" || h === "peer"));
   const byRank = (a: ToolCandidate, b: ToolCandidate) => a.rank - b.rank || a.name.localeCompare(b.name);
   const named = daily.filter((t) => t.conditions.includes(slug)).sort(byRank);
   const listed = need ? daily.filter((t) => !named.includes(t) && t.needs.includes(need.need)).sort(byRank) : [];
@@ -481,19 +484,19 @@ export function clinicalDetail(content: Record<string, unknown>, metadata: Recor
     hint: null,
     open: true,
     note: null,
-    blocks: [
-      { label: null, block: lettered ? { kind: "criteria", items: lettered } : valueBlock(content.diagnostic_criteria) },
-      { label: "Time course", block: valueBlock(content.temporal_criteria) },
-    ],
+    blocks: [{ label: null, block: lettered ? { kind: "criteria", items: lettered } : valueBlock(content.diagnostic_criteria) }],
   });
 
-  // Presentations, specifiers, severity and codes.
+  // Codes and presentations: one table of codes, then the specifiers that are not already in it.
   const classification = classificationOf(metadata);
   const codes: { label: string; code: string }[] = classification.codes.map((c) => ({ label: "This condition", code: c }));
   const specifiers = isObj(content.specifiers) ? content.specifiers : null;
+  const severityLevels = isObj(content.severity_levels) ? content.severity_levels : null;
   const specFields: { label: string; text: string | null; items: string[] }[] = [];
   if (specifiers) {
     for (const [k, v] of Object.entries(specifiers)) {
+      // Severity is described in full under time course and severity.
+      if (severityLevels && /severity/i.test(k)) continue;
       if (!Array.isArray(v)) {
         const b = valueBlock(v);
         if (b?.kind === "text") specFields.push({ label: labelFor(k), text: b.text, items: [] });
@@ -503,26 +506,39 @@ export function clinicalDetail(content: Record<string, unknown>, metadata: Recor
       for (const item of v) {
         if (typeof item === "string" && item.trim()) names.push(item.trim());
         else if (isObj(item) && str(item.name)) {
-          names.push(str(item.name)!);
-          // Codes are read only through classification (ICD-10-CM).
-          for (const code of icdCodes(item.icd10_code)) codes.push({ label: str(item.name)!, code });
+          // Codes are read only through classification (ICD-10-CM); a coded presentation is listed in the table.
+          const own = icdCodes(item.icd10_code);
+          for (const code of own) codes.push({ label: str(item.name)!, code });
+          if (own.length === 0) names.push(str(item.name)!);
         }
       }
       if (names.length) specFields.push({ label: labelFor(k), text: null, items: names });
     }
   }
-  const severity = isObj(content.severity_levels) ? asFields(content.severity_levels) : [];
   push({
     id: "cd-codes",
-    title: "Presentations, severity and codes",
+    title: specFields.length ? "Codes and specifiers" : "Codes",
     hint: null,
     open: true,
-    note: codes.length ? `Codes are ${ICD_SYSTEM}, the US clinical modification of ICD-10.` : null,
+    note: null,
     blocks: [
       { label: null, block: codes.length ? { kind: "codes", items: codes } : null },
       { label: null, block: specFields.length ? { kind: "fields", items: specFields } : null },
-      { label: "Severity", block: severity.length ? { kind: "fields", items: severity } : null },
       { label: null, block: classification.dsm5 ? { kind: "text", text: `DSM-5 code given in the record: ${classification.dsm5}.` } : null },
+    ],
+  });
+
+  // How long, when it starts, how severe.
+  const severity = severityLevels ? asFields(severityLevels) : [];
+  push({
+    id: "cd-time",
+    title: severity.length ? "Time course and severity" : "Time course",
+    hint: null,
+    open: false,
+    note: null,
+    blocks: [
+      { label: null, block: linkBlock(valueBlock(content.temporal_criteria)) },
+      { label: "Severity", block: severity.length ? { kind: "fields", items: severity } : null },
     ],
   });
 
@@ -530,7 +546,8 @@ export function clinicalDetail(content: Record<string, unknown>, metadata: Recor
   const mis = content.misdiagnosis_explained;
   const misBlocks: { label: string | null; block: ClinicalBlock | null }[] = [];
   if (isObj(mis)) {
-    const confused = opts.linkCondition(mis.commonly_confused_with);
+    // Names are matched on their words, never on an injected token.
+    const confused = opts.linkCondition(sentenceList(mis.commonly_confused_with).map(plain));
     if (confused.length) misBlocks.push({ label: "Often confused with", block: { kind: "links", items: confused } });
     const why = str(mis.why_confusion_occurs);
     if (why) misBlocks.push({ label: "Why", block: linkBlock({ kind: "text", text: why }) });
@@ -564,7 +581,7 @@ export function clinicalDetail(content: Record<string, unknown>, metadata: Recor
     id: "cd-course",
     title: "Course and outlook",
     hint: null,
-    open: true,
+    open: false,
     note: null,
     blocks: [
       { label: null, block: linkBlock(valueBlock(content.prognosis)) },
@@ -593,7 +610,7 @@ export function clinicalDetail(content: Record<string, unknown>, metadata: Recor
   });
 
   // Co-occurring conditions.
-  const comorbid = opts.linkCondition(content.comorbidities);
+  const comorbid = opts.linkCondition(sentenceList(content.comorbidities).map(plain));
   push({
     id: "cd-comorbid",
     title: "Conditions that often occur with it",

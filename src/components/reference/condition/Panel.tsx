@@ -55,22 +55,15 @@ export function NextStep({ step, secondary }: { step: NextStepLink; secondary?: 
 }
 
 export function JumpLinks({ links }: { links: Jump[] }) {
-  if (links.length < 2) return null;
+  if (links.length === 0) return null;
   return (
-    <nav aria-label="In this part" className="mt-6">
-      <p className="flex flex-wrap items-baseline gap-x-1 gap-y-2 text-[15px]">
-        <span className="mr-2 text-label-tertiary">Jump to</span>
-        {links.map((l, i) => (
-          <span key={l.href} className="flex items-baseline">
-            {i > 0 && (
-              <span aria-hidden className="mx-2.5 text-label-quaternary">
-                |
-              </span>
-            )}
-            <a href={l.href} className="font-medium text-evergreen-800 underline decoration-evergreen-200 underline-offset-[5px] hover:decoration-evergreen-700">
-              {l.label}
-            </a>
-          </span>
+    <nav aria-label="In this part" className="mt-7">
+      <p className="flex flex-wrap items-baseline gap-x-5 gap-y-2 text-[15px]">
+        <span className="text-label-tertiary">Jump to</span>
+        {links.map((l) => (
+          <a key={l.href} href={l.href} className="font-medium text-evergreen-800 underline decoration-evergreen-200 underline-offset-[5px] hover:decoration-evergreen-700">
+            {l.label}
+          </a>
         ))}
       </p>
     </nav>
@@ -82,6 +75,7 @@ export function Panel({
   title,
   lede,
   children: words,
+  after,
   visual,
   layout = "split",
   next,
@@ -94,8 +88,10 @@ export function Panel({
   title: string;
   /** The short explanation, in plain words from the record. */
   lede: ReactNode;
-  /** A little more beside the explanation (a fact line, a list), when it earns its place. */
+  /** A fact that belongs with the explanation (a natural-frequency figure), before the next step. */
   children?: ReactNode;
+  /** Supporting detail after the next step (warning signs, a screener's facts). */
+  after?: ReactNode;
   visual?: ReactNode;
   layout?: "split" | "stack";
   next?: NextStepLink | null;
@@ -112,6 +108,7 @@ export function Panel({
       <div className="hp-lede mt-5 max-w-[40rem] text-label-primary">{lede}</div>
       {words}
       {next && <NextStep step={next} secondary={secondary} />}
+      {after}
       <JumpLinks links={jumps} />
     </div>
   );

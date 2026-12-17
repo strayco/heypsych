@@ -30,17 +30,18 @@ export function treatmentGroups(treatments: TreatmentForCondition[]) {
 
 function Item({ t }: { t: TreatmentForCondition }) {
   return (
-    <li className="break-inside-avoid">
-      <Link href={`/treatments/${t.slug}`} className="group inline-flex min-h-9 items-baseline gap-1.5 py-1 text-[15.5px] leading-snug text-label-primary">
-        <span className="underline decoration-transparent underline-offset-4 group-hover:text-evergreen-800 group-hover:decoration-evergreen-300">{t.name}</span>
-        {t.fdaApproved && (
-          <>
-            <Check aria-hidden className="h-3.5 w-3.5 shrink-0 translate-y-[2px] text-evergreen-700" />
-            <span className="sr-only">(FDA-approved for this condition)</span>
-          </>
-        )}
-        {t.use === "off_label" && <span className="text-[13px] text-label-tertiary">off-label</span>}
+    <li className="py-1.5 text-[15.5px] leading-snug">
+      <Link href={`/treatments/${t.slug}`} className="text-label-primary underline decoration-transparent underline-offset-4 hover:text-evergreen-800 hover:decoration-evergreen-300">
+        {t.name}
       </Link>
+      {t.fdaApproved && (
+        <>
+          {" "}
+          <Check aria-hidden className="inline h-3.5 w-3.5 align-[-1px] text-evergreen-700" />
+          <span className="sr-only">(FDA-approved for this condition)</span>
+        </>
+      )}
+      {t.use === "off_label" && <span className="ml-1.5 text-[13px] text-label-tertiary">off-label</span>}
     </li>
   );
 }

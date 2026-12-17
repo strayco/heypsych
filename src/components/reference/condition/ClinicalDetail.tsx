@@ -119,13 +119,13 @@ function Block({ block }: { block: ClinicalBlock }) {
     case "codes":
       return (
         <table className="w-full max-w-[34rem] border-collapse text-left text-[15.5px]">
-          <caption className="sr-only">{ICD_SYSTEM} codes</caption>
+          <caption className="caption-bottom pt-2.5 text-left text-[13.5px] text-label-tertiary">{ICD_SYSTEM} is the US clinical modification of ICD-10.</caption>
           <thead>
             <tr className="border-b border-separator text-[13px] text-label-tertiary">
               <th scope="col" className="py-2 pr-6 font-medium">
                 Applies to
               </th>
-              <th scope="col" className="py-2 font-medium">
+              <th scope="col" className="whitespace-nowrap py-2 font-medium">
                 {ICD_SYSTEM}
               </th>
             </tr>
@@ -134,7 +134,7 @@ function Block({ block }: { block: ClinicalBlock }) {
             {block.items.map((c, i) => (
               <tr key={`${c.label}-${c.code}-${i}`} className="border-b border-separator">
                 <td className="py-2.5 pr-6 text-label-primary">{c.label}</td>
-                <td className="hp-figures py-2.5 font-semibold text-label-primary">{c.code}</td>
+                <td className="hp-figures whitespace-nowrap py-2.5 font-semibold text-label-primary">{c.code}</td>
               </tr>
             ))}
           </tbody>
@@ -211,8 +211,8 @@ function Section({ section }: { section: ClinicalSection }): ReactNode {
     <details id={section.id} className="group scroll-mt-28 border-t border-separator">
       <summary className="flex min-h-[4.5rem] cursor-pointer list-none items-center justify-between gap-4 py-5 [&::-webkit-details-marker]:hidden">
         <span className="min-w-0">
-          <h3 className="hp-heading inline group-hover:text-evergreen-800">{section.title}</h3>
-          {section.hint && <span className="ml-3 whitespace-nowrap text-[14px] text-label-tertiary">{section.hint}</span>}
+          <h3 className="hp-heading group-hover:text-evergreen-800 sm:inline">{section.title}</h3>
+          {section.hint && <span className="mt-1 block whitespace-nowrap text-[14px] text-label-tertiary sm:ml-3 sm:mt-0 sm:inline">{section.hint}</span>}
         </span>
         <ChevronDown aria-hidden className="h-5 w-5 shrink-0 text-label-tertiary transition-transform duration-200 group-open:rotate-180 motion-reduce:transition-none" />
       </summary>
@@ -228,13 +228,12 @@ export function ClinicalDetail({ id, sections, name }: { id: string; sections: C
   return (
     <section aria-labelledby={`${id}-title`} id={id} className="scroll-mt-28">
       <OpenOnHash />
-      <div className="lg:grid lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-16">
-        <div className="lg:sticky lg:top-24 lg:self-start">
-          <h2 id={`${id}-title`} className="hp-title">
-            Clinical detail
-          </h2>
-          <p className="mt-3 text-[14.5px] leading-relaxed text-label-tertiary">{name}</p>
-          <nav aria-label="Clinical detail sections" className="mt-6 hidden lg:block">
+      <h2 id={`${id}-title`} className="hp-title">
+        Clinical detail
+      </h2>
+      <div className="mt-8 lg:grid lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-16">
+        <div className="hidden lg:sticky lg:top-24 lg:block lg:self-start">
+          <nav aria-label={`${name}: clinical detail sections`}>
             <ul className="space-y-0.5 border-l border-separator">
               {sections.map((s) => (
                 <li key={s.id}>
@@ -246,7 +245,7 @@ export function ClinicalDetail({ id, sections, name }: { id: string; sections: C
             </ul>
           </nav>
         </div>
-        <div className="mt-8 min-w-0 space-y-0 lg:mt-1">
+        <div className="min-w-0">
           {sections.map((s) => (
             <Section key={s.id} section={s} />
           ))}

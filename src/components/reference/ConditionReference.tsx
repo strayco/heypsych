@@ -227,30 +227,33 @@ export function ConditionReference(props: Props) {
           next={screener ? { label: `Take the ${screener.name} screener`, href: screener.href } : { label: "Find someone who can assess this", href: "#care", inPage: true }}
           secondary={screener ? { label: "Find someone who can assess this", href: "#care", inPage: true } : null}
           jumps={jumps}
-        >
-          {screener && (
-            <p className="mt-6 max-w-[40rem] text-[15px] leading-relaxed text-label-secondary">
-              <span className="font-semibold text-label-primary">{screener.fullName ?? screener.name}</span>
-              {screener.facts ? ` · ${screener.facts}` : ""}. A screener does not diagnose; it gives you something specific to bring to an appointment.
-            </p>
-          )}
-          {x.warningSigns.length > 0 && (
-            <div className="mt-7 max-w-[40rem]">
-              <h3 className="hp-subheading">Worth raising sooner</h3>
-              <div className="mt-3">
-                <Bullets items={x.warningSigns} tone="terracotta" />
-              </div>
-            </div>
-          )}
-          {confusedWith.length > 0 && (
-            <div className="mt-7 max-w-[40rem]">
-              <h3 className="hp-subheading">Often confused with</h3>
-              <div className="mt-2.5">
-                <LinkList items={confusedWith} />
-              </div>
-            </div>
-          )}
-        </Panel>
+          after={
+            <>
+              {screener && (
+                <p className="mt-3 max-w-[40rem] text-[14.5px] leading-relaxed text-label-secondary">
+                  <span className="font-medium text-label-primary">{screener.fullName ?? screener.name}</span>
+                  {screener.facts ? ` · ${screener.facts}` : ""}. A screener does not diagnose; it gives you something specific to bring to an appointment.
+                </p>
+              )}
+              {x.warningSigns.length > 0 && (
+                <div className="mt-8 max-w-[40rem]">
+                  <h3 className="hp-subheading">Worth raising sooner</h3>
+                  <div className="mt-3">
+                    <Bullets items={x.warningSigns} tone="terracotta" />
+                  </div>
+                </div>
+              )}
+              {confusedWith.length > 0 && (
+                <div className="mt-7 max-w-[40rem]">
+                  <h3 className="hp-subheading">Often confused with</h3>
+                  <div className="mt-2.5">
+                    <LinkList items={confusedWith} />
+                  </div>
+                </div>
+              )}
+            </>
+          }
+        />
       ),
     });
   }
@@ -325,7 +328,7 @@ export function ConditionReference(props: Props) {
           lede={
             <p>
               {areas.length ? `${short ?? "It"} can touch ${series(areas)}. ` : ""}
-              The strategies here come from HeyPsych’s guide to {short ?? name}; they work alongside treatment, not instead of it.
+              {x.selfHelp.length > 0 ? "The everyday strategies below work alongside treatment, not instead of it." : areas.length ? "" : "What daily life with it involves, and where support is."}
             </p>
           }
           visual={
@@ -365,16 +368,14 @@ export function ConditionReference(props: Props) {
                 </Depth>
               )}
               {reactions.length > 0 && (
-                <Depth id="after-diagnosis" title="After a diagnosis" intro="Feelings people commonly describe on learning they have it. All of them are common.">
+                <Depth id="after-diagnosis" title="After a diagnosis">
                   <div className="max-w-[46rem]">
                     <Bullets items={reactions.slice(0, 8)} />
                   </div>
                 </Depth>
               )}
               <Depth id="supporting" title="Supporting someone">
-                <p className="max-w-[44rem] text-[16.5px] leading-relaxed text-label-primary">
-                  Parents, partners and friends often need support of their own. Helplines, organizations and groups, including ones for families, are listed in one place.
-                </p>
+                <p className="max-w-[44rem] text-[16.5px] leading-relaxed text-label-primary">Support is there for parents, partners and friends too: helplines, organizations and groups, including ones for families.</p>
                 <Link href="/resources/support-community" className="mt-4 inline-flex min-h-11 items-center gap-1.5 text-[15.5px] font-semibold text-evergreen-800 underline decoration-evergreen-200 underline-offset-4 hover:decoration-evergreen-700">
                   Support and community <ArrowRight aria-hidden className="h-4 w-4" />
                 </Link>
@@ -396,7 +397,7 @@ export function ConditionReference(props: Props) {
       <Panel
         id="care-title"
         title="Finding care"
-        lede={<p>{who?.text ?? "A psychiatrist can assess, diagnose and treat it, and HeyPsych can also help you find other kinds of care, near you or online."}</p>}
+        lede={<p>{who?.text ?? "A good first step is your own doctor or a psychiatrist. Other kinds of help are here too, near you or online."}</p>}
         visual={
           <ul className="grid gap-3">
             <li>
@@ -464,9 +465,9 @@ export function ConditionReference(props: Props) {
       </div>
 
       <footer className="mx-auto mt-20 max-w-[1320px] px-5 pb-16 sm:px-8">
-        <div className="flex flex-col gap-6 border-t border-separator pt-8 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex flex-col gap-6 border-t border-separator pt-8">
           {related.length > 0 && (
-            <nav aria-labelledby="related-title" className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-5">
+            <nav aria-labelledby="related-title" className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-6">
               <h2 id="related-title" className="hp-heading text-label-primary">
                 Related topics
               </h2>

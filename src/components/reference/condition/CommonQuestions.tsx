@@ -9,7 +9,7 @@
 import { ParsedContent } from "@/components/ui/parsed-content";
 import type { Question } from "@/domains/visual/condition-reference";
 
-const FIRST = 8;
+const FIRST = 6;
 
 function Item({ q }: { q: Question }) {
   return (
