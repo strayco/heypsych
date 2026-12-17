@@ -101,7 +101,8 @@ for (const [tag, viewport] of [["d", { width: 1440, height: 900 }], ["m", { widt
   await page.goto(`${BASE}/practice`, { waitUntil: "networkidle" });
   await shot(page, `${tag}02-practice`);
   await audit(page, `${tag} practice`);
-  if (phone) await page.getByRole("tab", { name: "Get paid" }).click();
+  // On a phone the domains are a selector; on a desktop every domain shows its lead needs.
+  if (phone) await page.getByRole("group", { name: "Domains of the work" }).getByRole("button", { name: /Payments and revenue/ }).click();
   await page.getByRole("button", { name: /Insurance billing/ }).first().click();
   await page.waitForTimeout(500);
   await shot(page, `${tag}03-explore-insurance`);
