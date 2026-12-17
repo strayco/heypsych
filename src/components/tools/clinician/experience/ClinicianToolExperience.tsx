@@ -1,53 +1,56 @@
 /**
- * Clinician tool experience
+ * A practice product's profile, answering in order: what it does, who it
+ * suits, what it replaces and what runs beside it, what it costs for this
+ * practice (the cost engine, at a headcount chosen on the page), strengths
+ * and limitations, what to confirm before signing, alternatives, how it
+ * would change a practice (Practice Architect), and where every fact comes
+ * from. The long-form guide folds away at the end.
  *
- * The profile of a practice tool, built to decide with. It opens with what
- * the product does for which practice (the reviewers' notes), its published
- * price (a range when plans differ; a missing price is "not published"), and
- * its trade-offs, then the ways to act: compare options in Practice
- * Architect, see where it sits in the landscape, or visit the vendor. Below:
- * what it covers in the work of a practice, who it suits, what it costs,
- * what it does, compliance with sources, integrations, alternatives and the
- * full guide.
- *
- * Compliance and capability claims are vendor-reported unless a source says
- * otherwise; EPCS always reads "requires verification".
+ * Each fact appears once. Compliance and capability claims are the
+ * vendor's unless a source says otherwise; EPCS always reads "requires
+ * verification"; a BAA is described exactly as the record states it.
  */
 
 import Link from "next/link";
-import { AlertTriangle, ArrowLeft, ArrowRight, Check, Minus, X } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { ProductMonogram } from "@/components/catalog/ProductChip";
+import { CoverageBadge } from "@/components/catalog/CoverageStatus";
+import { Breadcrumbs } from "@/components/directory/DirectoryIntro";
 import { GuideChapters, type GuideChapter } from "@/components/guide/GuideChapters";
 import type { ClinicianToolExperience as Model } from "@/domains/tools/clinician-experience/model";
 import { provenanceLabel } from "@/domains/tools/clinician-experience/model";
+import { formatCents } from "@/domains/tools/clinician-experience/format";
+import type { ProfileCoverage } from "@/domains/landscape/profile";
 import type { SpecializedRecommendation } from "@/lib/tools/alternatives";
-import { FitExplorer, PricingExplorer } from "./ClinicianToolIslands";
 import type { Outbound } from "@/lib/commercial/outbound";
-import { TrackedOutboundLink } from "@/components/tools/clinician/TrackedOutboundLink";
 import type { PublicConsensus } from "@/domains/consensus/public";
+import { TrackedOutboundLink } from "@/components/tools/clinician/TrackedOutboundLink";
 import { ConsensusScore } from "@/components/tools/clinician/consensus/ConsensusScore";
-import { CoverageMap } from "@/components/care/CoverageMap";
-import type { ProductCoverage } from "@/components/care/coverage";
-import { PairList } from "@/components/care/Pairs";
-import { BUTTON, CONTAINER } from "@/components/care/tones";
+import { PricingTable } from "./ClinicianToolIslands";
+import { planRows } from "./plans";
 
-function Section({ id, title, intro, children }: { id: string; title: string; intro?: string; children: React.ReactNode }) {
+const CONTAINER = "mx-auto max-w-[1320px] px-4 sm:px-8";
+const BUTTON = {
+  primary:
+    "inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full bg-evergreen-800 px-6 py-3 text-[15.5px] font-semibold text-white transition-colors hover:bg-evergreen-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas",
+  secondary:
+    "inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full bg-white px-5 py-3 text-[15.5px] font-medium text-label-primary ring-1 ring-separator-opaque transition-colors hover:ring-label-tertiary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas",
+  quiet:
+    "inline-flex min-h-[44px] items-center gap-1.5 px-1 text-[15px] font-medium text-evergreen-700 underline decoration-evergreen-200 underline-offset-4 transition-colors hover:decoration-evergreen-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
+} as const;
+
+function Section({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
   return (
-    <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-[136px] border-t border-separator py-12 first:border-t-0 sm:py-16">
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,0.3fr)_minmax(0,1fr)] lg:gap-14">
-        <div>
-          <h2 id={`${id}-title`} className="hp-heading text-[28px] sm:text-[32px]">
-            {title}
-          </h2>
-          {intro && <p className="mt-2.5 max-w-[24rem] text-[15.5px] leading-relaxed text-label-secondary">{intro}</p>}
-        </div>
+    <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-24 border-t border-separator py-12 sm:py-14">
+      <div className="grid gap-5 lg:grid-cols-[minmax(0,17rem)_minmax(0,1fr)] lg:gap-14">
+        <h2 id={`${id}-title`} className="hp-heading">
+          {title}
+        </h2>
         <div className="min-w-0">{children}</div>
       </div>
     </section>
   );
 }
-
-const STATE_TEXT = { yes: "Yes", no: "No", unknown: "Not stated", na: "Not applicable" } as const;
 
 export interface AlternativeLink {
   slug: string;
@@ -57,54 +60,57 @@ export interface AlternativeLink {
   price: string | null;
 }
 
-/**
- * Published price: the cost engine's range at one provider (the model's
- * headline), with how many plans it spans. Never $0 for a missing price.
- */
-function priceSummary(p: Model["pricing"]): { headline: string; unit: string | null; plans: string | null; listed: string | null } {
-  // A row the vendor prices per additional provider belongs to its plan; it isn't a plan.
-  const plans = p.options.filter((o) => !o.estimate || o.estimate.plan === o.name);
-  const n = plans.length;
-  const priced = plans.filter((o) => o.estimate).length;
-  if (p.unit) {
-    return {
-      headline: p.headline,
-      unit: p.unit,
-      plans: n > 1 ? (priced === n ? `${n} plans, lowest to highest` : priced > 0 ? `${priced} of ${n} plans list a monthly price` : `${n} plans`) : null,
-      // Without plan prices, the vendor's own line when it qualifies the figure ("billed annually").
-      listed: priced === 0 && p.display && /[(+]|billed|annual|\bor\b/i.test(p.display) ? p.display.replace(/^from\s+/i, "") : null,
-    };
-  }
-  return { headline: p.headline, unit: null, plans: n > 1 && p.display ? `${n} plans` : null, listed: null };
+/** A need the product covers, and the specialist products a practice would otherwise buy for it. */
+export interface Replaces {
+  id: string;
+  title: string;
+  instead: { name: string; href: string }[];
 }
 
-function plainSegment(label: string): string {
-  return label.replace(/^Best (for )?/, "").replace(/ Option$/, "");
+const BAA_SENTENCE = {
+  yes: "Its record says the vendor signs a business associate agreement.",
+  no: "Its record says the vendor does not sign a business associate agreement.",
+  unknown: "Its record does not say whether the vendor signs a business associate agreement.",
+  na: "A business associate agreement does not apply to it.",
+} as const;
+
+const STATE_TEXT = { yes: "Yes", no: "No", unknown: "Not stated", na: "Does not apply" } as const;
+
+/** "15 September 2026" from a record's ISO date. */
+function day(iso: string | null): string | null {
+  if (!iso) return null;
+  const d = new Date(`${iso.slice(0, 10)}T00:00:00Z`);
+  return Number.isNaN(d.getTime()) ? iso : d.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+}
+
+function soft(s: string): string {
+  return s.length > 1 && s[1] === s[1].toLowerCase() ? s[0].toLowerCase() + s.slice(1) : s;
 }
 
 export function ClinicianToolExperience({
   tool: x,
   slug,
   category,
+  categorySlug,
   visit,
   alternatives,
   recommendations,
   recommendationHref,
   comparisons,
-  related,
   guide,
   consensus = null,
   coverage = null,
+  isPlatform = false,
+  replaces = [],
+  architectHref,
+  compareHref,
+  maxProviders,
+  lastReviewed,
 }: {
-  /** Approved HeyPsych Consensus Score; nothing renders without one. */
-  consensus?: PublicConsensus | null;
-  /** Where it sits in the work of a practice, from the atlas; null when the catalog has no record of it. */
-  coverage?: ProductCoverage | null;
-  /** Related tools in the same category, rendered by the page. */
-  related?: React.ReactNode;
   tool: Model;
   slug: string;
   category: { label: string; href: string };
+  categorySlug: string;
   /** Where "Visit" goes, resolved server-side (partner links carry a disclosure). */
   visit: Outbound | null;
   alternatives: AlternativeLink[];
@@ -112,357 +118,455 @@ export function ClinicianToolExperience({
   recommendationHref: (slug: string, primaryCategory: string) => string;
   comparisons: { slug: string; label: string }[];
   guide: GuideChapter[];
+  /** Approved HeyPsych Consensus Score; nothing renders without one. */
+  consensus?: PublicConsensus | null;
+  /** Every need in the atlas, with what this product's record says about it. */
+  coverage?: ProfileCoverage | null;
+  /** Runs most of a practice, by the atlas's rule. */
+  isPlatform?: boolean;
+  replaces?: Replaces[];
+  /** Practice Architect, choosing a tool for this product's job. */
+  architectHref: string;
+  /** This product beside its closest alternatives. */
+  compareHref: string | null;
+  maxProviders: number;
+  lastReviewed: string | null;
 }) {
-  const price = priceSummary(x.pricing);
-  const firstFit = x.fit[0] ?? null;
-  const otherFits = x.fit.slice(1).map((f) => plainSegment(f.label));
   const baa = x.compliance.find((c) => c.id === "baa");
-  const soc2 = x.compliance.find((c) => c.id === "soc2");
-
-  const nav = [
-    coverage ? { id: "covers", label: "What it covers" } : null,
-    x.fit.length > 0 || x.bestFor.length > 0 || x.notFor.length > 0 ? { id: "fit", label: "Who it's for" } : null,
-    consensus ? { id: "reviews", label: "What reviewers say" } : null,
-    { id: "pricing", label: "Pricing" },
-    x.capabilities.length > 0 ? { id: "features", label: "What it does" } : null,
-    { id: "compliance", label: "Compliance" },
-    x.integrations.length > 0 ? { id: "integrations", label: "Integrations" } : null,
-    { id: "alternatives", label: "Alternatives" },
-    guide.length > 0 ? { id: "full-guide", label: "Full guide" } : null,
-  ].filter((n): n is { id: string; label: string } => Boolean(n));
+  const others = x.compliance.filter((c) => c.id !== "baa");
+  const plans = planRows(x.pricing);
+  const lowest = plans.find((o) => o.estimate)?.name ?? null;
+  const { minCents } = x.pricing.range;
+  const priceFact = x.pricing.unit ? (minCents !== null && minCents > 0 ? `From ${formatCents(minCents)} ${x.pricing.unit}` : `${x.pricing.headline} ${x.pricing.unit}`) : x.pricing.headline;
+  const covered = coverage?.covered ?? [];
+  const extra = coverage?.extra ?? [];
+  const notListed = coverage?.notListed ?? [];
 
   return (
     <div>
       {/* Opening ------------------------------------------------------------ */}
       <header className={`${CONTAINER} pb-10 pt-8 sm:pb-12 sm:pt-12`}>
-        <Link
-          href={category.href}
-          className="inline-flex min-h-[32px] items-center gap-1.5 text-[14px] font-medium text-evergreen-700 hover:underline focus-visible:rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-        >
-          <ArrowLeft aria-hidden className="h-4 w-4" /> {category.label}
-        </Link>
-        <div className="mt-6 flex items-center gap-3.5">
-          <ProductMonogram slug={slug} name={x.name} size={52} />
-          {x.company && x.company !== x.name && <p className="text-[14.5px] font-medium text-label-secondary">{x.company}</p>}
+        <Breadcrumbs trail={[{ label: "Practice", href: "/practice" }, { label: "All practice software", href: "/tools/for-clinicians" }, { label: category.label, href: category.href }]} />
+        <div className="mt-7 flex items-center gap-3">
+          <ProductMonogram slug={slug} name={x.name} size={44} />
+          {x.company && x.company !== x.name && <p className="text-[15px] font-medium text-label-secondary">{x.company}</p>}
         </div>
-        <h1 className="hp-title mt-4 text-[42px] sm:text-[56px] lg:text-[64px]">{x.name}</h1>
-        {x.oneLiner && <p className="mt-4 max-w-[46rem] text-[19px] leading-snug text-label-primary sm:text-[21px]">{x.oneLiner}</p>}
-
-        {/* What a buyer decides on: fit, price, trade-offs. */}
-        <div className="mt-8 grid gap-3 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,0.9fr)_minmax(0,1fr)]">
-          <a href="#fit" className="group flex flex-col rounded-[24px] bg-botanical-50 p-5 ring-1 ring-transparent transition-shadow hover:ring-botanical-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent sm:p-6">
-            <p className="hp-eyebrow text-botanical-800">Who it&rsquo;s for</p>
-            {firstFit ? (
-              <>
-                <p className="mt-2.5 text-[17px] font-semibold leading-snug text-label-primary">{firstFit.label}</p>
-                <p className="mt-1.5 line-clamp-4 text-[15px] leading-relaxed text-label-secondary">{firstFit.note}</p>
-                {otherFits.length > 0 && (
-                  <p className="mt-3 text-[13.5px] text-label-secondary">
-                    <span className="font-medium text-label-primary">Also suits</span> {otherFits.join(" · ")}
-                  </p>
-                )}
-              </>
-            ) : x.bestFor.length > 0 ? (
-              <ul className="mt-2.5 space-y-1.5">
-                {x.bestFor.slice(0, 3).map((b) => (
-                  <li key={b} className="flex gap-2 text-[15px] leading-snug text-label-primary">
-                    <Check aria-hidden className="mt-[3px] h-4 w-4 shrink-0 text-botanical-700" />
-                    {b}
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="mt-2.5 text-[15px] text-label-secondary">Our reviewers haven&rsquo;t positioned it by practice yet.</p>
-            )}
-            <span className="mt-auto inline-flex items-center gap-1 pt-4 text-[13.5px] font-medium text-botanical-800 group-hover:underline">
-              How it fits each practice <ArrowRight aria-hidden className="h-3.5 w-3.5" />
-            </span>
-          </a>
-
-          <a href="#pricing" className="group flex flex-col rounded-[24px] bg-white p-5 ring-1 ring-separator transition-shadow hover:ring-separator-opaque focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent sm:p-6">
-            <p className="hp-eyebrow">Published price</p>
-            <p className={`mt-2.5 font-semibold leading-tight tracking-[-0.01em] text-label-primary tabular-nums ${price.headline.length > 16 ? "text-[20px]" : "text-[32px] sm:text-[36px]"}`}>{price.headline}</p>
-            {price.unit && <p className="mt-1 text-[14.5px] text-label-secondary">{price.unit}</p>}
-            <ul className="mt-3 space-y-1 text-[13.5px] text-label-secondary">
-              {price.listed && <li>Listed as {price.listed}</li>}
-              {price.plans && <li>{price.plans}</li>}
-              {x.pricing.model && <li>{x.pricing.model}</li>}
-              {x.pricing.trialDays > 0 && <li>{x.pricing.trialDays}-day free trial</li>}
-              {x.pricing.freeTier && <li>Free plan</li>}
-            </ul>
-            <p className="mt-3 text-[12.5px] text-label-tertiary">{x.pricing.lastVerified ? `Prices checked ${x.pricing.lastVerified}` : "Price not yet checked by HeyPsych. Confirm with the vendor."}</p>
-            <span className="mt-auto inline-flex items-center gap-1 pt-4 text-[13.5px] font-medium text-evergreen-700 group-hover:underline">
-              Plans and add-ons <ArrowRight aria-hidden className="h-3.5 w-3.5" />
-            </span>
-          </a>
-
-          <a href="#compliance" className="group flex flex-col rounded-[24px] bg-caution-50 p-5 ring-1 ring-transparent transition-shadow hover:ring-caution-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent sm:p-6">
-            <p className="hp-eyebrow text-caution-800">Trade-offs</p>
-            <ul className="mt-2.5 space-y-2.5 text-[14.5px] leading-snug text-label-primary">
-              {x.notFor[0] && (
-                <li>
-                  <span className="block text-[12.5px] font-medium text-caution-800">Probably not for</span>
-                  {x.notFor[0]}
-                </li>
-              )}
-              {baa && baa.state !== "na" && (
-                <li className="flex gap-2">
-                  {baa.state === "yes" ? (
-                    <Check aria-hidden className="mt-[2px] h-4 w-4 shrink-0 text-botanical-700" />
-                  ) : baa.state === "no" ? (
-                    <X aria-hidden className="mt-[2px] h-4 w-4 shrink-0 text-terracotta-600" />
-                  ) : (
-                    <Minus aria-hidden className="mt-[2px] h-4 w-4 shrink-0 text-label-tertiary" />
-                  )}
-                  <span>
-                    {baa.state === "yes" ? "Signs a BAA" : baa.state === "no" ? "No BAA" : "BAA not stated"}
-                    {baa.state === "yes" && <span className="text-label-secondary">{baa.source ? ` · ${provenanceLabel(baa.source.status).toLowerCase()}` : " · vendor-stated"}</span>}
-                  </span>
-                </li>
-              )}
-              {soc2 && soc2.state === "yes" && (
-                <li className="flex gap-2">
-                  <Check aria-hidden className="mt-[2px] h-4 w-4 shrink-0 text-botanical-700" />
-                  <span>SOC 2{soc2.detail ? ` ${soc2.detail}` : ""}</span>
-                </li>
-              )}
-              {x.epcs && (
-                <li className="flex gap-2">
-                  <AlertTriangle aria-hidden className="mt-[2px] h-4 w-4 shrink-0 text-caution-700" />
-                  <span>{x.epcs.headline}</span>
-                </li>
-              )}
-            </ul>
-            <span className="mt-auto inline-flex items-center gap-1 pt-4 text-[13.5px] font-medium text-caution-800 group-hover:underline">
-              Compliance and sources <ArrowRight aria-hidden className="h-3.5 w-3.5" />
-            </span>
-          </a>
-        </div>
-
-        <div className="mt-6 flex flex-wrap items-center gap-3">
-          <Link href="/architect?plan=choose-tool" className={BUTTON.primary}>
-            Compare options in Practice Architect <ArrowRight aria-hidden className="h-4 w-4" />
-          </Link>
+        <h1 className="hp-title mt-4">{x.name}</h1>
+        {x.oneLiner && <p className="hp-lede mt-4 max-w-[46rem]">{x.oneLiner}</p>}
+        <ul className="mt-5 flex flex-wrap gap-x-5 gap-y-1.5 text-[15px] text-label-secondary">
+          <li>{category.label}</li>
+          <li className="hp-figures font-medium text-label-primary">{priceFact}</li>
+          {x.pricing.freeTier ? <li>Free plan</li> : x.pricing.trialDays > 0 ? <li>{x.pricing.trialDays}-day free trial</li> : null}
+          {baa && baa.state !== "na" && <li>{baa.state === "yes" ? "Signs a BAA" : baa.state === "no" ? "No BAA" : "BAA not stated"}</li>}
+        </ul>
+        <div className="mt-7 flex flex-wrap items-center gap-3">
+          {compareHref && (
+            <Link href={compareHref} className={BUTTON.primary}>
+              Compare with alternatives <ArrowRight aria-hidden className="h-4 w-4" />
+            </Link>
+          )}
           {visit && (
             <TrackedOutboundLink href={visit.href} rel={visit.rel} productSlug={slug} kind="visit" partner={visit.partner} className={BUTTON.secondary}>
               Visit {x.name} <span aria-hidden="true">↗</span>
             </TrackedOutboundLink>
           )}
-          <span className="flex flex-wrap items-center gap-x-5 gap-y-1 px-1">
-            <Link href={coverage ? "#covers" : "/practice"} className={BUTTON.quiet}>
-              See it in the landscape
-            </Link>
-            <Link href={`/tools/alternatives/${slug}`} className={BUTTON.quiet}>
-              Alternatives
-            </Link>
-            {x.pricing.url && (
-              <TrackedOutboundLink href={x.pricing.url} rel="noopener noreferrer" productSlug={slug} kind="pricing" className={BUTTON.quiet}>
-                Vendor pricing <span aria-hidden="true">↗</span>
-              </TrackedOutboundLink>
-            )}
-          </span>
+          <a href="#cost" className={BUTTON.quiet}>
+            What it costs
+          </a>
         </div>
-        {visit?.partner && <p className="mt-3 text-[12.5px] text-label-tertiary">Partner link: we may earn a commission if you sign up. It doesn&rsquo;t affect what we recommend.</p>}
+        {visit?.partner && <p className="mt-3 text-[13px] text-label-tertiary">Partner link: we may earn a commission if you sign up. It doesn’t affect what we list or in what order.</p>}
       </header>
 
-      {nav.length > 1 && (
-        <nav aria-label="On this page" className="sticky top-[68px] z-20 border-y border-separator bg-canvas/95 backdrop-blur">
-          <ul className={`${CONTAINER} flex gap-1 overflow-x-auto py-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden`}>
-            {nav.map((item) => (
-              <li key={item.id} className="shrink-0">
-                <a
-                  href={`#${item.id}`}
-                  className="flex min-h-[40px] items-center rounded-full px-3.5 text-[14px] font-medium text-label-secondary hover:bg-fill-quaternary hover:text-label-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-                >
-                  {item.label}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </nav>
-      )}
-
       <div className={CONTAINER}>
-        {coverage && (
-          <Section
-            id="covers"
-            title="What it covers"
-            intro={
-              coverage.isPlatform
-                ? `${x.name} runs most of a practice. What it does fully is work you wouldn’t need another tool for.`
-                : `Where ${x.name} sits in the work of a practice, and what a practice would still need elsewhere.`
-            }
-          >
-            <CoverageMap coverage={coverage} name={x.name} />
+        {/* 1. What it does ---------------------------------------------------- */}
+        {coverage && covered.length + extra.length > 0 && (
+          <Section id="does" title="What it does">
+            <p className="max-w-[46rem] text-[17px] leading-relaxed text-label-primary">
+              {isPlatform
+                ? `${x.name} runs most of a practice in one system. Its record lists this work:`
+                : `${x.name} does ${covered.length + extra.length === 1 ? "one part" : "part"} of the work of a practice. Its record lists:`}
+            </p>
+            <ul className="mt-5 grid gap-x-8 gap-y-4 sm:grid-cols-2 xl:grid-cols-3">
+              {[...covered, ...extra].map((n) => (
+                <li key={n.id} className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+                    <Link href={`/practice#${n.id}`} prefetch={false} className="text-[16px] font-semibold text-label-primary hover:text-evergreen-800 hover:underline hover:decoration-separator-opaque hover:underline-offset-4">
+                      {n.title}
+                    </Link>
+                    <CoverageBadge status={n.status} label={n.label ?? undefined} />
+                  </div>
+                  {n.detail.length > 0 && <p className="mt-1 text-[14px] leading-snug text-label-secondary">{n.detail.join(". ")}.</p>}
+                </li>
+              ))}
+            </ul>
+            <p className="mt-5 text-[13.5px] text-label-tertiary">From the capabilities in HeyPsych’s record for {x.name}, as the vendor states them. Each need opens in the technology landscape.</p>
           </Section>
         )}
 
-        {(x.fit.length > 0 || x.bestFor.length > 0 || x.notFor.length > 0) && (
-          <Section id="fit" title="Who it's for" intro={x.fit.length > 1 ? "Choose a kind of practice to read our reviewers’ note on it." : undefined}>
-            <FitExplorer fit={x.fit} bestFor={x.bestFor} notFor={x.notFor} toolName={x.name} />
+        {/* 2. Who it suits ------------------------------------------------------- */}
+        {(x.fit.length > 0 || x.bestFor.length > 0) && (
+          <Section id="fit" title="Who it suits">
+            {x.fit.length > 0 && (
+              <ul className="space-y-5">
+                {x.fit.map((f) => (
+                  <li key={f.id} className="max-w-[46rem]">
+                    <p className="hp-subheading">{f.label.replace(/^Best for /, "")}</p>
+                    <p className="mt-1 text-[16.5px] leading-relaxed text-label-primary">{f.note}</p>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {x.fit.length > 0 && <p className="mt-4 text-[13.5px] text-label-tertiary">Our reviewers’ notes on the record.</p>}
+            {x.fit.length === 0 && x.bestFor.length > 0 && <p className="text-[16px] text-label-secondary">Our reviewers haven’t positioned it by kind of practice yet; its record names who it is for under strengths below.</p>}
+            {consensus && (
+              <div className="mt-8">
+                <ConsensusScore consensus={consensus} name={x.name} />
+              </div>
+            )}
           </Section>
         )}
 
-        {consensus && (
-          <Section id="reviews" title="What reviewers say" intro="A summary of independent review sources, not our own testing.">
-            <ConsensusScore consensus={consensus} name={x.name} />
-          </Section>
-        )}
-
-        <Section id="pricing" title="What it costs" intro={x.pricing.options.length > 1 ? "Choose a plan to see it, with an estimate where the price is per provider." : undefined}>
-          <PricingExplorer pricing={x.pricing} />
-        </Section>
-
-        {x.capabilities.length > 0 && (
-          <Section id="features" title="What it does" intro="As the vendor describes it.">
-            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-              {x.capabilities.map((group) => (
-                <div key={group.id} className="rounded-[20px] bg-white p-5 ring-1 ring-separator">
-                  <h3 data-heading="sans" className="text-[14.5px] font-semibold text-label-primary">
-                    {group.label}
-                  </h3>
-                  <ul className="mt-2.5 space-y-1.5">
-                    {group.items.map((item) => (
-                      <li key={item} className="flex gap-2.5 text-[14.5px] leading-snug text-label-secondary">
-                        <span aria-hidden="true" className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-evergreen-500" />
-                        {item}
+        {/* 3. What it replaces, and what runs beside it ---------------------------- */}
+        {coverage && (replaces.length > 0 || notListed.length > 0 || x.integrations.length > 0) && (
+          <Section id="alongside" title="What it replaces, and what runs beside it">
+            <div className="grid gap-8 xl:grid-cols-2 xl:gap-10">
+              {replaces.length > 0 && (
+                <div>
+                  <h3 className="hp-subheading">Could replace</h3>
+                  <p className="mt-1 text-[15px] leading-relaxed text-label-secondary">Work its record lists that practices otherwise buy separately.</p>
+                  <ul className="mt-3 space-y-2.5">
+                    {replaces.map((r) => (
+                      <li key={r.id} className="text-[15.5px] leading-relaxed text-label-primary">
+                        <span className="font-medium">{r.title}</span>
+                        <span className="text-label-secondary">
+                          , such as{" "}
+                          {r.instead.map((p, i) => (
+                            <span key={p.href}>
+                              {i > 0 && (i === r.instead.length - 1 ? " or " : ", ")}
+                              <Link href={p.href} prefetch={false} className="hp-link">
+                                {p.name}
+                              </Link>
+                            </span>
+                          ))}
+                        </span>
                       </li>
                     ))}
                   </ul>
                 </div>
-              ))}
+              )}
+              {notListed.length > 0 && (
+                <div>
+                  <h3 className="hp-subheading">Runs beside it</h3>
+                  <p className="mt-1 text-[15px] leading-relaxed text-label-secondary">Its record lists nothing for this work, so practices using {x.name} cover it another way.</p>
+                  <ul className="mt-3 flex flex-wrap gap-1.5">
+                    {notListed.map((n) => (
+                      <li key={n.id}>
+                        <Link
+                          href={`/practice#${n.id}`}
+                          prefetch={false}
+                          className="inline-flex min-h-[44px] items-center rounded-full bg-white px-3.5 text-[15px] font-medium text-label-primary ring-1 ring-separator transition-shadow hover:shadow-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                        >
+                          {n.title}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
             </div>
+            {x.integrations.length > 0 && (
+              <div className="mt-8">
+                <h3 className="hp-subheading">Connects with</h3>
+                <ul className="mt-3 grid gap-x-8 gap-y-2.5 sm:grid-cols-2 xl:grid-cols-3">
+                  {x.integrations.map((i) => (
+                    <li key={i.name} className="text-[15px] leading-snug">
+                      <span className="font-medium text-label-primary">{i.name}</span>
+                      {i.notes && <span className="text-label-secondary"> · {i.notes}</span>}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
           </Section>
         )}
 
-        <Section id="compliance" title="Compliance" intro="What the vendor states, with sources where we have them. Confirm before signing a BAA.">
-          <ul className="grid gap-3 sm:grid-cols-2">
-            {x.compliance.map((item) => (
-              <li key={item.id} className="flex items-start justify-between gap-4 rounded-[20px] bg-white p-5 ring-1 ring-separator">
-                <div className="min-w-0">
-                  <p className="text-[15.5px] font-semibold text-label-primary">{item.label}</p>
-                  {item.source ? (
-                    <a href={item.source.url} target="_blank" rel="noopener noreferrer" className="mt-1 inline-block text-[13px] text-label-tertiary underline decoration-separator-opaque underline-offset-2 hover:text-evergreen-700">
-                      {provenanceLabel(item.source.status)}
-                      {item.source.date ? ` · ${item.source.date}` : ""} <span aria-hidden="true">↗</span>
-                    </a>
-                  ) : (
-                    item.state === "yes" && <p className="mt-1 text-[13px] text-label-tertiary">Vendor-stated, no source on file</p>
-                  )}
+        {/* 4. What it costs ---------------------------------------------------------- */}
+        <Section id="cost" title="What it costs">
+          {lowest && plans.length > 1 && (
+            <p className="mb-5 max-w-[46rem] text-[16px] leading-relaxed text-label-primary">
+              “From” is the lowest plan, {lowest}. What each plan includes is the vendor’s description, so check that the plan you price includes the work you need.
+            </p>
+          )}
+          <PricingTable pricing={x.pricing} maxProviders={maxProviders} />
+          {(x.pricing.addOns.length > 0 || x.pricing.fees.length > 0) && (
+            <div className="mt-6 grid gap-6 sm:grid-cols-2">
+              {x.pricing.addOns.length > 0 && (
+                <div>
+                  <h3 className="hp-subheading">Add-ons</h3>
+                  <ul className="mt-2 space-y-2.5">
+                    {x.pricing.addOns.map((a) => (
+                      <li key={a.id} className="text-[15px] leading-snug">
+                        <span className="font-medium text-label-primary">{a.label}</span>
+                        {a.price && <span className="text-label-secondary"> · {a.price}</span>}
+                        {a.description && <span className="mt-0.5 block text-[14px] text-label-secondary">{a.description}</span>}
+                      </li>
+                    ))}
+                  </ul>
                 </div>
-                <span
-                  className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1 text-[13px] font-medium ${
-                    item.state === "yes" ? "bg-botanical-100 text-botanical-800" : item.state === "no" ? "bg-terracotta-50 text-terracotta-700" : "bg-fill-quaternary text-label-secondary"
-                  }`}
-                >
-                  {item.state === "yes" ? <Check aria-hidden className="h-3.5 w-3.5" strokeWidth={2.5} /> : item.state === "no" ? <X aria-hidden className="h-3.5 w-3.5" /> : null}
-                  {STATE_TEXT[item.state]}
-                  {item.detail ? ` · ${item.detail}` : ""}
-                </span>
-              </li>
-            ))}
-          </ul>
-          {x.epcs && (
-            <div className="mt-3 flex gap-3 rounded-[20px] bg-caution-50 p-5">
-              <AlertTriangle aria-hidden className="mt-0.5 h-5 w-5 shrink-0 text-caution-700" />
-              <div>
-                <p className="text-[15px] font-semibold text-label-primary">{x.epcs.headline}</p>
-                <p className="mt-1 text-[14px] leading-relaxed text-label-secondary">{x.epcs.detail}</p>
-              </div>
+              )}
+              {x.pricing.fees.length > 0 && (
+                <div>
+                  <h3 className="hp-subheading">Fees</h3>
+                  <dl className="mt-2 space-y-2">
+                    {x.pricing.fees.map((f) => (
+                      <div key={f.label} className="text-[15px] leading-snug">
+                        <dt className="font-medium text-label-primary">{f.label}</dt>
+                        <dd className="text-label-secondary">{f.value}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </div>
+              )}
             </div>
           )}
+          {x.pricing.notes && <p className="mt-5 max-w-[46rem] text-[15px] leading-relaxed text-label-secondary">{x.pricing.notes}</p>}
+          <p className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-1 text-[13.5px] text-label-tertiary">
+            <span>Not in these figures: add-ons, card and claim fees, taxes and discounts.</span>
+            {x.pricing.trialDays > 0 && <span>{x.pricing.trialDays}-day free trial.</span>}
+            <span>{x.pricing.lastVerified ? `Prices checked ${day(x.pricing.lastVerified)}.` : "Prices not yet checked by HeyPsych."}</span>
+            {x.pricing.url && (
+              <TrackedOutboundLink href={x.pricing.url} rel="noopener noreferrer" productSlug={slug} kind="pricing" className="inline-flex min-h-[44px] items-center font-medium text-evergreen-700 underline decoration-evergreen-200 underline-offset-4">
+                Vendor pricing <span aria-hidden="true">↗</span>
+              </TrackedOutboundLink>
+            )}
+          </p>
         </Section>
 
-        {x.integrations.length > 0 && (
-          <Section id="integrations" title="Works with">
-            <ul className="flex flex-wrap gap-2">
-              {x.integrations.map((i) => (
-                <li key={i.name} className="rounded-[16px] bg-white px-4 py-2.5 ring-1 ring-separator">
-                  <p className="flex items-baseline gap-2 text-[14.5px] font-medium text-label-primary">
-                    {i.name}
-                    {i.type && <span className="text-[12px] font-normal text-label-tertiary">{i.type}</span>}
-                  </p>
-                  {i.notes && <p className="mt-0.5 max-w-[18rem] text-[12.5px] leading-snug text-label-secondary">{i.notes}</p>}
-                </li>
-              ))}
-            </ul>
+        {/* 5. Strengths and limitations ------------------------------------------------ */}
+        {(x.bestFor.length > 0 || x.notFor.length > 0) && (
+          <Section id="strengths" title="Strengths and limitations">
+            <div className="grid gap-4 md:grid-cols-2">
+              {x.bestFor.length > 0 && (
+                <div className="rounded-[22px] bg-botanical-50 px-5 py-5 sm:px-6">
+                  <h3 className="hp-subheading">A good fit for</h3>
+                  <ul className="mt-3 space-y-2">
+                    {x.bestFor.map((b) => (
+                      <li key={b} className="flex gap-2.5 text-[15.5px] leading-snug text-label-primary">
+                        <span aria-hidden className="mt-[8px] h-1.5 w-1.5 shrink-0 rounded-full bg-botanical-500" />
+                        {b}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+              {x.notFor.length > 0 && (
+                <div className="rounded-[22px] bg-caution-50 px-5 py-5 sm:px-6">
+                  <h3 className="hp-subheading">Probably not for</h3>
+                  <ul className="mt-3 space-y-2">
+                    {x.notFor.map((b) => (
+                      <li key={b} className="flex gap-2.5 text-[15.5px] leading-snug text-label-primary">
+                        <span aria-hidden className="mt-[8px] h-1.5 w-1.5 shrink-0 rounded-full bg-caution-500" />
+                        {b}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </div>
+            <p className="mt-4 text-[13.5px] text-label-tertiary">From the product’s record in HeyPsych’s catalog.</p>
           </Section>
         )}
 
-        <Section id="alternatives" title={`Alternatives to ${x.name}`}>
-          {recommendations.length > 0 && (
-            <div className="mb-5 grid gap-3 sm:grid-cols-2">
-              {recommendations.map((rec) => (
-                <Link
-                  key={rec.segment}
-                  href={recommendationHref(rec.tool.slug, rec.tool.primary_category)}
-                  className="group flex gap-4 rounded-[22px] bg-botanical-50 p-5 ring-1 ring-transparent transition-shadow hover:ring-botanical-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-                >
-                  <ProductMonogram slug={rec.tool.slug} name={rec.tool.name} size={44} />
-                  <span className="min-w-0">
-                    <span className="hp-eyebrow block text-botanical-800">{rec.label}</span>
-                    <span className="mt-1 block text-[18px] font-semibold text-label-primary group-hover:text-evergreen-800">{rec.tool.name}</span>
-                    <span className="mt-1 block text-[14px] leading-snug text-label-secondary">{rec.reason}</span>
-                  </span>
-                </Link>
-              ))}
-            </div>
-          )}
-          {alternatives.length > 0 && (
+        {/* 6. Before you sign ---------------------------------------------------------- */}
+        <Section id="confirm" title="Confirm before you sign">
+          <ul className="max-w-[52rem] divide-y divide-[var(--color-separator)] border-y border-separator">
+            {baa && (
+              <li className="py-4">
+                <p className="text-[16px] font-semibold text-label-primary">Business associate agreement</p>
+                <p className="mt-1 text-[15.5px] leading-relaxed text-label-secondary">
+                  {BAA_SENTENCE[baa.state]}{" "}
+                  {baa.source ? (
+                    <a href={baa.source.url} target="_blank" rel="noopener noreferrer" className="hp-link">
+                      {provenanceLabel(baa.source.status)}
+                      {baa.source.date ? ` ${day(baa.source.date)}` : ""} <span aria-hidden="true">↗</span>
+                    </a>
+                  ) : (
+                    baa.state === "yes" && <span>The vendor states it; there is no source on file.</span>
+                  )}{" "}
+                  Ask which plans include it. A signed BAA is one requirement of HIPAA, not compliance on its own.
+                </p>
+              </li>
+            )}
+            {x.epcs && (
+              <li className="py-4">
+                <p className="text-[16px] font-semibold text-label-primary">{x.epcs.headline}</p>
+                <p className="mt-1 text-[15.5px] leading-relaxed text-label-secondary">{x.epcs.detail}</p>
+              </li>
+            )}
+            <li className="py-4">
+              <p className="text-[16px] font-semibold text-label-primary">Price and plan</p>
+              <p className="mt-1 text-[15.5px] leading-relaxed text-label-secondary">
+                {x.pricing.lastVerified ? `HeyPsych last checked the vendor’s prices on ${day(x.pricing.lastVerified)}.` : "HeyPsych has not checked the vendor’s prices yet."} Confirm the current price, which plan includes the work you need, and any fees for card payments, claims or messages.
+              </p>
+            </li>
+            <li className="py-4">
+              <p className="text-[16px] font-semibold text-label-primary">Security attestations</p>
+              <ul className="mt-1 flex flex-wrap gap-x-6 gap-y-1 text-[15.5px] text-label-secondary">
+                {others.map((c) => (
+                  <li key={c.id}>
+                    {c.label}: <span className="font-medium text-label-primary">{STATE_TEXT[c.state]}</span>
+                    {c.detail ? ` (${c.detail})` : ""}
+                    {c.source && (
+                      <a href={c.source.url} target="_blank" rel="noopener noreferrer" className="ml-1.5 text-[13.5px] text-label-tertiary underline decoration-separator-opaque underline-offset-2 hover:text-evergreen-700">
+                        {provenanceLabel(c.source.status)}
+                        {c.source.date ? ` ${day(c.source.date)}` : ""} <span aria-hidden="true">↗</span>
+                      </a>
+                    )}
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-1 text-[14px] text-label-tertiary">“Not stated” means the record has no answer either way.</p>
+            </li>
+          </ul>
+        </Section>
+
+        {/* 7. Alternatives -------------------------------------------------------------- */}
+        {(recommendations.length > 0 || alternatives.length > 0) && (
+          <Section id="alternatives" title="Alternatives worth considering">
             <ul className="overflow-hidden rounded-[22px] bg-white ring-1 ring-separator">
+              {recommendations.map((rec) => (
+                <li key={rec.segment} className="border-t border-separator first:border-t-0">
+                  <Link href={recommendationHref(rec.tool.slug, rec.tool.primary_category)} className="group flex min-h-[64px] items-start gap-4 px-4 py-4 sm:px-5">
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-[16.5px] font-semibold text-label-primary group-hover:text-evergreen-800">{rec.tool.name}</span>
+                      <span className="mt-0.5 block text-[14.5px] leading-snug text-label-secondary">
+                        <span className="font-medium text-label-primary">{rec.label.replace(/^Best /, "").replace(/^for /, "For ")}.</span> {rec.reason}
+                      </span>
+                    </span>
+                    <ArrowRight aria-hidden className="mt-1 h-4 w-4 shrink-0 text-label-quaternary transition-transform group-hover:translate-x-0.5 group-hover:text-evergreen-700" />
+                  </Link>
+                </li>
+              ))}
               {alternatives.map((alt) => (
                 <li key={alt.slug} className="border-t border-separator first:border-t-0">
-                  <Link href={alt.href} className="group flex min-h-[64px] items-center gap-4 px-4 py-3.5 sm:px-5">
-                    <ProductMonogram slug={alt.slug} name={alt.name} size={38} />
+                  <Link href={alt.href} className="group flex min-h-[64px] items-start gap-4 px-4 py-4 sm:px-5">
                     <span className="min-w-0 flex-1">
-                      <span className="block text-[16px] font-semibold text-label-primary group-hover:text-evergreen-800">{alt.name}</span>
-                      {alt.oneLiner && <span className="line-clamp-1 text-[14px] text-label-secondary">{alt.oneLiner}</span>}
+                      <span className="block text-[16.5px] font-semibold text-label-primary group-hover:text-evergreen-800">{alt.name}</span>
+                      {alt.oneLiner && <span className="mt-0.5 block text-[14.5px] leading-snug text-label-secondary">{alt.oneLiner}</span>}
                     </span>
-                    <span className="hidden shrink-0 text-right text-[13.5px] font-medium text-label-primary sm:block">{alt.price ?? "Price not published"}</span>
-                    <ArrowRight aria-hidden className="h-4 w-4 shrink-0 text-label-quaternary transition-transform group-hover:translate-x-0.5 group-hover:text-evergreen-700" />
+                    <span className="hidden shrink-0 pt-0.5 text-right text-[14px] font-medium text-label-primary sm:block">{alt.price ?? "Price not published"}</span>
+                    <ArrowRight aria-hidden className="mt-1 h-4 w-4 shrink-0 text-label-quaternary transition-transform group-hover:translate-x-0.5 group-hover:text-evergreen-700" />
                   </Link>
                 </li>
               ))}
             </ul>
-          )}
-          {comparisons.length > 0 && (
-            <div className="mt-6">
-              <h3 data-heading="sans" className="text-[14.5px] font-semibold text-label-secondary">
-                Side by side
-              </h3>
-              <div className="mt-3">
-                <PairList pairs={comparisons.map((c) => ({ href: `/tools/compare/${c.slug}`, label: c.label, slugs: { [x.name]: slug } }))} />
-              </div>
-            </div>
-          )}
-          <div className="mt-5 flex flex-wrap gap-x-6 gap-y-2">
-            <Link href={`/tools/alternatives/${slug}`} className={BUTTON.quiet}>
-              All {x.name} alternatives <ArrowRight aria-hidden className="h-4 w-4" />
-            </Link>
-            {comparisons.length > 0 && (
-              <Link href="/tools/compare" className={BUTTON.quiet}>
-                All comparisons
+            <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-1">
+              {compareHref && (
+                <Link href={compareHref} className={BUTTON.quiet}>
+                  Compare {x.name} with the first two <ArrowRight aria-hidden className="h-4 w-4" />
+                </Link>
+              )}
+              <Link href={`/tools/alternatives/${slug}`} className={BUTTON.quiet}>
+                All {x.name} alternatives
               </Link>
+            </div>
+            {comparisons.length > 0 && (
+              <div className="mt-6">
+                <h3 className="hp-subheading">Written head-to-heads</h3>
+                <ul className="mt-1 flex flex-wrap gap-x-6">
+                  {comparisons.map((c) => (
+                    <li key={c.slug}>
+                      <Link href={`/tools/compare/${c.slug}`} prefetch={false} className="inline-flex min-h-[44px] items-center text-[15px] text-label-secondary hover:text-label-primary hover:underline hover:underline-offset-4">
+                        {c.label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
             )}
+          </Section>
+        )}
+
+        {/* 8. In your practice ------------------------------------------------------------ */}
+        <section aria-labelledby="architect-title" className="my-4 rounded-[30px] bg-evergreen-800 px-6 py-8 text-white sm:px-10 sm:py-10">
+          <div className="grid items-center gap-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-10">
+            <div>
+              <h2 id="architect-title" className="hp-heading text-white">
+                How it would change your practice
+              </h2>
+              <p className="mt-2 max-w-[44rem] text-[16px] leading-relaxed text-white/80">
+                Practice Architect puts the options for {soft(category.label)} into a whole practice: what each covers, what it replaces, and what it costs at your headcount.
+              </p>
+            </div>
+            <Link
+              href={architectHref}
+              className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full bg-white px-6 py-3 text-[15.5px] font-semibold text-evergreen-800 transition-colors hover:bg-botanical-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-evergreen-800"
+            >
+              Plan it in Practice Architect <ArrowRight aria-hidden className="h-4 w-4" />
+            </Link>
           </div>
-          {related}
+        </section>
+
+        {/* 9. Sources -------------------------------------------------------------------- */}
+        <Section id="sources" title="Where this comes from">
+          <ul className="max-w-[52rem] space-y-2 text-[15px] leading-relaxed text-label-secondary">
+            {lastReviewed && <li>HeyPsych last reviewed this record on {lastReviewed}.</li>}
+            <li>
+              Prices: {x.pricing.lastVerified ? `the vendor’s pricing page, checked ${day(x.pricing.lastVerified)}` : "the vendor’s published prices, not yet checked by HeyPsych"}
+              {x.pricing.url && (
+                <>
+                  {" "}
+                  (
+                  <a href={x.pricing.url} target="_blank" rel="noopener noreferrer" className="hp-link">
+                    source <span aria-hidden="true">↗</span>
+                  </a>
+                  )
+                </>
+              )}
+              .
+            </li>
+            {x.compliance
+              .filter((c) => c.source)
+              .map((c) => (
+                <li key={c.id}>
+                  {c.label}: {provenanceLabel(c.source!.status).toLowerCase()}
+                  {c.source!.date ? `, ${day(c.source!.date)}` : ""} (
+                  <a href={c.source!.url} target="_blank" rel="noopener noreferrer" className="hp-link">
+                    source <span aria-hidden="true">↗</span>
+                  </a>
+                  ).
+                </li>
+              ))}
+            <li>Who it suits: our reviewers’ notes. Capabilities and integrations: as the vendor states them.</li>
+            <li>
+              Something wrong or out of date?{" "}
+              <Link href="/tools/claim" className="hp-link">
+                Send a correction with a public source
+              </Link>
+              .
+            </li>
+          </ul>
         </Section>
 
+        {/* The full guide ----------------------------------------------------------------- */}
         {guide.length > 0 && (
-          <section id="full-guide" aria-labelledby="full-guide-title" className="scroll-mt-[136px] border-t border-separator py-12 sm:py-16">
-            <h2 id="full-guide-title" className="hp-heading text-[28px] sm:text-[32px]">
-              {guide.length > 2 ? "The full guide" : `More about ${x.name}`}
+          <section id="full-guide" aria-labelledby="full-guide-title" className="scroll-mt-24 border-t border-separator py-12 sm:py-14">
+            <h2 id="full-guide-title" className="hp-heading">
+              The full guide to {x.name}
             </h2>
-            {guide.length > 2 && <p className="mt-2 text-[16px] text-label-secondary">Everything we know about {x.name}, section by section.</p>}
-            <div className="mt-7">
-              <GuideChapters chapters={guide} groupOrder={["About", "Buying", "Questions"]} subject={x.name} />
+            <p className="mt-2 max-w-[44rem] text-[15.5px] leading-relaxed text-label-secondary">The long form, for anyone who wants it: the record’s description, who uses it, the company and common questions.</p>
+            <div className="mt-6">
+              <GuideChapters chapters={guide} groupOrder={["About", "Questions"]} subject={x.name} />
             </div>
           </section>
         )}
 
         <footer className="mb-16 border-t border-separator pt-6">
-          <p className="max-w-3xl text-[13px] leading-relaxed text-label-tertiary">
-            Details come from the vendor and public sources and can change. Check pricing, BAA terms and compliance directly with the vendor before you buy.
+          <p className="max-w-3xl text-[13.5px] leading-relaxed text-label-tertiary">
+            Details come from the vendor and public sources and can change. Check pricing, BAA terms and compliance with the vendor before you buy.{" "}
+            <Link href={`/tools/for-clinicians/${categorySlug}`} className="underline decoration-separator-opaque underline-offset-4 hover:text-label-secondary">
+              More {soft(category.label)}
+            </Link>
           </p>
         </footer>
       </div>
