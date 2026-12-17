@@ -126,13 +126,13 @@ did not invalidate the structural conclusions below.
 
 ### Homepage and navigation
 
-- Revalidated 2026-12-16 on branch `claude/visual-renaissance` (not yet
-  deployed): the header is Explore, Practice Architect, Reference ▾ and Find
-  care ▾ menus, and universal search (`src/components/layout/header.tsx`); the
-  homepage leads with search and four ways in, with no audience picker. See
-  "Visual Renaissance" in Implementation state. Production still shows the
-  2026-12-15 header: Explore (`/explore`), Architect, Reference (`/browse`),
-  Find care, About. The bullets below are the 2026-09-02 snapshot.
+- Revalidated 2026-12-16, live in production since the visual-renaissance
+  release (`main` at `4cc3d4ea`). The header is Explore, Practice Architect,
+  Reference ▾ and Find care ▾ menus, and universal search
+  (`src/components/layout/header.tsx`). The homepage leads with search and
+  four ways in, with no audience picker. See "Visual Renaissance" and
+  "Production release" in Implementation state. The bullets below are the
+  2026-09-02 snapshot.
 - `src/components/home/AudienceGateway.tsx` already presents patient and
   clinician entry points.
 - `src/app/page.tsx` still follows the gateway with catalog-oriented search,
@@ -2450,7 +2450,7 @@ Should-fix items also done:
   - It saved 36 screenshots and a decision-sheet PDF to `Claude outputs/release/`.
   - Console errors: only the Vercel Analytics scripts, which exist only on Vercel.
 
-### Visual Renaissance — brand, search, atlas, references, blueprint (2026-12-16, branch `claude/visual-renaissance`, not deployed)
+### Visual Renaissance — brand, search, atlas, references, blueprint (2026-12-16, branch `claude/visual-renaissance`, deployed the same day)
 
 Founder directive ("Project HeyPsych: Visual Renaissance", with four reference
 concepts: a knowledge-hub homepage, a technology-landscape atlas, an ADHD
@@ -2596,7 +2596,7 @@ foundry for facts) are unchanged.
   - 38 screenshots and a decision PDF are in `Claude outputs/release-renaissance/`.
 - Playwright specs against the local server (no Supabase, no email or model keys): navigation, brand and clinician tools pass after updating expectations that were already stale. The demo-request API test returns 500 there because that server has no Supabase connection by design.
 
-**Not deployed.** Production stays on `02d69c97` until the founder approves the direction.
+**Deployed** on 2026-12-16 after the founder approved the direction; see "Production release" below.
 
 ### Release readiness: independence, classification, visual intelligence, one cost engine (2026-12-16, same branch)
 
@@ -2664,7 +2664,31 @@ be resolved before production was recommended.
 - A smoke run over 31 main routes: all return 200 with no page errors; the not-found page returns 404.
 - Vercel: the preview for `26e74b8d` deployed (status success) at the branch preview URL, behind Vercel sign-in.
 
-**Not deployed to production.** Production stays on `02d69c97` until the founder gives the go-ahead.
+**Deployed to production** on the founder's go-ahead; see the next section.
+
+### Production release — the visual renaissance (2026-12-16)
+
+The founder instructed the deploy.
+- Rollback point: the tag `rollback/pre-visual-renaissance` marks `0f64c1a1`, the previous production (`02d69c97` plus docs). The tag is pushed.
+- `main` was fast-forwarded to `fdd0d13d` (code verified on `26e74b8d`). Production now runs `4cc3d4ea`, which adds the build fix below.
+
+**Incident: the previous stylesheet shipped with the new pages** (about four hours, 15:42 to 19:54 PT):
+- Production served the new HTML with the previous release's CSS, with no evergreen, `hp-display` or `hp-rise` rules. Dark buttons, chips and plan cards lost their backgrounds, leaving white text on light cards.
+- The founder reported it on the IntakeQ plan cards. `release.mjs` failed colour contrast on all 28 screens.
+- Cause: Next 16 turns on Turbopack's filesystem cache for builds (`turbopackFileSystemCacheForBuild` defaults to `true` in 16.3.2), and Vercel restores `.next/cache` between builds. The same commit built locally produced the right stylesheet. Nothing else differed: there is one tracked CSS file and no paths that collide by case.
+- Fix: `4cc3d4ea` sets `experimental.turbopackFileSystemCacheForBuild: false` in `next.config.ts`. Vercel built it in under two minutes, and the live stylesheet then matched the local build.
+- From now on:
+  - After every production deploy, check that the live stylesheet carries the release's new classes. A 200 is not enough.
+  - Roll back with Vercel's Instant Rollback, which re-promotes the old build without rebuilding. Pushing an old commit rebuilds it with the old config, and the restored cache can mix releases again. If a push is the only way, push a commit with the old tree plus this flag.
+
+**Smoke test on heypsych.com after the fix:**
+- Pages: 22 main routes return 200, and an unknown URL returns 404.
+- Canonicals are correct except on `/psychiatrists`, `/learn` and `/about`, which have none. They had none before this release either.
+- `robots.txt` points to the sitemap index and keeps its 15 disallows. `sitemap.xml` lists 10 child sitemaps: conditions 130 URLs, treatments 549, symptoms 21, assessments 4, resources 55, learn 47.
+- Search: the index has 1,131 entries, and `/api/search?q=adhd` returns ADHD first.
+- ADHD JSON-LD carries MedicalCode F90, ICD-10-CM.
+- On the IntakeQ profile, the selected plan card computes to evergreen-800 under white text on desktop and phone.
+- `release.mjs`, desktop and phone: PASS. All 28 axe screens are clean, with no overflow and no page errors. The only console errors are the `/_vercel/**` analytics requests the script blocks on live sites.
 
 <!-- END IMPLEMENTATION STATE -->
 
