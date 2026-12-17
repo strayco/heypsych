@@ -10,7 +10,7 @@ interface Props {
 /** Who a line is for, as chips; on a phone they scroll sideways in one row. */
 export function CrisisCategoryFilter({ categories, selectedCategory, onSelectCategory }: Props) {
   const chip = (on: boolean) =>
-    `inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-full px-4 text-[14px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 ${
+    `inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full px-4 text-[14px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 ${
       on ? "bg-evergreen-800 text-white" : "bg-surface text-label-primary ring-1 ring-separator hover:ring-evergreen-300"
     }`;
   return (
@@ -24,7 +24,6 @@ export function CrisisCategoryFilter({ categories, selectedCategory, onSelectCat
           <button key={category.id} type="button" onClick={() => onSelectCategory(on ? null : category.id)} className={chip(on)} aria-pressed={on}>
             {on && <Check aria-hidden className="h-3.5 w-3.5" />}
             {category.label}
-            <span className={`tabular-nums ${on ? "text-white/70" : "text-label-tertiary"}`}>{category.count}</span>
           </button>
         );
       })}
