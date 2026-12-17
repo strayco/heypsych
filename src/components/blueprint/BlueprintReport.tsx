@@ -253,7 +253,7 @@ function BlockView({ block }: { block: Block }) {
   }
 }
 
-export function BlueprintReport({ doc, actions }: { doc: BlueprintDocument; actions?: React.ReactNode }) {
+export function BlueprintReport({ doc, actions, kicker, subtitle }: { doc: BlueprintDocument; actions?: React.ReactNode; kicker?: string; subtitle?: string }) {
   return (
     <article className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6 print:max-w-none print:px-0 print:py-0" aria-labelledby="blueprint-title">
       {doc.sample && (
@@ -262,10 +262,11 @@ export function BlueprintReport({ doc, actions }: { doc: BlueprintDocument; acti
         </p>
       )}
       <header className="border-b border-separator pb-6">
-        <p className="text-[13px] font-medium uppercase tracking-wide text-label-secondary">HeyPsych {doc.title}</p>
+        <p className="text-[13px] font-medium uppercase tracking-wide text-label-secondary">{kicker ?? `HeyPsych ${doc.title}`}</p>
         <h1 id="blueprint-title" className="font-display mt-2 text-[34px] leading-[1.08] tracking-[-0.02em] text-label-primary sm:text-[44px]">
           {doc.practiceName}
         </h1>
+        {subtitle && <p className="mt-2 text-[15px] text-label-secondary">{subtitle}</p>}
         <p className="mt-2 text-[14px] text-label-secondary">
           Generated {formatDate(doc.generatedAt)} · {doc.sample ? "Sample report" : `Report ${doc.id.slice(0, 8).toUpperCase()}`}
         </p>
