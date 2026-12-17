@@ -4,7 +4,6 @@
 // and the commercial kill switch are unchanged from the previous page.
 
 import { Metadata } from "next";
-import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import retiredProducts from "../../../../../../data/tools-v4/retired-products.json";
 import retiredRedirects from "../../../../../../data/tools-v4/retired-redirects.json";
@@ -16,11 +15,8 @@ import {
 } from "@/lib/tools/clinician-tool-service";
 import { SCHEMA_TO_TAXONOMY_CATEGORY } from "@/lib/schemas/clinician-tool-v4";
 import clinicianCategoriesData from "../../../../../../data/tools-v4/taxonomies/clinician-categories.json";
-import { ClinicianDecisionContext } from "@/components/tools/clinician/ClinicianDecisionContext";
-import { ProductChip } from "@/components/catalog/ProductChip";
-import { coverageFor } from "@/components/care/coverage";
-import { ClinicianToolExperience } from "@/components/tools/clinician/experience/ClinicianToolExperience";
-import { buildClinicianToolExperience, priceSentence, priceSummaryFor } from "@/domains/tools/clinician-experience/model";
+import { ClinicianToolExperience, type Replaces } from "@/components/tools/clinician/experience/ClinicianToolExperience";
+import { buildClinicianToolExperience, ESTIMATE_MAX_PROVIDERS, priceSentence, priceSummaryFor } from "@/domains/tools/clinician-experience/model";
 import type { GuideChapter } from "@/components/guide/GuideChapters";
 import { readingMinutes, teaserFrom } from "@/components/guide/guide-text";
 import {
@@ -31,8 +27,12 @@ import {
 import { buildClinicianToolSchemas } from "@/lib/seo/schema-builders/clinician-tool";
 import { getPublicConsensus } from "@/lib/live/state";
 import { resolveOutbound } from "@/lib/commercial/outbound";
-import { getJob } from "@/domains/tools/clinician-hub/model";
+import { formatReviewDate, getJob } from "@/domains/tools/clinician-hub/model";
 import { CLINICIAN_KEY_COMPARISONS } from "@/lib/seo/programmatic-seo-engine";
+import { loadArchitectCatalog } from "@/domains/architect/services/architect-catalog";
+import { buildLandscape } from "@/domains/landscape/landscape";
+import { allAreas, buildAtlas, chooseToolHref } from "@/domains/landscape/atlas";
+import { couldReplace, profileCoverage } from "@/domains/landscape/profile";
 
 interface PageProps {
   params: Promise<{ category: string; slug: string }>;
@@ -151,9 +151,6 @@ export default async function ToolDetailPage({ params }: PageProps) {
   const category = getCategoryBySlug(canonicalCategorySlug);
   const categoryLabel =
     getJob(canonicalCategorySlug)?.kind || category?.short_name || category?.display_name || categorySlug;
-  const relatedTools = await ClinicianToolService.getRelated(slug, 4);
-
-
   const structuredData = buildClinicianToolSchemas(tool, canonicalCategorySlug, categoryLabel);
   const visit = resolveOutbound({
     slug: tool.slug,
@@ -169,7 +166,7 @@ export default async function ToolDetailPage({ params }: PageProps) {
   const recommended = new Set(recommendations.map((r) => r.tool.slug));
   const alternatives = ranked
     .filter((t) => !recommended.has(t.slug))
-    .slice(0, 5)
+    .slice(0, 3)
     .map((t) => ({
       slug: t.slug,
       name: t.name,
@@ -183,13 +180,37 @@ export default async function ToolDetailPage({ params }: PageProps) {
   }));
 
   const x = buildClinicianToolExperience(tool, categoryLabel);
-  const [consensusAll, coverage] = await Promise.all([getPublicConsensus(), coverageFor(slug)]);
+  const [consensusAll, { metadataMap, displayMap }, allTools] = await Promise.all([getPublicConsensus(), loadArchitectCatalog(), ClinicianToolService.loadClinicianTools()]);
   const consensus = consensusAll[slug] ?? null;
-  const guide = buildGuide(tool, x.audience);
+  const guide = buildGuide(tool, x);
 
-  // Related tools that are not already listed as alternatives.
-  const listed = new Set([...recommended, ...alternatives.map((a) => a.slug)]);
-  const related = relatedTools.filter((r) => !listed.has(r.slug));
+  // Where it sits in the work of a practice: the atlas's needs, the atlas's platform rule.
+  const landscape = buildLandscape(metadataMap, displayMap, allTools.map((t) => ({ slug: t.slug, name: t.name, category: t.primary_category })));
+  const atlas = buildAtlas(landscape);
+  const coverage = profileCoverage(tool);
+  const isPlatform = landscape.products[slug]?.isPlatform ?? false;
+  const areas = allAreas(atlas);
+  const byTool = new Map(allTools.map((t) => [t.slug, t]));
+  const replaces: Replaces[] = isPlatform
+    ? couldReplace(
+        coverage,
+        areas,
+        (s) => {
+          const t = byTool.get(s);
+          return t ? { job: SCHEMA_TO_TAXONOMY_CATEGORY[t.primary_category] || t.primary_category, part: t.positioning?.job ?? null } : null;
+        },
+        slug
+      ).map((r) => ({ id: r.id, title: r.title, instead: r.instead.map((s) => ({ name: landscape.products[s].name, href: landscape.products[s].href })) }))
+    : [];
+
+  // Practice Architect, choosing a tool for this product's job (the atlas's link for that job when it has one).
+  const object = getJob(canonicalCategorySlug)?.object;
+  const jobArea = areas.find((a) => a.job && a.job === object);
+  const architectHref = (jobArea && chooseToolHref(jobArea)) ?? (object ? `/architect?plan=choose-tool&job=${object}` : "/architect?plan=choose-tool");
+
+  // This product beside its two closest alternatives, in the order the alternatives are listed.
+  const nearest = [...recommendations.map((r) => r.tool.slug), ...alternatives.map((a) => a.slug)].filter((s, i, all) => s !== slug && all.indexOf(s) === i).slice(0, 2);
+  const compareHref = nearest.length > 0 ? `/tools/compare?tools=${[slug, ...nearest].join(",")}` : null;
 
   return (
     <>
@@ -204,6 +225,7 @@ export default async function ToolDetailPage({ params }: PageProps) {
           tool={x}
           slug={slug}
           category={{ label: categoryLabel, href: `/tools/for-clinicians/${categorySlug}` }}
+          categorySlug={categorySlug}
           visit={visit}
           alternatives={alternatives}
           recommendations={recommendations}
@@ -211,33 +233,16 @@ export default async function ToolDetailPage({ params }: PageProps) {
             `/tools/for-clinicians/${SCHEMA_TO_TAXONOMY_CATEGORY[primary as ClinicianToolV4["primary_category"]] || primary}/${s}`
           }
           comparisons={comparisons}
-          related={
-            related.length > 0 ? (
-              <div className="mt-8">
-                <h3 data-heading="sans" className="text-[14.5px] font-semibold text-label-secondary">
-                  Also in {categoryLabel}
-                </h3>
-                <ul className="mt-3 grid gap-2 sm:grid-cols-2">
-                  {related.map((r) => (
-                    <li key={r.slug} className="min-w-0">
-                      <ProductChip slug={r.slug} name={r.name} href={profileHref(r)} meta={r.one_liner || r.short_description || undefined} />
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ) : null
-          }
           guide={guide}
           consensus={consensus}
           coverage={coverage}
+          isPlatform={isPlatform}
+          replaces={replaces}
+          architectHref={architectHref}
+          compareHref={compareHref}
+          maxProviders={ESTIMATE_MAX_PROVIDERS}
+          lastReviewed={formatReviewDate(tool.governance?.last_reviewed ?? null)}
         />
-
-        {/* Back Link */}
-        <div className="mx-auto max-w-[1320px] px-5 pb-12 sm:px-8">
-          <Link href={`/tools/for-clinicians/${categorySlug}`} className="inline-flex min-h-[40px] items-center gap-1.5 text-[15px] font-medium text-evergreen-700 hover:underline">
-            <span aria-hidden="true">←</span> Back to {categoryLabel}
-          </Link>
-        </div>
       </div>
     </>
   );
@@ -251,12 +256,10 @@ function Prose({ children }: { children: React.ReactNode }) {
   return <div className="text-label-secondary max-w-3xl space-y-4 text-[16px] leading-relaxed">{children}</div>;
 }
 
-function buildGuide(
-  tool: ClinicianToolV4,
-  audience: { roles: string[]; settings: string[]; sizes: string[] }
-): GuideChapter[] {
+function buildGuide(tool: ClinicianToolV4, x: ReturnType<typeof buildClinicianToolExperience>): GuideChapter[] {
   const chapters: GuideChapter[] = [];
   const about = tool.long_description || tool.short_description;
+  const audience = x.audience;
 
   if (about) {
     chapters.push({
@@ -275,14 +278,25 @@ function buildGuide(
     });
   }
 
-  chapters.push({
-    id: "decision",
-    title: "Before you decide",
-    teaser: "Practice fit, cost notes and what to check with the vendor.",
-    group: "Buying",
-    minutes: 1,
-    content: <ClinicianDecisionContext tool={tool} />,
-  });
+  if (x.capabilities.length > 0) {
+    chapters.push({
+      id: "features",
+      title: "Features the vendor lists",
+      teaser: x.capabilities.slice(0, 3).map((g) => g.label).join(" · "),
+      group: "About",
+      minutes: 1,
+      content: (
+        <dl className="grid max-w-3xl gap-x-8 gap-y-5 sm:grid-cols-2">
+          {x.capabilities.map((g) => (
+            <div key={g.id}>
+              <dt className="text-label-primary text-[15px] font-semibold">{g.label}</dt>
+              <dd className="text-label-secondary mt-1 text-[15px] leading-relaxed">{g.items.join(", ")}</dd>
+            </div>
+          ))}
+        </dl>
+      ),
+    });
+  }
 
   if (audience.roles.length > 0 || audience.settings.length > 0 || audience.sizes.length > 0) {
     const rows = [
@@ -297,17 +311,11 @@ function buildGuide(
       group: "About",
       minutes: 1,
       content: (
-        <dl className="space-y-5">
+        <dl className="max-w-3xl space-y-4">
           {rows.map((row) => (
             <div key={row.label}>
-              <dt className="text-label-tertiary text-[12px] font-semibold tracking-[0.06em] uppercase">{row.label}</dt>
-              <dd className="mt-2 flex flex-wrap gap-2">
-                {row.items.map((item) => (
-                  <span key={item} className="bg-fill-quaternary text-label-primary rounded-full px-3 py-1 text-[14px]">
-                    {item}
-                  </span>
-                ))}
-              </dd>
+              <dt className="text-label-primary text-[15px] font-semibold">{row.label}</dt>
+              <dd className="text-label-secondary mt-1 text-[15px] leading-relaxed">{row.items.join(", ")}</dd>
             </div>
           ))}
         </dl>

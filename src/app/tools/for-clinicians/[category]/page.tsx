@@ -8,7 +8,12 @@ import { siteConfig } from "@/lib/config/site";
 import { categoryHubPath } from "@/lib/tools/category-hub-slug";
 import { JobPage } from "@/components/tools/clinician/hub/JobPage";
 import { liveJobSlugs, loadJobView } from "@/lib/tools/clinician-hub-data";
-import { getJob } from "@/domains/tools/clinician-hub/model";
+import { CLINICIAN_JOBS, formatReviewDate, getJob } from "@/domains/tools/clinician-hub/model";
+import { ClinicianToolService } from "@/lib/tools/clinician-tool-service";
+import { catalogRows } from "@/domains/landscape/catalog";
+import { catalogFilters } from "@/domains/landscape/catalog-filters";
+import { ATLAS_STAGES, chooseToolHref } from "@/domains/landscape/atlas";
+import { jobVisual } from "@/components/care/job-visuals";
 
 interface CategoryPageProps {
   params: Promise<{ category: string }>;
@@ -28,7 +33,7 @@ export async function generateMetadata({ params }: CategoryPageProps): Promise<M
   const { job } = data;
   const canonicalUrl = `${siteConfig.url}/tools/for-clinicians/${job.slug}`;
   const title = `${job.kind} for mental health practices`;
-  const description = `${job.line} ${job.products.length} products, with our reviewers' notes on which practices each suits.`;
+  const description = `${job.line} ${job.products.length} products, with published prices and our reviewers' notes on which practices each suits.`;
 
   return {
     title,
@@ -58,6 +63,12 @@ export default async function CategoryHubPage({ params }: CategoryPageProps) {
   }
 
   const { job, comparisons, otherJobs, placement } = data;
+  const rows = catalogRows(await ClinicianToolService.loadClinicianTools()).filter((r) => r.job === job.slug);
+  const { practices } = catalogFilters(rows);
+  const area = ATLAS_STAGES.flatMap((s) => s.areas).find((a) => a.id === jobVisual(job.slug).area);
+  const jobArea = ATLAS_STAGES.flatMap((s) => s.areas).find((a) => a.job === job.object);
+  const architectHref = (jobArea && chooseToolHref(jobArea)) ?? `/architect?plan=choose-tool&job=${job.object}`;
+  const others = CLINICIAN_JOBS.filter((j) => otherJobs.some((o) => o.slug === j.slug)).map(({ slug, name, kind }) => ({ slug, name, kind }));
   const pageUrl = `${siteConfig.url}/tools/for-clinicians/${job.slug}`;
   const structuredData = {
     "@context": "https://schema.org",
@@ -68,7 +79,7 @@ export default async function CategoryHubPage({ params }: CategoryPageProps) {
       "@type": "BreadcrumbList",
       itemListElement: [
         { "@type": "ListItem", position: 1, name: "Home", item: siteConfig.url },
-        { "@type": "ListItem", position: 2, name: "Practice software", item: `${siteConfig.url}/tools/for-clinicians` },
+        { "@type": "ListItem", position: 2, name: "All practice software", item: `${siteConfig.url}/tools/for-clinicians` },
         { "@type": "ListItem", position: 3, name: job.kind, item: pageUrl },
       ],
     },
@@ -87,7 +98,17 @@ export default async function CategoryHubPage({ params }: CategoryPageProps) {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }} />
-      <JobPage job={job} otherJobs={otherJobs} comparisons={comparisons} placement={placement} />
+      <JobPage
+        job={job}
+        rows={rows}
+        practices={practices}
+        otherJobs={others}
+        comparisons={comparisons}
+        placement={placement}
+        needHref={area ? `/practice#${area.id}` : null}
+        architectHref={architectHref}
+        reviewed={formatReviewDate(job.lastReviewed)}
+      />
     </>
   );
 }

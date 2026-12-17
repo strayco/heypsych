@@ -1,8 +1,10 @@
 /**
- * A curated head-to-head between two or three clinician products
- * (data/tools-v4/comparisons). Reads top to bottom like a review: the short
- * version, each product with who it suits and a way to visit, the facts side
- * by side, the longer write-up, and questions. No tabs.
+ * A written head-to-head between two or three clinician products
+ * (data/tools-v4/comparisons), leading with where they differ: our
+ * reviewers' bottom line and key differences, then the records side by side
+ * (price at a chosen headcount from the cost engine, who each suits, every
+ * need where the records disagree), then the review's own table with only
+ * its differing rows open, the longer write-up and questions. No tabs.
  */
 
 import Link from "next/link";
@@ -14,6 +16,8 @@ import { GetItLinks } from "@/components/commercial/GetItLinks";
 import { formatReviewDate } from "@/domains/tools/clinician-hub/model";
 import type { PublicConsensus } from "@/domains/consensus/public";
 import { ConsensusBadge } from "@/components/tools/clinician/consensus/ConsensusScore";
+import { CompareTable } from "@/components/catalog/CompareTable";
+import type { CompareFacts, NeedDef } from "@/domains/landscape/compare-core";
 
 export interface CompareProduct {
   slug: string;
@@ -39,16 +43,50 @@ function cellText(v: unknown): string {
   return String(v);
 }
 
+function FactRows({ rows, products, gridCols }: { rows: { feature: string; values: string[]; same: boolean }[]; products: CompareProduct[]; gridCols: string }) {
+  if (rows.length === 0) return null;
+  return (
+    <div className="border-separator mt-4 border-y">
+      <div className={`text-label-tertiary hidden gap-6 py-3 text-[13px] font-semibold sm:grid ${gridCols}`}>
+        <span />
+        {products.map((p) => (
+          <span key={p.slug}>{p.name}</span>
+        ))}
+      </div>
+      <dl className="divide-y divide-[var(--color-separator)]">
+        {rows.map((r) => (
+          <div key={r.feature} className={`grid gap-2 py-4 sm:gap-6 ${gridCols}`}>
+            <dt className="text-label-secondary text-[14.5px] font-medium">{r.feature}</dt>
+            {r.values.map((v, i) => (
+              <dd key={i} className="text-label-primary text-[15px] leading-snug">
+                <span className="text-label-tertiary text-[13px] sm:hidden">{products[i].name}: </span>
+                {v}
+              </dd>
+            ))}
+          </div>
+        ))}
+      </dl>
+    </div>
+  );
+}
+
 export function ClinicianCompare({
   comparison,
   products,
   back,
   related,
+  facts,
+  needs,
+  maxClinicians,
 }: {
   comparison: CuratedComparison;
   products: CompareProduct[];
   back: { label: string; href: string };
   related: { slug: string; label: string }[];
+  /** Each product's record, for the side-by-side that leads with differences. */
+  facts: CompareFacts[];
+  needs: NeedDef[];
+  maxClinicians: number;
 }) {
   const reviewed = formatReviewDate(comparison.editorial?.lastReviewed ?? comparison.metadata.last_updated ?? null);
   const table = comparison.comparison_table as
@@ -74,7 +112,7 @@ export function ClinicianCompare({
           <div className="mt-6 flex items-center gap-3" aria-hidden="true">
             {products.map((p, i) => (
               <span key={p.slug} className="flex items-center gap-3">
-                {i > 0 && <span className="text-label-quaternary text-[15px]">vs</span>}
+                {i > 0 && <span className="text-label-tertiary text-[15px]">vs</span>}
                 <ProductMonogram slug={p.slug} name={p.name} size={52} />
               </span>
             ))}
@@ -90,13 +128,13 @@ export function ClinicianCompare({
       <div className="mx-auto max-w-[1320px] px-5 pb-24 sm:px-8">
         {diffs.length > 0 && (
           <section aria-labelledby="short-title">
-            <h2 id="short-title" className="hp-heading text-[28px] sm:text-[34px]">
-              The short version
+            <h2 id="short-title" className="hp-heading">
+              Our reviewers’ verdict
             </h2>
-            <p className="text-label-tertiary mt-2 text-[13px]">Which one comes out ahead on each, in our review.</p>
-            <ul className="mt-5 grid gap-3 sm:grid-cols-2">
+            <p className="text-label-tertiary mt-2 text-[13.5px]">Which one comes out ahead on each, in our review.</p>
+            <ul className="mt-5 grid gap-x-10 sm:grid-cols-2">
               {diffs.map(([k, v]) => (
-                <li key={k} className="flex items-baseline justify-between gap-4 rounded-[20px] bg-white px-5 py-4 ring-1 ring-separator">
+                <li key={k} className="flex items-baseline justify-between gap-4 border-t border-separator py-3.5">
                   <span className="text-label-secondary text-[15px]">{humanize(k)}</span>
                   <span className="text-label-primary text-right text-[15px] font-semibold">{v}</span>
                 </li>
@@ -105,81 +143,75 @@ export function ClinicianCompare({
           </section>
         )}
 
-        <div className={`mt-12 grid gap-4 ${cols}`}>
-          {products.map((p) => (
-            <section key={p.slug} aria-labelledby={`p-${p.slug}`} className="flex flex-col rounded-[24px] bg-white p-6 ring-1 ring-separator">
-              <div className="flex items-center gap-3">
-                <ProductMonogram slug={p.slug} name={p.name} size={44} />
-                <div>
-                  <h2 id={`p-${p.slug}`} className="text-label-primary text-[19px] leading-tight font-semibold">
-                    {p.name}
-                  </h2>
-                  {p.price && <p className="text-label-tertiary text-[13px]">{p.price}</p>}
-                </div>
-              </div>
-              {p.suits && (
-                <p className="text-label-secondary mt-3 text-[15px] leading-relaxed">
-                  <span className="text-label-primary font-medium">{p.suits.label}. </span>
-                  {p.suits.note}
-                </p>
-              )}
-              {BAA[p.baa] && <p className="text-label-tertiary mt-3 text-[13px]">{BAA[p.baa]}</p>}
-              {p.consensus && (
-                <p className="mt-3">
-                  <ConsensusBadge consensus={p.consensus} name={p.name} />
-                  {p.profileHref && (
-                    <Link href={`${p.profileHref}#reviews`} className="text-label-tertiary hover:text-label-primary ml-2 text-[13px] underline">
-                      What reviewers say
-                    </Link>
-                  )}
-                </p>
-              )}
-              <div className="mt-auto pt-5">
-                <GetItLinks slug={p.slug} name={p.name} primary={p.visit} source="clinician-compare" />
-                <div className="mt-3 flex gap-4 text-[14px]">
-                  {p.profileHref && (
-                    <Link href={p.profileHref} className="inline-flex min-h-[36px] items-center font-medium text-evergreen-700 hover:underline">
-                      Full profile →
-                    </Link>
-                  )}
-                  <Link href={`/tools/alternatives/${p.slug}`} className="text-label-tertiary hover:text-label-primary">
-                    Alternatives
-                  </Link>
-                </div>
-              </div>
-            </section>
-          ))}
-        </div>
+        {facts.length >= 2 && (
+          <div className="mt-14">
+            <CompareTable products={facts} needs={needs} maxClinicians={maxClinicians} />
+          </div>
+        )}
 
         {rows.length > 0 && (
           <section aria-labelledby="facts-title" className="mt-16">
-            <h2 id="facts-title" className="hp-heading text-[28px] sm:text-[34px]">
-              Side by side
+            <h2 id="facts-title" className="hp-heading">
+              The review’s table
             </h2>
-            <p className="text-label-tertiary mt-2 text-[13px]">Rows where they match are shown lighter. Confirm prices with each vendor.</p>
-            <div className="border-separator mt-6 border-y">
-              <div className={`text-label-tertiary hidden gap-6 py-3 text-[12px] font-semibold tracking-[0.04em] uppercase sm:grid ${gridCols}`}>
-                <span />
-                {products.map((p) => (
-                  <span key={p.slug}>{p.name}</span>
-                ))}
-              </div>
-              <dl className="divide-y divide-[var(--color-separator)]">
-                {rows.map((r) => (
-                  <div key={r.feature} className={`grid gap-2 py-4 sm:gap-6 ${gridCols} ${r.same ? "opacity-60" : ""}`}>
-                    <dt className="text-label-secondary text-[14px] font-medium">{r.feature}</dt>
-                    {r.values.map((v, i) => (
-                      <dd key={i} className="text-label-primary text-[15px] leading-snug">
-                        <span className="text-label-tertiary text-[12px] sm:hidden">{products[i].name}: </span>
-                        {v}
-                      </dd>
-                    ))}
-                  </div>
-                ))}
-              </dl>
-            </div>
+            <p className="text-label-tertiary mt-2 text-[13.5px]">Rows where they differ. Confirm prices with each vendor.</p>
+            <FactRows rows={rows.filter((r) => !r.same)} products={products} gridCols={gridCols} />
+            {rows.some((r) => r.same) && (
+              <details className="group mt-4">
+                <summary className="text-label-secondary flex min-h-[44px] cursor-pointer list-none items-center gap-2 text-[15px] font-medium [&::-webkit-details-marker]:hidden">
+                  <span aria-hidden className="transition-transform group-open:rotate-90">›</span>
+                  {rows.filter((r) => r.same).length} rows where they are the same
+                </summary>
+                <FactRows rows={rows.filter((r) => r.same)} products={products} gridCols={gridCols} />
+              </details>
+            )}
           </section>
         )}
+
+        <section aria-labelledby="each-title" className="mt-16">
+          <h2 id="each-title" className="hp-heading">
+            Each one
+          </h2>
+          <div className={`mt-6 grid gap-4 ${cols}`}>
+            {products.map((p) => (
+              <section key={p.slug} aria-labelledby={`p-${p.slug}`} className="flex flex-col rounded-[24px] bg-white p-6 ring-1 ring-separator">
+                <div className="flex items-center gap-3">
+                  <ProductMonogram slug={p.slug} name={p.name} size={40} />
+                  <div>
+                    <h3 id={`p-${p.slug}`} className="text-label-primary text-[19px] leading-tight font-semibold">
+                      {p.name}
+                    </h3>
+                    {p.price && <p className="text-label-tertiary text-[13px]">Listed as {p.price}</p>}
+                  </div>
+                </div>
+                {BAA[p.baa] && <p className="text-label-tertiary mt-3 text-[13px]">{BAA[p.baa]}</p>}
+                {p.consensus && (
+                  <p className="mt-3">
+                    <ConsensusBadge consensus={p.consensus} name={p.name} />
+                    {p.profileHref && (
+                      <Link href={`${p.profileHref}#reviews`} className="text-label-tertiary hover:text-label-primary ml-2 text-[13px] underline">
+                        What reviewers say
+                      </Link>
+                    )}
+                  </p>
+                )}
+                <div className="mt-auto pt-5">
+                  <GetItLinks slug={p.slug} name={p.name} primary={p.visit} source="clinician-compare" />
+                  <div className="mt-3 flex gap-4 text-[14px]">
+                    {p.profileHref && (
+                      <Link href={p.profileHref} className="inline-flex min-h-[44px] items-center font-medium text-evergreen-700 hover:underline">
+                        Full profile →
+                      </Link>
+                    )}
+                    <Link href={`/tools/alternatives/${p.slug}`} className="text-label-tertiary hover:text-label-primary inline-flex min-h-[44px] items-center">
+                      Alternatives
+                    </Link>
+                  </div>
+                </div>
+              </section>
+            ))}
+          </div>
+        </section>
 
         {(comparison.sections?.length ?? 0) > 0 && (
           <section aria-labelledby="detail-title" className="mt-16">

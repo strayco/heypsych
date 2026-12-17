@@ -53,7 +53,7 @@ export const dynamicParams = true;
 // ============================================================================
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
-  const { slug } = await params;
+  await params;
 
   // This page redirects, so return minimal robots directive
   return {
