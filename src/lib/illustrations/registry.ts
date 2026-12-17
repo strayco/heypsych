@@ -118,12 +118,12 @@ const ENTRIES: Record<IllustrationId, Entry> = {
   "treatment-procedures": { file: "treatment-path.svg", alt: "Rings of light spreading across still water", subjects: ["TMS", "ECT", "procedures"], ground: "#E6E9F1" },
   "treatment-complementary": { file: "learn.svg", alt: "Herbs, light and water arranged on a sill", subjects: ["supplements", "complementary"], ground: "#EEF2E5" },
 
-  "stage-access": { file: "professional-tools.svg", alt: "A laptop open to a booking page", subjects: ["access", "scheduling"], ground: "#EAF0EC" },
-  "stage-intake": { file: "professional-tools.svg", alt: "A clipboard with a checked form", subjects: ["intake", "forms"], ground: "#EAF0EC" },
-  "stage-care": { file: "professional-tools.svg", alt: "An armchair with a cushion beside a plant", subjects: ["care", "sessions"], ground: "#EAF0EC" },
-  "stage-payment": { file: "professional-tools.svg", alt: "A payment card and a receipt", subjects: ["payment", "billing"], ground: "#EAF0EC" },
-  "stage-operations": { file: "professional-tools.svg", alt: "A calendar page and a small set of keys", subjects: ["operations"], ground: "#EAF0EC" },
-  "practice-room": { file: "professional-tools.svg", alt: "A calm consulting room: an armchair, a plant and a framed landscape", subjects: ["practice", "care setting"], ground: "#F3EEE4" },
+  "stage-access": { alt: "A laptop open to a booking page with one time chosen", subjects: ["access", "scheduling"], ground: "#F4EFE5", width: 600, height: 480, focus: "50% 50%", version: "20261217" },
+  "stage-intake": { alt: "A clipboard with a checked form and a pen", subjects: ["intake", "forms"], ground: "#F4EFE5", width: 600, height: 480, focus: "50% 50%", version: "20261217" },
+  "stage-care": { alt: "An armchair with a cushion beside a potted plant", subjects: ["care", "sessions"], ground: "#F4EFE5", width: 600, height: 480, focus: "50% 50%", version: "20261217" },
+  "stage-payment": { alt: "A payment card resting on a receipt", subjects: ["payment", "billing"], ground: "#F4EFE5", width: 600, height: 480, focus: "50% 50%", version: "20261217" },
+  "stage-operations": { alt: "A calendar page with marked days and a small set of keys", subjects: ["operations"], ground: "#F4EFE5", width: 600, height: 480, focus: "50% 50%", version: "20261217" },
+  "practice-room": { alt: "A calm consulting room in soft window light: an armchair, a tall plant, a framed landscape and a side table", subjects: ["practice", "care setting"], ground: "#F3EEE4", width: 1200, height: 900, focus: "58% 52%", version: "20261217" },
 };
 
 export const ILLUSTRATIONS = Object.fromEntries(
