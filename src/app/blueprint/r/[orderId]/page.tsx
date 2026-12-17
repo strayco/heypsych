@@ -90,7 +90,7 @@ export default async function PurchasedBlueprintPage({
   }
 
   return (
-    <div className="bg-canvas">
+    <div className="bg-canvas" data-decision-print>
       <ReportViewTracker />
       <BlueprintReport
         doc={result.document}

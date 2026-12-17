@@ -249,7 +249,22 @@ function BlockView({ block }: { block: Block }) {
   }
 }
 
-export function BlueprintReport({ doc, actions, kicker, subtitle }: { doc: BlueprintDocument; actions?: React.ReactNode; kicker?: string; subtitle?: string }) {
+export function BlueprintReport({
+  doc,
+  actions,
+  kicker,
+  subtitle,
+  embedded = false,
+}: {
+  doc: BlueprintDocument;
+  actions?: React.ReactNode;
+  kicker?: string;
+  subtitle?: string;
+  /** Shown inside another page (the public sample): its headings sit one level down. */
+  embedded?: boolean;
+}) {
+  const Title = embedded ? "h2" : "h1";
+  const Section = embedded ? "h3" : "h2";
   return (
     <article data-blueprint className="mx-auto w-full max-w-[1000px] px-5 py-10 sm:px-8 print:max-w-none print:px-0 print:py-0" aria-labelledby="blueprint-title">
       <style>{PRINT_CSS}</style>
@@ -262,9 +277,9 @@ export function BlueprintReport({ doc, actions, kicker, subtitle }: { doc: Bluep
       {/* The cover: what this is, for which practice, when, and the figures that answer it. */}
       <header className="bp-keep">
         <p className="hp-eyebrow">{kicker ?? `HeyPsych ${doc.title}`}</p>
-        <h1 id="blueprint-title" className="hp-title mt-3 print:text-[30pt]">
+        <Title id="blueprint-title" className="hp-title mt-3 print:text-[30pt]">
           {doc.practiceName}
-        </h1>
+        </Title>
         {subtitle && <p className="mt-2.5 text-[16px] text-label-secondary">{subtitle}</p>}
         <p className="mt-2 text-[14px] text-label-tertiary">
           Worked out {formatDate(doc.generatedAt)} · {doc.sample ? "Sample report" : `Report ${doc.id.slice(0, 8).toUpperCase()}`}
@@ -294,9 +309,9 @@ export function BlueprintReport({ doc, actions, kicker, subtitle }: { doc: Bluep
       </header>
 
       <nav aria-labelledby="blueprint-contents" className="bp-keep mt-10">
-        <h2 id="blueprint-contents" data-heading="sans" className="text-[13px] font-semibold text-label-tertiary">
+        <Section id="blueprint-contents" data-heading="sans" className="text-[13px] font-semibold text-label-tertiary">
           Contents
-        </h2>
+        </Section>
         <ol className="mt-3 grid gap-x-8 gap-y-1.5 text-[14.5px] sm:grid-cols-2 lg:grid-cols-3 print:grid-cols-3 print:text-[9pt]">
           {doc.sections.map((s, i) => (
             <li key={s.id} className="flex gap-3">
@@ -312,10 +327,10 @@ export function BlueprintReport({ doc, actions, kicker, subtitle }: { doc: Bluep
       {doc.sections.map((s, i) => (
         <section key={s.id} id={s.id} aria-labelledby={`${s.id}-title`} className="bp-section mt-14 scroll-mt-28 space-y-5 print:mt-9">
           <div className="border-t border-label-primary/70 pt-4">
-            <h2 id={`${s.id}-title`} className="flex items-baseline gap-4 text-[26px] leading-tight print:text-[16pt]">
+            <Section id={`${s.id}-title`} className="flex items-baseline gap-4 font-display text-[26px] font-medium leading-tight tracking-[-0.015em] text-label-primary print:text-[16pt]">
               <span aria-hidden className="w-7 shrink-0 font-sans text-[14px] font-semibold tabular-nums text-label-tertiary">{String(i + 1).padStart(2, "0")}</span>
               <span>{s.title}</span>
-            </h2>
+            </Section>
             {s.intro && <p className="mt-1.5 pl-11 text-[15px] text-label-secondary">{s.intro}</p>}
           </div>
           <div className="space-y-5 sm:pl-11">
