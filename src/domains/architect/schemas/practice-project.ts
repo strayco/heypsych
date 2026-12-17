@@ -300,6 +300,13 @@ export const PracticePlanZ = z.object({
   current: z.array(ToolAssignmentZ).optional(),
   /** Choosing a tool: the part of the work being chosen for (a world object id). */
   job: z.string().optional(),
+  /**
+   * The question the clinician came with when it is narrower than the
+   * intention ("insurance", "telehealth", "group", "costs", "admin",
+   * "improve"; see `ENTRIES` in plan/intentions.ts). A free string so a
+   * build that does not know a value ignores it, and older builds strip it.
+   */
+  focus: z.string().max(40).optional(),
 });
 export type PracticePlan = z.infer<typeof PracticePlanZ>;
 

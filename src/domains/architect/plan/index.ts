@@ -7,6 +7,7 @@ export * from "./language";
 export * from "./transition";
 export * from "./what-ifs";
 export * from "./consequences";
+export * from "./consequence-view";
 export * from "./answers";
 export * from "./compare";
 export * from "./tool-options";
