@@ -20,6 +20,8 @@ describe("the four destinations", () => {
     expect(destinationFor("/practice")).toBe("Practice");
     expect(destinationFor("/architect")).toBe("Practice");
     expect(destinationFor("/tools/for-clinicians/ehr-practice-management/intakeq-practiceq")).toBe("Practice");
+    expect(destinationFor("/tools/compare/intakeq-practiceq-vs-simplepractice")).toBe("Practice");
+    expect(destinationFor("/tools/alternatives/simplepractice")).toBe("Practice");
   });
 
   it("leave HeyPsych's own pages unmarked", () => {

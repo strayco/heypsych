@@ -313,6 +313,8 @@ const nextConfig: NextConfig = {
       { source: "/browse", destination: "/conditions", permanent: true },
       { source: "/how-it-works", destination: "/psychtrails", permanent: true },
       { source: "/resources/articles-guides", destination: "/learn", permanent: true },
+      // "Clinician resources" only linked to the Practice pages and the reference.
+      { source: "/for-clinicians", destination: "/practice", permanent: true },
       // Nine guides duplicated another guide on the same subject; each now
       // points at the fuller of the pair.
       ...([

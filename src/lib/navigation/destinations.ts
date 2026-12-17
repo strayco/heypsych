@@ -53,7 +53,7 @@ export const DESTINATIONS: Destination[] = [
     label: "Practice",
     href: "/practice",
     note: "Technology and practice design",
-    owns: ["/practice", "/architect", "/tools/for-clinicians", "/for-clinicians", "/blueprint"],
+    owns: ["/practice", "/architect", "/tools/for-clinicians", "/tools/compare", "/tools/alternatives", "/for-clinicians", "/blueprint"],
     routes: [
       { label: "Technology landscape", href: "/practice" },
       { label: "Practice Architect", href: "/architect" },

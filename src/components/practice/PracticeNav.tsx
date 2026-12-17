@@ -12,7 +12,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 const MODES = [
-  { label: "Discover technology", href: "/practice", owns: ["/practice", "/tools/for-clinicians", "/for-clinicians"] },
+  { label: "Discover technology", href: "/practice", owns: ["/practice", "/tools/for-clinicians", "/tools/compare", "/tools/alternatives", "/for-clinicians"] },
   { label: "Design your practice", href: "/architect", owns: ["/architect", "/blueprint"] },
 ];
 

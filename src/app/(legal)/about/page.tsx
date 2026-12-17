@@ -48,7 +48,7 @@ const FOR_CLINICIANS = [
   {
     title: "Clinical reference",
     body: "Treatment information, condition reference, assessments, and patient education, free to use.",
-    href: "/for-clinicians",
+    href: "/conditions",
   },
 ];
 
