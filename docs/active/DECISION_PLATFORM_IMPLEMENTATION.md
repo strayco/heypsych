@@ -2734,6 +2734,29 @@ One release, with the production-release record above shipped in it.
 **Left open, reported:**
 - `npm audit` flags Next.js 16.3.2 (critical, fixed in 16.4.5+) and seven other production dependencies, four of them high (zod, ws, sharp, source-map-js). On Vercel the exposure is limited: there is no `next/og` or `use cache`, image optimisation runs on Vercel, and only the admin console uses server actions. It is the next release, and the CI security job stays red until then.
 
+### Security dependency upgrade (2026-12-17)
+
+Closes the production advisories left open above. Dependencies only: no source change was needed.
+
+**Versions:**
+- `next` 16.3.2 → 16.5.3, the newest stable 16.x. `eslint-config-next` and `@next/eslint-plugin-next` (16.3.2) and `@next/bundle-analyzer` (16.0.0) move to 16.5.3 with it.
+- `zod` 4.1.12 → 4.6.7, `ws` 8.21.3 → 8.23.3 (the `ws` override now floors at `^8.23.3`), `sharp` 0.35.3 → 0.35.6 (through `next`), `source-map-js` 1.2.1 → 1.3.0, `semver` 7.8.5 → 7.8.6.
+- `postcss-selector-parser` 6.0.10 → 6.1.6, through an override scoped to `@tailwindcss/typography`. Typography's latest release (0.5.20) still pins 6.0.10 exactly (tailwindlabs/tailwindcss-typography#430). 6.1.x is the upstream security-maintained 6.x line. The compiled stylesheet is byte-identical with and without the override.
+
+**Why 16.5.3, not 16.4.5:** `npm audit` clears at 16.4.5. But on 2026-12-15 Next.js published eight more advisories (five high) for every 16.x up to 16.5.1, fixed only in 16.5.2. They are not yet in the advisory database `npm audit` reads.
+
+**Turbopack build cache:** vercel/next.js#100326 is still open, and `experimental.turbopackFileSystemCacheForBuild` still exists in 16.5.3, so the flag stays.
+
+**Verification, on a fresh `npm ci`:**
+- `npm audit --omit=dev` finds 0 vulnerabilities (was 8: 1 critical, 4 high, 3 moderate). The CI security job's command, `npm audit --audit-level=high --omit=dev`, exits 0.
+- `tsc` is clean, ESLint reports 0 errors (890 warnings, the same per rule) and unit tests pass: 2,325 passed, 83 skipped, 0 failed, as before the upgrade.
+- `next build` exits 0, with the same four warnings as before and an unchanged route table (1,318 static pages).
+- On `next start`: the integrity check passes 7 of 7, `native-runtime-e2e.mjs` passes with 0 connections, and `release.mjs` passes with all 28 axe screens clean.
+- The stylesheet changes only in serialization: `rounded-full` is `2147483647px` instead of `3.40282e38px` (same rendering), and font file and `next/font` class names have new hashes.
+- `AGENTS.md`: the agent-rules block that `next dev` maintains now matches 16.5.3's template (heading level only).
+
+**Left open:** 41 advisories in development-only packages. Lighthouse CI needs a major upgrade; the rest have in-range fixes. `npm audit fix` crashes in npm 10.9.8 (`Cannot read properties of null (reading 'edgesOut')`), so this upgrade's in-range updates were made with `npm update`.
+
 <!-- END IMPLEMENTATION STATE -->
 
 ## Supabase egress fix (2026-10-26)

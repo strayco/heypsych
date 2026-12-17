@@ -110,7 +110,7 @@
     "fuse.js": "^7.1.0",
     "lucide-react": "^0.537.0",
     "nanoid": "^5.1.16",
-    "next": "^16.3.2",
+    "next": "^16.5.3",
     "p-limit": "^7.1.0",
     "pg": "^8.16.3",
     "react": "19.1.0",
@@ -119,13 +119,13 @@
     "tailwind-merge": "^3.3.1",
     "tailwindcss-animate": "^1.0.7",
     "yargs": "^18.0.0",
-    "zod": "^4.0.15",
+    "zod": "^4.6.7",
     "zustand": "^5.0.7"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3",
     "@lhci/cli": "^0.15.1",
-    "@next/bundle-analyzer": "^16.0.0",
+    "@next/bundle-analyzer": "^16.5.3",
     "@playwright/test": "^1.57.0",
     "@tailwindcss/postcss": "^4",
     "@testing-library/dom": "^10.4.1",
@@ -139,7 +139,7 @@
     "@vitejs/plugin-react": "^6.0.5",
     "csv-parser": "^3.2.0",
     "eslint": "^9",
-    "eslint-config-next": "^16.3.2",
+    "eslint-config-next": "^16.5.3",
     "glob": "^13.0.0",
     "happy-dom": "^20.11.6",
     "jsdom": "^30.0.1",
@@ -152,6 +152,9 @@
     "vitest": "^4.1.0"
   },
   "overrides": {
-    "ws": "^8.21.3"
+    "ws": "^8.23.3",
+    "@tailwindcss/typography": {
+      "postcss-selector-parser": "^6.1.6"
+    }
   }
 }
