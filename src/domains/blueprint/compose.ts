@@ -30,6 +30,11 @@ import {
 } from "@/domains/architect/services/capability-recommendation-service";
 import { buildSetupPlan } from "@/domains/architect/services/setup-plan-service";
 import { deriveWorldState, type WorldObjectState } from "@/domains/architect/world/world-state";
+import { derivePracticeMap, JOURNEY, type PracticeMap } from "@/domains/architect/world/practice-map";
+import type { WorldObjectId } from "@/domains/architect/world/object-registry";
+import { isCapabilityApplicable } from "@/domains/architect/adapters/profile-to-fingerprint";
+import { ATLAS_STAGES } from "@/domains/landscape/atlas";
+import { CLINICIAN_JOBS } from "@/domains/tools/clinician-hub/model";
 import { SCHEMA_TO_TAXONOMY_CATEGORY } from "@/lib/schemas/clinician-tool-v4";
 import {
   ASSUMPTION_LABELS,
@@ -179,22 +184,34 @@ interface ProductContext {
   homeName: string;
 }
 
+/** The five stages a client passes through, as Practice Architect names them. */
+const STAGE_NAMES: Record<string, string> = { found: "Access", welcome: "Intake", care: "Care", paid: "Payment", run: "Operations" };
+
 function architectureSection(
   objects: WorldObjectState[],
+  map: PracticeMap,
   costBySlug: Map<string, { monthlyCents: number | null; requiresQuote: boolean }>,
   displayMap: Map<string, ArchitectProductDisplay>
 ): BlueprintSection {
   const rows: Cell[][] = [];
   const open: string[] = [];
   const seenCost = new Set<string>();
-  for (const o of objects) {
+  const byId = new Map(objects.map((o) => [o.definition.objectId as WorldObjectId, o]));
+  // In the order a client meets the practice, stage by stage; anything outside the journey last.
+  const ordered: { stage: string; o: WorldObjectState }[] = [
+    ...JOURNEY.flatMap((st) => st.objectIds.filter((id) => byId.has(id)).map((id) => ({ stage: STAGE_NAMES[st.id], o: byId.get(id)! }))),
+    ...objects.filter((o) => !JOURNEY.some((st) => st.objectIds.includes(o.definition.objectId as WorldObjectId))).map((o) => ({ stage: "", o })),
+  ];
+  let lastStage = "";
+  for (const { stage, o } of ordered) {
     let status: Cell;
     let tool: Cell = "—";
     let cost = "—";
     if (o.state === "configured") {
       const primary = o.assignments[0];
+      const existing = o.assignments.length > 0 && o.assignments.every((x) => x.source === "existing");
       const suggested = o.assignments.every((x) => x.suggested);
-      status = suggested ? { text: "Suggested, not yet confirmed", tone: "caution" } : { text: "Chosen", tone: "positive" };
+      status = existing ? { text: "You use it now", tone: "positive" } : suggested ? { text: "Suggested, not yet confirmed", tone: "caution" } : { text: "Chosen", tone: "positive" };
       tool = {
         text: o.assignments.map((x) => x.productName).join(" + "),
         href: primary ? profileHref(primary.productSlug, displayMap.get(primary.productSlug)) : undefined,
@@ -220,14 +237,16 @@ function architectureSection(
       status = { text: "Open: no tool or decision yet", tone: "negative" };
       open.push(o.definition.name);
     }
-    rows.push([{ text: o.definition.name, strong: true }, tool, status, cost]);
+    rows.push([stage !== lastStage ? { text: stage, strong: true } : "", { text: o.definition.name, strong: true }, tool, status, cost]);
+    lastStage = stage;
   }
 
   const overlaps = objects.filter((o) => o.hasOverlap);
+  const partial = map.stations.filter((s) => s.state === "partial" && s.missingParts.length > 0);
   const blocks: Block[] = [
     {
       type: "table",
-      columns: [{ label: "Function" }, { label: "Tool" }, { label: "Status" }, { label: "Monthly", align: "right" }],
+      columns: [{ label: "Stage" }, { label: "Function" }, { label: "Tool" }, { label: "Status" }, { label: "Monthly", align: "right" }],
       rows,
       note: "A tool that covers several functions is listed once in the cost column and counted once in every total.",
     },
@@ -240,6 +259,13 @@ function architectureSection(
       text: `${open.join(", ")}. Choose a tool or mark it handled elsewhere in Practice Architect; the costs in this Blueprint do not include it.`,
     });
   }
+  if (partial.length > 0) {
+    blocks.push({
+      type: "list",
+      style: "bullet",
+      items: partial.map((s) => ({ text: `${s.name}: partly covered`, detail: `no tool here does ${s.missingParts.join(", ").toLowerCase()}, by HeyPsych's records` })),
+    });
+  }
   for (const o of overlaps) {
     blocks.push({
       type: "callout",
@@ -250,10 +276,39 @@ function architectureSection(
   }
   return {
     id: "architecture",
-    title: "Recommended technology architecture",
-    intro: "Each function your practice needs, the tool covering it, and its status.",
+    title: "The practice, stage by stage",
+    intro: "Each function your practice needs, in the order a client meets it, the tool covering it, and its status.",
     blocks,
   };
+}
+
+/**
+ * What to know before choosing tools for the work this practice needs: the
+ * requirements the practice landscape records for each kind of work, and
+ * HeyPsych's pages on each job. Recorded facts and links only.
+ */
+function learningSection(project: PracticeProject, map: PracticeMap): BlueprintSection | null {
+  const stations = new Set(map.stations.filter((s) => !s.isExternal || s.objectId === "insurance_frame").map((s) => s.objectId as string));
+  const needed = new Map<string, string[]>();
+  for (const stage of ATLAS_STAGES) {
+    for (const area of stage.areas) {
+      if (!area.requirements?.length) continue;
+      const applies = area.capabilities.some((c) => isCapabilityApplicable(c, project.profile)) && (!area.job || stations.has(area.job));
+      if (!applies) continue;
+      for (const r of area.requirements) needed.set(r, [...(needed.get(r) ?? []), area.title.toLowerCase()]);
+    }
+  }
+  const jobs = CLINICIAN_JOBS.filter((j) => stations.has(j.object));
+  if (needed.size === 0 && jobs.length === 0) return null;
+  const blocks: Block[] = [];
+  if (needed.size) {
+    blocks.push({ type: "list", style: "bullet", items: [...needed].map(([text, areas]) => ({ text, detail: `applies to ${areas.join(", ")}` })) });
+  }
+  if (jobs.length) {
+    blocks.push({ type: "paragraph", text: "HeyPsych's guides to the jobs in this practice, with the products that do each and how they compare:" });
+    blocks.push({ type: "sources", items: [...jobs.map((j) => ({ label: `${j.name}: ${j.kind}`, url: `/tools/for-clinicians/${j.slug}` })), { label: "Every part of a practice's work and what does it", url: "/practice" }] });
+  }
+  return { id: "learning", title: "Worth knowing before you choose", intro: "Requirements recorded for the kinds of work this practice needs, and where to read more.", blocks };
 }
 
 function alternativesSection(
@@ -845,7 +900,8 @@ export function composeBlueprint(params: ComposeBlueprintParams): BlueprintDocum
     blocks: [{ type: "list", style: "bullet", items: findings }],
   });
   sections.push(practiceSection(project, assumptions));
-  sections.push(architectureSection(objects, costBySlug, displayMap));
+  const practiceMap = derivePracticeMap(project, metadataMap);
+  sections.push(architectureSection(objects, practiceMap, costBySlug, displayMap));
   const setups = setupsSection(
     buildArchitectureDecision({
       project,
@@ -882,6 +938,9 @@ export function composeBlueprint(params: ComposeBlueprintParams): BlueprintDocum
       { type: "list", style: "numbered", items: g.tasks.map((t) => ({ text: t.title, detail: t.detail })) },
     ]),
   });
+
+  const learning = learningSection(project, practiceMap);
+  if (learning) sections.push(learning);
 
   const sourceItems: Extract<Block, { type: "sources" }>["items"] = [];
   for (const line of summary.lines) {
