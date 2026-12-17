@@ -67,19 +67,19 @@ test.describe("For Clinicians Landing Page", () => {
     ).toBeVisible();
   });
 
-  test("shortlists a job for a kind of practice, with reviewers' notes", async ({ page }) => {
+  test("narrows the list to a kind of practice, with reviewers' notes", async ({ page }) => {
     await page.goto("/tools/for-clinicians");
-    await page.getByRole("button", { name: /run the practice/i }).click();
-    await page.getByRole("button", { name: /^solo therapist$/i }).click();
-    await expect(page.getByRole("heading", { name: /picks? for solo therapist practices/i })).toBeVisible();
-    // The interventional-psychiatry EHR is never a solo-therapist pick.
-    const picks = page.locator("[aria-live=polite] ul").first();
-    await expect(picks.getByRole("link", { name: /^osmind$/i })).toHaveCount(0);
+    await page.getByRole("combobox", { name: /kind of practice/i }).selectOption("solo-therapist");
+    await expect(page.getByText(/positioned for solo therapist practices/i)).toBeVisible();
+    // The interventional-psychiatry EHR is never positioned for solo therapists.
+    await expect(page.getByRole("link", { name: /^osmind$/i })).toHaveCount(0);
+    await expect(page).toHaveURL(/practice=solo-therapist/);
   });
 
-  test("preselects the practice from the URL", async ({ page }) => {
-    await page.goto("/tools/for-clinicians?practice=group-practice");
-    await expect(page.getByRole("button", { name: /^group practice$/i })).toHaveAttribute("aria-pressed", "true");
+  test("preselects the practice and the need from the URL", async ({ page }) => {
+    await page.goto("/tools/for-clinicians?practice=group-practice&need=records");
+    await expect(page.getByRole("combobox", { name: /kind of practice/i })).toHaveValue("group-practice");
+    await expect(page.getByRole("combobox", { name: /need/i })).toHaveValue("records");
   });
 });
 
@@ -148,7 +148,7 @@ test.describe("Product Page", () => {
     expect(foundWorkingPage).toBe(true);
   });
 
-  test("should lead a product page with comparing options and the vendor's site", async ({ page }) => {
+  test("should lead a product page with comparison, Practice Architect and the vendor's site", async ({ page }) => {
     const response = await page.goto(
       "/tools/for-clinicians/ehr-practice-management/simplepractice/"
     );
@@ -157,8 +157,9 @@ test.describe("Product Page", () => {
     expect(response?.status()).toBe(200);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
 
-    // The primary action compares it in Practice Architect; the vendor's own site is beside it.
-    await expect(page.getByRole("link", { name: /compare options in practice architect/i }).first()).toHaveAttribute("href", /\/architect\?plan=choose-tool/);
+    // It compares with alternatives on request, plans it in Practice Architect, and links the vendor's own site.
+    await expect(page.getByRole("link", { name: /compare with alternatives/i }).first()).toHaveAttribute("href", /\/tools\/compare\?tools=simplepractice,/);
+    await expect(page.getByRole("link", { name: /plan it in practice architect/i }).first()).toHaveAttribute("href", /\/architect\?plan=choose-tool&job=/);
     await expect(page.getByRole("link", { name: /visit simplepractice/i }).first()).toBeVisible();
   });
 });
