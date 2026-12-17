@@ -95,12 +95,12 @@ const ENTRIES: Record<IllustrationId, Entry> = {
   "not-found": { alt: "A path dividing at a signpost among hills", subjects: ["not found", "errors"], ground: "#E3ECF4" },
 
   "condition-adhd": { alt: "A person in calm profile facing a bright point framed by focus marks, with a checklist and a calendar drifting among flowing ribbons", subjects: ["ADHD", "attention"], ground: "#E8EEF2", width: 1200, height: 900, focus: "60% 45%", version: "20261217" },
-  "condition-depression": { file: "understand.svg", alt: "Low light lifting over quiet hills", subjects: ["depression", "low mood"], ground: "#E6E9EF" },
-  "condition-bipolar": { file: "treatment-path.svg", alt: "A horizon divided between sun and moon over moving water", subjects: ["bipolar disorder", "mood episodes"], ground: "#ECE8F2" },
-  "condition-anxiety": { file: "understand.svg", alt: "Wind moving through tall grass, with a few birds settling", subjects: ["anxiety", "panic", "worry"], ground: "#EAF0EA" },
-  "condition-ocd": { file: "understand.svg", alt: "Repeating tiles around a single open doorway", subjects: ["OCD", "obsessions", "compulsions"], ground: "#EEEAF3" },
-  "condition-ptsd": { file: "find-care.svg", alt: "A sheltered cove with calm water inside a ring of rocks", subjects: ["PTSD", "trauma"], ground: "#E7EEEC" },
-  "condition-autism": { file: "understand.svg", alt: "A garden of distinct plants, each with its own pattern, growing side by side", subjects: ["autism", "development"], ground: "#F1EEE4" },
+  "condition-depression": { alt: "First light lifting behind quiet, misty hills, a young plant opening in the foreground", subjects: ["depression", "low mood"], ground: "#E6E9EF", width: 1200, height: 900, focus: "68% 60%", version: "20261217" },
+  "condition-bipolar": { alt: "Sun and moon in one twilight sky, both reflected in gentle waves", subjects: ["bipolar disorder", "mood episodes"], ground: "#ECE8F2", width: 1200, height: 900, focus: "60% 45%", version: "20261217" },
+  "condition-anxiety": { alt: "A breeze moving through tall grass while three birds settle on a branch", subjects: ["anxiety", "panic", "worry"], ground: "#EAF0EA", width: 1200, height: 900, focus: "72% 45%", version: "20261217" },
+  "condition-ocd": { alt: "An open arched doorway in a tiled wall, with warm light and a path into the hills beyond", subjects: ["OCD", "obsessions", "compulsions"], ground: "#EEEAF3", width: 1200, height: 900, focus: "58% 55%", version: "20261217" },
+  "condition-ptsd": { alt: "A sheltered cove of calm water inside a ring of rocks, a small boat resting there while waves stay out at sea", subjects: ["PTSD", "trauma"], ground: "#E7EEEC", width: 1200, height: 900, focus: "58% 60%", version: "20261217" },
+  "condition-autism": { alt: "A garden of distinct plants, each with its own pattern, growing side by side under a warm sun", subjects: ["autism", "development"], ground: "#F1EEE4", width: 1200, height: 900, focus: "62% 60%", version: "20261217" },
 
   "family-psychotic": { file: "understand.svg", alt: "A still lake reflecting a softly shifting sky", subjects: ["psychosis", "schizophrenia"], ground: "#E9ECF2" },
   "family-eating": { file: "learn.svg", alt: "A table set with a bowl, bread and fruit in morning light", subjects: ["eating disorders", "body image"], ground: "#F6ECE2" },
