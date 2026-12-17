@@ -2724,6 +2724,13 @@ One release, with the production-release record above shipped in it.
   - `native-runtime-e2e.mjs`: PASS, with 0 connections.
   - `release.mjs`: PASS. All 28 axe screens are clean, with no overflow and no page errors.
 
+**In production** (`f2570f68`, shipped as one push):
+- The integrity check passes 7 of 7 against heypsych.com with the release marker live. The HTTP smoke test is clean on 22 main routes, including `/psychiatrists`, `/learn` and `/about`. The three retired resource URLs return 308s.
+- In CI, unit tests, lint, type check and build pass on Node 22. The security audit job is still red.
+- What the first production run found:
+  - The workflow never reached the site: `ubuntu-latest` is now Ubuntu 26.04, which Playwright 1.57 does not support. It now runs on `ubuntu-24.04`. Its alert, issue #3, says the check failed. That false alarm closes on the next passing run.
+  - A run by hand right at go-live saw `/about` served from the previous release for a few seconds: no marker, no canonical, the old stylesheet. It turned over within a minute. The check now re-fetches such pages for up to 90 seconds before failing, so a rollout window does not raise an alarm.
+
 **Left open, reported:**
 - `npm audit` flags Next.js 16.3.2 (critical, fixed in 16.4.5+) and seven other production dependencies, four of them high (zod, ws, sharp, source-map-js). On Vercel the exposure is limited: there is no `next/og` or `use cache`, image optimisation runs on Vercel, and only the admin console uses server actions. It is the next release, and the CI security job stays red until then.
 

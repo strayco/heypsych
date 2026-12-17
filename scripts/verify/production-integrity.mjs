@@ -220,8 +220,20 @@ async function main() {
   section("release", releaseFailures, live ? `${live.slice(0, 12)}${args.expect ? " (expected)" : ""}` : "unmarked");
   if (releaseFailures.length) return report(sections);
 
+  // Right after a deploy, a page can still come from the previous release for
+  // a few seconds while caches turn over. Re-fetch such a page for up to 90
+  // seconds before calling it a mixed release.
+  const fetchLive = async (p, options) => {
+    let res = await get(url(p), options);
+    for (let i = 0; i < 9 && res.status === 200 && releaseOf(res.text) !== live; i++) {
+      await new Promise((r) => setTimeout(r, 10000));
+      res = await get(url(p), options);
+    }
+    return res;
+  };
+
   // 2. Key pages load, carry the same release and name themselves canonical.
-  const pages = await pool(PAGES, 4, async (p) => ({ path: p, ...(await get(url(p))) }));
+  const pages = await pool(PAGES, 4, async (p) => ({ path: p, ...(await fetchLive(p)) }));
   const pageFailures = [];
   for (const page of pages) {
     if (page.status !== 200) pageFailures.push(`${page.path} returned ${page.status || page.error}`);
@@ -275,7 +287,7 @@ async function main() {
     samples.push(...[locs[0], locs[Math.floor(locs.length / 2)], locs[locs.length - 1]].filter(Boolean));
   }
   await pool([...new Set(samples)], 6, async (u) => {
-    const res = await get(local(u));
+    const res = await fetchLive(local(u).slice(args.base.length));
     if (res.status !== 200) crawlFailures.push(`sitemap URL ${u} returned ${res.status || res.error}`);
     else if (!isNoindex(res.text) && !sameUrl(canonicalOf(res.text), u)) crawlFailures.push(`sitemap URL ${u} has canonical ${canonicalOf(res.text)}`);
   });
@@ -286,7 +298,7 @@ async function main() {
   const canonicalFailures = [];
   const skipped = { redirect: 0, missing: [], noindex: 0 };
   await pool(routes, 6, async (r) => {
-    const res = await get(url(r), { redirect: "manual" });
+    const res = await fetchLive(r, { redirect: "manual" });
     if (res.status >= 300 && res.status < 400) skipped.redirect++;
     else if (res.status === 404) skipped.missing.push(r);
     else if (res.status !== 200) canonicalFailures.push(`${r} returned ${res.status || res.error}`);

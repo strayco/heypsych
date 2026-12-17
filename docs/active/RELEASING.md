@@ -23,7 +23,10 @@ When Vercel reports a production deployment as successful,
 `scripts/verify/production-integrity.mjs`.
 
 The check first waits until heypsych.com carries the deployed commit, which
-every page states in `<meta name="hp-release">`. Then it checks:
+every page states in `<meta name="hp-release">`. For a few seconds after a
+deploy, caches can still serve a page from the previous release. The check
+re-fetches such a page for up to 90 seconds before treating it as a mixed
+release. Then it checks:
 - **Pages:** key pages load, carry that release and name themselves canonical.
 - **Assets:** every stylesheet and script those pages reference is served,
   with its content type.
@@ -43,7 +46,12 @@ are read from it, so the check follows the design as it changes. If the design
 retires a core utility, update `CORE_UTILITIES` in the script.
 
 A failure opens the issue "Production integrity check failed", or comments on
-it if it is already open.
+it if it is already open. The repository is public, so the issue is too. The
+next passing check closes it.
+
+The workflow runs on `ubuntu-24.04`, because Playwright 1.57 cannot install
+Chromium on 26.04, which is what `ubuntu-latest` now gives. Move the runner
+with Playwright upgrades.
 
 You can run the check by hand at any time with
 `node scripts/verify/production-integrity.mjs`. Add `--no-browser` to skip

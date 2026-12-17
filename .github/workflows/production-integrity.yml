@@ -21,7 +21,9 @@ jobs:
     concurrency:
       group: production-integrity
       cancel-in-progress: true
-    runs-on: ubuntu-latest
+    # Pinned: ubuntu-latest moved to 26.04, which Playwright 1.57 cannot
+    # install Chromium on. Move it with Playwright upgrades.
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
@@ -44,6 +46,15 @@ jobs:
           PLAYWRIGHT_MODULE: ${{ runner.temp }}/pw/node_modules/playwright/index.mjs
         run: node scripts/verify/production-integrity.mjs https://heypsych.com --expect "${{ github.event.deployment.sha }}" --wait 600
 
+      - name: Close the alert once a check passes
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.event.deployment.sha }}
+        run: |
+          open=$(gh issue list --state open --search "\"Production integrity check failed\" in:title" --json number --jq '.[0].number // empty')
+          if [ -n "$open" ]; then gh issue close "$open" --comment "Passed for ${SHA}."; fi
+
       - name: Open an issue
         if: failure()
         env:
@@ -52,6 +63,6 @@ jobs:
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           title="Production integrity check failed"
-          body="heypsych.com failed the production integrity check for ${SHA}. Details: ${RUN_URL}. If visitors are affected, roll back with Vercel's Instant Rollback (docs/active/RELEASING.md)."
+          body="The production integrity check did not pass for ${SHA}: ${RUN_URL}. It fails when heypsych.com does not match the release, and when the check itself cannot run; the log says which. If visitors are affected, roll back with Vercel's Instant Rollback (docs/active/RELEASING.md)."
           open=$(gh issue list --state open --search "\"$title\" in:title" --json number --jq '.[0].number // empty')
           if [ -n "$open" ]; then gh issue comment "$open" --body "$body"; else gh issue create --title "$title" --body "$body"; fi
