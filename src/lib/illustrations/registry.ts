@@ -2,15 +2,55 @@
  * HeyPsych illustration registry.
  *
  * Every artwork has a stable id, its file, size, alternative text, the
- * subjects it is for and its licence. All are original HeyPsych artwork,
- * drawn as flat vector scenes in the brand palette (see
- * docs/active/design/ILLUSTRATION.md), shipped as static SVG and never
- * generated at runtime. To add one: draw it to the principles, place it in
- * public/illustrations, and register it here; components refer to ids, so a
- * replacement is one file and one line.
+ * subjects it is for, the colour of its ground, where its subject sits (so a
+ * component can crop it to any shape without cutting the subject off) and its
+ * licence. All are original HeyPsych artwork made upstream and shipped as
+ * static files (docs/active/design/ILLUSTRATION.md); nothing is generated at
+ * request time. Components refer to ids, so a redraw is one file and one
+ * version bump here.
  */
 
-export type IllustrationId = "understand" | "treatment-path" | "find-care" | "professional-tools" | "learn" | "not-found";
+export type IllustrationId =
+  // The four destinations, the Practice Architect feature, learning, errors.
+  | "understand"
+  | "treatment-path"
+  | "find-care"
+  | "professional-tools"
+  | "practice-architect"
+  | "learn"
+  | "psychtrails"
+  | "not-found"
+  // Flagship conditions.
+  | "condition-adhd"
+  | "condition-depression"
+  | "condition-bipolar"
+  | "condition-anxiety"
+  | "condition-ocd"
+  | "condition-ptsd"
+  | "condition-autism"
+  // Condition families without a flagship of their own.
+  | "family-psychotic"
+  | "family-eating"
+  | "family-sleep"
+  | "family-substance"
+  | "family-personality"
+  | "family-dementia"
+  | "family-somatic"
+  | "family-dissociative"
+  | "family-sexual-health"
+  | "family-behavioral"
+  // Kinds of treatment.
+  | "treatment-medication"
+  | "treatment-therapy"
+  | "treatment-procedures"
+  | "treatment-complementary"
+  // Practice stages (object vignettes) and the practice room.
+  | "stage-access"
+  | "stage-intake"
+  | "stage-care"
+  | "stage-payment"
+  | "stage-operations"
+  | "practice-room";
 
 export interface IllustrationAsset {
   id: IllustrationId;
@@ -22,28 +62,84 @@ export interface IllustrationAsset {
   alt: string;
   /** What the artwork is used for. */
   subjects: string[];
-  /** Dominant colours, for placing it on a matching ground. */
+  /** Its dominant background colour, for placing it on a matching ground. */
   ground: string;
+  /** CSS object-position that keeps the subject in frame when cropped. */
+  focus: string;
   license: "Original HeyPsych artwork";
 }
 
-const V = "20261216";
-const asset = (id: IllustrationId, alt: string, subjects: string[], ground: string): IllustrationAsset => ({
-  id,
-  src: `/illustrations/${id}.svg?v=${V}`,
-  width: 560,
-  height: 420,
-  alt,
-  subjects,
-  ground,
-  license: "Original HeyPsych artwork",
-});
-
-export const ILLUSTRATIONS: Record<IllustrationId, IllustrationAsset> = {
-  understand: asset("understand", "A person in calm profile, hair flowing into the landscape, a low sun behind", ["conditions", "symptoms", "understanding"], "#F4EFE5"),
-  "treatment-path": asset("treatment-path", "A path winding through green hills toward a rising sun", ["treatment", "therapy", "medication"], "#E3ECF4"),
-  "find-care": asset("find-care", "A lighthouse on a green headland casting a warm beam over the sea", ["care", "support", "crisis"], "#F8E6DA"),
-  "professional-tools": asset("professional-tools", "A laptop showing a checklist on a desk, with a plant and a cup", ["practice software", "workflows", "clinicians"], "#E3EEEA"),
-  learn: asset("learn", "An open book with leaves growing from its pages", ["learn", "guides", "reference"], "#F5ECDA"),
-  "not-found": asset("not-found", "A path dividing at a signpost among hills", ["not found", "errors"], "#E3ECF4"),
+type Entry = Omit<IllustrationAsset, "id" | "license" | "src" | "width" | "height" | "focus"> & {
+  /** File in public/illustrations; defaults to `<id>.svg`. */
+  file?: string;
+  width?: number;
+  height?: number;
+  focus?: string;
+  version?: string;
 };
+
+const V = "20261216";
+
+/**
+ * Until a new drawing lands, an id points at the nearest existing scene
+ * (`file`), so pages can be built against the final ids.
+ */
+const ENTRIES: Record<IllustrationId, Entry> = {
+  understand: { alt: "A person in calm profile, hair flowing into the landscape, a low sun behind", subjects: ["conditions", "symptoms", "understanding"], ground: "#F4EFE5" },
+  "treatment-path": { alt: "A path winding through green hills toward a rising sun", subjects: ["treatment", "therapy", "medication"], ground: "#E3ECF4" },
+  "find-care": { alt: "A lighthouse on a green headland casting a warm beam over the sea", subjects: ["care", "support", "crisis"], ground: "#F8E6DA" },
+  "professional-tools": { alt: "A laptop showing a checklist on a desk, with a plant and a cup", subjects: ["practice software", "workflows", "clinicians"], ground: "#E3EEEA" },
+  "practice-architect": { file: "professional-tools.svg", alt: "Leaves and a drafting line over a practice plan", subjects: ["practice architect", "planning"], ground: "#17432F" },
+  learn: { alt: "An open book with leaves growing from its pages", subjects: ["learn", "guides", "reference"], ground: "#F5ECDA" },
+  psychtrails: { file: "treatment-path.svg", alt: "Trail markers along a mountain path at first light", subjects: ["psychtrails", "practice", "scenarios"], ground: "#E3ECF4" },
+  "not-found": { alt: "A path dividing at a signpost among hills", subjects: ["not found", "errors"], ground: "#E3ECF4" },
+
+  "condition-adhd": { file: "understand.svg", alt: "A person in profile with a bright focal point, a checklist and a calendar drifting around them", subjects: ["ADHD", "attention"], ground: "#E8EEF2" },
+  "condition-depression": { file: "understand.svg", alt: "Low light lifting over quiet hills", subjects: ["depression", "low mood"], ground: "#E6E9EF" },
+  "condition-bipolar": { file: "treatment-path.svg", alt: "A horizon divided between sun and moon over moving water", subjects: ["bipolar disorder", "mood episodes"], ground: "#ECE8F2" },
+  "condition-anxiety": { file: "understand.svg", alt: "Wind moving through tall grass, with a few birds settling", subjects: ["anxiety", "panic", "worry"], ground: "#EAF0EA" },
+  "condition-ocd": { file: "understand.svg", alt: "Repeating tiles around a single open doorway", subjects: ["OCD", "obsessions", "compulsions"], ground: "#EEEAF3" },
+  "condition-ptsd": { file: "find-care.svg", alt: "A sheltered cove with calm water inside a ring of rocks", subjects: ["PTSD", "trauma"], ground: "#E7EEEC" },
+  "condition-autism": { file: "understand.svg", alt: "A garden of distinct plants, each with its own pattern, growing side by side", subjects: ["autism", "development"], ground: "#F1EEE4" },
+
+  "family-psychotic": { file: "understand.svg", alt: "A still lake reflecting a softly shifting sky", subjects: ["psychosis", "schizophrenia"], ground: "#E9ECF2" },
+  "family-eating": { file: "learn.svg", alt: "A table set with a bowl, bread and fruit in morning light", subjects: ["eating disorders", "body image"], ground: "#F6ECE2" },
+  "family-sleep": { file: "treatment-path.svg", alt: "A crescent moon over sleeping hills and a lit window", subjects: ["sleep", "insomnia"], ground: "#E4E6F0" },
+  "family-substance": { file: "treatment-path.svg", alt: "Stepping stones crossing a stream toward a green bank", subjects: ["substance use", "recovery"], ground: "#E7EEE6" },
+  "family-personality": { file: "understand.svg", alt: "A tree whose branches grow in different directions from one trunk", subjects: ["personality disorders"], ground: "#F0ECE3" },
+  "family-dementia": { file: "learn.svg", alt: "An old tree with leaves drifting like pages in the wind", subjects: ["dementia", "memory"], ground: "#F2EDE4" },
+  "family-somatic": { file: "understand.svg", alt: "A figure resting a hand on their chest beside a calm pool", subjects: ["somatic symptoms", "health anxiety"], ground: "#F3EAE5" },
+  "family-dissociative": { file: "understand.svg", alt: "Morning mist lifting off a lake between hills", subjects: ["dissociation"], ground: "#ECEEF0" },
+  "family-sexual-health": { file: "understand.svg", alt: "Two leaves turning toward each other on one stem", subjects: ["sexual health"], ground: "#F5E9E6" },
+  "family-behavioral": { file: "learn.svg", alt: "A child's kite rising over a field, held by a steady hand", subjects: ["behaviour", "children"], ground: "#EEF1E6" },
+
+  "treatment-medication": { file: "treatment-path.svg", alt: "Seeds, leaves and a measured line of small stones", subjects: ["medication"], ground: "#E3ECF4" },
+  "treatment-therapy": { file: "find-care.svg", alt: "Two chairs facing each other by a window with a plant", subjects: ["psychotherapy"], ground: "#F3EBE2" },
+  "treatment-procedures": { file: "treatment-path.svg", alt: "Rings of light spreading across still water", subjects: ["TMS", "ECT", "procedures"], ground: "#E6E9F1" },
+  "treatment-complementary": { file: "learn.svg", alt: "Herbs, light and water arranged on a sill", subjects: ["supplements", "complementary"], ground: "#EEF2E5" },
+
+  "stage-access": { file: "professional-tools.svg", alt: "A laptop open to a booking page", subjects: ["access", "scheduling"], ground: "#EAF0EC" },
+  "stage-intake": { file: "professional-tools.svg", alt: "A clipboard with a checked form", subjects: ["intake", "forms"], ground: "#EAF0EC" },
+  "stage-care": { file: "professional-tools.svg", alt: "An armchair with a cushion beside a plant", subjects: ["care", "sessions"], ground: "#EAF0EC" },
+  "stage-payment": { file: "professional-tools.svg", alt: "A payment card and a receipt", subjects: ["payment", "billing"], ground: "#EAF0EC" },
+  "stage-operations": { file: "professional-tools.svg", alt: "A calendar page and a small set of keys", subjects: ["operations"], ground: "#EAF0EC" },
+  "practice-room": { file: "professional-tools.svg", alt: "A calm consulting room: an armchair, a plant and a framed landscape", subjects: ["practice", "care setting"], ground: "#F3EEE4" },
+};
+
+export const ILLUSTRATIONS = Object.fromEntries(
+  (Object.keys(ENTRIES) as IllustrationId[]).map((id) => {
+    const e = ENTRIES[id];
+    const asset: IllustrationAsset = {
+      id,
+      src: `/illustrations/${e.file ?? `${id}.svg`}?v=${e.version ?? V}`,
+      width: e.width ?? 560,
+      height: e.height ?? 420,
+      alt: e.alt,
+      subjects: e.subjects,
+      ground: e.ground,
+      focus: e.focus ?? "65% 50%",
+      license: "Original HeyPsych artwork",
+    };
+    return [id, asset];
+  }),
+) as Record<IllustrationId, IllustrationAsset>;
