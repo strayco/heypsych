@@ -94,7 +94,7 @@ const ENTRIES: Record<IllustrationId, Entry> = {
   psychtrails: { file: "treatment-path.svg", alt: "Trail markers along a mountain path at first light", subjects: ["psychtrails", "practice", "scenarios"], ground: "#E3ECF4" },
   "not-found": { alt: "A path dividing at a signpost among hills", subjects: ["not found", "errors"], ground: "#E3ECF4" },
 
-  "condition-adhd": { file: "understand.svg", alt: "A person in profile with a bright focal point, a checklist and a calendar drifting around them", subjects: ["ADHD", "attention"], ground: "#E8EEF2" },
+  "condition-adhd": { alt: "A person in calm profile facing a bright point framed by focus marks, with a checklist and a calendar drifting among flowing ribbons", subjects: ["ADHD", "attention"], ground: "#E8EEF2", width: 1200, height: 900, focus: "60% 45%", version: "20261217" },
   "condition-depression": { file: "understand.svg", alt: "Low light lifting over quiet hills", subjects: ["depression", "low mood"], ground: "#E6E9EF" },
   "condition-bipolar": { file: "treatment-path.svg", alt: "A horizon divided between sun and moon over moving water", subjects: ["bipolar disorder", "mood episodes"], ground: "#ECE8F2" },
   "condition-anxiety": { file: "understand.svg", alt: "Wind moving through tall grass, with a few birds settling", subjects: ["anxiety", "panic", "worry"], ground: "#EAF0EA" },
