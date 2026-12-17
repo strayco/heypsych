@@ -112,7 +112,7 @@ export function ClinicianCompare({
           <div className="mt-6 flex items-center gap-3" aria-hidden="true">
             {products.map((p, i) => (
               <span key={p.slug} className="flex items-center gap-3">
-                {i > 0 && <span className="text-label-quaternary text-[15px]">vs</span>}
+                {i > 0 && <span className="text-label-tertiary text-[15px]">vs</span>}
                 <ProductMonogram slug={p.slug} name={p.name} size={52} />
               </span>
             ))}

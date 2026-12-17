@@ -56,10 +56,10 @@ export function PricingTable({ pricing, maxProviders }: { pricing: Pricing; /** 
   if (plans.length === 0) {
     return (
       <div className="rounded-[24px] bg-ivory px-6 py-5">
-        <p className="text-[13.5px] font-medium text-label-tertiary">How it’s priced</p>
+        <p className="text-[13.5px] font-medium text-label-secondary">How it’s priced</p>
         <p className="mt-1 text-[26px] font-semibold leading-tight text-label-primary">
           {pricing.headline}
-          {pricing.unit && <span className="ml-1.5 text-[16px] font-normal text-label-tertiary">{pricing.unit}</span>}
+          {pricing.unit && <span className="ml-1.5 text-[16px] font-normal text-label-secondary">{pricing.unit}</span>}
         </p>
         {pricing.model && <p className="mt-2 text-[15px] text-label-secondary">{pricing.model}</p>}
       </div>
@@ -80,7 +80,7 @@ export function PricingTable({ pricing, maxProviders }: { pricing: Pricing; /** 
         <table className="w-full table-fixed border-collapse text-left">
           <caption className="sr-only">Published plans, a month for {people}</caption>
           <thead>
-            <tr className="border-b border-separator bg-ivory/60 text-[13px] font-semibold text-label-tertiary">
+            <tr className="border-b border-separator bg-ivory/60 text-[13px] font-semibold text-label-secondary">
               <th scope="col" className="w-[24%] px-5 py-3">Plan</th>
               <th scope="col" className="w-[22%] px-4 py-3">Listed by the vendor</th>
               <th scope="col" className="w-[18%] px-4 py-3">{scales ? `For ${people}` : "A month"}</th>

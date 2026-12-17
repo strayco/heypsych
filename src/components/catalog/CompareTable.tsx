@@ -55,7 +55,7 @@ function Table({ rows, products, caption, onRemove }: { rows: Row[]; products: C
           <caption className="sr-only">{caption}</caption>
           <thead>
             <tr className="border-b border-separator bg-ivory/60">
-              <th scope="col" className="w-[13rem] px-5 py-4 align-bottom text-[13px] font-semibold text-label-tertiary lg:w-[15rem]">
+              <th scope="col" className="w-[13rem] px-5 py-4 align-bottom text-[13px] font-semibold text-label-secondary lg:w-[15rem]">
                 <span className="sr-only">Need</span>
               </th>
               {products.map((p) => (
@@ -65,7 +65,7 @@ function Table({ rows, products, caption, onRemove }: { rows: Row[]; products: C
                       <Link href={p.href} className="font-display text-[20px] font-semibold leading-tight tracking-[-0.01em] text-label-primary hover:text-evergreen-800 hover:underline hover:decoration-separator-opaque hover:underline-offset-4">
                         {p.name}
                       </Link>
-                      <p className="mt-0.5 text-[13px] leading-snug text-label-tertiary">{p.kind}</p>
+                      <p className="mt-0.5 text-[13px] leading-snug text-label-secondary">{p.kind}</p>
                     </div>
                     {onRemove && (
                       <button type="button" onClick={() => onRemove(p.slug)} aria-label={`Remove ${p.name}`} className="-mr-1 -mt-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-label-tertiary hover:bg-fill-quaternary hover:text-label-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
