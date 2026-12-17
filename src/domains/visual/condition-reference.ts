@@ -40,6 +40,33 @@ export function shortNameOf(name: string, shortName: string | null): string | nu
 }
 
 // ---------------------------------------------------------------------------
+// How common: natural-frequency figures that keep the record's own terms
+
+export interface FrequencyFigure {
+  filled: number;
+  total: number;
+  /** "About 1 in 14 adults, in a given year": the rate, its population and its timeframe. */
+  caption: string;
+}
+
+const TIMEFRAME = /\b(in a given year|each year|every year|in their lifetime|at some point in (?:their|life|their lives)|at some point)\b/i;
+
+/**
+ * The figures to draw for a record's stated rates. A rate given as a range
+ * ("6 to 10 in 100") is not drawn: a figure of either end would state a
+ * precision the record does not have, so the sentence carries it alone.
+ */
+export function frequencyFigures(prevalence: string | null, frequencies: { group: string; percent: number; display: string; dots: { total: number; filled: number } | null }[]): FrequencyFigure[] {
+  if (!prevalence) return [];
+  const timeframe = prevalence.match(TIMEFRAME)?.[1] ?? null;
+  return frequencies
+    .filter((f) => f.dots)
+    .filter((f) => !new RegExp(`\\d+(?:\\.\\d+)?\\s*(?:to|–|-|and)\\s*${String(f.percent).replace(".", "\\.")}\\s*(?:%|in\\s+100)`, "i").test(prevalence))
+    .slice(0, 2)
+    .map((f) => ({ filled: f.dots!.filled, total: f.dots!.total, caption: `About ${f.display} ${f.group}${timeframe ? `, ${timeframe.toLowerCase()}` : ""}` }));
+}
+
+// ---------------------------------------------------------------------------
 // Review state
 
 export interface ReviewLine {

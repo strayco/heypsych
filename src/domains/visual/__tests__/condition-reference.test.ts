@@ -9,11 +9,13 @@ import { describe, expect, it } from "vitest";
 import { getAllLocal } from "@/lib/data/local-queries";
 import { classificationOf } from "@/domains/conditions/classification";
 import { linkConditions } from "@/domains/conditions/experience/related";
+import { frequencies } from "@/domains/conditions/experience/model";
 import { assessmentSteps } from "../condition-visuals";
 import {
   clinicalDetail,
   criteriaOf,
   everydayTools,
+  frequencyFigures,
   questionsOf,
   reviewLine,
   screenerFor,
@@ -97,6 +99,27 @@ describe("clinical detail, on every record", () => {
     expect(parsed?.map((p) => p.mark).join("")).toBe("ABC");
     expect(parsed?.[0].parts).toEqual(["low mood", "less interest", "sleep change", "tiredness"]);
     expect(criteriaOf("Symptoms last six months. B vitamins are not involved.")).toBeNull();
+  });
+});
+
+describe("frequency figures", () => {
+  it("never draws one end of a range, and keeps the record's timeframe", () => {
+    const range = "About 6 to 10 in 100 adults have long-term (chronic) insomnia disorder.";
+    expect(frequencyFigures(range, frequencies(range))).toEqual([]);
+    const yearly = "About 7 in 100 adults have depression in a given year; it is more common in women.";
+    expect(frequencyFigures(yearly, frequencies(yearly)).map((f) => f.caption)).toEqual(["About 1 in 14 adults, in a given year"]);
+    const adhd = "About 5 in 100 children and 2.5 in 100 adults worldwide are thought to have ADHD.";
+    expect(frequencyFigures(adhd, frequencies(adhd)).map((f) => f.caption)).toEqual(["About 1 in 20 children", "About 1 in 40 adults"]);
+  });
+
+  it("draws no range on any record", () => {
+    for (const c of conditions) {
+      const p = typeof (c.data as Record<string, unknown>)?.prevalence === "string" ? ((c.data as Record<string, unknown>).prevalence as string) : null;
+      for (const f of frequencyFigures(p, frequencies(p))) {
+        const n = f.caption.match(/About (\d+)/)?.[1];
+        expect(p, `${c.slug}: ${f.caption}`).not.toMatch(new RegExp(`\\d+\\s*(to|–|-)\\s*${n}\\s*(%|in 100)`));
+      }
+    }
   });
 });
 

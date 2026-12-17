@@ -21,7 +21,7 @@ import type { RelatedLink } from "@/domains/conditions/experience/related";
 import type { ConditionFacts } from "@/domains/path";
 import type { NextStep as NavigationStep } from "@/domains/navigation/types";
 import type { Matrix } from "@/domains/visual/schema";
-import type { ClinicalSection, EverydayTools, Question, ReviewLine, Screener, WhoAssesses } from "@/domains/visual/condition-reference";
+import { frequencyFigures, type ClinicalSection, type EverydayTools, type Question, type ReviewLine, type Screener, type WhoAssesses } from "@/domains/visual/condition-reference";
 import { assessmentSteps, lifeStages, signClusters } from "@/domains/visual/condition-visuals";
 import { conditionSubject } from "@/lib/illustrations/subjects";
 import { SaveToPath } from "@/components/path/SaveToPath";
@@ -128,8 +128,11 @@ export function ConditionReference(props: Props) {
   const overview = typeof content.description === "string" ? content.description : str(description.overview);
   // The plain-language definition first; the clinical one belongs to the clinical detail.
   const definition = str(aeo.what_is) ?? x.lede;
-  const clusters = signClusters(x, 6, 4);
-  const restOfSigns = Object.fromEntries(x.symptoms.map((g) => [g.id, g.items.slice(4)]));
+  // Grouped signs as a map; a record that lists its signs without groups gets one group.
+  const listed = x.symptoms.length === 0 ? strings(content.symptoms) : [];
+  const clusters = listed.length ? [{ id: "signs", label: "Common signs", items: listed.slice(0, 5) }] : signClusters(x, 6, 4);
+  const restOfSigns = listed.length ? { signs: listed.slice(5) } : Object.fromEntries(x.symptoms.map((g) => [g.id, g.items.slice(4)]));
+  const figures = frequencyFigures(x.prevalenceText, x.frequencies);
   const ages = lifeStages(content);
   const steps = assessmentSteps(content);
   const prevalence = str(content.prevalence);
@@ -160,7 +163,7 @@ export function ConditionReference(props: Props) {
             </>
           }
           visual={
-            clusters.length > 1 ? (
+            clusters.length > 1 || listed.length > 0 ? (
               <Tinted color={tint}>
                 <ClusterMap hub={short ?? "Signs"} clusters={clusters} rest={restOfSigns} label={`How the signs of ${short ?? name} group`} />
               </Tinted>
@@ -176,14 +179,11 @@ export function ConditionReference(props: Props) {
             ) : undefined
           }
         >
-          {x.frequencies.some((f) => f.dots) && (
+          {figures.length > 0 && (
             <div id="how-common" className="mt-6 space-y-3">
-              {x.frequencies
-                .filter((f) => f.dots)
-                .slice(0, 2)
-                .map((f) => (
-                  <DotFigure key={f.group} filled={f.dots!.filled} total={f.dots!.total} label={`About ${f.display} ${f.group}`} caption={`About ${f.display} ${f.group}`} />
-                ))}
+              {figures.map((f) => (
+                <DotFigure key={f.caption} filled={f.filled} total={f.total} label={f.caption} caption={f.caption} />
+              ))}
             </div>
           )}
         </Panel>
