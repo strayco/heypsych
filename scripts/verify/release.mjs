@@ -98,22 +98,22 @@ for (const [tag, viewport] of [["d", { width: 1440, height: 900 }], ["m", { widt
   await page.getByRole("listbox").first().waitFor();
   await page.waitForTimeout(300);
   await shot(page, `${tag}01b-search`);
-  await page.goto(`${BASE}/explore`, { waitUntil: "networkidle" });
-  await shot(page, `${tag}02-explore`);
-  await audit(page, `${tag} explore`);
+  await page.goto(`${BASE}/practice`, { waitUntil: "networkidle" });
+  await shot(page, `${tag}02-practice`);
+  await audit(page, `${tag} practice`);
   if (phone) await page.getByRole("tab", { name: "Get paid" }).click();
   await page.getByRole("button", { name: /Insurance billing/ }).first().click();
   await page.waitForTimeout(500);
   await shot(page, `${tag}03-explore-insurance`);
 
-  // A person looking for understanding and care (scenario E): the reference, a condition, a medication, the guided start.
-  await page.goto(`${BASE}/browse`, { waitUntil: "networkidle" });
-  await shot(page, `${tag}04-reference`);
-  await audit(page, `${tag} reference`);
+  // A person looking for understanding and care (scenario E): the Understand hub, a condition, a medication, Find care.
+  await page.goto(`${BASE}/conditions`, { waitUntil: "networkidle" });
+  await shot(page, `${tag}04-understand`);
+  await audit(page, `${tag} understand`);
   await page.goto(`${BASE}/conditions/attention-deficit-hyperactivity-disorder`, { waitUntil: "networkidle" });
   await shot(page, `${tag}04b-condition`);
   await audit(page, `${tag} condition`);
-  await page.goto(`${BASE}/treatments/sertraline`, { waitUntil: "networkidle" });
+  await page.goto(`${BASE}/treatments/sertraline-zoloft`, { waitUntil: "networkidle" });
   await shot(page, `${tag}04c-medication`);
   await audit(page, `${tag} medication`);
   await page.goto(`${BASE}/find-support`, { waitUntil: "networkidle" });
