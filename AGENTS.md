@@ -78,3 +78,11 @@ it before changing anything a visitor sees. In short:
   code, never alone. Every indexable page sets its own canonical on the page,
   never in a layout; the integrity check fails on any page without one.
 
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->
