@@ -1,17 +1,11 @@
-// SERVER COMPONENT - Condition Page with Static Generation + SEO
-// Enables instant page loads for all conditions with complete schema.org metadata
+// SERVER COMPONENT - a condition reference, rendered whole on the server.
 //
-// Features:
-// - Static generation controlled by static-generation-policy
-// - ISR with 24-hour revalidation for on-demand pages
-// - Complete SEO metadata via MetadataFactory
-// - Full schema.org stack via SchemaFactory (5 schemas per page)
-// - Server-side data fetching (no client waterfalls)
-//
-// BUILD STRATEGY:
-// - Production builds use on-demand ISR to avoid Supabase dependency
-// - Sitemap completeness is independent of build-time generation
-// - SEO indexability is determined by the central index-decision-service
+// - Canonical, title and description from MetadataFactory (generateMetadata).
+// - JSON-LD from SchemaFactory: MedicalCondition (codes via classification),
+//   MedicalWebPage, BreadcrumbList, reviewer, FAQPage.
+// - Every part of the page is built from the record by the visual adapters
+//   (src/domains/visual/condition-*.ts); the page only gathers the records.
+// - Static generation follows the static-generation policy; ISR otherwise.
 // @see src/lib/build/static-generation-policy.ts
 
 import { notFound } from "next/navigation";
@@ -28,184 +22,138 @@ import { conditionFacts } from "@/domains/path/facts";
 import { SYMPTOM_REGISTRY } from "@/domains/symptoms/registry";
 import { getTreatmentsForCondition } from "@/domains/treatments/experience/treatments-for-condition";
 import { comparisonCandidates, firstChoiceComparison } from "@/domains/visual/condition-visuals";
+import {
+  clinicalDetail,
+  everydayToolsFromCatalog,
+  questionsOf,
+  reviewLine,
+  screenerFor,
+  screenerRecord,
+  shortNameOf,
+  trustedLinks,
+  whoAssesses,
+} from "@/domains/visual/condition-reference";
 import { loadTreatmentFacts } from "@/domains/visual/treatment-facts";
-import { getAppsForCondition } from "@/lib/tools/apps-for-condition";
 import { getCategoryBySlug } from "@/lib/config/condition-categories";
-
-/** Short names for breadcrumbs. */
-const CATEGORY_SHORT: Record<string, string> = {
-  "mood-depression": "Depression and bipolar",
-  "anxiety-fear": "Anxiety and panic",
-  "attention-learning": "ADHD and learning",
-  "trauma-stress": "Trauma and PTSD",
-  "obsessive-compulsive": "OCD and related",
-  "eating-body-image": "Eating and body image",
-  "psychotic-disorders": "Psychosis",
-  "personality-disorders": "Personality",
-  "substance-use-disorders": "Substance use",
-  "autism-development": "Autism and development",
-  "dementia-memory": "Memory and dementia",
-  "behavioral-disorders": "Behavior",
-  "sleep-disorders": "Sleep",
-  "sexual-health": "Sexual health",
-  "dissociative-disorders": "Dissociation",
-  "somatic-health-anxiety": "Health anxiety",
-};
-
+import { CONDITION_TOPIC_SHORT } from "@/components/directory/topics";
+import { getResourcesByCategoryServer } from "@/lib/data/server-queries";
+import { ToolService } from "@/lib/tools/tool-service";
 import { getEntityType } from "@/lib/utils/entity-type";
 import { featureFlags } from "@/lib/config/feature-flags";
-import {
-  getNextStepsForEntity,
-  createProviderQuestionsNextStep,
-} from "@/domains/navigation/service";
+import { getNextStepsForEntity, createProviderQuestionsNextStep } from "@/domains/navigation/service";
 import type { NextStep } from "@/domains/navigation/types";
 import { getStaticParamsForRoute } from "@/lib/build/static-generation-policy";
 import { getAllConditionSlugs } from "@/lib/conditions/condition-loader";
-import {
-  getEntityBySlug,
-  isEntityFound,
-  isEntityUnavailable,
-} from "@/lib/data/entity-cache";
+import { getEntityBySlug, isEntityFound, isEntityUnavailable } from "@/lib/data/entity-cache";
 
-// Generate static params based on the centralized static generation policy
-// In production builds with SSG_MODE=none (default), returns empty array
-// This removes Supabase from the build critical path while preserving full SEO
-// All pages are still rendered on-demand via ISR with complete HTML/metadata
+/** Smaller topics under /conditions/other, by their data folder. */
+const OTHER_TOPICS: Record<string, { title: string; href: string }> = {
+  "other-conditions/elimination-disorders": { title: "Elimination disorders", href: "/conditions/other/elimination-disorders" },
+};
+
+/** The topic a record belongs to, for the breadcrumb: its short name and page. */
+function topicOf(categorySlug: string | undefined): { slug: string; title: string; href: string } | undefined {
+  if (!categorySlug) return undefined;
+  const other = OTHER_TOPICS[categorySlug];
+  if (other) return { slug: categorySlug, ...other };
+  const category = getCategoryBySlug(categorySlug);
+  return category ? { slug: category.slug, title: CONDITION_TOPIC_SHORT[category.slug] ?? category.displayTitle, href: category.href } : undefined;
+}
+
+// Generate static params based on the centralized static generation policy.
+// In production builds with SSG_MODE=none (default), returns an empty array;
+// every page is still rendered on demand (ISR) with complete HTML and metadata.
 export async function generateStaticParams() {
   return getStaticParamsForRoute("conditions", getAllConditionSlugs);
 }
 
-// Generate complete SEO metadata using MetadataFactory
-// Includes: title, description, keywords, canonical, OpenGraph, Twitter Card
-// Uses request-scoped cache to share entity data with page component
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ slug: string }>;
-}): Promise<Metadata> {
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const result = await getEntityBySlug(slug);
 
-  // Handle database unavailability - return safe defaults without caching as 404
+  // Data unavailable: safe defaults, never cached as a 404.
   if (isEntityUnavailable(result)) {
     console.error("[ConditionPage] Database unavailable for metadata:", slug);
-    return {
-      title: "Condition Information",
-      description: "Learn about mental health conditions with evidence-based information.",
-    };
+    return { title: "Condition Information", description: "Learn about mental health conditions with evidence-based information." };
   }
-
-  // Entity not found - return appropriate defaults
   if (!isEntityFound(result)) {
-    return {
-      title: "Condition Information",
-      description: "Learn about mental health conditions with evidence-based information.",
-    };
+    return { title: "Condition Information", description: "Learn about mental health conditions with evidence-based information." };
   }
-
   const entity = result.entity;
-
-  // Validate that this is actually a condition type
-  const entityType = getEntityType(entity);
-  if (entityType !== "condition") {
-    return {
-      title: "Not Found",
-      description: "The requested page was not found.",
-    };
+  if (getEntityType(entity) !== "condition") {
+    return { title: "Not Found", description: "The requested page was not found." };
   }
-
-  // Use MetadataFactory to generate complete SEO metadata
+  // Title, description, keywords, canonical, Open Graph and Twitter card.
   return await MetadataFactory.generate(entity);
 }
 
-// Server Component - Fetches data on server (or from request-scoped cache)
-// Generates complete schema.org stack for SEO + inline links
-// Entity is deduplicated with generateMetadata via React cache()
 export default async function ConditionPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const result = await getEntityBySlug(slug);
 
-  // Handle database unavailability - throw to trigger error boundary
-  // This prevents caching a temporary failure as a permanent 404
+  // A temporary failure goes to the error boundary instead of being cached as a 404.
   if (isEntityUnavailable(result)) {
     console.error("[ConditionPage] Database unavailable:", slug);
     throw new Error("Database temporarily unavailable");
   }
-
-  // Entity not found - proper 404
-  if (!isEntityFound(result)) {
-    notFound();
-  }
+  if (!isEntityFound(result)) notFound();
 
   const entity = result.entity;
+  // Treatments live at /treatments/[slug], resources at /resources/[slug].
+  if (getEntityType(entity) !== "condition") notFound();
 
-  // Validate that this is actually a condition, not a treatment/resource/provider
-  // Treatments should be at /treatments/[slug], resources at /resources/[slug]
-  const entityType = getEntityType(entity);
-  if (entityType !== "condition") {
-    notFound();
-  }
-
-  // Content enhancement for automatic inline crosslinking
-  // Detects entity names in content and injects {link:} syntax
+  // Inline cross-links ({link:} tokens) for the clinical text; only trusted ones are kept (see trustedLinks).
   const enhancedEntity = await enhanceEntityContent(entity);
-
-  // Generate complete schema.org stack (5 schemas):
-  // 1. MedicalCondition (primary entity)
-  // 2. MedicalWebPage (universal)
-  // 3. BreadcrumbList (navigation)
-  // 4. Person schemas (author + medical reviewer, if present)
-  // 5. FAQPage (auto-generated or explicit)
   const schemas = SchemaFactory.generateAll(entity);
 
-  // Fetch contextual next steps for Navigation V1
-  // Currently enabled for OCD vertical slice when feature flags permit
+  // Curated next steps (Navigation V1), where a journey exists.
   let nextSteps: NextStep[] = [];
-  if (featureFlags.contextualNextSteps && featureFlags.ocdJourneyEnabled) {
-    // For OCD vertical slice, fetch curated next steps
-    if (slug === "obsessive-compulsive-disorder") {
-      nextSteps = await getNextStepsForEntity("condition", slug, "patient");
-
-      // Add provider questions as a next step if no assessment is available
-      const hasAssessment = nextSteps.some((step) => step.kind === "assessment");
-      if (!hasAssessment) {
-        nextSteps.push(createProviderQuestionsNextStep(slug, entity.name || "OCD"));
-      }
-    }
+  if (featureFlags.contextualNextSteps && featureFlags.ocdJourneyEnabled && slug === "obsessive-compulsive-disorder") {
+    nextSteps = await getNextStepsForEntity("condition", slug, "patient");
+    if (!nextSteps.some((step) => step.kind === "assessment")) nextSteps.push(createProviderQuestionsNextStep(slug, entity.name || "OCD"));
   }
 
-  // Every condition opens with the interactive experience; the full guide
-  // (the record's tiles, as chapters) follows it.
-  // If a record's shape ever defeats the model, the page keeps its original
+  // If a record's shape ever defeats the adapters, the page keeps its original
   // layout rather than failing.
-  let intro: React.ReactNode = undefined;
+  let reference: React.ReactNode = null;
   try {
     const content = (entity.data ?? {}) as Record<string, unknown>;
+    const linked = ((pruneDeadLinks(enhancedEntity).data ?? {}) as Record<string, unknown>);
     const metadata = (entity.metadata ?? {}) as Record<string, unknown>;
+    const editorial = (entity as { editorial?: unknown }).editorial;
     const categorySlug = typeof metadata.category === "string" ? metadata.category : undefined;
-    const category = categorySlug ? getCategoryBySlug(categorySlug) : undefined;
-    const misdiagnosis = (content.misdiagnosis_explained ?? {}) as Record<string, unknown>;
-    const editorial = ((entity as { editorial?: Record<string, unknown> }).editorial ?? {}) as Record<string, unknown>;
-    const citations = Array.isArray(content.citations) ? content.citations : Array.isArray(content.references) ? content.references : [];
+    const family = categorySlug ? categorySlug.split("/")[0] : null;
+    const experience = buildConditionExperience(entity.name, content, metadata);
+    const short = shortNameOf(entity.name, experience.shortName);
     const treatments = await getTreatmentsForCondition(slug);
     // The usual first choices, compared on what their records hold (structured, never scored).
     const comparison = firstChoiceComparison(entity.name, treatments, await loadTreatmentFacts(comparisonCandidates(treatments).map((t) => t.slug)));
-    intro = (
+    const [screeners, catalog] = await Promise.all([getResourcesByCategoryServer("assessments-screeners"), ToolService.getAll()]);
+    // Links in clinical text are kept only to treatments whose own records list this condition.
+    const keep = new Set(treatments.map((t) => t.slug));
+    const misdiagnosis = (content.misdiagnosis_explained ?? {}) as Record<string, unknown>;
+
+    reference = (
       <ConditionReference
         slug={slug}
         name={entity.name}
-        experience={buildConditionExperience(entity.name, content, metadata)}
+        experience={experience}
         content={content}
+        family={family}
+        category={topicOf(categorySlug)}
         treatments={treatments}
         comparison={comparison}
-        apps={await getAppsForCondition(slug, categorySlug)}
-        category={category ? { slug: category.slug, title: CATEGORY_SHORT[category.slug] ?? category.displayTitle, href: category.href } : undefined}
-        pathFacts={featureFlags.pathWorkspace ? conditionFacts(content, (entity as { editorial?: unknown }).editorial) : null}
+        review={reviewLine(editorial, content)}
+        who={whoAssesses(content)}
+        screener={screenerFor(slug, family, screeners.map(screenerRecord))}
+        tools={everydayToolsFromCatalog(slug, short ?? entity.name, catalog)}
+        questions={questionsOf(linked).map((q) => ({ q: q.q, a: trustedLinks(q.a, keep) }))}
+        clinical={clinicalDetail(linked, metadata, { treatmentSlugs: keep, linkCondition: (names) => linkConditions(names, slug) })}
+        pathFacts={featureFlags.pathWorkspace ? conditionFacts(content, editorial) : null}
         relatedSymptoms={SYMPTOM_REGISTRY.filter((sym) => sym.conditionRelationships.some((r) => r.conditionSlug === slug)).map((sym) => ({ slug: sym.slug, name: sym.name }))}
         relatedConditions={linkConditions(content.comorbidities, slug)}
         confusedWith={linkConditions(misdiagnosis.commonly_confused_with, slug)}
-        lastReviewed={typeof editorial.lastReviewed === "string" ? editorial.lastReviewed : null}
-        sourceCount={citations.length}
+        nextSteps={nextSteps}
       />
     );
   } catch (error) {
@@ -214,18 +162,16 @@ export default async function ConditionPage({ params }: { params: Promise<{ slug
 
   return (
     <>
-      {/* Inject schema.org JSON-LD into page head */}
       {schemas.map((schema, index) => (
-        <script
-          key={index}
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: safeJsonLd(schema) }}
-        />
+        <script key={index} type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(schema) }} />
       ))}
-
-      {/* Pass enhanced entity data to client component for interactivity */}
-      {/* Entity names are automatically linked inline via {link:} syntax */}
-      <ConditionClientWrapper entity={pruneDeadLinks(enhancedEntity)} nextSteps={nextSteps} intro={intro} />
+      {reference ? (
+        <div className="min-h-screen bg-canvas" itemScope itemType="https://schema.org/MedicalWebPage">
+          {reference}
+        </div>
+      ) : (
+        <ConditionClientWrapper entity={pruneDeadLinks(enhancedEntity)} nextSteps={nextSteps} />
+      )}
     </>
   );
 }
@@ -238,6 +184,5 @@ export default async function ConditionPage({ params }: { params: Promise<{ slug
 // nothing. The week bounds how long a bad render could stick.
 export const revalidate = 604800;
 
-// Generate static pages at build time
-// Allow dynamic slugs not in generateStaticParams
+// Allow dynamic slugs not in generateStaticParams.
 export const dynamicParams = true;
