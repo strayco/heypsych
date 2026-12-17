@@ -244,12 +244,12 @@ export function SymptomsSearchClient({
       {!query && suggestedPrompts.length > 0 && (
         <div className="mt-5">
           <p className="text-[14px] text-label-tertiary">Or start from how it feels:</p>
-          <ul className="-mx-5 mt-3 flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 [&::-webkit-scrollbar]:hidden">
+          <ul className="mt-2 flex flex-wrap gap-x-5 gap-y-1">
             {suggestedPrompts.map((prompt) => (
-              <li key={prompt.slug} className="shrink-0">
+              <li key={prompt.slug}>
                 <Link
                   href={`/symptoms/${prompt.slug}`}
-                  className="inline-flex min-h-10 items-center rounded-full rounded-bl-md bg-surface px-4 text-[14.5px] text-label-secondary ring-1 ring-separator transition-colors hover:text-evergreen-800 hover:ring-evergreen-300"
+                  className="inline-flex min-h-10 items-center font-display text-[17px] italic text-label-secondary underline decoration-transparent underline-offset-4 transition-colors hover:text-evergreen-800 hover:decoration-evergreen-300"
                 >
                   &ldquo;{prompt.text}&rdquo;
                 </Link>

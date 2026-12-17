@@ -25,7 +25,8 @@ export function Breadcrumbs({ trail, current, className = "" }: { trail: Crumb[]
         {trail.map((c, i) => (
           <li key={c.href} className="flex items-center gap-1.5">
             {i > 0 && <span aria-hidden>›</span>}
-            <Link href={c.href} className="rounded font-medium text-evergreen-700 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+            {/* At least 24px tall to tap (WCAG 2.2 target size), at the same text size. */}
+            <Link href={c.href} className="inline-flex min-h-6 items-center rounded font-medium text-evergreen-700 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
               {c.label}
             </Link>
           </li>
@@ -54,6 +55,7 @@ export function DirectoryIntro({
   footnote,
   aside,
   compact = false,
+  quiet = false,
 }: {
   title: ReactNode;
   description?: ReactNode;
@@ -72,17 +74,21 @@ export function DirectoryIntro({
   aside?: ReactNode;
   /** Less space below, when the page's first section follows closely. */
   compact?: boolean;
+  /** No banner: a typographic opening, for pages whose content carries the colour. */
+  quiet?: boolean;
 }) {
   const label = typeof title === "string" ? title : undefined;
   return (
     // Not overflow-hidden (the banner's own SVG viewport clips it), and raised above what follows,
     // so a search field's suggestions can open over the page below.
     <section className="relative isolate z-20">
-      <Waves
-        tone={tone}
-        seed={seed ?? label ?? "heypsych"}
-        className="absolute right-0 top-0 -z-10 h-[112px] w-full opacity-60 sm:h-[240px] sm:w-[58%] sm:opacity-90 [mask-image:linear-gradient(to_right,transparent,black_45%)]"
-      />
+      {!quiet && (
+        <Waves
+          tone={tone}
+          seed={seed ?? label ?? "heypsych"}
+          className="absolute right-0 top-0 -z-10 h-[112px] w-full opacity-60 sm:h-[240px] sm:w-[58%] sm:opacity-90 [mask-image:linear-gradient(to_right,transparent,black_45%)]"
+        />
+      )}
       <div className={`mx-auto max-w-[1320px] px-5 pt-6 sm:px-8 sm:pt-8 ${compact ? "pb-6 sm:pb-8" : "pb-9 sm:pb-12"}`}>
         <Breadcrumbs trail={trail} current={trail.length > 0 ? current ?? label : undefined} />
         <div className={aside ? "lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,400px)] lg:items-end lg:gap-14" : undefined}>

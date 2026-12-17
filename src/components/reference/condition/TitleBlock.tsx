@@ -53,13 +53,13 @@ export function TitleBlock({
         <div className="md:grid md:grid-cols-[minmax(0,1fr)_minmax(0,300px)] md:items-center md:gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,520px)] lg:gap-16">
           <div className="min-w-0">
             <Breadcrumbs trail={trail} current={heading} />
-            <h1 className="mt-4 md:mt-6">
+            <h1 className="mt-4 md:mt-5">
               <span className={`${role} block`}>{heading}</span>
-              {short && <span className="mt-3 block font-sans text-[19px] font-normal leading-snug tracking-normal text-label-secondary sm:text-[22px]">{name}</span>}
+              {short && <span className="mt-2 block font-sans text-[19px] font-normal leading-snug tracking-normal text-label-secondary sm:text-[22px]">{name}</span>}
             </h1>
-            {definition && <p className="hp-lede mt-5 max-w-[44rem] text-label-primary">{definition}</p>}
+            {definition && <p className="hp-lede mt-4 max-w-[44rem] text-label-primary">{definition}</p>}
             {(meta.length > 0 || review.sources > 0) && (
-              <p className="mt-5 text-[14px] leading-relaxed text-label-tertiary">
+              <p className="mt-4 text-[14px] leading-relaxed text-label-tertiary">
                 {meta.length > 0 && <span className="mr-2 block sm:inline">{meta.join(", ")}</span>}
                 <span className="inline-flex flex-wrap items-center gap-x-2">
                   {review.sources > 0 && (

@@ -170,6 +170,7 @@ export function ConditionReference(props: Props) {
             ) : undefined
           }
           next={has.assessment ? { label: "How it’s assessed", href: "#assessment", inPage: true } : null}
+          secondary={clinical.length ? { label: "Clinical detail", href: "#clinical-detail", inPage: true } : null}
           jumps={jumps}
           depth={
             ages.length > 0 ? (
