@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Play, Clock } from "lucide-react";
+import { Illustration } from "@/components/illustrations/Illustration";
 import { getPackRegistry } from "@/lib/psychTrail/pack-registry";
 import {
   getProgressState,
@@ -94,30 +95,28 @@ export default function PsychTrailsPage() {
   return (
     <div className="min-h-screen bg-canvas text-label-primary">
       <div className="mx-auto max-w-[1320px] px-5 pb-24 pt-8 sm:px-8 sm:pt-12 lg:pt-14">
-        {/* Header */}
-        <header className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+        {/* Header: what PsychTrails is, how a trail works, and where it starts. */}
+        <header className="grid items-center gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)] lg:gap-14">
           <div>
-            <h1 className="hp-title text-[42px] sm:text-[56px] lg:text-[64px]">PsychTrails</h1>
-            <p className="hp-lede mt-3 max-w-[36rem]">{isReturning ? "Welcome back. Ready to practice?" : "Practice navigating challenging moments."}</p>
+            <h1 className="hp-display">PsychTrails</h1>
+            <p className="hp-lede mt-4 max-w-[34rem]">{isReturning ? "Welcome back. Pick up a trail, or try a new one." : "Practise a hard moment before you meet it: a dining hall alone, a morning you cannot get up, asking for help."}</p>
+            <p className="mt-5 max-w-[34rem] text-[15.5px] leading-relaxed text-label-secondary">
+              Choose a moment, make choices as it unfolds, and see which ones helped and why. Each trail takes a few minutes, needs no account, and keeps your progress in this browser.
+            </p>
+            {hasProgress && (
+              <p className="mt-4 text-[14.5px] text-label-tertiary">
+                You have practised {practiceCount} {practiceCount === 1 ? "time" : "times"}
+                {scenariosCompleted > 0 ? `, finishing ${scenariosCompleted} ${scenariosCompleted === 1 ? "trail" : "trails"}` : ""}.
+              </p>
+            )}
           </div>
-
-          {/* Progress Summary - returning users only */}
-          {hasProgress && (
-            <dl className="flex gap-3">
-              <div className="flex flex-col-reverse rounded-[20px] bg-white px-5 py-4 ring-1 ring-separator">
-                <dt className="mt-1 text-[13px] text-label-tertiary">Practice sessions</dt>
-                <dd className="text-[26px] font-semibold leading-none tabular-nums text-label-primary">{practiceCount}</dd>
-              </div>
-              <div className="flex flex-col-reverse rounded-[20px] bg-white px-5 py-4 ring-1 ring-separator">
-                <dt className="mt-1 text-[13px] text-label-tertiary">Scenarios completed</dt>
-                <dd className="text-[26px] font-semibold leading-none tabular-nums text-label-primary">{scenariosCompleted}</dd>
-              </div>
-            </dl>
-          )}
+          <div aria-hidden className="relative aspect-[4/3] overflow-hidden rounded-[30px] bg-sky-50">
+            <Illustration id="psychtrails" priority className="h-full w-full object-cover" sizes="(min-width: 1024px) 560px, 100vw" />
+          </div>
         </header>
 
         {/* Scenarios */}
-        <ul className="mt-10 grid gap-3 md:grid-cols-2">
+        <ul className="mt-12 grid gap-4 md:grid-cols-2 lg:mt-16">
           {allScenarios.map((scenario, i) => {
             const hasPlayed = scenarioHasBeenPlayed[scenario.id];
             const tone = TONES_BY_INDEX[i % TONES_BY_INDEX.length];
@@ -149,9 +148,6 @@ export default function PsychTrailsPage() {
             );
           })}
         </ul>
-
-        {/* Trust Note - new users only */}
-        {!isReturning && <p className="mt-8 text-[15px] text-label-secondary">Evidence-based scenarios. No account needed.</p>}
 
         {/* Footer */}
         <div className="mt-12 flex flex-col gap-2 border-t border-separator pt-6 text-[13px] text-label-tertiary sm:flex-row sm:items-center sm:justify-between">
