@@ -57,7 +57,7 @@ export default function Error({
               Go home
             </Link>
             <Link href="/conditions" className="inline-flex min-h-12 items-center gap-1.5 px-3 text-[15px] font-medium text-evergreen-700 underline decoration-evergreen-200 underline-offset-4 hover:decoration-evergreen-700">
-              Reference <ArrowRight aria-hidden className="h-4 w-4" />
+              Understand <ArrowRight aria-hidden className="h-4 w-4" />
             </Link>
           </div>
 

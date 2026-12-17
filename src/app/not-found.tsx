@@ -12,11 +12,12 @@ import { ArrowRight, Phone } from "lucide-react";
 import { Illustration } from "@/components/illustrations/Illustration";
 import { SearchBox } from "@/components/search/SearchBox";
 
+// The four destinations (docs/active/PRODUCT.md §2).
 const WAYS_ON = [
-  { href: "/", label: "Home", note: "Start from the beginning" },
-  { href: "/conditions", label: "Reference", note: "Conditions, symptoms, treatments" },
-  { href: "/find-support", label: "Find my way", note: "A short guided start to finding support" },
-  { href: "/architect", label: "Build my practice", note: "Practice Architect" },
+  { href: "/conditions", label: "Understand", note: "Conditions, symptoms and assessment" },
+  { href: "/treatments", label: "Treatment", note: "Medication, therapy and comparisons" },
+  { href: "/find-support", label: "Find care", note: "Kinds of help, professionals and support" },
+  { href: "/practice", label: "Practice", note: "Technology and practice design" },
 ];
 
 export default function NotFound() {
@@ -28,10 +29,10 @@ export default function NotFound() {
         </div>
 
         <div className="lg:col-span-7">
-          <p className="text-[14px] font-semibold uppercase tracking-[0.08em] text-label-tertiary">Page not found</p>
-          <h1 className="hp-title mt-3 text-[40px] sm:text-[56px]">This path doesn&apos;t lead anywhere.</h1>
+          <p className="text-[15px] font-semibold text-label-tertiary">Page not found</p>
+          <h1 className="hp-title mt-3">This path doesn&apos;t lead anywhere.</h1>
           <p className="hp-lede mt-4 max-w-[36rem]">
-            The page may have moved, or the link may be mistyped. Search for what you were looking for, or take one of the paths below.
+            The page may have moved, or the link may be mistyped. Search for it, or start from one of the four ways in.
           </p>
 
           <div className="mt-8 max-w-[44rem]">
