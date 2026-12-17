@@ -80,6 +80,9 @@ export const metadata: Metadata = {
   manifest: "/site.webmanifest?v=20261216",
   applicationName: "HeyPsych",
   appleWebApp: { title: "HeyPsych", statusBarStyle: "default" },
+  // The commit this build came from, so the production integrity check
+  // (scripts/verify/production-integrity.mjs) can tell which release is live.
+  other: { "hp-release": process.env.VERCEL_GIT_COMMIT_SHA || "local" },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

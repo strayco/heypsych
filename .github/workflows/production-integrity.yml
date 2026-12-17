@@ -1,0 +1,57 @@
+name: Production integrity
+
+# When Vercel finishes a production deployment, check that heypsych.com serves
+# that release: its stylesheet, theme tokens, button styles, assets and
+# canonical URLs (scripts/verify/production-integrity.mjs). A failure opens an
+# issue, so a broken release is noticed in minutes without a manual approval
+# step. See docs/active/RELEASING.md.
+
+on:
+  deployment_status:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  integrity:
+    if: github.event.deployment_status.state == 'success' && github.event.deployment.environment == 'Production'
+    # Job-level, so preview deployments (skipped above) never cancel a check;
+    # a newer production deployment does.
+    concurrency:
+      group: production-integrity
+      cancel-in-progress: true
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.deployment.sha }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      # Only Playwright and Chromium, not the whole dependency tree.
+      - name: Install the browser
+        run: |
+          version=$(node -p "require('./package-lock.json').packages['node_modules/playwright'].version")
+          npm install --prefix "$RUNNER_TEMP/pw" --no-save --no-audit --no-fund "playwright@$version"
+          "$RUNNER_TEMP/pw/node_modules/.bin/playwright" install --with-deps chromium
+
+      - name: Check heypsych.com
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/pw/node_modules/playwright/index.mjs
+        run: node scripts/verify/production-integrity.mjs https://heypsych.com --expect "${{ github.event.deployment.sha }}" --wait 600
+
+      - name: Open an issue
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.event.deployment.sha }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          title="Production integrity check failed"
+          body="heypsych.com failed the production integrity check for ${SHA}. Details: ${RUN_URL}. If visitors are affected, roll back with Vercel's Instant Rollback (docs/active/RELEASING.md)."
+          open=$(gh issue list --state open --search "\"$title\" in:title" --json number --jq '.[0].number // empty')
+          if [ -n "$open" ]; then gh issue comment "$open" --body "$body"; else gh issue create --title "$title" --body "$body"; fi
