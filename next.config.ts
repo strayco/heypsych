@@ -312,6 +312,19 @@ const nextConfig: NextConfig = {
       { source: "/explore", destination: "/practice", permanent: true },
       { source: "/browse", destination: "/conditions", permanent: true },
       { source: "/how-it-works", destination: "/psychtrails", permanent: true },
+      // Nine guides duplicated another guide on the same subject; each now
+      // points at the fuller of the pair.
+      ...([
+        ["adhd-adults-guide", "adhd-in-adults"],
+        ["ai-therapy-apps", "ai-therapy-apps-review"],
+        ["cbt-complete-guide", "cbt-explained"],
+        ["exercise-vs-antidepressants", "exercise-vs-antidepressants-study"],
+        ["glp1-addiction-breakthrough", "glp1-addiction-treatment"],
+        ["finding-the-right-therapist", "how-to-find-therapist"],
+        ["ketamine-treatment-options", "ketamine-depression-guide"],
+        ["ssri-guide", "ssri-complete-guide"],
+        ["medication-vs-therapy", "therapy-vs-medication"],
+      ] as const).map(([from, to]) => ({ source: `/learn/${from}`, destination: `/learn/${to}`, permanent: true })),
       // SEO: Domain canonicalization (www → non-www) handled at Vercel DNS level
       // Canonical domain: heypsych.com (non-www)
 

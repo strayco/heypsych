@@ -5,7 +5,6 @@ import { join } from "path";
 import { ArrowRight } from "lucide-react";
 import { DirectoryIntro } from "@/components/directory/DirectoryIntro";
 import { Illustration } from "@/components/illustrations/Illustration";
-import { TONE_STYLE } from "@/components/directory/tone";
 import { KindLabel, LEARN_KINDS, LearnEntry, type LearnArticle } from "./_components/learn-index";
 
 export const metadata: Metadata = {
@@ -99,18 +98,15 @@ export default async function LearnHub({ searchParams }: PageProps) {
           <ul className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 [&::-webkit-scrollbar]:hidden">
             <li>
               <Link href="/learn" aria-current={!active ? "page" : undefined} className={pill(!active)}>
-                All <span className={`tabular-nums ${!active ? "text-white/70" : "text-label-tertiary"}`}>{allArticles.length}</span>
+                All
               </Link>
             </li>
             {kinds.map(([key, kind]) => {
-              const count = allArticles.filter((a) => a.category === key).length;
               const on = active === key;
               return (
                 <li key={key}>
                   <Link href={`/learn?category=${key}`} aria-current={on ? "page" : undefined} className={pill(on)}>
-                    {!on && <span aria-hidden className={`h-2 w-2 rounded-full ${TONE_STYLE[kind.tone].dot}`} />}
                     {kind.label}
-                    <span className={`tabular-nums ${on ? "text-white/70" : "text-label-tertiary"}`}>{count}</span>
                   </Link>
                 </li>
               );
@@ -150,7 +146,7 @@ export default async function LearnHub({ searchParams }: PageProps) {
                       {article.title}
                     </Link>
                   </h3>
-                  <p className="mt-2 line-clamp-2 text-[15px] leading-relaxed text-label-secondary">{article.description}</p>
+                  <p className="mt-2 text-[15px] leading-relaxed text-label-secondary">{article.description}</p>
                   <p className="mt-4 text-[13px] text-label-tertiary">{article.readingTime} min read</p>
                 </article>
               ))}

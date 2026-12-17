@@ -33,8 +33,7 @@ export function KindLabel({ category, className = "" }: { category: string; clas
   if (!kind) return null;
   const t = TONE_STYLE[kind.tone];
   return (
-    <span className={`inline-flex items-center gap-2 text-[12.5px] font-semibold uppercase tracking-[0.08em] ${t.ink} ${className}`}>
-      <span aria-hidden className={`h-1.5 w-1.5 rounded-full ${t.dot}`} />
+    <span className={`inline-flex items-center text-[13.5px] font-semibold ${t.ink} ${className}`}>
       {kind.label}
     </span>
   );
@@ -50,7 +49,7 @@ export function LearnEntry({ article, headingLevel = "h3" }: { article: LearnArt
           {article.title}
         </Link>
       </Heading>
-      <p className="mt-2 line-clamp-2 text-[15px] leading-relaxed text-label-secondary">{article.description}</p>
+      <p className="mt-2 text-[15px] leading-relaxed text-label-secondary">{article.description}</p>
       <p className="mt-3 text-[13px] text-label-tertiary">{article.readingTime} min read</p>
     </article>
   );

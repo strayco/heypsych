@@ -77,3 +77,8 @@ export function conditionSubject(slug: string, family: string | undefined | null
   const own = FLAGSHIPS[slug];
   return own ? { ...base, illustration: own } : base;
 }
+
+/** A condition's own picture, if it is a flagship with one (for guides and other pages that mention it). */
+export function flagshipIllustration(slug: string | undefined | null): IllustrationId | null {
+  return slug ? FLAGSHIPS[slug] ?? null : null;
+}

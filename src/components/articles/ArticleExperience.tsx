@@ -11,7 +11,8 @@
  */
 
 import Link from "next/link";
-import { Waves } from "@/components/illustrations/Waves";
+import { Illustration } from "@/components/illustrations/Illustration";
+import { flagshipIllustration } from "@/lib/illustrations/subjects";
 import { Breadcrumbs } from "@/components/directory/DirectoryIntro";
 import type { ArticleBlock, ArticleLink, ArticleView } from "@/domains/articles/experience/model";
 import { ArticleContents } from "./ArticleContents";
@@ -130,6 +131,8 @@ export function ArticleExperience({
   const date = formatDate(x.updated ?? x.published);
   const reviewed = formatDate(x.reviewed);
   const hasRelated = x.related.conditions.length + x.related.treatments.length + x.related.resources.length > 0;
+  // The picture of the first condition the guide is about, when it has one of its own; otherwise the guides' scene.
+  const art = x.related.conditions.map((c) => flagshipIllustration(c.href.split("/").pop())).find((id) => id !== null) ?? "learn";
 
   const next: { href: string; title: string; note: string }[] = [
     ...x.related.articles.slice(0, 2).map((a) => ({ href: a.href, title: a.label, note: "Keep reading" })),
@@ -141,12 +144,14 @@ export function ArticleExperience({
     <div className="bg-canvas">
       {/* Opening ---------------------------------------------------------- */}
       <header className="relative isolate overflow-hidden">
-        <Waves tone="ochre" seed={x.title} className="absolute right-0 top-0 -z-10 h-[120px] w-full opacity-60 sm:h-[240px] sm:w-[52%] sm:opacity-90 [mask-image:linear-gradient(to_right,transparent,black_45%)]" />
-        <div className="mx-auto max-w-[1320px] px-5 pb-10 pt-6 sm:px-8 sm:pt-8">
+        <div className="relative mx-auto max-w-[1320px] px-5 pb-10 pt-6 sm:px-8 sm:pt-8">
+          <div aria-hidden className="absolute right-8 top-8 -z-10 hidden aspect-[4/3] w-[min(34%,440px)] overflow-hidden rounded-[28px] lg:block">
+            <Illustration id={art} priority className="h-full w-full object-cover" sizes="440px" />
+          </div>
           <Breadcrumbs trail={[{ label: "Understand", href: "/conditions" }, back]} />
-          {kicker && <p className="mt-6 text-[13px] font-semibold uppercase tracking-[0.08em] text-caution-800">{kicker}</p>}
-          <h1 className={`hp-title max-w-[24ch] text-[38px] sm:text-[54px] ${kicker ? "mt-3" : "mt-6"}`}>{x.title}</h1>
-          {x.standfirst && <p className="mt-5 max-w-[62ch] text-[19px] leading-relaxed text-label-primary sm:text-[21px]">{x.standfirst}</p>}
+          {kicker && <p className="mt-6 text-[14px] font-semibold text-caution-800">{kicker}</p>}
+          <h1 className={`hp-title max-w-[22ch] lg:max-w-[min(22ch,58%)] ${kicker ? "mt-3" : "mt-6"}`}>{x.title}</h1>
+          {x.standfirst && <p className="mt-5 max-w-[62ch] text-[19px] leading-relaxed text-label-primary sm:text-[21px] lg:max-w-[58%]">{x.standfirst}</p>}
 
           <p className="mt-6 flex flex-wrap items-center gap-x-2 gap-y-1 text-[14px] text-label-secondary">
             <span>{x.minutes} min read</span>
@@ -176,7 +181,7 @@ export function ArticleExperience({
       <div className="mx-auto max-w-[1320px] px-5 sm:px-8">
         {x.takeaways.length > 0 && (
           <section aria-labelledby="takeaways-title" className="mb-12 max-w-[68ch] rounded-[24px] bg-ivory p-6 sm:p-7 lg:ml-[256px]">
-            <h2 id="takeaways-title" data-heading="sans" className="text-[12px] font-semibold uppercase tracking-[0.08em] text-caution-800">
+            <h2 id="takeaways-title" data-heading="sans" className="text-[15px] font-semibold text-caution-800">
               Key takeaways
             </h2>
             <ul className="mt-4 space-y-3">
