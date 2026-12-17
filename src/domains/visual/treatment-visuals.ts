@@ -53,19 +53,28 @@ export function plain(text: string): string {
     .trim();
 }
 
-/** The first `n` sentences, whole (never cut mid-sentence). */
+/**
+ * The first `n` sentences, whole (never cut mid-sentence). A full stop ends a
+ * sentence only before a space and a capital, digit or quote, or at the end;
+ * decimals ("12.5–25 mg") and abbreviations ("e.g.", "approx.") do not.
+ */
 export function sentences(text: string | null | undefined, n = 1): string | null {
   const s = str(text);
   if (!s) return null;
   const clean = plain(s);
-  const parts = clean.match(/[^.!?]+(?:[.!?]+["”’)]?|$)\s*/g) ?? [clean];
-  // "e.g." and "approx." are not sentence ends.
-  const merged: string[] = [];
-  for (const p of parts) {
-    if (merged.length && /\b(e\.g|i\.e|approx|vs|etc|Dr|St)\.\s*$/i.test(merged[merged.length - 1])) merged[merged.length - 1] += p;
-    else merged.push(p);
+  const out: string[] = [];
+  const end = /[.!?]+["”’)]?(?=\s+["“‘(]?[A-Z0-9]|\s*$)/g;
+  let start = 0;
+  let m: RegExpExecArray | null;
+  while (out.length < n && (m = end.exec(clean))) {
+    const stop = m.index + m[0].length;
+    const chunk = clean.slice(start, stop);
+    if (/\b(e\.g|i\.e|approx|vs|etc|Dr|St|Mr|Ms|No|Fig|incl|U\.S)\.$/i.test(chunk)) continue;
+    out.push(chunk.trim());
+    start = stop;
   }
-  return merged.slice(0, n).join("").trim() || null;
+  if (out.length < n && start < clean.length) out.push(clean.slice(start).trim());
+  return out.filter(Boolean).slice(0, n).join(" ") || null;
 }
 
 const lowerFirst = (s: string) => (/^[A-Z][a-z]/.test(s) ? s.charAt(0).toLowerCase() + s.slice(1) : s);
@@ -287,7 +296,7 @@ export function groupedUses(x: TreatmentExperience, kind: TreatmentKind): UseGro
 }
 
 /** Condition names read mid-sentence: "Major Depressive Disorder" → "Major depressive disorder"; "PTSD" stays. */
-export function useName(name: string): string {
+export function conditionLabel(name: string): string {
   return sentenceCase(
     plain(name)
       .split(" ")
@@ -314,6 +323,16 @@ export function timeToWork(t: TreatmentV3): string | null {
   const metric = str(efficacy?.metric);
   const value = str(efficacy?.value);
   if (metric && value && /time|timeline|window|onset|over time|when/i.test(metric) && TIME_UNIT.test(value) && !PK.test(value)) return upperFirst(plain(value).replace(/\.$/, ""));
+  return onsetClause(t);
+}
+
+/**
+ * When people first notice a difference, in the record's words: the first
+ * clause of its onset about what people notice (never pharmacology or an
+ * anaesthetic effect), else its key points. Comparisons use this, so every
+ * row of a "starts working" column means the same thing.
+ */
+export function onsetClause(t: TreatmentV3): string | null {
   // An anaesthetic or sedation effect is not when a psychiatric treatment helps.
   const usable = (c: string) => !PK.test(c) && !/anesthe|anaesthe/i.test(c) && BENEFIT.test(c) && TIME_UNIT.test(c);
   const onset = obj(obj(t.clinical_profile?.experience)?.onset);

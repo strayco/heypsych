@@ -27,7 +27,7 @@ import {
   timelineOf,
   timeToWork,
   treatmentKind,
-  useName,
+  conditionLabel,
 } from "../treatment-visuals";
 
 const BAD = /\b(undefined|null|NaN|\[object Object\])\b/;
@@ -90,10 +90,10 @@ describe("treatment title block, on every record", () => {
   });
 
   it("writes condition names in sentence case, acronyms kept", () => {
-    expect(useName("Major Depressive Disorder")).toBe("Major depressive disorder");
-    expect(useName("Ptsd")).toBe("PTSD");
-    expect(useName("Obsessive–Compulsive Disorder (OCD)")).toBe("Obsessive–compulsive disorder (OCD)");
-    expect(useName("Post-Traumatic Stress Disorder")).toBe("Post-traumatic stress disorder");
+    expect(conditionLabel("Major Depressive Disorder")).toBe("Major depressive disorder");
+    expect(conditionLabel("Ptsd")).toBe("PTSD");
+    expect(conditionLabel("Obsessive–Compulsive Disorder (OCD)")).toBe("Obsessive–compulsive disorder (OCD)");
+    expect(conditionLabel("Post-Traumatic Stress Disorder")).toBe("Post-traumatic stress disorder");
   });
 });
 

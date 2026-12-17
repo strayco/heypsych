@@ -671,7 +671,7 @@ function checkYMYLCompliance(entity: Entity, routeFamily: RouteFamily): IndexEvi
       // page unconditionally, so requiring a per-entity field marked 48
       // treatments as non-compliant while their pages visibly carried the
       // disclaimer. Verified against rendered HTML on 2026-08-25.
-      // @see src/app/treatments/[slug]/client-wrapper.tsx
+      // @see src/components/reference/TreatmentReference.tsx
       // @see src/components/eat/MedicalDisclaimer.tsx
       TEMPLATE_DISCLAIMER_ROUTES.has(routeFamily)
     ),
