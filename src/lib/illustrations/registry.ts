@@ -85,11 +85,11 @@ const V = "20261216";
  * (`file`), so pages can be built against the final ids.
  */
 const ENTRIES: Record<IllustrationId, Entry> = {
-  understand: { alt: "A person in calm profile, hair flowing into the landscape, a low sun behind", subjects: ["conditions", "symptoms", "understanding"], ground: "#F4EFE5" },
-  "treatment-path": { alt: "A path winding through green hills toward a rising sun", subjects: ["treatment", "therapy", "medication"], ground: "#E3ECF4" },
-  "find-care": { alt: "A lighthouse on a green headland casting a warm beam over the sea", subjects: ["care", "support", "crisis"], ground: "#F8E6DA" },
-  "professional-tools": { alt: "A laptop showing a checklist on a desk, with a plant and a cup", subjects: ["practice software", "workflows", "clinicians"], ground: "#E3EEEA" },
-  "practice-architect": { file: "professional-tools.svg", alt: "Leaves and a drafting line over a practice plan", subjects: ["practice architect", "planning"], ground: "#17432F" },
+  understand: { alt: "A person in calm profile, hair flowing into the landscape, a low sun behind", subjects: ["conditions", "symptoms", "understanding"], ground: "#F4EFE5", width: 1200, height: 900, focus: "60% 48%", version: "20261217" },
+  "treatment-path": { alt: "A path winding through green hills toward a rising sun", subjects: ["treatment", "therapy", "medication"], ground: "#E3ECF4", width: 1200, height: 900, focus: "62% 62%", version: "20261217" },
+  "find-care": { alt: "A lighthouse on a green headland casting a warm beam over the sea", subjects: ["care", "support", "crisis"], ground: "#F8E6DA", width: 1200, height: 900, focus: "72% 45%", version: "20261217" },
+  "professional-tools": { alt: "A laptop showing a checklist on a desk, with a plant and a cup", subjects: ["practice software", "workflows", "clinicians"], ground: "#E3EEEA", width: 1200, height: 900, focus: "58% 55%", version: "20261217" },
+  "practice-architect": { alt: "Leaves and a drafting line over a practice plan", subjects: ["practice architect", "planning"], ground: "#17432F", width: 1600, height: 600, focus: "76% 50%", version: "20261217" },
   learn: { alt: "An open book with leaves growing from its pages", subjects: ["learn", "guides", "reference"], ground: "#F5ECDA" },
   psychtrails: { file: "treatment-path.svg", alt: "Trail markers along a mountain path at first light", subjects: ["psychtrails", "practice", "scenarios"], ground: "#E3ECF4" },
   "not-found": { alt: "A path dividing at a signpost among hills", subjects: ["not found", "errors"], ground: "#E3ECF4" },
