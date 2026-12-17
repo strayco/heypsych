@@ -53,8 +53,10 @@ export async function familyOf(t: TreatmentV3): Promise<{ id: string; label: str
 export async function relatedApproaches(t: TreatmentV3, conditionSlug: string, limit = 6): Promise<RelatedTreatment[]> {
   const modality = t.taxonomy?.modality;
   const same = modality === "alternative" ? ["alternative", "therapy"] : ["therapy"];
+  // The usual first choices, then approaches whose record names this as a
+  // main use; never an alphabetical fill from passing mentions.
   const list = (await getTreatmentsForCondition(conditionSlug))
-    .filter((r) => same.includes(r.modality) && r.slug !== t.identity.slug && r.use !== "off_label")
+    .filter((r) => same.includes(r.modality) && r.slug !== t.identity.slug && (r.weight < 0 || r.use === "primary"))
     .sort((a, b) => a.weight - b.weight || a.name.localeCompare(b.name))
     .slice(0, limit);
   const out: RelatedTreatment[] = [];

@@ -545,7 +545,8 @@ export function courseOf(t: TreatmentV3): CourseModel | null {
     .filter((s, i, all) => all.findIndex((o) => o.title === s.title) === i);
 
   const frequency = firstClause(str(protocol?.frequency));
-  const length = firstClause(str(obj(duration?.typical_course)?.display)) ?? firstClause(str(protocol?.duration));
+  // The protocol's own length ("12–20 sessions on average") reads better than a display label ("12–20 sessions standard").
+  const length = firstClause(str(protocol?.duration)) ?? firstClause(str(obj(duration?.typical_course)?.display));
   const sessionLength = firstClause(str(obj(delivery.session_duration)?.display), 60);
   const total = firstClause(str(protocol?.total_treatment_time));
   const formats = strings(delivery.format).map((f) => f.replace(/\s*\([^()]*\)/g, "").trim());
@@ -554,10 +555,11 @@ export function courseOf(t: TreatmentV3): CourseModel | null {
   return { steps, session, frequency, length, sessionLength, total, formats: [...new Set(formats)] };
 }
 
+// The record's own three horizons; no weeks are implied that it does not give.
 const OUTCOME_STAGE: Record<string, string> = {
   immediate: "Early on",
-  short_term: "In the following weeks",
-  long_term: "Over the longer term",
+  short_term: "In the short term",
+  long_term: "Over the long term",
 };
 
 /** What changes over a course (therapies and procedures): the record's early, short-term and long-term outcomes, in that order. */

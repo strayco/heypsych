@@ -479,7 +479,11 @@ export function QuestionsPanel({ kind, questions, save }: { kind: TreatmentKind;
 /** "12–20 sessions standard" → ["12–20 sessions", "standard"], so the figure reads large. */
 function splitFigure(text: string): [string, string | null] {
   const m = text.match(/^((?:about |approx\.? |up to |~)?\d[\d.,]*(?:\s*(?:–|-|to)\s*\d[\d.,]*)?\+?\s*(?:sessions?|weeks?|months?|hours?|minutes?|days?|visits?))\b[,;]?\s*(.*)$/i);
-  return m ? [m[1], m[2] ? m[2] : null] : [text, null];
+  if (m) return [m[1], m[2] ? m[2] : null];
+  // "Weekly sessions, sometimes biweekly for intensive care" → "Weekly sessions" + the qualifier.
+  const at = text.search(/[,;(]/);
+  if (at > 2 && at <= 28) return [text.slice(0, at).trim(), text.slice(at + 1).replace(/\)$/, "").trim() || null];
+  return [text, null];
 }
 
 export function SessionsPanel({ name, kind, mechanism, course }: { name: string; kind: TreatmentKind; mechanism: string | null; course: CourseModel | null }) {
@@ -499,9 +503,9 @@ export function SessionsPanel({ name, kind, mechanism, course }: { name: string;
       {course && course.session.length >= 2 && (
         <div className={course.steps.length >= 2 ? "mt-14" : ""}>
           <Sub>In each session</Sub>
-          <ol className="mt-4 grid gap-3 sm:grid-cols-3">
+          <ol className="mt-5 grid gap-x-8 gap-y-6 sm:grid-cols-3">
             {course.session.map((s) => (
-              <li key={s.id} className="rounded-[20px] bg-white px-5 py-4 ring-1 ring-separator">
+              <li key={s.id} className="border-t-2 border-evergreen-200 pt-4">
                 <p className="text-[13.5px] font-semibold text-evergreen-700">{s.title}</p>
                 <p className="mt-1 text-[16px] leading-relaxed text-label-primary">{s.detail}</p>
               </li>
@@ -568,9 +572,9 @@ export function HardPanel({ overall, risks }: { overall: string | null; risks: R
   return (
     <Panel title="What can be hard" intro={overall} next={<PathLink to="providers">Who provides it</PathLink>}>
       {tiers.length > 0 && (
-        <ol className="grid gap-3 md:grid-cols-3">
+        <ol className="grid gap-x-8 gap-y-6 md:grid-cols-3">
           {tiers.map((tier) => (
-            <li key={tier.id} className="rounded-[22px] bg-white px-5 py-5 ring-1 ring-separator">
+            <li key={tier.id} className="border-t-2 border-separator-opaque pt-4">
               <p className="text-[13.5px] font-semibold text-label-tertiary">{tier.label}</p>
               <ul className="mt-2 space-y-2">
                 {tier.items.map((i) => (
@@ -698,7 +702,7 @@ export function EvidencePanel({ evidence, sourceCount }: { evidence: EvidenceMod
           )}
         </div>
         {limitations && (
-          <div className="self-start rounded-[22px] bg-ivory px-6 py-5">
+          <div className="self-start border-l-2 border-caution-300 pl-5">
             <Sub>Limits</Sub>
             <p className="mt-2 text-[16px] leading-relaxed text-label-primary">{limitations}</p>
           </div>
