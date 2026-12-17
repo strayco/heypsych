@@ -1,16 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, BadgeCheck, BookMarked, Lock, Scale } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { SearchBox } from "@/components/search/SearchBox";
 import { Illustration } from "@/components/illustrations/Illustration";
 import { LEAF_PATHS } from "@/components/brand/Wordmark";
 import { ResumePath } from "@/components/path/ResumePath";
 import { getLiveConfig } from "@/lib/live/state";
-import { CONDITION_CATEGORIES } from "@/lib/config/condition-categories";
+import { ILLUSTRATIONS } from "@/lib/illustrations/registry";
 
 const TITLE = "HeyPsych | Mental health, made clearer";
 const DESCRIPTION =
-  "Understand mental health conditions and symptoms, compare treatments and medications, find care and support, and explore the tools of mental health practice. Plain language, reviewed by clinicians, free.";
+  "Understand mental health conditions and symptoms, compare treatments and medications, find care and support, and design a mental health practice. Plain language, with sources, free.";
 
 export const metadata: Metadata = {
   title: { absolute: TITLE },
@@ -46,86 +46,41 @@ const websiteSchema = {
   },
 };
 
-/** The four ways in, each with the few places most people go next. */
-const PATHWAYS = [
-  {
-    id: "understand",
-    title: "Understand",
-    subtitle: "Conditions and symptoms",
-    href: "/conditions",
-    illustration: "understand" as const,
-    ground: "bg-ivory",
-    links: [
-      { label: "ADHD", href: "/conditions/attention-deficit-hyperactivity-disorder" },
-      { label: "Depression", href: "/conditions/major-depressive-disorder" },
-      { label: "Anxiety", href: "/conditions/generalized-anxiety-disorder" },
-      { label: "Start from a symptom", href: "/symptoms" },
-    ],
-  },
-  {
-    id: "treatment",
-    title: "Treatment",
-    subtitle: "Therapy and medication",
-    href: "/treatments",
-    illustration: "treatment-path" as const,
-    ground: "bg-sky-50",
-    links: [
-      { label: "Medications", href: "/treatments/medications" },
-      { label: "Therapies", href: "/treatments/therapy" },
-      { label: "Compare two", href: "/treatments/compare" },
-    ],
-  },
-  {
-    id: "care",
-    title: "Find care",
-    subtitle: "Professionals and support",
-    href: "/find-support",
-    illustration: "find-care" as const,
-    ground: "bg-terracotta-50",
-    links: [
-      { label: "Guided start", href: "/find-support" },
-      { label: "Find a psychiatrist", href: "/psychiatrists" },
-    ],
-  },
-  {
-    id: "tools",
-    title: "Professional tools",
-    subtitle: "Technology and workflows",
-    href: "/practice",
-    illustration: "professional-tools" as const,
-    ground: "bg-teal-50",
-    links: [
-      { label: "The practice landscape", href: "/practice" },
-      { label: "Practice software", href: "/tools/for-clinicians" },
-    ],
-  },
+/**
+ * The four destinations (docs/active/PRODUCT.md §2): invitations into the same
+ * world, each with its own scene. Search and the hubs carry the depth.
+ */
+const DESTINATIONS = [
+  { id: "understand", title: "Understand", subtitle: "Conditions and symptoms", href: "/conditions", illustration: "understand" as const, ground: "bg-ivory" },
+  { id: "treatment", title: "Treatment", subtitle: "Therapy and medication", href: "/treatments", illustration: "treatment-path" as const, ground: "bg-sky-50" },
+  { id: "care", title: "Find care", subtitle: "Professionals and support", href: "/find-support", illustration: "find-care" as const, ground: "bg-terracotta-50" },
+  { id: "practice", title: "Practice", subtitle: "Technology and practice design", href: "/practice", illustration: "professional-tools" as const, ground: "bg-teal-50" },
+];
+
+/** Concrete starting points, chosen editorially (not a popularity ranking). */
+const STARTING_POINTS = [
+  { label: "ADHD", href: "/conditions/attention-deficit-hyperactivity-disorder" },
+  { label: "Depression", href: "/conditions/major-depressive-disorder" },
+  { label: "Anxiety", href: "/conditions/generalized-anxiety-disorder" },
+  { label: "Sertraline (Zoloft)", href: "/treatments/sertraline-zoloft" },
+  { label: "CBT", href: "/treatments/cognitive-behavioral-therapy" },
+  { label: "Finding a therapist", href: "/find-support" },
+];
+
+/** Practice Architect's stages, in the order a client moves through a practice. */
+const STAGES = [
+  { id: "stage-access" as const, label: "Access" },
+  { id: "stage-intake" as const, label: "Intake" },
+  { id: "stage-care" as const, label: "Care" },
+  { id: "stage-payment" as const, label: "Payment" },
+  { id: "stage-operations" as const, label: "Operations" },
 ];
 
 const DECISIONS = [
   { label: "Start my own practice", href: "/architect?plan=start" },
   { label: "Leave a job for private practice", href: "/architect?plan=leave-job" },
   { label: "Add a clinician", href: "/architect?plan=add-clinician" },
-  { label: "Choose or replace one tool", href: "/architect?plan=choose-tool" },
 ];
-
-const SHORT_NAMES: Record<string, string> = {
-  "mood-depression": "Depression and bipolar",
-  "anxiety-fear": "Anxiety and panic",
-  "attention-learning": "ADHD and learning",
-  "trauma-stress": "Trauma and PTSD",
-  "obsessive-compulsive": "OCD and related",
-  "eating-body-image": "Eating and body image",
-  "psychotic-disorders": "Psychosis",
-  "personality-disorders": "Personality",
-  "substance-use-disorders": "Substance use",
-  "autism-development": "Autism and development",
-  "dementia-memory": "Memory and dementia",
-  "behavioral-disorders": "Behavior",
-  "sleep-disorders": "Sleep",
-  "sexual-health": "Sexual health",
-  "dissociative-disorders": "Dissociation",
-  "somatic-health-anxiety": "Health anxiety",
-};
 
 export default async function HomePage() {
   const live = await getLiveConfig();
@@ -135,9 +90,9 @@ export default async function HomePage() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteSchema) }} />
 
       <div className="bg-canvas">
-        {/* Orientation and search ------------------------------------------------ */}
-        <section className="mx-auto max-w-[1320px] px-5 pb-10 pt-10 sm:px-8 lg:pb-14 lg:pt-16">
-          <h1 className="hp-display hp-rise text-[46px] sm:text-[66px] lg:text-[84px]">
+        {/* Identity, positioning, search ------------------------------------------- */}
+        <section className="mx-auto max-w-[1320px] px-5 pb-9 pt-10 sm:px-8 lg:pb-12 lg:pt-16">
+          <h1 className="hp-display hp-rise">
             Mental health, made{" "}
             <span className="relative inline-block whitespace-nowrap">
               clearer
@@ -147,14 +102,20 @@ export default async function HomePage() {
             </span>
             .
           </h1>
-          <p className="hp-lede hp-rise mt-6 max-w-[38rem] [animation-delay:60ms]">
-            {live.copy["home.hero.subtitle"]}
-          </p>
+          <p className="hp-lede hp-rise mt-5 max-w-[36rem] [animation-delay:60ms]">{live.copy["home.hero.subtitle"]}</p>
           {/* Raised above the tiles that follow: the entrance animation makes this a layer of its own. */}
-          <div className="hp-rise relative z-30 mt-8 [animation-delay:120ms]">
+          <div className="hp-rise relative z-30 mt-8 max-w-[46rem] [animation-delay:120ms]">
             <SearchBox variant="hero" placeholder="Try ADHD or Zoloft" />
           </div>
-          <p className="mt-4 text-[14px] text-label-tertiary">
+          <div className="mt-4 flex max-w-[46rem] flex-wrap items-baseline gap-x-4 gap-y-1.5 text-[14.5px]">
+            <span className="text-label-tertiary">Common starting points</span>
+            {STARTING_POINTS.map((s) => (
+              <Link key={s.href + s.label} href={s.href} className="font-medium text-evergreen-700 underline decoration-evergreen-200 underline-offset-4 transition-colors hover:decoration-evergreen-700">
+                {s.label}
+              </Link>
+            ))}
+          </div>
+          <p className="mt-3 text-[14px] text-label-tertiary">
             Need help right now?{" "}
             <a href="tel:988" className="font-medium text-label-primary underline decoration-separator-opaque underline-offset-4 hover:decoration-label-primary">
               Call or text 988
@@ -165,169 +126,102 @@ export default async function HomePage() {
 
         <ResumePath flag={live.flags["home.resume-strip"]} />
 
-        {/* Four ways in ------------------------------------------------------------ */}
+        {/* Four destinations ------------------------------------------------------- */}
         <section aria-label="Ways in" className="mx-auto max-w-[1320px] px-5 sm:px-8">
-          <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-12 lg:grid-rows-[292px_292px]">
-            {PATHWAYS.map((p, i) => {
+          <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-12 lg:grid-rows-[300px_300px]">
+            {DESTINATIONS.map((d, i) => {
               const tall = i < 2;
+              const art = ILLUSTRATIONS[d.illustration];
               return (
                 <article
-                  key={p.id}
-                  className={`group relative isolate overflow-hidden rounded-[30px] ${p.ground} ${
-                    i === 0 ? "min-h-[208px] sm:min-h-[380px] lg:col-span-5 lg:row-span-2" : i === 1 ? "min-h-[208px] sm:min-h-[380px] lg:col-span-3 lg:row-span-2" : "min-h-[208px] sm:min-h-[236px] lg:col-span-4"
+                  key={d.id}
+                  className={`group relative isolate overflow-hidden rounded-[30px] ${d.ground} ${
+                    i === 0 ? "min-h-[220px] sm:min-h-[400px] lg:col-span-5 lg:row-span-2" : i === 1 ? "min-h-[220px] sm:min-h-[400px] lg:col-span-3 lg:row-span-2" : "min-h-[220px] sm:min-h-[260px] lg:col-span-4"
                   }`}
                 >
-                  {/* Tall cards hold a whole scene; wide ones keep the scene to the right, fading into the ground, so the words always sit on clear space. */}
+                  {/* Tall tiles hold a whole scene; wide ones keep it to the right, fading into the ground, so the words sit on clear space. */}
                   <Illustration
-                    id={p.illustration}
+                    id={d.illustration}
                     priority={tall}
-                    className={
-                      // On a phone every tile keeps its scene in the lower part, under the words.
-                      `absolute inset-x-0 bottom-0 -z-10 h-[60%] w-full object-cover transition-transform duration-700 ease-out motion-reduce:transition-none ${
-                        tall
-                          ? `sm:inset-0 sm:h-full group-hover:scale-[1.02] ${i === 0 ? "object-[68%_40%] sm:object-[68%_50%]" : "object-[62%_100%]"}`
-                          : `sm:inset-y-0 sm:left-auto sm:right-0 sm:h-full sm:w-[58%] sm:[mask-image:linear-gradient(to_right,transparent,black_28%)] group-hover:scale-[1.03] ${i === 2 ? "object-[84%_45%] sm:object-[84%_55%]" : "object-[56%_58%] sm:object-[56%_62%]"}`
-                      }`
-                    }
-                    sizes={tall ? "(min-width: 1024px) 40vw, 100vw" : "(min-width: 1024px) 34vw, 60vw"}
+                    className={`absolute inset-x-0 bottom-0 -z-10 h-[62%] w-full object-cover transition-transform duration-700 ease-out motion-reduce:transition-none ${
+                      tall ? "sm:inset-0 sm:h-full group-hover:scale-[1.02]" : "sm:inset-y-0 sm:left-auto sm:right-0 sm:h-full sm:w-[52%] sm:[mask-image:linear-gradient(to_right,transparent,black_30%)] group-hover:scale-[1.03]"
+                    }`}
+                    style={{ objectPosition: art.focus }}
+                    sizes={tall ? "(min-width: 1024px) 42vw, 50vw" : "(min-width: 1024px) 34vw, 50vw"}
                   />
-                  <div className={`relative flex h-full flex-col justify-between p-4 sm:p-7 ${tall ? "" : "sm:max-w-[56%]"}`}>
+                  <div className={`relative flex h-full flex-col justify-between p-5 sm:p-8 ${tall ? "" : "sm:max-w-[58%]"}`}>
                     <div>
-                      <h2 className="hp-title text-[23px] sm:text-[36px]">
-                        <Link href={p.href} className="after:absolute after:inset-0 after:-z-10 after:content-[''] focus-visible:outline-none">
-                          {p.title}
+                      <h2 className="hp-title text-[25px] sm:text-[40px]">
+                        <Link href={d.href} className="after:absolute after:inset-0 after:-z-10 after:content-[''] focus-visible:outline-none">
+                          {d.title}
                         </Link>
                       </h2>
-                      <p className="mt-1 text-[13px] leading-snug text-label-secondary sm:mt-1.5 sm:text-[15.5px]">{p.subtitle}</p>
+                      <p className="mt-1 text-[13.5px] leading-snug text-label-secondary sm:mt-2 sm:text-[16px]">{d.subtitle}</p>
                     </div>
-                    <ul className="relative z-10 mt-6 hidden flex-wrap gap-2 sm:flex">
-                      {p.links.map((l) => (
-                        <li key={l.href}>
-                          <Link href={l.href} className="inline-flex rounded-full bg-white/90 px-3.5 py-1.5 text-[13.5px] font-medium text-label-primary shadow-subtle transition-colors hover:bg-white">
-                            {l.label}
-                          </Link>
-                        </li>
-                      ))}
-                    </ul>
+                    <span aria-hidden className="mt-5 hidden h-11 w-11 items-center justify-center rounded-full bg-evergreen-800 text-white transition-transform group-hover:translate-x-0.5 sm:inline-flex">
+                      <ArrowRight className="h-5 w-5" />
+                    </span>
                   </div>
                 </article>
               );
             })}
           </div>
-          {/* On a phone the places most people go next are one row away, labelled so they read as shortcuts. */}
-          <p className="mt-4 text-[12.5px] font-semibold uppercase tracking-[0.08em] text-label-tertiary sm:hidden">Go straight to</p>
-          <ul className="-mx-5 mt-2 flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none] sm:hidden [&::-webkit-scrollbar]:hidden">
-            {PATHWAYS.flatMap((p) => p.links).map((l) => (
-              <li key={l.href} className="shrink-0">
-                <Link href={l.href} className="inline-flex rounded-full border border-separator-opaque bg-white px-3.5 py-2 text-[14px] font-medium text-label-primary">
-                  {l.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
         </section>
 
         {/* Practice Architect ------------------------------------------------------ */}
-        <section className="mx-auto max-w-[1320px] px-5 pt-4 sm:px-8">
-          <div className="relative isolate mt-4 overflow-hidden rounded-[30px] bg-evergreen-800 px-6 py-9 text-white sm:px-10 lg:py-11">
-            <svg aria-hidden className="absolute -bottom-24 -right-10 -z-10 h-[360px] w-[360px] opacity-[0.12]" viewBox="0 0 64 64">
+        <section aria-labelledby="architect-title" className="mx-auto max-w-[1320px] px-5 pt-4 sm:px-8">
+          <div className="relative isolate mt-4 overflow-hidden rounded-[30px] bg-evergreen-800 px-6 py-9 text-white sm:px-10 lg:py-12">
+            <svg aria-hidden className="absolute -bottom-24 -right-10 -z-10 h-[360px] w-[360px] opacity-[0.10]" viewBox="0 0 64 64">
               <path fill="#8AB98C" d={LEAF_PATHS.sage} />
               <path fill="#FFFFFF" d={LEAF_PATHS.evergreen} />
             </svg>
-            <div className="grid items-center gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)]">
-              <div>
-                <h2 className="hp-title text-[34px] text-white sm:text-[42px]">Practice Architect</h2>
-                <p className="mt-3 max-w-[30rem] text-[16.5px] leading-relaxed text-white/80">
-                  Work out a decision about your practice: what it would take, what it would earn and cost, what changes, and what to set up, with every number explained.
+            <div className="grid items-center gap-9 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
+              <div className="min-w-0">
+                <h2 id="architect-title" className="hp-title text-white">
+                  Practice Architect
+                </h2>
+                <p className="mt-3 max-w-[31rem] text-[17px] leading-relaxed text-white/80">
+                  Design a practice before you build it: what it would take to open, earn and run, and what each decision would change.
                 </p>
-                <Link href="/architect" className="mt-6 inline-flex items-center gap-2 rounded-full bg-surface px-5 py-3 text-[15px] font-semibold text-evergreen-900 transition-colors hover:bg-ivory">
+                <Link href="/architect" className="mt-6 inline-flex min-h-[48px] items-center gap-2 rounded-full bg-terracotta-400 px-6 text-[15.5px] font-semibold text-evergreen-950 transition-colors hover:bg-terracotta-300">
                   Open Practice Architect <ArrowRight aria-hidden className="h-4 w-4" />
                 </Link>
-              </div>
-              <div>
-                <p className="text-[13px] font-semibold uppercase tracking-[0.09em] text-white/60">Start from your decision</p>
-                <ul className="mt-3 grid gap-2.5 sm:grid-cols-2">
+                <ul className="mt-5 flex flex-wrap gap-x-5 gap-y-1.5 text-[14.5px]">
                   {DECISIONS.map((d) => (
                     <li key={d.href}>
-                      <Link href={d.href} className="group flex items-center justify-between gap-3 rounded-[18px] bg-white/[0.08] px-4 py-3.5 text-[15px] font-medium text-white ring-1 ring-white/15 transition-colors hover:bg-white/[0.14]">
+                      <Link href={d.href} className="inline-flex min-h-[36px] items-center text-white/80 underline decoration-white/25 underline-offset-4 hover:text-white hover:decoration-white">
                         {d.label}
-                        <ArrowRight aria-hidden className="h-4 w-4 shrink-0 text-white/60 transition-transform group-hover:translate-x-0.5" />
                       </Link>
                     </li>
                   ))}
                 </ul>
               </div>
+              {/* The practice as Practice Architect sees it: the stages a client moves through. */}
+              <ol aria-label="The stages of a practice" className="grid min-w-0 grid-cols-5 gap-2.5 sm:gap-6">
+                {STAGES.map((st, i) => (
+                  <li key={st.id} className="relative flex min-w-0 flex-col items-center">
+                    <span className="block aspect-square w-full max-w-[104px] overflow-hidden rounded-[14px] bg-ivory sm:rounded-[22px]">
+                      <Illustration id={st.id} className="h-full w-full object-cover" sizes="104px" />
+                    </span>
+                    <span className="mt-2 whitespace-nowrap text-center text-[11px] font-medium text-white/85 sm:mt-2.5 sm:text-[14px]">{st.label}</span>
+                    {i < STAGES.length - 1 && <ArrowRight aria-hidden className="absolute -right-[20px] top-[calc(50%-18px)] hidden h-4 w-4 text-white/40 sm:block" />}
+                  </li>
+                ))}
+              </ol>
             </div>
           </div>
         </section>
 
-        {/* The reference ------------------------------------------------------------- */}
-        <section aria-labelledby="reference-title" className="mx-auto max-w-[1320px] px-5 pb-6 pt-16 sm:px-8 lg:pt-20">
-          <div className="grid gap-10 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,2fr)]">
-            <div>
-              <h2 id="reference-title" className="hp-title text-[32px] sm:text-[38px]">
-                The reference
-              </h2>
-              <p className="mt-3 max-w-[24rem] text-[16px] leading-relaxed text-label-secondary">
-                Conditions, medications, therapies and assessments, each in plain language first, with the clinical detail a click away.
-              </p>
-              <div className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-[15px] font-medium">
-                <Link href="/treatments/medications" className="text-evergreen-700 underline decoration-evergreen-200 underline-offset-4 hover:decoration-evergreen-700">
-                  Medications
-                </Link>
-                <Link href="/treatments/therapy" className="text-evergreen-700 underline decoration-evergreen-200 underline-offset-4 hover:decoration-evergreen-700">
-                  Therapies
-                </Link>
-                <Link href="/resources/assessments-screeners" className="text-evergreen-700 underline decoration-evergreen-200 underline-offset-4 hover:decoration-evergreen-700">
-                  Assessments
-                </Link>
-              </div>
-              {/* Education: the guides, as their own way in. */}
-              <Link href="/learn" className="group mt-7 flex items-center gap-4 rounded-[24px] bg-ivory p-3 pr-5 ring-1 ring-ivory-deep transition-shadow hover:shadow-elevated">
-                <span className="relative h-[84px] w-[104px] shrink-0 overflow-hidden rounded-[18px] bg-paper">
-                  <Illustration id="learn" className="h-full w-full object-cover object-[50%_55%]" sizes="104px" />
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block font-display text-[21px] leading-tight text-label-primary">Guides</span>
-                  <span className="mt-0.5 block text-[13.5px] leading-snug text-label-secondary">Plain-language articles on conditions, therapies, self-help and new research.</span>
-                </span>
-                <ArrowRight aria-hidden className="h-4 w-4 shrink-0 text-label-tertiary transition-transform group-hover:translate-x-0.5 group-hover:text-evergreen-700" />
-              </Link>
-            </div>
-            <ul className="grid grid-cols-2 gap-x-6 sm:grid-cols-3 lg:grid-cols-4">
-              {CONDITION_CATEGORIES.map((c, i) => (
-                <li key={c.slug} className={`border-t border-separator ${i >= 8 ? "hidden sm:block" : ""}`}>
-                  <Link href={c.href} className="group flex items-center justify-between gap-2 py-3.5 text-[15px] text-label-primary">
-                    <span className="group-hover:text-evergreen-800">{SHORT_NAMES[c.slug] ?? c.displayTitle}</span>
-                    <ArrowRight aria-hidden className="h-3.5 w-3.5 shrink-0 text-label-quaternary transition-transform group-hover:translate-x-0.5 group-hover:text-evergreen-700" />
-                  </Link>
-                </li>
-              ))}
-              <li className="col-span-2 border-t border-separator pt-3.5 sm:hidden">
-                <Link href="/conditions" className="text-[15px] font-medium text-evergreen-700">
-                  All {CONDITION_CATEGORIES.length} topics
-                </Link>
-              </li>
-            </ul>
+        {/* Credibility, said once ------------------------------------------------- */}
+        <section aria-label="How HeyPsych works" className="mx-auto max-w-[1320px] px-5 pb-24 pt-14 sm:px-8 lg:pt-16">
+          <div className="flex flex-col gap-4 border-t border-separator pt-8 lg:flex-row lg:items-baseline lg:justify-between lg:gap-10">
+            <p className="max-w-[50rem] text-[16.5px] leading-relaxed text-label-secondary">
+              <strong className="font-semibold text-label-primary">Plain language, with its sources.</strong> Clinical pages cite the guidelines, labels and studies behind them and show when they were last reviewed. No one can pay for a place in a list, a comparison or a search result, and there is nothing to sign up for.
+            </p>
+            <Link href="/about/review-methodology" className="hp-link shrink-0 text-[15.5px] font-medium">
+              How we review
+            </Link>
           </div>
-        </section>
-
-        {/* How HeyPsych works ------------------------------------------------------- */}
-        <section aria-label="How HeyPsych works" className="mx-auto max-w-[1320px] px-5 pb-24 pt-14 sm:px-8">
-          <ul className="grid grid-cols-2 gap-x-5 gap-y-6 rounded-[30px] bg-ivory px-5 py-7 sm:px-10 sm:py-8 lg:grid-cols-4">
-            {[
-              { icon: BadgeCheck, title: "Reviewed by clinicians", text: "Clinical pages are reviewed by psychiatrists and clinicians, and dated.", href: "/about/review-methodology" },
-              { icon: BookMarked, title: "Sources on every page", text: "Claims link to the guidelines, labels and studies they come from." },
-              { icon: Scale, title: "Rankings are not for sale", text: "No vendor can pay to change a recommendation; sponsored items are labelled." },
-              { icon: Lock, title: "Yours stays yours", text: "Free, no account needed. What you enter in Practice Architect stays in your browser." },
-            ].map((t) => (
-              <li key={t.title}>
-                <t.icon aria-hidden className="h-6 w-6 text-evergreen-700" />
-                <p className="mt-3 text-[15.5px] font-semibold text-label-primary">{t.href ? <Link href={t.href} className="hover:underline">{t.title}</Link> : t.title}</p>
-                <p className="mt-1 text-[13px] leading-relaxed text-label-secondary sm:text-[14px]">{t.text}</p>
-              </li>
-            ))}
-          </ul>
         </section>
       </div>
     </>

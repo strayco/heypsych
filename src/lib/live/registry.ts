@@ -81,7 +81,7 @@ export const COPY = [
   {
     key: "home.hero.subtitle",
     label: "Homepage subtitle",
-    default: "Understand what is going on, compare treatments, find care, and explore the tools of practice. Plain language, reviewed by clinicians, free to use.",
+    default: "Understand what is going on, weigh the treatments, find the right care, and design a practice. Plain language, with sources, free to use.",
     maxLength: 180,
     surface: "/",
   },

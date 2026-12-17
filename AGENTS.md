@@ -19,6 +19,31 @@ Revalidate its Current Repository Snapshot against live code and update its
 implementation state with evidence after implementation work. Treat
 `docs/archive/**` as historical context, never current truth.
 
+## Product constitution
+
+`docs/active/PRODUCT.md` is the standing product and design authority; read
+it before changing anything a visitor sees. In short:
+
+- One ecosystem, four destinations: Understand, Treatment, Find care,
+  Practice, with search and urgent help on every page. No role picker; no
+  fifth destination; no standalone product that competes with an existing
+  journey. A new capability strengthens an existing journey.
+- Progressive disclosure and minimal cognitive burden: the few things that
+  matter first, depth on request. Never fix overload by shrinking type or
+  hiding everything in accordions; remove what does not earn its place.
+- Shared knowledge: one record per fact, reused everywhere; a new content
+  entity must be reusable. Native, deterministic intelligence only.
+- Clinical integrity, editorial independence and commercial integrity (the
+  invariants below). Evidence-grounded decisions; unknown stays unknown.
+- Original visual identity (Newsreader + Inter, the evergreen palette,
+  subject-specific illustration, visual intelligence from records), accessible
+  (WCAG 2.2 AA) and fast on an ordinary phone.
+- Continuous delivery: every interaction respects attention, every
+  abstraction justifies its upkeep, and every release keeps the next one
+  quick. Look at rendered pages (`scripts/verify/screens.mjs`) before calling
+  a visual change done; `tests/unit/editorial-voice.test.ts` bans the
+  marketing phrases that made earlier copy generic.
+
 ## Product invariants (enforced)
 
 - No language-model inference in the customer product (D-017). AI works
