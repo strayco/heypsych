@@ -113,10 +113,10 @@ const ENTRIES: Record<IllustrationId, Entry> = {
   "family-sexual-health": { file: "understand.svg", alt: "Two leaves turning toward each other on one stem", subjects: ["sexual health"], ground: "#F5E9E6" },
   "family-behavioral": { file: "learn.svg", alt: "A child's kite rising over a field, held by a steady hand", subjects: ["behaviour", "children"], ground: "#EEF1E6" },
 
-  "treatment-medication": { file: "treatment-path.svg", alt: "Seeds, leaves and a measured line of small stones", subjects: ["medication"], ground: "#E3ECF4" },
-  "treatment-therapy": { file: "find-care.svg", alt: "Two chairs facing each other by a window with a plant", subjects: ["psychotherapy"], ground: "#F3EBE2" },
-  "treatment-procedures": { file: "treatment-path.svg", alt: "Rings of light spreading across still water", subjects: ["TMS", "ECT", "procedures"], ground: "#E6E9F1" },
-  "treatment-complementary": { file: "learn.svg", alt: "Herbs, light and water arranged on a sill", subjects: ["supplements", "complementary"], ground: "#EEF2E5" },
+  "treatment-medication": { alt: "A row of young plants at successive stages of growth, from seed to leaf, in soft morning light", subjects: ["medication"], ground: "#E3ECF4", width: 1200, height: 900, focus: "64% 58%", version: "20261217" },
+  "treatment-therapy": { alt: "Two armchairs facing each other by a bright window, a small plant on the table between them", subjects: ["psychotherapy"], ground: "#F3EBE2", width: 1200, height: 900, focus: "50% 60%", version: "20261217" },
+  "treatment-procedures": { alt: "Rings of light spreading across a still lake at dusk", subjects: ["TMS", "ECT", "procedures"], ground: "#E6E9F1", width: 1200, height: 900, focus: "60% 60%", version: "20261217" },
+  "treatment-complementary": { alt: "Potted herbs and a jar of water with a sprig of leaves on a sunlit windowsill", subjects: ["supplements", "complementary"], ground: "#EEF2E5", width: 1200, height: 900, focus: "55% 55%", version: "20261217" },
 
   "stage-access": { alt: "A laptop open to a booking page with one time chosen", subjects: ["access", "scheduling"], ground: "#F4EFE5", width: 600, height: 480, focus: "50% 50%", version: "20261217" },
   "stage-intake": { alt: "A clipboard with a checked form and a pen", subjects: ["intake", "forms"], ground: "#F4EFE5", width: 600, height: 480, focus: "50% 50%", version: "20261217" },
