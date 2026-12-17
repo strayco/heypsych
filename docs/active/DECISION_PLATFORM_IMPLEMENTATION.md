@@ -2690,6 +2690,43 @@ The founder instructed the deploy.
 - On the IntakeQ profile, the selected plan card computes to evergreen-800 under white text on desktop and phone.
 - `release.mjs`, desktop and phone: PASS. All 28 axe screens are clean, with no overflow and no page errors. The only console errors are the `/_vercel/**` analytics requests the script blocks on live sites.
 
+### Post-launch stabilization (2026-12-17)
+
+One release, with the production-release record above shipped in it.
+
+**Canonical URLs:**
+- 13 indexable pages had no canonical: `/about`, `/about/medical-review-board`, `/for-campuses`, `/for-clinicians`, `/for-clinicians/platforms`, `/how-it-works`, `/learn`, `/learn/archive`, `/privacy`, `/psychiatrists`, `/psychtrails`, `/resources/support-community` and `/terms`. Each now sets its own on the page.
+- The four interactive pages (psychiatrists, psychtrails, for-campuses, how-it-works) became small server pages that set the canonical and render the client component from `_components/`. A layout canonical would leak to pages below.
+- `/guide` and `/learn/[slug]` hard-coded `https://heypsych.com` in their canonical. They now use paths, like every other page.
+- `/resources/articles-blogs`, `/resources/crisis-helplines` and `/resources/education-guides` were pages that called `redirect()`. A static page serves that as a 200 with a one-second meta refresh. They are now 308s in `next.config.ts`, to the same destinations.
+- Next.js cannot give a shared layout the current path without making every page dynamic, so coverage is enforced instead of inferred: the integrity check walks every static route and samples every sitemap. The rule is in `AGENTS.md` and `docs/active/RELEASING.md`.
+
+**Production integrity check** (`scripts/verify/production-integrity.mjs`, about 15 seconds):
+- What it checks:
+  - The live pages carry the deployed commit. Every page now states it in `<meta name="hp-release">`, from `VERCEL_GIT_COMMIT_SHA`.
+  - Every referenced stylesheet and script is served with its type.
+  - The global stylesheet holds every `hp-*` class in `globals.css`, and the core utilities carry their token values. All pages share that stylesheet.
+  - In Chromium, token backgrounds compute to their tokens, and filled buttons are solid with 4.5:1 contrast.
+  - Crawl files and sampled sitemap URLs respond, and canonical coverage holds.
+- `.github/workflows/production-integrity.yml` runs it when Vercel reports a production deployment as successful, and opens an issue on failure. It installs only Playwright and Chromium.
+- Proof against the incident: with the stylesheet production served on 2026-12-16, the static check reports 9 missing component classes and 4 missing core utilities. The computed check finds the same transparent buttons and plan cards the founder reported.
+- Its first run against the live site, before this release, failed only on the 13 missing canonicals.
+
+**Delivery:**
+- CI ran unit tests on Node 20. There, jsdom's undici fails (`webidl.util.markAsUncloneable`), so every push showed red with all tests passing. CI now uses Node 22, as local development does.
+- The Turbopack build-cache workaround matches the open upstream issue vercel/next.js#100326. `RELEASING.md` says when to drop it.
+
+**Verification before shipping:**
+- `tsc` is clean, ESLint reports 0 errors, and unit tests pass: 2,325 passed, 0 failed.
+- `next build` exits 0, with the same four warnings as before.
+- On `next start`:
+  - The integrity check passes 7 of 7: 85 static routes, 10 sitemaps with 30 sampled URLs, 490 token backgrounds and 8 filled buttons.
+  - `native-runtime-e2e.mjs`: PASS, with 0 connections.
+  - `release.mjs`: PASS. All 28 axe screens are clean, with no overflow and no page errors.
+
+**Left open, reported:**
+- `npm audit` flags Next.js 16.3.2 (critical, fixed in 16.4.5+) and seven other production dependencies, four of them high (zod, ws, sharp, source-map-js). On Vercel the exposure is limited: there is no `next/og` or `use cache`, image optimisation runs on Vercel, and only the admin console uses server actions. It is the next release, and the CI security job stays red until then.
+
 <!-- END IMPLEMENTATION STATE -->
 
 ## Supabase egress fix (2026-10-26)

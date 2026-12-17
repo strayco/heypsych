@@ -48,4 +48,8 @@ implementation state with evidence after implementation work. Treat
   for information (`docs/active/design/VISUAL_INTELLIGENCE.md`).
 - Diagnostic codes are ICD-10-CM and are read only through
   `src/domains/conditions/classification.ts`.
+- Releases (`docs/active/RELEASING.md`): every production deploy is checked
+  by `.github/workflows/production-integrity.yml`. Documentation ships with
+  code, never alone. Every indexable page sets its own canonical on the page,
+  never in a layout; the integrity check fails on any page without one.
 
