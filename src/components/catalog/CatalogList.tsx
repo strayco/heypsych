@@ -227,9 +227,13 @@ export function CatalogList({
                 const on = chosen.includes(r.slug);
                 const baa = BAA_TEXT[r.baa];
                 return (
-                  <li key={r.slug} className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 border-b border-separator py-4">
+                  <li key={r.slug} className="group relative grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 border-b border-separator py-4">
                     <div className="min-w-0">
-                      <Link href={r.href} className="text-[17px] font-semibold leading-snug text-label-primary hover:text-evergreen-800 hover:underline hover:decoration-separator-opaque hover:underline-offset-4">
+                      {/* The whole row opens the profile; the compare toggle sits above it. */}
+                      <Link
+                        href={r.href}
+                        className="text-[17px] font-semibold leading-snug text-label-primary after:absolute after:inset-0 after:content-[''] group-hover:text-evergreen-800 group-hover:underline group-hover:decoration-separator-opaque group-hover:underline-offset-4 focus-visible:outline-none focus-visible:after:rounded-[12px] focus-visible:after:ring-2 focus-visible:after:ring-accent"
+                      >
                         {r.name}
                       </Link>
                       <p className="mt-0.5 text-[14.5px] leading-snug">
@@ -244,7 +248,7 @@ export function CatalogList({
                       onClick={() => toggle(r.slug)}
                       disabled={!on && chosen.length >= MAX_COMPARE}
                       aria-label={`${on ? "Remove" : "Add"} ${r.name} ${on ? "from" : "to"} the comparison`}
-                      className={`inline-flex min-h-[44px] items-center gap-1.5 self-start rounded-full px-3.5 text-[14px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:cursor-not-allowed disabled:opacity-40 ${
+                      className={`relative z-10 inline-flex min-h-[44px] items-center gap-1.5 self-start rounded-full px-3.5 text-[14px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:cursor-not-allowed disabled:opacity-40 ${
                         on ? "bg-evergreen-800 text-white" : "bg-white text-label-secondary ring-1 ring-separator hover:text-label-primary hover:ring-label-tertiary"
                       }`}
                     >
