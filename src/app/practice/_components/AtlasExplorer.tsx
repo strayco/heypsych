@@ -275,7 +275,7 @@ function NeedDetail({ need, domain }: { need: NeedView; domain: DomainView }) {
         {need.parts.length > 1 && (
           <p className="mt-5 max-w-[34rem] text-[15px] leading-relaxed text-label-secondary">
             <span className="font-medium text-label-primary">The parts of this work: </span>
-            {need.parts.join(", ")}.
+            {need.parts.map((p, i) => (i === 0 ? p : p.length > 1 && p[1] === p[1].toLowerCase() ? p[0].toLowerCase() + p.slice(1) : p)).join(", ")}.
           </p>
         )}
         {need.checks.length > 0 && (
@@ -284,7 +284,7 @@ function NeedDetail({ need, domain }: { need: NeedView; domain: DomainView }) {
             <ul className="mt-2 space-y-2">
               {need.checks.map((c) => (
                 <li key={c} className="flex gap-2.5 text-[15px] leading-relaxed text-label-primary">
-                  <span aria-hidden className="mt-[9px] h-1.5 w-1.5 shrink-0 rounded-full bg-terracotta-500" />
+                  <span aria-hidden className="mt-[9px] h-1.5 w-1.5 shrink-0 rounded-full bg-label-tertiary" />
                   {c}
                 </li>
               ))}

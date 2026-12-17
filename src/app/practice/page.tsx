@@ -99,7 +99,7 @@ export default async function PracticeLandscapePage() {
                 <ul className="mt-2 flex flex-wrap gap-x-4 sm:block sm:space-y-0.5">
                   {d.needs.map((n) => (
                     <li key={n.id}>
-                      <a href={`#${n.id}`} className="inline-flex min-h-[32px] items-center text-[15px] text-label-secondary hover:text-label-primary hover:underline hover:underline-offset-4">
+                      <a href={`#${n.id}`} className="inline-flex min-h-[44px] items-center text-[15px] text-label-secondary hover:text-label-primary hover:underline hover:underline-offset-4 sm:min-h-[32px]">
                         {n.title}
                       </a>
                     </li>
@@ -112,7 +112,7 @@ export default async function PracticeLandscapePage() {
           <ul className="mt-2 flex max-w-[72rem] flex-wrap gap-x-4 text-[15px] text-label-secondary">
             {inLandscape.map((p) => (
               <li key={p.slug}>
-                <Link href={p.href} prefetch={false} className="inline-flex min-h-[32px] items-center whitespace-nowrap hover:text-label-primary hover:underline hover:underline-offset-4">
+                <Link href={p.href} prefetch={false} className="inline-flex min-h-[44px] items-center whitespace-nowrap hover:text-label-primary hover:underline hover:underline-offset-4 sm:min-h-[32px]">
                   {p.name}
                 </Link>
               </li>
