@@ -21,6 +21,7 @@ import { getJob, jobSlugFor, toHubProduct } from "@/domains/tools/clinician-hub/
 import { priceSummaryFor, startingMonthlyCents } from "@/domains/tools/clinician-experience/model";
 import { TrackComparisonView } from "@/components/analytics/TrackComparisonView";
 import { ClinicianCompare, type CompareProduct } from "@/components/tools/clinician/compare/ClinicianCompare";
+import { COMPARE_MAX_CLINICIANS, compareFacts, needDefs } from "@/domains/landscape/compare";
 import { getPublicConsensus } from "@/lib/live/state";
 import {
   ClinicianToolService,
@@ -232,7 +233,15 @@ export default async function CuratedComparisonPage({ params }: PageProps) {
         <script key={index} type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
       ))}
       <TrackComparisonView kind="clinician-tool" count={products.length} />
-      <ClinicianCompare comparison={comparison} products={products} back={back} related={related} />
+      <ClinicianCompare
+        comparison={comparison}
+        products={products}
+        back={back}
+        related={related}
+        facts={toolList.map(compareFacts)}
+        needs={needDefs()}
+        maxClinicians={COMPARE_MAX_CLINICIANS}
+      />
     </>
   );
 }
