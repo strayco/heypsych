@@ -289,7 +289,6 @@ export class SitemapGenerator {
       '/treatments/compare',
       '/resources',
       '/resources/assessments-screeners',
-      '/resources/articles-guides',
       '/resources/support-community',
       '/resources/support-community/immediate-crisis',
       '/resources/support-community/organizations-communities',

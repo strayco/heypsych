@@ -46,11 +46,11 @@ const getReviewBoardData = (): ReviewBoardData => {
 export const metadata: Metadata = {
   alternates: { canonical: "/about/medical-review-board" },
   title: "Medical Review Board",
-  description: "Meet the board-certified psychiatrists and mental health professionals who review all medical content on HeyPsych to ensure accuracy and reliability.",
+  description: "The board-certified psychiatrists who review HeyPsych's clinical pages, and how that review works.",
   openGraph: {
     images: ["/images/og/heypsych.png?v=20261216"],
     title: "Medical Review Board",
-    description: "Board-certified psychiatrists and mental health professionals ensuring medical accuracy",
+    description: "The board-certified psychiatrists who review HeyPsych's clinical pages",
     url: "https://heypsych.com/about/medical-review-board",
     type: "website",
   },
@@ -195,10 +195,10 @@ export default function MedicalReviewBoardPage() {
             </h2>
             <ol className="mt-6 grid gap-x-8 gap-y-6 md:grid-cols-2 lg:grid-cols-4">
               {[
-                { title: "Evidence-based research", body: "All content is developed using current peer-reviewed research, clinical guidelines, and evidence-based practices." },
-                { title: "Medical review", body: "Each article is reviewed by board-certified psychiatrists or licensed mental health professionals with relevant expertise." },
-                { title: "Regular updates", body: "Content is regularly reviewed and updated to reflect the latest research and clinical guidelines." },
-                { title: "Transparency", body: "We clearly indicate when content was last reviewed and by whom, ensuring full transparency about our editorial process." },
+                { title: "Built from sources", body: "Reference pages draw on clinical guidelines, drug labeling and peer-reviewed research, and cite the sources they use." },
+                { title: "Psychiatrist review", body: "Clinical pages are reviewed by a board-certified psychiatrist on this board. A page shows a review only once that review has happened." },
+                { title: "Corrections", body: "When an error is found it is corrected, and the correction is recorded with the page." },
+                { title: "Dates and names", body: "Each reviewed page says when it was last reviewed, and by whom." },
               ].map((step, i) => (
                 <li key={step.title} className="border-t-2 border-evergreen-700 pt-4">
                   <span className="hp-heading text-[28px] text-evergreen-700">{i + 1}</span>

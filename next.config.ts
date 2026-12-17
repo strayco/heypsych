@@ -303,7 +303,7 @@ const nextConfig: NextConfig = {
       },
       {
         source: "/resources/education-guides",
-        destination: "/resources/articles-guides",
+        destination: "/learn",
         permanent: true,
       },
       // HeyPsych 1.0: four destinations (docs/active/PRODUCT.md §2). Explore
@@ -312,6 +312,7 @@ const nextConfig: NextConfig = {
       { source: "/explore", destination: "/practice", permanent: true },
       { source: "/browse", destination: "/conditions", permanent: true },
       { source: "/how-it-works", destination: "/psychtrails", permanent: true },
+      { source: "/resources/articles-guides", destination: "/learn", permanent: true },
       // Nine guides duplicated another guide on the same subject; each now
       // points at the fuller of the pair.
       ...([

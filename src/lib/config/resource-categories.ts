@@ -81,7 +81,7 @@ export const RESOURCE_CATEGORIES: ResourceCategoryConfig[] = [
     hoverGradient: "bg-purple-600",
     bgColor: "bg-purple-50",
     iconColor: "text-purple-600",
-    href: "/resources/digital-tools",
+    href: "/tools",
     description: "Curated mental health apps, online therapy platforms, and digital wellness tools to support your mental health journey.",
     keywords: [
       "mental health apps",

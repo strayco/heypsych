@@ -56,7 +56,7 @@ const TRUST = [
   {
     icon: BadgeCheck,
     title: "Clinical review",
-    body: "Clinical content is reviewed by board-certified psychiatrists and licensed mental health professionals.",
+    body: "Clinical pages are reviewed by board-certified psychiatrists on our medical review board, and show when they were last reviewed.",
     link: { label: "Meet the medical review board", href: "/about/medical-review-board" },
   },
   {
