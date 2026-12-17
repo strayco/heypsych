@@ -88,6 +88,14 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
 
+  experimental: {
+    // Vercel restores .next/cache between builds. With Turbopack's build
+    // cache on (the Next 16 default), the visual-renaissance deploy shipped
+    // the previous release's stylesheet beside the new pages. Every
+    // production build compiles from source.
+    turbopackFileSystemCacheForBuild: false,
+  },
+
   // Search reads data/ records at runtime for match-in-context snippets
   // (src/lib/search/record-files.ts); make sure they ship with the function.
   outputFileTracingIncludes: {
