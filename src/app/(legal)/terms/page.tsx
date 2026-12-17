@@ -2,6 +2,7 @@ import { Metadata } from "next";
 import { ReadingList, ReadingPage, ReadingSection } from "@/components/directory/ReadingPage";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/terms" },
   title: "Terms of Service",
   description: "HeyPsych terms of service - Terms and conditions for using our platform.",
 };

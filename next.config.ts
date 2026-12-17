@@ -91,8 +91,10 @@ const nextConfig: NextConfig = {
   experimental: {
     // Vercel restores .next/cache between builds. With Turbopack's build
     // cache on (the Next 16 default), the visual-renaissance deploy shipped
-    // the previous release's stylesheet beside the new pages. Every
-    // production build compiles from source.
+    // the previous release's stylesheet beside the new pages
+    // (vercel/next.js#100326). Every production build compiles from source.
+    // Drop this once that issue is fixed in our Next version; the production
+    // integrity check confirms the release (docs/active/RELEASING.md).
     turbopackFileSystemCacheForBuild: false,
   },
 
@@ -285,6 +287,23 @@ const nextConfig: NextConfig = {
       {
         source: "/resources/digital-tools/:slug",
         destination: "/tools/:slug",
+        permanent: true,
+      },
+      // Retired resource categories. Their pages used to call redirect(),
+      // which a static page serves as a 200 with a one-second meta refresh.
+      {
+        source: "/resources/articles-blogs",
+        destination: "/resources",
+        permanent: true,
+      },
+      {
+        source: "/resources/crisis-helplines",
+        destination: "/resources/support-community",
+        permanent: true,
+      },
+      {
+        source: "/resources/education-guides",
+        destination: "/resources/articles-guides",
         permanent: true,
       },
       // SEO: Domain canonicalization (www → non-www) handled at Vercel DNS level

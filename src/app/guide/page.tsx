@@ -18,7 +18,7 @@ export const metadata: Metadata = {
   title: 'Mental Health Treatment Guides',
   description: 'Comprehensive guides on medications, therapies, and treatments for mental health conditions. Evidence-based information tailored to your needs.',
   alternates: {
-    canonical: 'https://heypsych.com/guide',
+    canonical: '/guide',
   },
   openGraph: {
     images: ["/images/og/heypsych.png?v=20261216"],

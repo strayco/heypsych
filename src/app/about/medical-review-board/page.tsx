@@ -44,6 +44,7 @@ const getReviewBoardData = (): ReviewBoardData => {
 };
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/about/medical-review-board" },
   title: "Medical Review Board",
   description: "Meet the board-certified psychiatrists and mental health professionals who review all medical content on HeyPsych to ensure accuracy and reliability.",
   openGraph: {

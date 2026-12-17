@@ -2,6 +2,7 @@ import { Metadata } from "next";
 import { ReadingList, ReadingPage, ReadingSection } from "@/components/directory/ReadingPage";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/privacy" },
   title: "Privacy Policy",
   description: "HeyPsych privacy policy - How we collect, use, and protect your information.",
 };

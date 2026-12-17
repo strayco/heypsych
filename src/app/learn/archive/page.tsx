@@ -5,6 +5,7 @@ import { DirectoryIntro } from "@/components/directory/DirectoryIntro";
 import { LearnEntry } from "../_components/learn-index";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/learn/archive" },
   title: "All Articles | Learn",
   description:
     "Browse all mental health education articles. Evidence-based guides on treatments, therapy approaches, medications, and emerging research.",

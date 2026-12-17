@@ -5,6 +5,7 @@ import { DirectoryIntro } from "@/components/directory/DirectoryIntro";
 import { LEAF_PATHS } from "@/components/brand/Wordmark";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/about" },
   title: "About",
   description:
     "HeyPsych helps people make better mental-health decisions. For patients and families: understand options and find support. For clinicians: build the right practice.",

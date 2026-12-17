@@ -11,6 +11,7 @@ import { BUTTON, CONTAINER, TONES, type CareTone } from "@/components/care/tones
 import { featureFlags } from "@/lib/config/feature-flags";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/for-clinicians" },
   title: "For Clinicians",
   description:
     "Clinical resources for mental health professionals. Treatment information, digital tools, assessments, and patient education materials.",

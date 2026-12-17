@@ -12,6 +12,7 @@ import {
 } from "@/lib/platforms/provider-platform-service";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/for-clinicians/platforms" },
   title: "Compare Therapist Platforms: Headway vs Grow vs Alma vs Rula",
   description:
     "Compare provider platforms for therapists. Headway, Grow Therapy, Alma, Rula, SonderMind - credentialing speed, pay rates, fee structures, and what you own.",

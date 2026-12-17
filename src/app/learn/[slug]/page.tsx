@@ -114,7 +114,7 @@ export async function generateMetadata({
       authors: article.author ? [article.author] : undefined,
     },
     alternates: {
-      canonical: `https://heypsych.com/learn/${slug}`,
+      canonical: `/learn/${slug}`,
     },
   };
 }

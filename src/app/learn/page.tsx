@@ -9,6 +9,7 @@ import { TONE_STYLE } from "@/components/directory/tone";
 import { KindLabel, LEARN_KINDS, LearnEntry, type LearnArticle } from "./_components/learn-index";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/learn" },
   title: "Learn | Mental Health Education & Research",
   description:
     "Evidence-based mental health education. Latest research on treatments, therapy approaches, medications, and emerging science like GLP-1 for addiction and AI in therapy.",
