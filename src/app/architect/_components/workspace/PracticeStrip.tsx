@@ -102,7 +102,7 @@ export function PracticeStrip({
             tabIndex={on || (selected === null && i === 0) ? 0 : -1}
             onClick={() => onSelect(stage.id)}
             onKeyDown={(e) => onKey(e, i)}
-            className={`group relative flex min-h-[48px] shrink-0 items-center gap-2.5 rounded-full py-2 pl-3 pr-4 text-left transition-[background-color,box-shadow,opacity,filter] duration-300 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-evergreen-500/50 md:block md:min-w-0 md:rounded-[22px] md:p-4 lg:flex lg:items-start lg:gap-3.5 ${
+            className={`group relative flex min-h-[48px] shrink-0 items-center gap-2.5 rounded-[24px] py-2 pl-3 pr-4 text-left transition-[background-color,box-shadow,opacity,filter] duration-300 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-evergreen-500/50 md:block md:min-w-0 md:rounded-[22px] md:p-4 lg:flex lg:items-start lg:gap-3.5 ${
               on ? `${lit ? "bg-sky-50" : "bg-white"} shadow-elevated ring-2 ring-evergreen-700` : lit ? "bg-sky-50 ring-2 ring-sky-400" : "bg-white/80 ring-1 ring-separator hover:bg-white hover:ring-evergreen-200"
             } ${quiet ? "opacity-55 saturate-50 hover:opacity-90" : ""}`}
           >

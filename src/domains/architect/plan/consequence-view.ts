@@ -283,6 +283,9 @@ export function consequenceView(before: PracticeSnapshot, after: PracticeSnapsho
       groups.same.push(`Video sessions: ${list(video.carriers.map(nameOf))} already ${video.carriers.length === 1 ? "does" : "do"} them.`);
     }
   }
+  if (kind === "delivery" && pa.delivery !== pb.delivery) {
+    groups.unknown.push("Not modeled: whether seeing clients this way changes how many clients you reach or how fast the caseload fills. The caseload here stays as it is.");
+  }
   if (kind === "payment" && pa.payment !== pb.payment) note("paid", pa.payment === "cash" ? "Private pay only" : pa.payment === "insurance" ? "Insurance only" : "Private pay and insurance");
   if (kind === "team" && after.model.headcount !== before.model.headcount) note("run", `${plural(after.model.headcount, "clinician")}, from ${before.model.headcount}`);
 

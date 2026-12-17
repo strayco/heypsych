@@ -902,10 +902,10 @@ export function PlanStudio({ live }: { live: ArchitectLive }) {
           <AnswerBand
             entry={entry}
             answers={shownAnswers}
-            ghost={previewing ? answers : null}
+            ghost={previewing && !shownPreview?.change.isEmpty ? answers : null}
             slower={slowerAnswers}
             opening={opening}
-            previewing={previewing}
+            previewing={previewing && !shownPreview?.change.isEmpty}
             aside={aside}
             note={note}
             onSalary={setSalary}
