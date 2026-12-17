@@ -30,8 +30,11 @@ import {
   Sprout,
   Waypoints,
   Activity,
+  ArrowLeftRight,
+  CornerDownRight,
 } from "lucide-react";
 import { isCrisisQuery, searchCatalog, type SearchEntry, type SearchGroup, type SearchKind } from "@/lib/search/match";
+import { resolveIntent } from "@/lib/search/intent";
 import { loadCatalog } from "@/lib/search/client-catalog";
 
 export const ICON: Record<SearchKind, React.ComponentType<{ className?: string; "aria-hidden"?: boolean }>> = {
@@ -47,6 +50,7 @@ export const ICON: Record<SearchKind, React.ComponentType<{ className?: string; 
   app: Smartphone,
   software: Laptop,
   workflow: Waypoints,
+  comparison: ArrowLeftRight,
   page: Compass,
 };
 
@@ -92,7 +96,9 @@ export function SearchBox({ variant = "compact", autoFocus = false, placeholder 
   }, [autoFocus, prime]);
 
   const groups: SearchGroup[] = useMemo(() => (entries && query.trim() ? searchCatalog(entries, query, variant === "hero" ? 3 : 4) : []), [entries, query, variant]);
-  const flat = useMemo(() => groups.flatMap((g) => g.entries), [groups]);
+  const intent = useMemo(() => (entries && query.trim() ? resolveIntent(entries, query) : null), [entries, query]);
+  // A clear destination is the first option; the grouped matches follow it.
+  const flat = useMemo(() => [...(intent ? [{ href: intent.href }] : []), ...groups.flatMap((g) => g.entries)], [groups, intent]);
   const crisis = query.trim().length > 2 && isCrisisQuery(query);
 
   const go = (href: string) => {
@@ -194,7 +200,7 @@ export function SearchBox({ variant = "compact", autoFocus = false, placeholder 
           <ul id={listId} role="listbox" aria-label="Suggestions" className="py-2">
             {!query.trim() && (
               <li role="presentation" className="px-5 pb-3 pt-2">
-                <p className="hp-eyebrow">Often searched</p>
+                <p className="hp-eyebrow">Common starting points</p>
                 <div className="mt-3 flex flex-wrap gap-2">
                   {POPULAR.map((p) => (
                     <button key={p.href} type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => go(p.href)} className="rounded-full bg-ivory px-3.5 py-1.5 text-[13.5px] text-label-primary transition-colors hover:bg-ivory-deep">
@@ -205,9 +211,36 @@ export function SearchBox({ variant = "compact", autoFocus = false, placeholder 
               </li>
             )}
             {query.trim() && entries === null && <li role="presentation" className="px-5 py-4 text-[14px] text-label-tertiary">Loading…</li>}
-            {query.trim() && entries !== null && groups.length === 0 && (
+            {query.trim() && entries !== null && groups.length === 0 && !intent && (
               <li role="presentation" className="px-5 py-4 text-[14px] text-label-secondary">
                 Nothing matches “{query.trim()}” by name. Press Enter to search every page.
+              </li>
+            )}
+            {intent && (
+              <li role="presentation" className="px-2 pb-1 pt-1">
+                {(() => {
+                  index += 1;
+                  const i = index;
+                  return (
+                    <div
+                      id={`${id}-opt-${i}`}
+                      role="option"
+                      aria-selected={active === i}
+                      onMouseDown={(ev) => ev.preventDefault()}
+                      onMouseEnter={() => setActive(i)}
+                      onClick={() => go(intent.href)}
+                      className={`flex cursor-pointer items-start gap-3 rounded-2xl border px-3 py-3 ${active === i ? "border-evergreen-200 bg-evergreen-50" : "border-separator bg-canvas"}`}
+                    >
+                      <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-evergreen-700 text-white">
+                        <CornerDownRight aria-hidden className="h-4 w-4" />
+                      </span>
+                      <span className="min-w-0">
+                        <span className="block text-[15px] font-semibold leading-snug text-label-primary">{intent.title}</span>
+                        <span className="mt-0.5 block text-[13px] leading-snug text-label-secondary">{intent.note}</span>
+                      </span>
+                    </div>
+                  );
+                })()}
               </li>
             )}
             {groups.map((g) => (

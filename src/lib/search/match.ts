@@ -23,6 +23,7 @@ export type SearchKind =
   | "app"
   | "software"
   | "workflow"
+  | "comparison"
   | "page";
 
 export interface SearchEntry {
@@ -37,6 +38,8 @@ export interface SearchEntry {
   uses?: { first?: string[]; other?: string[] };
   /** Base importance, 1–9. */
   weight: number;
+  /** For a comparison page: the two things it compares, by their own entry ids. */
+  pair?: [string, string];
 }
 
 export interface SearchGroup {
@@ -58,6 +61,7 @@ export const KIND_LABEL: Record<SearchKind, string> = {
   app: "Apps and online care",
   software: "Practice software",
   workflow: "In the practice landscape",
+  comparison: "Comparisons",
   page: "On HeyPsych",
 };
 
@@ -73,6 +77,7 @@ const KIND_BONUS: Partial<Record<SearchKind, number>> = {
   treatment: 6,
   page: 4,
   resource: 2,
+  comparison: 7,
 };
 
 /** Words that carry no meaning for matching ("therapy near me" is a search for therapy). */
@@ -178,4 +183,24 @@ export function searchCatalog(entries: SearchEntry[], query: string, perGroup = 
     groups.set(s.kind, g);
   }
   return [...groups.values()].sort((a, b) => b.entries[0].score - a.entries[0].score);
+}
+
+/**
+ * The entry a phrase most plausibly names, among the given kinds, if it names
+ * one by its name, an alias, a brand or a synonym (raw match strength ≥ min).
+ * Used by search intents ("zoloft vs prozac") to resolve each side.
+ */
+export function bestMatch(entries: SearchEntry[], text: string, kinds: SearchKind[], min = 70): SearchEntry | null {
+  const raw = normalize(text);
+  const meaningful = raw.split(" ").filter((w) => w && !FILLER.has(w));
+  const q = meaningful.length ? meaningful.join(" ") : raw;
+  if (q.length < 2) return null;
+  const qWords = q.split(" ").filter(Boolean);
+  let best: { e: SearchEntry; s: number } | null = null;
+  for (const e of entries) {
+    if (!kinds.includes(e.kind)) continue;
+    const s = scoreEntry(e, normalize(e.title), q, qWords);
+    if (s >= min && (!best || s > best.s || (s === best.s && e.weight > best.e.weight))) best = { e, s };
+  }
+  return best?.e ?? null;
 }

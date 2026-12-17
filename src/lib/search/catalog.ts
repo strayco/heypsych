@@ -11,7 +11,10 @@
  * the browser (./match), so typing costs no request and no model.
  */
 
+import fs from "node:fs";
+import path from "node:path";
 import { getAllLocal } from "@/lib/data/local-queries";
+import { getAllPublishableCurated } from "@/lib/tools/curated-comparisons";
 import { filterEntitiesForSitemapWithReport } from "@/lib/seo/sitemap-eligibility";
 import { classifyRow } from "@/lib/search/shape-results";
 import { getIndexableSymptoms } from "@/domains/symptoms";
@@ -181,6 +184,32 @@ export async function buildSearchCatalog(): Promise<SearchEntry[]> {
     });
   }
 
+  // Curated comparisons, so "lexapro vs zoloft" or "doxy.me vs simplepractice" can go straight to one.
+  const byHref = new Map(entries.map((e) => [e.href, e]));
+  try {
+    const dir = path.join(process.cwd(), "data/treatments/compare");
+    for (const f of fs.existsSync(dir) ? fs.readdirSync(dir).filter((x) => x.endsWith(".json")) : []) {
+      const c = JSON.parse(fs.readFileSync(path.join(dir, f), "utf8")) as { slug?: string; entities?: { entity_a?: { slug?: string }; entity_b?: { slug?: string } } };
+      const a = byHref.get(`/treatments/${c.entities?.entity_a?.slug}`);
+      const b = byHref.get(`/treatments/${c.entities?.entity_b?.slug}`);
+      if (!c.slug || !a || !b) continue;
+      entries.push({ id: `comparison:${c.slug}`, kind: "comparison", title: `${a.title} vs ${b.title}`, subtitle: "Side by side: uses, side effects and how quickly each works", href: `/treatments/compare/${c.slug}`, terms: [], weight: 4, pair: [a.id, b.id] });
+    }
+  } catch {
+    // Comparisons are a shortcut; the index stands without them.
+  }
+  try {
+    for (const c of await getAllPublishableCurated()) {
+      const [x, y] = c.tools;
+      const a = entries.find((e) => e.id === `software:${x}`);
+      const b = entries.find((e) => e.id === `software:${y}`);
+      if (!a || !b) continue;
+      entries.push({ id: `comparison:${c.slug}`, kind: "comparison", title: `${a.title} vs ${b.title}`, subtitle: "What each covers, what it costs and where they differ", href: `/tools/compare/${c.slug}`, terms: [], weight: 3, pair: [a.id, b.id] });
+    }
+  } catch {
+    // As above.
+  }
+
   // The work of a practice, as Explore shows it.
   for (const d of LANDSCAPE_DOMAINS) {
     for (const id of d.capabilities) {
@@ -191,9 +220,9 @@ export async function buildSearchCatalog(): Promise<SearchEntry[]> {
   }
 
   // Plain-language and professional synonyms, attached to the entries they mean.
-  const byHref = new Map(entries.map((e) => [e.href, e]));
+  const entryByHref = new Map(entries.map((e) => [e.href, e]));
   for (const [term, hrefs] of Object.entries(SYNONYMS)) {
-    for (const href of hrefs) byHref.get(href)?.terms.push(term);
+    for (const href of hrefs) entryByHref.get(href)?.terms.push(term);
   }
   // Treatments are also found by the conditions they are used for: the usual first choices a step
   // above other approved uses (from the treatments-for-condition index, which orders them).

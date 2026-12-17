@@ -11,10 +11,11 @@
 import React, { Suspense, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { BookOpen, HeartPulse, LifeBuoy, Pill, Search, Smartphone, type LucideIcon } from "lucide-react";
+import { ArrowRight, BookOpen, HeartPulse, LifeBuoy, Pill, Search, Smartphone, type LucideIcon } from "lucide-react";
 import { ICON, POPULAR } from "@/components/search/SearchBox";
 import { Illustration } from "@/components/illustrations/Illustration";
 import { isCrisisQuery, searchCatalog, type SearchEntry } from "@/lib/search/match";
+import { resolveIntent } from "@/lib/search/intent";
 import { loadCatalog } from "@/lib/search/client-catalog";
 import { trackSearchSubmit } from "@/lib/analytics/product-events";
 import { logger } from "@/lib/utils/logger";
@@ -226,6 +227,7 @@ function SearchPageContent() {
   const terms = query.toLowerCase().split(/\s+/).filter(Boolean);
   const best = catalog && isSearchable ? searchCatalog(catalog, query, 4).slice(0, 6) : [];
   const crisis = isSearchable && isCrisisQuery(query);
+  const intent = catalog && isSearchable ? resolveIntent(catalog, query) : null;
 
   return (
     <div className="min-h-screen bg-canvas">
@@ -262,6 +264,17 @@ function SearchPageContent() {
               <strong className="font-semibold">If you are thinking about suicide or might act on thoughts of harming yourself, call or text 988</strong> (US, any time). In immediate danger, call 911.
             </span>
           </a>
+        )}
+
+        {/* A clear destination, when the question names one ("zoloft vs prozac", "psychiatrist near me"). */}
+        {intent && (
+          <Link href={intent.href} className="group mt-8 flex max-w-[760px] items-center gap-4 rounded-[24px] bg-evergreen-800 px-6 py-5 text-white transition-colors hover:bg-evergreen-900">
+            <span className="min-w-0 flex-1">
+              <span className="block text-[18px] font-semibold leading-snug">{intent.title}</span>
+              <span className="mt-1 block text-[14.5px] leading-snug text-white/80">{intent.note}</span>
+            </span>
+            <ArrowRight aria-hidden className="h-5 w-5 shrink-0 transition-transform group-hover:translate-x-0.5" />
+          </Link>
         )}
 
         {/* Best matches: the catalog, by name and the words people use. */}
