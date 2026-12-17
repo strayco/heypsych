@@ -330,7 +330,7 @@ export function isListable(tool: Pick<DigitalToolV3, "status" | "availability" |
 }
 
 const NOT_FIRST_STOP =
-  /\b(IOP|PHP|intensive outpatient|partial hospitali[sz]ation|residential|inpatient|day treatment|requires a prescription|prescription[- ]only|pediatric ADHD)\b/i;
+  /\b(IOP|PHP|intensive outpatient|partial hospitali[sz]ation|residential|inpatient|day treatment|requires a prescription|prescription[- ]only|by prescription|through a prescription|with a prescription|prescription VR|pediatric ADHD)\b/i;
 
 export function toFinderApp(tool: DigitalToolV3): FinderApp {
   const ev = evidenceOf(tool.clinical_metadata?.evidence_level);
