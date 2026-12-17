@@ -9,8 +9,7 @@
 import Link from "next/link";
 import { Phone } from "lucide-react";
 import { Breadcrumbs, type Crumb } from "@/components/directory/DirectoryIntro";
-import { Illustration } from "@/components/illustrations/Illustration";
-import { ILLUSTRATIONS } from "@/lib/illustrations/registry";
+import { SubjectArt } from "@/components/directory/SubjectArt";
 import type { Subject } from "@/lib/illustrations/subjects";
 import type { ReviewLine } from "@/domains/visual/condition-reference";
 
@@ -33,7 +32,6 @@ export function TitleBlock({
   /** Conditions where suicide risk is part of the picture show the crisis line here, not only in the footer. */
   crisis: boolean;
 }) {
-  const art = ILLUSTRATIONS[subject.illustration];
   const heading = short ?? name;
   // One display line per page: short names carry the display size; long
   // names use the title size so a phone is not filled by the heading.
@@ -46,9 +44,9 @@ export function TitleBlock({
   return (
     <header className="relative">
       {/* Phone: the picture as a band across the top. */}
-      <div aria-hidden className="relative h-[124px] overflow-hidden md:hidden" style={{ background: subject.palette.ground, ["--focus" as string]: art.focus }}>
-        <Illustration id={subject.illustration} priority className="h-full w-full object-cover [object-position:var(--focus)]" sizes="100vw" />
-        <span className="absolute inset-x-0 bottom-0 h-10 bg-gradient-to-b from-transparent to-canvas" />
+      <div className="relative md:hidden">
+        <SubjectArt id={subject.illustration} ground={subject.palette.ground} priority className="h-[124px]" sizes="100vw" />
+        <span aria-hidden className="absolute inset-x-0 bottom-0 h-10 bg-gradient-to-b from-transparent to-canvas" />
       </div>
 
       <div className="mx-auto max-w-[1320px] px-5 pb-8 pt-4 sm:px-8 md:pt-8 lg:pb-10">
@@ -103,9 +101,7 @@ export function TitleBlock({
             )}
           </div>
           {/* Tablet up: the picture beside the title. */}
-          <div aria-hidden className="relative hidden aspect-[4/3] overflow-hidden rounded-[28px] md:block lg:aspect-[2/1]" style={{ background: subject.palette.ground, ["--focus" as string]: art.focus }}>
-            <Illustration id={subject.illustration} priority className="h-full w-full object-cover [object-position:var(--focus)]" sizes="(min-width: 1024px) 520px, 300px" />
-          </div>
+          <SubjectArt id={subject.illustration} ground={subject.palette.ground} priority className="hidden aspect-[4/3] rounded-[28px] md:block lg:aspect-[2/1]" sizes="(min-width: 1024px) 520px, 300px" />
         </div>
       </div>
     </header>
