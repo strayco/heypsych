@@ -395,18 +395,42 @@ export function pickOrder(a: FinderApp, b: FinderApp): number {
   );
 }
 
+/**
+ * Relevance before `pickOrder`. On a need's own page, options made mainly for
+ * that need (it is the first need their record lists) come first. Elsewhere
+ * (a kind of help, a way of paying), options that cover more than one need
+ * come before single-need programs, so a general service leads a general list.
+ */
+export function pickOrderFor(need: NeedId | null): (a: FinderApp, b: FinderApp) => number {
+  // "find-support" (someone to talk to) is the catch-all every service lists; breadth counts the others.
+  const single = (x: FinderApp) => x.needs.filter((n) => n !== "find-support").length < 2;
+  if (!need) return (a, b) => Number(single(a)) - Number(single(b)) || pickOrder(a, b);
+  return (a, b) => Number(a.needs[0] !== need) - Number(b.needs[0] !== need) || pickOrder(a, b);
+}
+
 /** The order, in words, for the page that uses it. */
-export const PICK_ORDER_NOTE =
-  "In each group, options with stronger research on record come first, then those that publish a price, then by privacy grade. Intensive programs and prescription-only products come after regular care. Payment and popularity never change the order.";
+export function pickOrderNote(mode: "need" | "kind" | "hub"): string {
+  const lead = {
+    need: "In each group, options made mainly for this need come first, then those with stronger research on record",
+    kind: "Options that cover more than one need come before single-need programs, then those with stronger research on record",
+    hub: "Options made mainly for a need come first on its list (on lists by kind of help, options that cover more than one need), then those with stronger research on record",
+  }[mode];
+  return `${lead}, then those that publish a price, then by privacy grade. Intensive programs and prescription-only products come after regular care. Payment and popularity never change the order.`;
+}
 
 /**
  * A few options for a need, a few from each kind of help it has, so an app
  * never stands in for a therapist or a prescriber. Groups keep their fixed
  * order (side by side on wide screens) and only appear when they have options.
  */
-export function picksByGroup(apps: FinderApp[], perGroup: number): { group: (typeof CARE_GROUPS)[number]; picks: FinderApp[]; total: number }[] {
+export function picksByGroup(
+  apps: FinderApp[],
+  perGroup: number,
+  need: NeedId | null = null
+): { group: (typeof CARE_GROUPS)[number]; picks: FinderApp[]; total: number }[] {
+  const order = pickOrderFor(need);
   return CARE_GROUPS.map((group) => {
-    const all = apps.filter((a) => group.kinds.includes(a.kind)).sort(pickOrder);
+    const all = apps.filter((a) => group.kinds.includes(a.kind)).sort(order);
     return { group, picks: all.slice(0, perGroup), total: all.length };
   }).filter((g) => g.total > 0);
 }

@@ -4,14 +4,14 @@
  * of help to start with, comparisons that fit, and the other needs.
  */
 
-import { picksByGroup, pickOrder, type FinderApp } from "@/domains/patient-tools/finder/model";
+import { picksByGroup, pickOrderFor, type FinderApp, type NeedId } from "@/domains/patient-tools/finder/model";
 import { CARE_NEEDS } from "@/domains/patient-tools/needs";
 import type { PatientFinderData } from "@/lib/tools/patient-finder-data";
 import type { OptionGroup } from "@/components/patient-tools/OptionGroups";
 
-export function catalogBody(data: PatientFinderData, matches: (a: FinderApp) => boolean, currentHref: string) {
-  const apps = data.apps.filter(matches).sort(pickOrder);
-  const all = picksByGroup(apps, 4);
+export function catalogBody(data: PatientFinderData, matches: (a: FinderApp) => boolean, currentHref: string, need: NeedId | null = null) {
+  const apps = data.apps.filter(matches).sort(pickOrderFor(need));
+  const all = picksByGroup(apps, 4, need);
   const groups: OptionGroup[] = all.length === 1 ? all : all.map((g) => ({ ...g, picks: g.picks.slice(0, 2) }));
   const inScope = new Set(apps.map((a) => a.slug));
   const slugByName = Object.fromEntries(data.apps.map((a) => [a.name, a.slug] as const));

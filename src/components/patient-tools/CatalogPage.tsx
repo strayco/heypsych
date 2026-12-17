@@ -17,7 +17,7 @@ import { PairList } from "@/components/care/Pairs";
 import { UrgentLine } from "@/components/care/UrgentHelp";
 import { CONTAINER } from "@/components/care/tones";
 import type { UrgentLines } from "@/domains/patient-support/urgent-lines";
-import { PICK_ORDER_NOTE, type FinderApp, type PayId } from "@/domains/patient-tools/finder/model";
+import { pickOrderNote, type FinderApp, type PayId } from "@/domains/patient-tools/finder/model";
 import type { SponsoredPlacement } from "@/lib/commercial/placements";
 import { AppSearch } from "./shelves/AppSearch";
 import { SavedTray } from "./shelves/SavedTray";
@@ -42,6 +42,7 @@ export function CatalogPage({
   placement,
   hidePay,
   showNeeds,
+  forNeed = false,
   reviewed,
 }: {
   title: string;
@@ -60,6 +61,8 @@ export function CatalogPage({
   placement: SponsoredPlacement | null;
   hidePay?: PayId;
   showNeeds?: boolean;
+  /** A need's own page: options made mainly for it come first. */
+  forNeed?: boolean;
   reviewed: string | null;
 }) {
   return (
@@ -98,7 +101,7 @@ export function CatalogPage({
             <OptionGroups groups={groups} idPrefix="start" />
           </div>
           <p className="mt-6 max-w-[48rem] text-[13.5px] leading-relaxed text-label-tertiary">
-            {PICK_ORDER_NOTE}
+            {pickOrderNote(forNeed ? "need" : "kind")}
             {reviewed ? ` Records last reviewed ${reviewed}.` : ""}
           </p>
         </section>

@@ -11,7 +11,7 @@
 import type { DigitalToolV3 } from "@/lib/schemas/digital-tool-v3";
 import { CONDITION_SLUGS } from "@/lib/entities/entity-slugs.generated";
 import { resolveConditionSlug } from "@/lib/conditions/condition-aliases";
-import { helpOf, payOf } from "@/domains/patient-tools/finder/model";
+import { CARE_KIND_LABEL, helpOf, kindOf, payOf } from "@/domains/patient-tools/finder/model";
 import { whatYouGet, yearCost, type YearCost } from "@/domains/patient-tools/shelves/model";
 import { basisLines } from "@/domains/patient-tools/privacy";
 
@@ -102,13 +102,6 @@ const TYPE_LABELS: Record<string, string> = {
   coaching: "Coaching",
 };
 
-const SUPPORT_LABELS: Record<string, string> = {
-  "self-help": "Self-guided",
-  coached: "With a coach",
-  clinical: "With licensed clinicians",
-  crisis: "Crisis support",
-};
-
 const MODEL_LABELS: Record<string, string> = {
   free: "Free",
   freemium: "Free with paid upgrades",
@@ -165,9 +158,11 @@ export function costHeadline(pricing: DigitalToolV3["pricing"]): string {
 // ---------------------------------------------------------------------------
 
 export function buildToolExperience(tool: DigitalToolV3, conditionNames: Record<string, string> = {}): ToolExperience {
-  const types = tool.tool_types.map((t) => TYPE_LABELS[t]).filter(Boolean);
-  const support = SUPPORT_LABELS[tool.support_level];
-  const kind = [types.slice(0, 2).join(" & "), support].filter(Boolean).join(" · ") || null;
+  // The same kind of help the lists name, so an app is never read as a therapist.
+  const careKind = kindOf(tool);
+  const ai = tool.tool_types.includes("ai-therapist") || (tool.ai_attributes ?? []).includes("chatbot");
+  const detail = tool.tool_types.map((t) => TYPE_LABELS[t]).find((label) => label && !["App", "Therapy platform", "Psychiatry platform", "Peer support", "Coaching"].includes(label));
+  const kind = [CARE_KIND_LABEL[careKind], ai && careKind === "self-guided" ? "AI chat" : detail].filter(Boolean).join(" · ");
 
   const conditionSlugs = [...new Set([...(tool.conditions ?? []), ...(tool.related_conditions ?? [])])];
   // Tool records use the tools taxonomy's condition slugs; link each to the
@@ -203,10 +198,10 @@ export function buildToolExperience(tool: DigitalToolV3, conditionNames: Record<
   if (level === "emerging" || level === "low") uncertainties.push("Clinical evidence is limited or still emerging");
 
   const tradeoffs: string[] = [];
-  if (tool.pricing.model === "subscription" && !tool.pricing.free_tier) tradeoffs.push("Requires ongoing subscription with no free option");
-  if (!tool.platforms.ios && !tool.platforms.android) tradeoffs.push("No mobile app available");
-  if (!tool.platforms.web) tradeoffs.push("Requires app download - no web version");
-  if (tool.support_level === "self-help") tradeoffs.push("Self-guided only - no direct professional support");
+  if (tool.pricing.model === "subscription" && !tool.pricing.free_tier) tradeoffs.push("A subscription, with no free version");
+  if (!tool.platforms.ios && !tool.platforms.android) tradeoffs.push("No phone app");
+  else if (!tool.platforms.web) tradeoffs.push("No web version: you need the app");
+  if (tool.support_level === "self-help") tradeoffs.push("Self-guided: no clinician works with you");
 
   const notes = tool.pricing.notes?.trim() || null;
   const insurance = tool.pricing.model === "insurance-covered" || /insurance|medicaid|medicare/i.test(notes ?? "");

@@ -9,10 +9,12 @@ import {
   isClinicianFacing,
   isCrisisTool,
   isListable,
+  isNeed,
   kindOf,
   optionCounts,
   payOf,
   pickOrder,
+  pickOrderFor,
   picksByGroup,
   pricePublished,
   toFinderApp,
@@ -131,15 +133,23 @@ describe("patient app finder (real catalog)", () => {
     expect([iop, none].sort(pickOrder).map((a) => a.slug)).toEqual(["b", "e"]);
   });
 
+  it("puts options made mainly for a need first on its own list", () => {
+    const sleep = apps.filter((a) => a.needs.includes("sleep")).sort(pickOrderFor("sleep"));
+    const firstOther = sleep.findIndex((a) => a.needs[0] !== "sleep");
+    const lastMain = sleep.map((a) => a.needs[0] === "sleep").lastIndexOf(true);
+    if (firstOther !== -1) expect(lastMain).toBeLessThan(firstOther);
+  });
+
   it("offers a few from each kind of help a need has, in the fixed group order", () => {
-    for (const need of CARE_NEEDS) {
-      const inScope = apps.filter(need.matches);
-      const groups = picksByGroup(inScope, 2);
+    for (const entry of CARE_NEEDS) {
+      const inScope = apps.filter(entry.matches);
+      const need = isNeed(entry.id) ? entry.id : null;
+      const groups = picksByGroup(inScope, 2, need);
       expect(groups.map((g) => g.group.id)).toEqual(CARE_GROUPS.map((g) => g.id).filter((id) => groups.some((x) => x.group.id === id)));
       for (const g of groups) {
         expect(g.picks.length).toBeLessThanOrEqual(2);
         expect(g.picks.every((p) => g.group.kinds.includes(p.kind))).toBe(true);
-        expect(g.picks).toEqual([...inScope.filter((a) => g.group.kinds.includes(a.kind))].sort(pickOrder).slice(0, 2));
+        expect(g.picks).toEqual([...inScope.filter((a) => g.group.kinds.includes(a.kind))].sort(pickOrderFor(need)).slice(0, 2));
       }
       expect(groups.reduce((n, g) => n + g.total, 0)).toBe(inScope.length);
     }

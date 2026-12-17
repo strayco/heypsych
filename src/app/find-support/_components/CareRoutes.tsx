@@ -15,7 +15,7 @@ import type { CareRoute } from "../_lib/routes";
 
 function Row({ route, emphasis = false }: { route: CareRoute; emphasis?: boolean }) {
   return (
-    <li className="border-t border-separator">
+    <li id={route.anchor} className="scroll-mt-28 border-t border-separator">
       <Link
         href={route.href}
         onClick={() => trackIntentSelect(`find_support:${route.id}`)}
@@ -45,7 +45,7 @@ export function CareRoutes({ routes, guided }: { routes: CareRoute[]; guided: Ca
         <Row key={r.id} route={r} />
       ))}
       <li className="border-t border-separator py-5 sm:py-6">
-        <p className="hp-heading" id="know-what-title">
+        <p className="hp-heading">
           I know what I&rsquo;m looking for
         </p>
         <div className="mt-3 max-w-[34rem]">

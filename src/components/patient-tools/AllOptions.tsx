@@ -12,7 +12,7 @@ export function AllOptions({ apps, label, hidePay, showNeeds = true }: { apps: F
   return (
     <details className="group rounded-[24px] bg-white ring-1 ring-separator">
       <summary className="flex min-h-[64px] cursor-pointer list-none items-center justify-between gap-4 rounded-[24px] px-5 py-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent sm:px-7 [&::-webkit-details-marker]:hidden">
-        <h2 className="hp-subheading">
+        <h2 data-heading="sans" className="hp-subheading">
           {label} <span className="font-normal text-label-tertiary tabular-nums">({apps.length})</span>
         </h2>
         <ChevronDown aria-hidden className="h-5 w-5 shrink-0 text-label-tertiary transition-transform group-open:rotate-180 motion-reduce:transition-none" />

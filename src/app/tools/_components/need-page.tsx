@@ -7,7 +7,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { siteConfig } from "@/lib/config/site";
-import { getNeed, pickOrder, type NeedId } from "@/domains/patient-tools/finder/model";
+import { getNeed, type NeedId } from "@/domains/patient-tools/finder/model";
 import { careNeed } from "@/domains/patient-tools/needs";
 import { formatReviewDate } from "@/domains/tools/clinician-hub/model";
 import { loadPatientFinder } from "@/lib/tools/patient-finder-data";
@@ -34,7 +34,7 @@ export async function NeedPage({ id }: { id: NeedId }) {
   const need = getNeed(id);
   if (!need) notFound();
   const [data, urgent] = await Promise.all([loadPatientFinder(id), loadUrgentLines()]);
-  const { apps, groups, comparisons, others } = catalogBody(data, (a) => a.needs.includes(id), need.href);
+  const { apps, groups, comparisons, others } = catalogBody(data, (a) => a.needs.includes(id), need.href, id);
   const label = careNeed(id)?.label ?? need.label;
   const structuredData = {
     "@context": "https://schema.org",
@@ -52,7 +52,7 @@ export async function NeedPage({ id }: { id: NeedId }) {
     mainEntity: {
       "@type": "ItemList",
       numberOfItems: apps.length,
-      itemListElement: [...apps].sort(pickOrder).slice(0, 30).map((a, i) => ({
+      itemListElement: apps.slice(0, 30).map((a, i) => ({
         "@type": "ListItem",
         position: i + 1,
         name: a.name,
@@ -74,6 +74,7 @@ export async function NeedPage({ id }: { id: NeedId }) {
         urgent={urgent}
         placement={data.placement}
         showNeeds={false}
+        forNeed
         reviewed={formatReviewDate(data.lastReviewed)}
       />
     </>

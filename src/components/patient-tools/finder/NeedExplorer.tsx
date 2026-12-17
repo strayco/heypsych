@@ -28,6 +28,8 @@ export interface NeedEntry {
 export function NeedExplorer({ entries, label }: { entries: NeedEntry[]; label: string }) {
   const [active, setActive] = useState(entries[0]?.id);
   const [enhanced, setEnhanced] = useState(false);
+  // Animate only a change the visitor made, never the first paint.
+  const [changed, setChanged] = useState(false);
   const refs = useRef<(HTMLAnchorElement | null)[]>([]);
 
   useEffect(() => {
@@ -40,6 +42,7 @@ export function NeedExplorer({ entries, label }: { entries: NeedEntry[]; label: 
 
   const select = (i: number, focus = false) => {
     setActive(entries[i].id);
+    setChanged(true);
     if (focus) refs.current[i]?.focus();
   };
 
@@ -112,7 +115,7 @@ export function NeedExplorer({ entries, label }: { entries: NeedEntry[]; label: 
               role={enhanced ? "tabpanel" : undefined}
               aria-labelledby={enhanced ? `need-tab-${n.id}` : undefined}
               hidden={active !== n.id}
-              className="hp-panel-in"
+              className={changed ? "hp-panel-in" : undefined}
             >
               {n.panel}
             </section>

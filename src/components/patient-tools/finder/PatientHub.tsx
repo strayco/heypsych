@@ -17,7 +17,7 @@ import { SponsoredCard } from "@/components/commercial/SponsoredCard";
 import { UrgentLine } from "@/components/care/UrgentHelp";
 import { CONTAINER } from "@/components/care/tones";
 import type { UrgentLines } from "@/domains/patient-support/urgent-lines";
-import { PICK_ORDER_NOTE, picksByGroup, pickOrder } from "@/domains/patient-tools/finder/model";
+import { isNeed, pickOrderNote, picksByGroup, pickOrderFor } from "@/domains/patient-tools/finder/model";
 import { CARE_NEEDS } from "@/domains/patient-tools/needs";
 import type { PatientFinderData } from "@/lib/tools/patient-finder-data";
 import { formatReviewDate } from "@/domains/tools/clinician-hub/model";
@@ -32,8 +32,9 @@ const quietLink =
 export function PatientHub({ data, urgent }: { data: PatientFinderData; urgent: UrgentLines }) {
   const reviewed = formatReviewDate(data.lastReviewed);
   const entries: NeedEntry[] = CARE_NEEDS.map((n) => {
-    const apps = data.apps.filter(n.matches).sort(pickOrder);
-    const two = picksByGroup(apps, 4);
+    const need = isNeed(n.id) ? n.id : null;
+    const apps = data.apps.filter(n.matches).sort(pickOrderFor(need));
+    const two = picksByGroup(apps, 4, need);
     const groups = two.length === 1 ? [{ ...two[0], picks: two[0].picks.slice(0, 4) }] : two.map((g) => ({ ...g, picks: g.picks.slice(0, 1) }));
     return {
       id: n.id,
@@ -64,7 +65,7 @@ export function PatientHub({ data, urgent }: { data: PatientFinderData; urgent: 
           <h1 className="hp-title mt-5 sm:mt-6">Apps and online care</h1>
           <p className="hp-lede mt-4 max-w-[44rem]">Self-guided apps, online therapy and psychiatry, and peer support, by what you need. Each shows what it costs, the research behind it and how it handles your data.</p>
           <div className="mt-7 max-w-[44rem]">
-            <AppSearch apps={data.apps} placeholder="Search by name or word: “sleep”, “free”, “Talkspace”" />
+            <AppSearch apps={data.apps} placeholder="Try “sleep”, “free” or a name" />
           </div>
         </div>
       </section>
@@ -80,7 +81,7 @@ export function PatientHub({ data, urgent }: { data: PatientFinderData; urgent: 
             <NeedExplorer entries={entries} label="Needs" />
           </div>
           <p className="mt-6 max-w-[48rem] text-[13.5px] leading-relaxed text-label-tertiary">
-            {PICK_ORDER_NOTE}
+            {pickOrderNote("hub")}
             {reviewed ? ` Records last reviewed ${reviewed}.` : ""}
           </p>
         </section>

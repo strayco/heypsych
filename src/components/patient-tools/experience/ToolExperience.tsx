@@ -12,11 +12,11 @@
  */
 
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, Phone } from "lucide-react";
+import { ArrowRight, Check, Minus, Phone } from "lucide-react";
+import { Breadcrumbs } from "@/components/directory/DirectoryIntro";
 import { ProductMonogram } from "@/components/catalog/ProductChip";
 import { GuideChapters, type GuideChapter } from "@/components/guide/GuideChapters";
 import type { ToolAvailability, ToolExperience as Model } from "@/domains/patient-tools/experience/model";
-import { FitCheck } from "./FitCheck";
 import { SaveButton } from "@/components/patient-tools/shelves/SaveButton";
 import { SavedTray } from "@/components/patient-tools/shelves/SavedTray";
 import { PairList } from "@/components/care/Pairs";
@@ -102,10 +102,10 @@ export interface ToolExperienceProps {
 
 export function ToolExperience({ tool: x, reviewed, outbound, related, compare, guide }: ToolExperienceProps) {
   const nav = [
-    x.fit.good.length + x.fit.poor.length > 0 ? { id: "fit", label: "Is it for you" } : null,
+    x.fit.good.length + x.fit.poor.length > 0 ? { id: "fit", label: "Who it suits" } : null,
     x.uses.length > 0 || x.conditions.length > 0 ? { id: "uses", label: "What it's for" } : null,
     { id: "cost", label: "Cost" },
-    { id: "privacy", label: "Privacy & safety" },
+    { id: "privacy", label: "Evidence and privacy" },
     related.length > 0 || compare.length > 0 ? { id: "compare", label: "Alternatives" } : null,
     guide.length > 0 ? { id: "full-guide", label: "Full guide" } : null,
   ].filter((n): n is { id: string; label: string } => Boolean(n));
@@ -114,19 +114,20 @@ export function ToolExperience({ tool: x, reviewed, outbound, related, compare, 
     <div itemScope itemType="https://schema.org/MedicalWebPage">
       {/* Opening ------------------------------------------------------------ */}
       <header className={`${CONTAINER} pb-10 pt-8 sm:pb-12 sm:pt-12`}>
-        <Link
-          href="/tools"
-          className="inline-flex min-h-[32px] items-center gap-1.5 text-[14px] font-medium text-evergreen-700 hover:underline focus-visible:rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-        >
-          <ArrowLeft aria-hidden className="h-4 w-4" /> Apps and online care
-        </Link>
-        <div className="mt-6 grid gap-x-10 gap-y-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.62fr)] lg:items-end">
+        <Breadcrumbs
+          trail={[
+            { label: "Find care", href: "/find-support" },
+            { label: "Apps and online care", href: "/tools" },
+          ]}
+          current={x.name}
+        />
+        <div className="mt-6">
           <div className="min-w-0">
             <div className="flex items-center gap-3.5">
               <ProductMonogram slug={x.slug} name={x.name} size={52} />
               {x.kind && <p className="text-[14.5px] font-medium text-label-secondary">{x.kind}</p>}
             </div>
-            <h1 itemProp="name headline" className="hp-title mt-4 text-[42px] sm:text-[56px] lg:text-[64px]">
+            <h1 itemProp="name headline" className="hp-title mt-4">
               {x.name}
             </h1>
             <p itemProp="abstract" data-speakable className="direct-answer mt-4 max-w-[44rem] text-[19px] leading-snug text-label-primary sm:text-[21px]">
@@ -134,20 +135,6 @@ export function ToolExperience({ tool: x, reviewed, outbound, related, compare, 
             </p>
             {x.availability && <AvailabilityNote a={x.availability} name={x.name} hasAlternatives={related.length + compare.length > 0} />}
             {x.summary && x.summary !== x.lede && <p className="mt-3 max-w-[44rem] text-[16px] leading-relaxed text-label-secondary">{x.summary}</p>}
-          </div>
-          <div className="min-w-0 lg:pb-1">
-            {x.facts.length > 0 && (
-              <ul aria-label="Key facts" className="flex flex-wrap gap-x-2 gap-y-2">
-                {x.facts.map((fact) => (
-                  <li
-                    key={fact.label}
-                    className={`rounded-full px-3 py-1 text-[13px] ${fact.tone === "positive" ? "bg-botanical-50 font-medium text-botanical-800" : "bg-white text-label-secondary ring-1 ring-separator"}`}
-                  >
-                    {fact.label}
-                  </li>
-                ))}
-              </ul>
-            )}
             <p className="mt-4 text-[13px] text-label-tertiary">
               <a href={reviewed.url} className="font-medium text-evergreen-700 underline decoration-evergreen-200 underline-offset-2 hover:decoration-evergreen-700">
                 {reviewed.label}
@@ -176,7 +163,7 @@ export function ToolExperience({ tool: x, reviewed, outbound, related, compare, 
                   {tile.tone === "caution" && <Phone aria-hidden className="mr-1.5 inline h-4 w-4 -translate-y-px text-terracotta-600" />}
                   {tile.value}
                 </p>
-                {tile.sub && <p className="mt-1.5 line-clamp-2 text-[13.5px] leading-snug text-label-secondary">{tile.sub}</p>}
+                {tile.sub && <p className="mt-1.5 text-[13.5px] leading-snug text-label-secondary">{tile.sub}</p>}
               </a>
             ))}
           </div>
@@ -186,7 +173,7 @@ export function ToolExperience({ tool: x, reviewed, outbound, related, compare, 
           {outbound}
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
             <SaveButton slug={x.slug} name={x.name} variant="pill" />
-            <span className="text-[13px] text-label-tertiary">Save it to compare later. Stays on this device.</span>
+            <span className="text-[13px] text-label-tertiary">Saved items stay on this device.</span>
           </div>
         </div>
       </header>
@@ -210,8 +197,40 @@ export function ToolExperience({ tool: x, reviewed, outbound, related, compare, 
 
       <div className={CONTAINER}>
         {x.fit.good.length + x.fit.poor.length > 0 && (
-          <Section id="fit" title="Is it right for you?" intro="Both sides, from our review. Tap what describes you.">
-            <FitCheck good={x.fit.good} poor={x.fit.poor} toolName={x.name} alternativesHref={related.length > 0 || compare.length > 0 ? "#compare" : null} />
+          <Section id="fit" title="Who it suits" intro="Both sides, from the record. Its limits are as much a part of choosing as its strengths.">
+            <div className="grid gap-x-10 gap-y-8 md:grid-cols-2">
+              {x.fit.good.length > 0 && (
+                <div>
+                  <h3 className="hp-subheading border-b border-separator pb-2.5">A good fit for</h3>
+                  <ul className="divide-y divide-separator">
+                    {x.fit.good.map((g) => (
+                      <li key={g} className="flex gap-3 py-3 text-[16px] leading-relaxed text-label-primary">
+                        <Check aria-hidden className="mt-1 h-4 w-4 shrink-0 text-evergreen-700" />
+                        {g}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+              {x.fit.poor.length > 0 && (
+                <div>
+                  <h3 className="hp-subheading border-b border-separator pb-2.5">Not the right fit for</h3>
+                  <ul className="divide-y divide-separator">
+                    {x.fit.poor.map((p) => (
+                      <li key={p} className="flex gap-3 py-3 text-[16px] leading-relaxed text-label-primary">
+                        <Minus aria-hidden className="mt-1 h-4 w-4 shrink-0 text-terracotta-600" />
+                        {p}
+                      </li>
+                    ))}
+                  </ul>
+                  {(related.length > 0 || compare.length > 0) && (
+                    <a href="#compare" className="mt-3 inline-flex min-h-[44px] items-center gap-1.5 text-[15px] font-medium text-evergreen-700 underline decoration-evergreen-200 underline-offset-4 hover:decoration-evergreen-700">
+                      See alternatives
+                    </a>
+                  )}
+                </div>
+              )}
+            </div>
           </Section>
         )}
 
@@ -280,7 +299,7 @@ export function ToolExperience({ tool: x, reviewed, outbound, related, compare, 
           </div>
         </Section>
 
-        <Section id="privacy" title="Privacy, evidence & safety">
+        <Section id="privacy" title="Evidence and privacy">
           <div className="grid gap-3 lg:grid-cols-3">
             <div className="rounded-[24px] bg-white p-6 ring-1 ring-separator">
               <p className="hp-eyebrow">Privacy</p>
@@ -387,7 +406,7 @@ export function ToolExperience({ tool: x, reviewed, outbound, related, compare, 
         </Section>
 
         {(related.length > 0 || compare.length > 0) && (
-          <Section id="compare" title="Alternatives & comparisons">
+          <Section id="compare" title="Alternatives">
             {related.length > 0 && (
               <ul className="overflow-hidden rounded-[22px] bg-white ring-1 ring-separator">
                 {related.map((r) => (
@@ -396,7 +415,7 @@ export function ToolExperience({ tool: x, reviewed, outbound, related, compare, 
                       <ProductMonogram slug={r.slug} name={r.name} size={38} />
                       <span className="min-w-0 flex-1">
                         <span className="block text-[16px] font-semibold text-label-primary group-hover:text-evergreen-800">{r.name}</span>
-                        {r.oneLiner && <span className="line-clamp-1 text-[14px] text-label-secondary">{r.oneLiner}</span>}
+                        {r.oneLiner && <span className="mt-0.5 block text-[14.5px] leading-snug text-label-secondary">{r.oneLiner}</span>}
                       </span>
                       <ArrowRight aria-hidden className="h-4 w-4 shrink-0 text-label-quaternary transition-transform group-hover:translate-x-0.5 group-hover:text-evergreen-700" />
                     </Link>

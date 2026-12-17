@@ -11,6 +11,8 @@ export interface CareRoute {
   /** One line on what is there. */
   line: string;
   href: string;
+  /** An in-page anchor for the row, for links that point at it (search sends "therapist without insurance" to #affordable). */
+  anchor?: string;
 }
 
 export const CARE_ROUTES: CareRoute[] = [
@@ -37,6 +39,7 @@ export const CARE_ROUTES: CareRoute[] = [
     title: "Something affordable or free",
     line: "Sliding-scale fees, community clinics, insurance and Medicaid, and support that costs nothing.",
     href: "/find-support/affordable",
+    anchor: "affordable",
   },
   {
     id: "between",
