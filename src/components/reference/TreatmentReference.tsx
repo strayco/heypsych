@@ -42,6 +42,8 @@ import {
   sentences,
   sourcesOf,
   stoppingOf,
+  boxedPlainOf,
+  interactionsSituation,
   takingOf,
   timelineOf,
   timeToWork,
@@ -100,7 +102,12 @@ export async function TreatmentReference({
   const evidence = evidenceOf(t);
   const sources = sourcesOf(t);
   const facts = treatmentFacts(t);
-  const questions = treatmentQuestions(x.name, facts);
+  // The shared plain boxed warning can be clipped; questions quote the whole sentence.
+  const boxedPlain = boxedPlainOf(x);
+  const questions = treatmentQuestions(x.name, facts).map((q) => (q.basis && q.basis === facts.boxedWarning ? { ...q, basis: boxedPlain } : q));
+  // Situations as the record states them; "On other medicines" rebuilt so no interaction is cut short.
+  const interactions = interactionsSituation(t);
+  const situations = [...x.situations.filter((s) => s.id !== "interactions"), ...(interactions ? [interactions] : [])];
   const curated = curatedComparisonsFor(slug).map((c) => ({ slug: c.slug, name: c.name }));
   const mainUse = [...groups.main, ...groups.other].find((u) => u.hasPage) ?? null;
 
@@ -143,7 +150,7 @@ export async function TreatmentReference({
     name: title,
     risks,
     boxed: x.boxedWarning ? plain(x.boxedWarning) : null,
-    situations: x.situations,
+    situations,
     summary: sentences(text(section(t, "adverse_effects")?.summary), 2),
   });
 
@@ -182,7 +189,7 @@ export async function TreatmentReference({
 
   return (
     <div className="bg-canvas" itemScope itemType="https://schema.org/MedicalWebPage">
-      <TitleBlock treatment={t} kind={kind} title={title} aka={aka} definition={definitionOf(t)} facts={scan} boxed={x.boxedWarningPlain} status={researchStatus(t)} />
+      <TitleBlock treatment={t} kind={kind} title={title} aka={aka} definition={definitionOf(t)} facts={scan} boxed={boxedPlain} status={researchStatus(t)} />
 
       {tabs.length > 0 && (
         <div className="mx-auto max-w-[1320px] px-5 pb-6 sm:px-8">

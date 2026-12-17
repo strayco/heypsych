@@ -8,65 +8,23 @@
  * URL format: /treatments/compare?items=slug1,slug2&condition=condition-slug
  */
 
-import { Suspense } from "react";
 import { Metadata } from "next";
 import Link from "next/link";
-import { readdirSync, existsSync, readFileSync } from "fs";
-import { join } from "path";
+import { ArrowRight } from "lucide-react";
 import { SITE_CONFIG } from "@/lib/seo/config";
-import { loadTreatments, parseComparisonUrl } from "@/lib/comparison/treatment-loader";
-import {
-  generateComparison,
-  serializeComparisonResult,
-  type ComparisonContext,
-} from "@/lib/comparison/comparison-engine";
-import { ComparePageClient } from "./compare-client";
+import { loadTreatment, loadTreatments, parseComparisonUrl } from "@/lib/comparison/treatment-loader";
+import type { TreatmentV3 } from "@/lib/schemas/treatment-v3";
 import { TrackComparisonView } from "@/components/analytics/TrackComparisonView";
+import { Breadcrumbs, DirectoryIntro } from "@/components/directory/DirectoryIntro";
+import { ComparePicker } from "@/components/comparison/ComparePicker";
+import { CompareActions } from "@/components/comparison/CompareActions";
+import { TreatmentComparisonView } from "@/components/comparison/TreatmentComparisonView";
+import { compareTreatments } from "@/domains/visual/treatment-comparison";
+import { classLine, displayTitle } from "@/domains/visual/treatment-visuals";
+import { curatedComparisons } from "@/domains/visual/treatment-relations";
 
 interface PageProps {
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
-}
-
-interface CuratedComparison {
-  slug: string;
-  name: string;
-  title: string;
-  description: string;
-  category: string;
-  drug_class?: string;
-}
-
-/**
- * Load curated editorial comparisons from data/treatments/compare/
- */
-function getCuratedComparisons(): CuratedComparison[] {
-  const comparePath = join(process.cwd(), "data/treatments/compare");
-
-  if (!existsSync(comparePath)) {
-    return [];
-  }
-
-  try {
-    const files = readdirSync(comparePath);
-    return files
-      .filter((f) => f.endsWith(".json"))
-      .map((f) => {
-        const filePath = join(comparePath, f);
-        const content = JSON.parse(readFileSync(filePath, "utf-8"));
-        return {
-          slug: content.slug,
-          name: content.name,
-          title: content.title,
-          description: content.description,
-          category: content.metadata?.category || "general",
-          drug_class: content.metadata?.drug_class,
-        };
-      })
-      .sort((a, b) => a.name.localeCompare(b.name));
-  } catch (error) {
-    console.error("Failed to read comparisons", error);
-    return [];
-  }
 }
 
 /**
@@ -120,12 +78,44 @@ export async function generateMetadata({ searchParams }: PageProps): Promise<Met
   };
 }
 
+/** Pairs people often weigh up; each link is a comparison of records, never a recommendation. */
+const STARTING_POINTS: string[][] = [
+  ["fluoxetine-prozac", "sertraline-zoloft"],
+  ["bupropion-wellbutrin", "sertraline-zoloft"],
+  ["dextroamphetamine-amphetamine-adderall", "lisdexamfetamine-vyvanse", "atomoxetine-strattera"],
+  ["sertraline-zoloft", "cognitive-behavioral-therapy"],
+  ["cognitive-behavioral-therapy", "dialectical-behavior-therapy"],
+  ["sertraline-zoloft", "cognitive-behavioral-therapy", "transcranial-magnetic-stimulation"],
+];
+
+const KIND_WORD: Record<string, string> = { medication: "medication", therapy: "therapy", interventional: "procedure", supplement: "supplement", alternative: "complementary approach", investigational: "treatment in research" };
+
+/** A name inside a list: "cognitive behavioral therapy", but "TMS" and "SSRI" stay. */
+const inList = (name: string) => (/^[A-Z][a-z]/.test(name) ? name.charAt(0).toLowerCase() + name.slice(1) : name);
+const plural = (cls: string) => inList(cls).replace(/y$/, "ie").replace(/([^s])$/, "$1s");
+
+function describe(records: TreatmentV3[]): string {
+  const classes = records.map(classLine);
+  if (classes[0] && !classes[0].includes("·") && classes.every((c) => c === classes[0])) return `${records.length === 2 ? "Two" : "Three"} ${plural(classes[0])}`;
+  const kinds = [...new Set(records.map((r) => KIND_WORD[r.taxonomy?.modality ?? "medication"] ?? "treatment"))];
+  return kinds.length === 1 ? `${records.length === 2 ? "Two" : "Three"} ${kinds[0]}s` : kinds.map((k, i) => `${i === 0 ? (/^[aeiou]/.test(k) ? "An" : "A") : /^[aeiou]/.test(k) ? "an" : "a"} ${k}`).join(", ").replace(/, ([^,]+)$/, " and $1");
+}
+
+function month(iso: string | null): string | null {
+  if (!iso) return null;
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime()) ? null : d.toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" });
+}
+
 /**
- * Main comparison page component
+ * Compare treatments. Without a selection: choose two to four, or start from
+ * a common comparison. With one: what differs first (uses, timing, side
+ * effects, risks, how each is taken), then what they share, the evidence and
+ * the method, all from the records, with no score and no winner.
  */
 export default async function ComparePage({ searchParams }: PageProps) {
   const params = await searchParams;
-  const { items, condition } = parseComparisonUrl(
+  const { items } = parseComparisonUrl(
     new URLSearchParams(
       Object.entries(params)
         .filter(([, v]) => typeof v === "string")
@@ -133,119 +123,107 @@ export default async function ComparePage({ searchParams }: PageProps) {
     )
   );
 
-  // Load curated comparisons for the selector view
-  const curatedComparisons = getCuratedComparisons();
+  let error: string | null = null;
+  if (items.length === 1) error = "Choose at least two treatments to compare.";
+  else if (items.length > 4) error = "Up to four treatments can be compared at once.";
 
-  // If no items, show the selector/explorer
-  if (items.length === 0) {
-    return (
-      <Suspense fallback={<ComparisonLoadingSkeleton />}>
-        <ComparePageClient
-          initialTreatments={[]}
-          comparison={null}
-          initialCondition={condition}
-          curatedComparisons={curatedComparisons}
-        />
-      </Suspense>
-    );
+  if (items.length >= 2 && items.length <= 4) {
+    const records = await Promise.all(items.map((slug) => loadTreatment(slug)));
+    const found = records.filter((r): r is TreatmentV3 => r !== null);
+    if (found.length === items.length) {
+      const model = compareTreatments(found);
+      const names = model.treatments.map((t) => t.name);
+      return (
+        <div className="bg-canvas">
+          <TrackComparisonView kind="treatment" count={found.length} />
+          <header className="mx-auto max-w-[1320px] px-5 pb-8 pt-6 sm:px-8 sm:pt-8">
+            <Breadcrumbs trail={[{ label: "Treatment", href: "/treatments" }, { label: "Compare", href: "/treatments/compare" }]} current={names.join(" vs ")} />
+            <h1 className="hp-title mt-6 max-w-[26ch]">{names.join(" vs ")}</h1>
+            <p className="mt-3 text-[18px] text-label-secondary">{describe(found)}, side by side.</p>
+            <div className="mt-6">
+              <CompareActions current={found.map((r) => ({ slug: r.identity.slug, name: r.identity.name, modality: r.taxonomy?.modality ?? "medication" }))} />
+            </div>
+          </header>
+          <div className="mx-auto max-w-[1320px] px-5 pb-16 sm:px-8">
+            <TreatmentComparisonView model={model} />
+            <p className="mt-10 text-[14px] text-label-tertiary">Educational information, not a diagnosis or medical advice.</p>
+          </div>
+        </div>
+      );
+    }
+    const missing = items.filter((_, i) => !records[i]);
+    error = `HeyPsych has no treatment at ${missing.map((m) => `“${m}”`).join(", ")}. Choose again below.`;
   }
 
-  // Handle validation errors
-  if (items.length === 1) {
-    return (
-      <Suspense fallback={<ComparisonLoadingSkeleton />}>
-        <ComparePageClient
-          initialTreatments={[]}
-          comparison={null}
-          error="Select at least 2 treatments to compare"
-          initialCondition={condition}
-          curatedComparisons={curatedComparisons}
-        />
-      </Suspense>
-    );
+  // Starting points that exist, named from their records.
+  const curated = curatedComparisons();
+  const starts: { href: string; names: string; what: string }[] = [];
+  for (const slugs of STARTING_POINTS) {
+    const loaded = await loadTreatments(slugs);
+    if (loaded.size !== slugs.length) continue;
+    const records = slugs.map((s) => loaded.get(s)!).filter(Boolean);
+    if (records.length !== slugs.length) continue;
+    const named = records.map(displayTitle).map((n, i) => (i === 0 ? n : inList(n)));
+    starts.push({ href: `/treatments/compare?items=${slugs.join(",")}`, names: named.length === 2 ? `${named[0]} and ${named[1]}` : `${named.slice(0, -1).join(", ")} and ${named[named.length - 1]}`, what: describe(records) });
   }
-
-  if (items.length > 4) {
-    return (
-      <Suspense fallback={<ComparisonLoadingSkeleton />}>
-        <ComparePageClient
-          initialTreatments={[]}
-          comparison={null}
-          error="Maximum 4 treatments allowed"
-          initialCondition={condition}
-          curatedComparisons={curatedComparisons}
-        />
-      </Suspense>
-    );
-  }
-
-  // Load treatments
-  const treatments = await loadTreatments(items);
-
-  // Check if all treatments were found
-  const missing = items.filter((slug) => !treatments.has(slug));
-  if (missing.length > 0) {
-    return (
-      <Suspense fallback={<ComparisonLoadingSkeleton />}>
-        <ComparePageClient
-          initialTreatments={Array.from(treatments.values())}
-          comparison={null}
-          error={`Could not find: ${missing.join(", ")}`}
-          initialCondition={condition}
-          curatedComparisons={curatedComparisons}
-        />
-      </Suspense>
-    );
-  }
-
-  // Generate comparison
-  const context: ComparisonContext = {
-    conditionSlug: condition,
-    depthLevel: "detailed",
-  };
-
-  const treatmentArray = Array.from(treatments.values());
-  const comparison = generateComparison(treatmentArray, context);
-
-  // Serialize for client component (removes functions)
-  const serializedComparison = serializeComparisonResult(comparison);
 
   return (
-    <Suspense fallback={<ComparisonLoadingSkeleton />}>
-      <TrackComparisonView kind="treatment" count={treatmentArray.length} />
-      <ComparePageClient
-        initialTreatments={treatmentArray}
-        comparison={serializedComparison}
-        initialCondition={condition}
-        curatedComparisons={curatedComparisons}
-      />
-    </Suspense>
-  );
-}
+    <div className="bg-canvas">
+      <DirectoryIntro
+        title="Compare treatments"
+        tone="sky"
+        seed="compare"
+        trail={[{ label: "Treatment", href: "/treatments" }]}
+        current="Compare"
+        description="Two to four treatments side by side, on what each record holds: what each is used for, how soon it tends to help, common side effects, notable risks and how it is taken. No scores, no winner."
+      >
+        {error && (
+          <p role="alert" className="mb-5 rounded-[18px] bg-caution-50 px-4 py-3 text-[15px] text-label-primary ring-1 ring-caution-200">
+            {error}
+          </p>
+        )}
+        <ComparePicker />
+      </DirectoryIntro>
 
-function ComparisonLoadingSkeleton() {
-  return (
-    <div className="container mx-auto px-4 py-8">
-      <div className="animate-pulse">
-        {/* Header skeleton */}
-        <div className="mb-8">
-          <div className="h-8 bg-gray-200 rounded w-1/3 mb-4"></div>
-          <div className="h-4 bg-gray-200 rounded w-2/3"></div>
-        </div>
-
-        {/* Treatment cards skeleton */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
-          {[1, 2, 3, 4].map((i) => (
-            <div key={i} className="bg-gray-100 rounded-lg p-4 h-32"></div>
-          ))}
-        </div>
-
-        {/* Table skeleton */}
-        <div className="space-y-4">
-          {[1, 2, 3, 4, 5].map((i) => (
-            <div key={i} className="h-16 bg-gray-100 rounded"></div>
-          ))}
-        </div>
+      <div className="mx-auto grid max-w-[1320px] gap-x-16 gap-y-14 px-5 pb-20 sm:px-8 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
+        {starts.length > 0 && (
+          <section aria-labelledby="starts">
+            <h2 id="starts" className="hp-heading">
+              Common comparisons
+            </h2>
+            <ul className="mt-4 border-t border-separator">
+              {starts.map((s) => (
+                <li key={s.href} className="border-b border-separator">
+                  <Link href={s.href} className="group flex min-h-16 items-center justify-between gap-4 py-3.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+                    <span>
+                      <span className="block text-[17px] font-semibold text-label-primary group-hover:text-evergreen-800">{s.names}</span>
+                      <span className="mt-0.5 block text-[14.5px] text-label-secondary">{s.what}</span>
+                    </span>
+                    <ArrowRight aria-hidden className="h-4 w-4 shrink-0 text-label-tertiary transition-transform group-hover:translate-x-0.5 group-hover:text-evergreen-700" />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+        {curated.length > 0 && (
+          <section aria-labelledby="curated">
+            <h2 id="curated" className="hp-heading">
+              Written comparisons
+            </h2>
+            <ul className="mt-4 border-t border-separator">
+              {curated.map((c) => (
+                <li key={c.slug} className="border-b border-separator">
+                  <Link href={`/treatments/compare/${c.slug}`} className="group block py-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+                    <span className="block text-[17px] font-semibold text-label-primary group-hover:text-evergreen-800">{c.name}</span>
+                    {c.description && <span className="mt-1 block text-[15px] leading-relaxed text-label-secondary">{c.description.split(/(?<=\.)\s/)[0]}</span>}
+                    {month(c.updated) && <span className="mt-1.5 block text-[13.5px] text-label-tertiary">Updated {month(c.updated)}</span>}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
       </div>
     </div>
   );

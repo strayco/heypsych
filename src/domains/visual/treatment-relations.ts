@@ -72,6 +72,9 @@ export interface CuratedComparison {
   name: string;
   /** The two treatment slugs it compares. */
   slugs: [string, string];
+  description: string | null;
+  /** ISO date of its last update. */
+  updated: string | null;
 }
 
 let curated: CuratedComparison[] | null = null;
@@ -85,10 +88,10 @@ export function curatedComparisons(): CuratedComparison[] {
     .filter((f) => f.endsWith(".json"))
     .map((f) => {
       try {
-        const d = JSON.parse(readFileSync(join(dir, f), "utf8")) as { slug?: string; name?: string; entities?: { entity_a?: { slug?: string }; entity_b?: { slug?: string } } };
+        const d = JSON.parse(readFileSync(join(dir, f), "utf8")) as { slug?: string; name?: string; description?: string; editorial?: { lastUpdated?: string }; entities?: { entity_a?: { slug?: string }; entity_b?: { slug?: string } } };
         const a = d.entities?.entity_a?.slug;
         const b = d.entities?.entity_b?.slug;
-        return d.slug && d.name && a && b ? { slug: d.slug, name: d.name, slugs: [a, b] as [string, string] } : null;
+        return d.slug && d.name && a && b ? { slug: d.slug, name: d.name, slugs: [a, b] as [string, string], description: d.description ?? null, updated: d.editorial?.lastUpdated ?? null } : null;
       } catch {
         return null;
       }

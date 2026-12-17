@@ -625,6 +625,32 @@ export function providersOf(t: TreatmentV3): ProvidersModel | null {
   return { practitioners, settings, required, note: note ? plain(note) : null };
 }
 
+/**
+ * A boxed warning in plain words, whole. The shared model's plain version
+ * falls back to the record's first sentence clipped at 140 characters; here
+ * the whole first sentence is kept instead.
+ */
+export function boxedPlainOf(x: TreatmentExperience): string | null {
+  if (!x.boxedWarningPlain) return null;
+  if (!x.boxedWarningPlain.endsWith("…")) return x.boxedWarningPlain;
+  return sentences(x.boxedWarning?.replace(/^\[?[^\]:]*boxed warning\]?:\s*/i, ""), 1);
+}
+
+/** "On other medicines": each interaction the record lists, with its first sentence whole. */
+export function interactionsSituation(t: TreatmentV3): { id: string; label: string; text: string } | null {
+  const safety = obj(t.clinical_profile?.safety) ?? {};
+  const list = Array.isArray(safety.interactions) ? (safety.interactions as Rec[]) : [];
+  const lines = list
+    .map((i) => {
+      const who = str(i.interactant);
+      const what = sentences(str(i.mechanism) ?? str(i.action), 1);
+      return who ? `${plain(who)}: ${what ?? ""}`.trim().replace(/:$/, "") : null;
+    })
+    .filter((l): l is string => Boolean(l))
+    .slice(0, 8);
+  return lines.length ? { id: "interactions", label: "On other medicines", text: lines.join("\n") } : null;
+}
+
 // ---------------------------------------------------------------------------
 // Rates
 

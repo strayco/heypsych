@@ -165,9 +165,10 @@ export function firstChoiceComparison(
       cells: [
         { kind: "text", text: KIND_WORD[t.modality] ?? "Treatment" },
         approved,
-        onset ? { kind: "text", text: shorten(onset, 90) } : { kind: "unknown" },
-        given ? { kind: "text", text: shorten(given, 90) } : { kind: "unknown" },
-        sideText ? { kind: "text", text: shorten(sideText, 110) } : t.modality === "therapy" ? { kind: "na", text: "Not a drug; see what can be hard" } : { kind: "unknown" },
+        // Cells keep the record's whole wording; a table cell wraps, it is never cut short.
+        onset ? { kind: "text", text: onset } : { kind: "unknown" },
+        given ? { kind: "text", text: given } : { kind: "unknown" },
+        sideText ? { kind: "text", text: sideText } : t.modality === "therapy" ? { kind: "na", text: "Not a drug; see what can be hard" } : { kind: "unknown" },
       ],
     };
   });

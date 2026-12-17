@@ -13,8 +13,13 @@ import { Metadata } from "next";
 import { readFileSync, existsSync, readdirSync } from "fs";
 import { join } from "path";
 import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 import { SITE_CONFIG } from "@/lib/seo/config";
-import { ComparisonClientWrapper } from "./client-wrapper";
+import { buildTreatmentIndex, loadTreatment } from "@/lib/comparison/treatment-loader";
+import type { TreatmentV3 } from "@/lib/schemas/treatment-v3";
+import { Breadcrumbs } from "@/components/directory/DirectoryIntro";
+import { TreatmentComparisonView } from "@/components/comparison/TreatmentComparisonView";
+import { compareTreatments } from "@/domains/visual/treatment-comparison";
 
 // Types for comparison JSON
 interface ComparisonEntity {
@@ -263,6 +268,34 @@ function generateSchemas(data: ComparisonData): Record<string, unknown>[] {
   return [itemPageSchema, medicalWebPageSchema, faqSchema, breadcrumbSchema];
 }
 
+/** Editorial sections shown as notes. The verdict picks a winner per situation and the cost section quotes unsourced prices, so neither is shown. */
+const NOTE_SECTIONS = new Set(["overview", "effectiveness", "side_effects", "drug_interactions", "special_populations", "switching"]);
+
+function month(iso: string | undefined): string | null {
+  if (!iso) return null;
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime()) ? null : d.toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" });
+}
+
+/**
+ * "prozac-vs-zoloft" → a live comparison of the two records whose brand or
+ * generic names match, or null when either is not on HeyPsych. Related
+ * written comparisons that do not exist yet then still lead somewhere real.
+ */
+function relatedLink(slug: string): { href: string; label: string } | null {
+  const parts = slug.split("-vs-");
+  if (parts.length !== 2) return null;
+  const index = buildTreatmentIndex();
+  const find = (word: string) =>
+    index.find((t) => (t.brandNames ?? []).some((b) => b.toLowerCase() === word) || t.genericName === word || t.slug === word) ??
+    index.find((t) => (t.brandNames ?? []).some((b) => b.toLowerCase().split(/\s+/)[0] === word));
+  const a = find(parts[0]);
+  const b = find(parts[1]);
+  if (!a || !b || a.slug === b.slug) return null;
+  const cap = (w: string) => w.charAt(0).toUpperCase() + w.slice(1);
+  return { href: `/treatments/compare?items=${a.slug},${b.slug}`, label: `${cap(parts[0])} vs ${cap(parts[1])}` };
+}
+
 // Main page component
 export default async function ComparisonPage({
   params,
@@ -271,13 +304,18 @@ export default async function ComparisonPage({
 }) {
   const { slug } = await params;
   const data = getComparisonData(slug);
-  
+
   if (!data) {
     notFound();
   }
-  
+
   const schemas = generateSchemas(data);
-  
+  const records = (await Promise.all([data.entities.entity_a.slug, data.entities.entity_b.slug].map((s) => loadTreatment(s)))).filter((r): r is TreatmentV3 => r !== null);
+  const model = records.length === 2 ? compareTreatments(records) : null;
+  const notes = data.sections.filter((s) => NOTE_SECTIONS.has(s.type));
+  const related = (data.related_comparisons ?? []).map(relatedLink).filter((r): r is { href: string; label: string } => r !== null);
+  const updated = month(data.editorial?.lastUpdated);
+
   return (
     <>
       {/* Schema.org JSON-LD */}
@@ -288,8 +326,112 @@ export default async function ComparisonPage({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
         />
       ))}
-      
-      <ComparisonClientWrapper data={data} />
+
+      <div className="bg-canvas" itemScope itemType="https://schema.org/MedicalWebPage">
+        <header className="mx-auto max-w-[1320px] px-5 pb-8 pt-6 sm:px-8 sm:pt-8">
+          <Breadcrumbs trail={[{ label: "Treatment", href: "/treatments" }, { label: "Compare", href: "/treatments/compare" }]} current={data.name} />
+          <h1 itemProp="name headline" className="hp-title mt-6 max-w-[24ch]">
+            {data.name}
+          </h1>
+          <p className="mt-3 text-[18px] text-label-secondary">
+            {[data.entities.entity_a, data.entities.entity_b].map((e) => `${e.name} (${e.generic_name ?? e.slug})`).join(" and ")}
+            {data.metadata.drug_class ? `, both ${data.metadata.drug_class}s` : ""}
+          </p>
+          <p itemProp="abstract" className="bottom-line hp-lede mt-5 max-w-[48rem] text-label-primary">
+            {data.summary.bottom_line}
+          </p>
+          <p className="mt-4 text-[13.5px] text-label-tertiary">
+            Written comparison{updated ? ` · updated ${updated}` : ""} · the table below is built from each treatment’s record
+          </p>
+        </header>
+
+        <div className="mx-auto max-w-[1320px] px-5 pb-16 sm:px-8">
+          {model && <TreatmentComparisonView model={model} />}
+
+          {notes.length > 0 && (
+            <section aria-labelledby="notes" className="mt-16 border-t border-separator pt-10">
+              <h2 id="notes" className="hp-heading">
+                Notes from the written comparison
+              </h2>
+              <div className="mt-6 grid gap-x-14 gap-y-10 lg:grid-cols-2">
+                {notes.map((section) => (
+                  <div key={section.type}>
+                    <h3 data-heading="sans" className="hp-subheading">
+                      {section.heading.startsWith(`${data.name}:`) ? section.heading.slice(data.name.length + 1).trim() : section.heading}
+                    </h3>
+                    {section.content && <p className="hp-reading mt-2 text-label-secondary">{section.content}</p>}
+                    {section.items && (
+                      <ul className="mt-2 space-y-1.5">
+                        {section.items.map((item) => (
+                          <li key={item} className="text-[16px] leading-relaxed text-label-secondary">
+                            {item}
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                    {section.subsections?.map((sub) => (
+                      <div key={sub.heading} className="mt-4">
+                        <p className="text-[15px] font-semibold text-label-primary">{sub.heading}</p>
+                        {sub.content && <p className="mt-1 text-[16px] leading-relaxed text-label-secondary">{sub.content}</p>}
+                        {sub.items && (
+                          <ul className="mt-1 space-y-1">
+                            {sub.items.map((item) => (
+                              <li key={item} className="text-[15.5px] leading-relaxed text-label-secondary">
+                                {item}
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {data.faqs?.length > 0 && (
+            <section aria-labelledby="faqs" className="mt-16 border-t border-separator pt-10">
+              <h2 id="faqs" className="hp-heading">
+                Questions people ask
+              </h2>
+              <div className="mt-6 grid max-w-[54rem] gap-6">
+                {data.faqs.map((faq) => (
+                  <div key={faq.q}>
+                    <h3 data-heading="sans" className="hp-subheading">
+                      {faq.q}
+                    </h3>
+                    <p className="faq-answer mt-1.5 text-[16px] leading-relaxed text-label-secondary">{faq.a}</p>
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
+
+          <section aria-labelledby="more" className="mt-16 border-t border-separator pt-8">
+            <h2 id="more" className="hp-subheading">
+              Go further
+            </h2>
+            <ul className="mt-3 flex flex-wrap gap-x-8 gap-y-2">
+              {[data.entities.entity_a, data.entities.entity_b].map((e) => (
+                <li key={e.slug}>
+                  <Link href={`/treatments/${e.slug}`} className="group inline-flex min-h-11 items-center gap-1.5 text-[15.5px] font-semibold text-evergreen-700 hover:text-evergreen-900">
+                    {e.name} in full <ArrowRight aria-hidden className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+                  </Link>
+                </li>
+              ))}
+              {related.map((r) => (
+                <li key={r.href}>
+                  <Link href={r.href} className="group inline-flex min-h-11 items-center gap-1.5 text-[15.5px] font-semibold text-evergreen-700 hover:text-evergreen-900">
+                    {r.label} <ArrowRight aria-hidden className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-8 text-[14px] text-label-tertiary">Educational information, not a diagnosis or medical advice. Starting, stopping or switching a medicine is done with your prescriber.</p>
+          </section>
+        </div>
+      </div>
     </>
   );
 }
