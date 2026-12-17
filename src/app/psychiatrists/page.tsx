@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { loadUrgentLines } from "@/components/care/urgent";
 import PsychiatristDirectory from "./_components/PsychiatristDirectory";
 
 // The directory is interactive (a client component). Its title and description
@@ -8,6 +9,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/psychiatrists" },
 };
 
-export default function PsychiatristsPage() {
-  return <PsychiatristDirectory />;
+export default async function PsychiatristsPage() {
+  const urgent = await loadUrgentLines();
+  return <PsychiatristDirectory urgent={urgent} />;
 }

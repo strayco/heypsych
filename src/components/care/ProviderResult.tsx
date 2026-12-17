@@ -86,7 +86,7 @@ export function ProviderResult({
           <a
             href={`tel:${provider.phone}`}
             onClick={onCall}
-            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full bg-surface px-3.5 text-[14px] font-medium text-label-primary ring-1 ring-separator-opaque hover:ring-label-tertiary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-surface px-3.5 text-[14px] font-medium text-label-primary ring-1 ring-separator-opaque hover:ring-label-tertiary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
           >
             <Phone aria-hidden className="h-3.5 w-3.5" />
             {provider.phone}

@@ -85,7 +85,7 @@ export function UrgentLine({ lines, lead = "Apps are not for emergencies." }: { 
       <p className="flex items-start gap-3 text-[15px] leading-snug text-label-primary">
         <Phone aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-terracotta-600" />
         <span>
-          {lead} In crisis or thinking about suicide? Call or text{" "}
+          {lead ? `${lead} ` : ""}In crisis or thinking about suicide? Call or text{" "}
           <a href={`tel:${lines.lifeline.call}`} className={quiet}>
             {lines.lifeline.call}
           </a>

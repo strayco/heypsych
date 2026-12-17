@@ -174,7 +174,8 @@ export async function GET(req: NextRequest) {
           first: npi.basic.first_name || "",
           last: npi.basic.last_name || "",
           suffix: null,
-          credential: npi.basic.credential || "MD",
+          // As registered: never fill in a credential the registry does not hold.
+          credential: npi.basic.credential || "",
         },
         taxonomy: {
           primary: {
