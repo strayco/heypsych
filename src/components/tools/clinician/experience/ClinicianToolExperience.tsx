@@ -259,10 +259,10 @@ export function ClinicianToolExperience({
                     </h3>
                     <div className="min-w-0 sm:pt-2">
                       {d.covered.length > 0 ? (
-                        <ul className="space-y-2">
+                        <ul className="space-y-1">
                           {d.covered.map((c) => (
                             <li key={c.id} className="text-[16px] leading-snug text-label-primary">
-                              <Link href={c.href} prefetch={false} className="font-semibold underline decoration-transparent underline-offset-4 hover:decoration-separator-opaque">
+                              <Link href={c.href} prefetch={false} className="inline-block py-[3px] font-semibold underline decoration-transparent underline-offset-4 hover:decoration-separator-opaque">
                                 {c.title}
                               </Link>
                               {c.status && <span className="text-label-secondary">, {c.status}</span>}
@@ -279,7 +279,7 @@ export function ClinicianToolExperience({
                           {d.notListed.map((n, i) => (
                             <span key={n.id}>
                               {i > 0 && ", "}
-                              <Link href={n.href} prefetch={false} className="underline decoration-separator-opaque underline-offset-4 hover:text-label-secondary">
+                              <Link href={n.href} prefetch={false} className="inline-block py-[3px] underline decoration-separator-opaque underline-offset-4 hover:text-label-secondary">
                                 {i === 0 ? n.title : soft(n.title)}
                               </Link>
                             </span>
