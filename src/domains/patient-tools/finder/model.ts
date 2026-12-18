@@ -251,6 +251,8 @@ export interface FinderApp {
   open: boolean;
   /** Vendor-checked caveat when the app is only partly available. */
   limited: string | null;
+  /** A prescription app (digital therapeutic): needed for every version, or one way among others. */
+  prescription: "only" | "option" | null;
   /**
    * Not where most people start: an intensive program (IOP, partial
    * hospitalization, residential), a step above weekly care, or a product
@@ -332,6 +334,14 @@ export function isListable(tool: Pick<DigitalToolV3, "status" | "availability" |
 const NOT_FIRST_STOP =
   /\b(IOP|PHP|intensive outpatient|partial hospitali[sz]ation|residential|inpatient|day treatment|requires a prescription|prescription[- ]only|by prescription|through a prescription|with a prescription|prescription VR|pediatric ADHD)\b/i;
 
+/** From the vendor-checked availability note: "Prescription only, for ages 8–17" or "DaylightRx by prescription, or Daylight through some employers". */
+export function prescriptionOf(tool: Pick<DigitalToolV3, "availability" | "one_liner">): FinderApp["prescription"] {
+  const note = tool.availability?.note ?? "";
+  if (/^prescription only\b|\bprescription[- ]only\b|\brequires a prescription\b/i.test(note) || /^prescription\b/i.test(tool.one_liner.trim())) return "only";
+  if (/\bby prescription\b|\bclinician[’']s prescription\b|\bwith a prescription\b|^prescription\b/i.test(note)) return "option";
+  return null;
+}
+
 export function toFinderApp(tool: DigitalToolV3): FinderApp {
   const ev = evidenceOf(tool.clinical_metadata?.evidence_level);
   const grade = tool.privacy?.grade && tool.privacy.grade !== "unknown" ? tool.privacy.grade : null;
@@ -358,6 +368,7 @@ export function toFinderApp(tool: DigitalToolV3): FinderApp {
     platforms: platformsLine(tool.platforms),
     open,
     limited: tool.availability?.state === "limited" ? tool.availability.note ?? "Limited availability" : null,
+    prescription: prescriptionOf(tool),
     notFirstStop: NOT_FIRST_STOP.test(`${tool.name} ${tool.one_liner}`),
     rank: (open ? 0 : 1000) + ev.rank * 100 + privacyRank * 10,
   };
@@ -408,14 +419,14 @@ export function pickOrderFor(need: NeedId | null): (a: FinderApp, b: FinderApp) 
   return (a, b) => Number(a.needs[0] !== need) - Number(b.needs[0] !== need) || pickOrder(a, b);
 }
 
-/** The order, in words, for the page that uses it. */
+/** The order, in words, for the page that uses it: one short note, not a method section. */
 export function pickOrderNote(mode: "need" | "kind" | "hub"): string {
   const lead = {
-    need: "In each group, options made mainly for this need come first, then those with stronger research on record",
-    kind: "Options that cover more than one need come before single-need programs, then those with stronger research on record",
-    hub: "Options made mainly for a need come first on its list (on lists by kind of help, options that cover more than one need), then those with stronger research on record",
+    need: "Options made mainly for this need come first",
+    kind: "Options that cover more than one need come first",
+    hub: "Options made mainly for each need come first",
   }[mode];
-  return `${lead}, then those that publish a price, then by privacy grade. Intensive programs and prescription-only products come after regular care. Payment and popularity never change the order.`;
+  return `${lead}, then stronger research on record, a published price and a better privacy grade; intensive programs and prescription-only apps come last. Payment and popularity never change the order.`;
 }
 
 /**

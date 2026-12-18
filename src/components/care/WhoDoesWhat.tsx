@@ -5,7 +5,8 @@
  * A real table from a laptop up (the kinds as rows, so each one reads across
  * from what it is to how people pay); on a phone or tablet the same facts as
  * one short entry per kind, with the questions people compare most (can they
- * diagnose, can they prescribe) side by side. Both are server-rendered; one
+ * diagnose, can they prescribe) side by side, then who provides it and how
+ * people pay; the usual format stays in the table. Both are server-rendered; one
  * shows at each size. Every answer is explicit: yes, no, or what it depends on.
  */
 
@@ -109,10 +110,6 @@ export function WhoDoesWhat({ kinds = KINDS_OF_HELP }: { kinds?: KindOfHelp[] })
               <div className="col-span-2 mt-2.5">
                 <dt className="inline font-medium text-label-primary">Who: </dt>
                 <dd className="inline text-label-secondary">{k.who}</dd>
-              </div>
-              <div className="col-span-2 mt-1.5">
-                <dt className="inline font-medium text-label-primary">Format: </dt>
-                <dd className="inline text-label-secondary">{k.format}</dd>
               </div>
               <div className="col-span-2 mt-1.5">
                 <dt className="inline font-medium text-label-primary">Pay: </dt>

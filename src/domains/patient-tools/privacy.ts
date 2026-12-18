@@ -32,6 +32,16 @@ export function gradeFromBasis(b: PrivacyBasis): Grade {
   return "B";
 }
 
+/** What a grade means, in a few words, wherever a grade is shown without its facts. */
+export const GRADE_MEANING: Record<Exclude<Grade, "unknown">, string> = {
+  "A+": "stays on your device; no account",
+  A: "no data sales or ad sharing; HIPAA-protected; you can delete it",
+  "B+": "no data sales or ad sharing; you can delete it",
+  B: "no data sales or ad sharing; deletion not promised",
+  C: "sells or shares data for ads, or a regulator has acted",
+  D: "sells or shares data for ads, and a regulator has acted",
+};
+
 /** The facts behind a grade, in plain words, for the profile. */
 export function basisLines(b: PrivacyBasis): { label: string; value: string; good: boolean | null }[] {
   const yn = (v: "yes" | "no" | "unknown", goodWhen: "yes" | "no") =>

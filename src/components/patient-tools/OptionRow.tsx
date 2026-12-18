@@ -8,8 +8,8 @@
  */
 
 import Link from "next/link";
-import { ProductMonogram } from "@/components/catalog/ProductChip";
 import { CARE_KIND_LABEL, type FinderApp } from "@/domains/patient-tools/finder/model";
+import { GRADE_MEANING } from "@/domains/patient-tools/privacy";
 import { SaveButton } from "./shelves/SaveButton";
 
 const HUMAN_KINDS = new Set(["peer", "coaching", "therapy", "psychiatry", "therapy-psychiatry"]);
@@ -21,17 +21,17 @@ const RESEARCH_SHORT: Record<string, string> = {
   "Early research": "Early",
 };
 
-export function kindLabel(app: Pick<FinderApp, "kind" | "ai">): string {
-  return `${CARE_KIND_LABEL[app.kind]}${app.ai && app.kind === "self-guided" ? " · AI chat" : ""}`;
+export function kindLabel(app: Pick<FinderApp, "kind" | "ai"> & Partial<Pick<FinderApp, "prescription">>): string {
+  const rx = app.prescription === "only" ? " · prescription only" : app.prescription === "option" ? " · also by prescription" : "";
+  return `${CARE_KIND_LABEL[app.kind]}${app.ai && app.kind === "self-guided" ? " · AI chat" : ""}${rx}`;
 }
 
 export function OptionRow({ app, headingLevel = 3 }: { app: FinderApp; headingLevel?: 3 | 4 | 5 }) {
   const H = (`h${headingLevel}` as "h3" | "h4" | "h5");
   const human = HUMAN_KINDS.has(app.kind);
   return (
-    <article className="group relative flex gap-3.5 py-4 sm:gap-4">
-      <ProductMonogram slug={app.slug} name={app.name} size={42} />
-      <div className="min-w-0 flex-1">
+    <article className="group relative py-4">
+      <div className="min-w-0">
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0 pt-0.5">
             <H className="text-[17px] font-semibold leading-snug text-label-primary">
@@ -56,9 +56,18 @@ export function OptionRow({ app, headingLevel = 3 }: { app: FinderApp; headingLe
             <dt className="text-label-tertiary">Research</dt>
             <dd className={app.evidence ? "text-label-primary" : "text-label-secondary"}>{app.evidence ? RESEARCH_SHORT[app.evidence] ?? app.evidence : "Not in HeyPsych’s records"}</dd>
           </div>
-          <div className="flex gap-1.5">
-            <dt className="text-label-tertiary">Privacy</dt>
-            <dd className={app.privacy ? "text-label-primary" : "text-label-secondary"}>{app.privacy ? `Grade ${app.privacy}` : "Not graded"}</dd>
+          <div className="flex min-w-0 gap-1.5">
+            <dt className="shrink-0 text-label-tertiary">Privacy</dt>
+            <dd className={app.privacy ? "text-label-primary" : "text-label-secondary"}>
+              {app.privacy ? (
+                <>
+                  {app.privacy}
+                  <span className="text-label-secondary"> · {GRADE_MEANING[app.privacy as keyof typeof GRADE_MEANING] ?? "graded from its privacy policy"}</span>
+                </>
+              ) : (
+                "Not graded"
+              )}
+            </dd>
           </div>
         </dl>
         {app.limited && <p className="mt-2 text-[13.5px] leading-snug text-caution-800">{app.limited}</p>}

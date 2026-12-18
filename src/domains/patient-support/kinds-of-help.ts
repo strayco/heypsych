@@ -1,7 +1,7 @@
 /**
  * Kinds of help, side by side: "Who does what" on /find-support.
  *
- * Eight kinds of help that people often confuse, each with what it is, who
+ * Nine kinds of help that people often confuse, each with what it is, who
  * provides it, whether they can diagnose or prescribe, the usual format and
  * how people usually pay. The facts are general, well-established US scope
  * of practice; where the clinically reviewed support paths (./paths.ts) or
@@ -19,6 +19,7 @@ import type { Matrix, MatrixCell } from "@/domains/visual/schema";
 export type KindOfHelpId =
   | "learning"
   | "self-guided"
+  | "prescription-apps"
   | "peer"
   | "coaching"
   | "therapy"
@@ -75,6 +76,20 @@ export const KINDS_OF_HELP: KindOfHelp[] = [
     href: "/tools/self-guided",
     linkLabel: "Self-guided apps",
     basis: ["support-paths", "general-scope"],
+  },
+  {
+    // Digital therapeutics: regulated as medical devices, so unlike other apps they need a prescription.
+    id: "prescription-apps",
+    name: "Prescription apps",
+    what: "Apps for one condition that the FDA has cleared or authorized, used only with a clinician’s prescription. Also called digital therapeutics.",
+    who: "Companies make them; a licensed clinician prescribes them and follows up.",
+    diagnose: { answer: "no" },
+    prescribe: { answer: "no", note: "No. They are prescribed." },
+    format: "A set program on a phone, tablet or headset, usually over several weeks.",
+    pay: "Insurance sometimes covers them; otherwise a set price per prescription.",
+    href: "/tools/self-guided",
+    linkLabel: "Self-guided apps",
+    basis: ["general-scope"],
   },
   {
     id: "peer",

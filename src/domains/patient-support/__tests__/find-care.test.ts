@@ -6,8 +6,8 @@ import { urgentLinesFrom } from "../urgent-lines";
 import { CRISIS_RESOURCES } from "../paths";
 
 describe("Who does what: the kinds of help", () => {
-  it("covers the eight kinds people confuse, each fully and explicitly described", () => {
-    expect(KINDS_OF_HELP.map((k) => k.id)).toEqual(["learning", "self-guided", "peer", "coaching", "therapy", "psychiatry", "specialized", "crisis"]);
+  it("covers the nine kinds people confuse, each fully and explicitly described", () => {
+    expect(KINDS_OF_HELP.map((k) => k.id)).toEqual(["learning", "self-guided", "prescription-apps", "peer", "coaching", "therapy", "psychiatry", "specialized", "crisis"]);
     for (const k of KINDS_OF_HELP) {
       for (const field of [k.name, k.what, k.who, k.format, k.pay, k.href, k.linkLabel]) expect(field.trim().length, k.id).toBeGreaterThan(2);
       for (const scope of [k.diagnose, k.prescribe]) {

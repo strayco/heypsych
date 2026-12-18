@@ -1,10 +1,11 @@
 /**
  * /tools: Apps and online care, inside Find care.
  *
- * Leads with what people come looking for (sleep, anxiety, online therapy,
- * takes insurance…). On a laptop, a need opens beside the list into a few
- * options from each kind of help it has; on a phone each need is a link to
- * its page, which shows the same few first. Search for anyone who already
+ * Leads with what is going on (sleep, anxiety, low mood…). On a laptop, a
+ * need opens beside the list into a few options from each kind of help it
+ * has; on a phone each need is a link to its page, which shows the same few
+ * first. The kind of help and the way of paying are filters, not needs, so
+ * they sit apart as links to their own pages. Search for anyone who already
  * knows the name. Urgent help sits above everything, because no app is the
  * answer to a crisis. The whole catalog lives on the need pages, on request.
  */
@@ -31,7 +32,11 @@ const quietLink =
 
 export function PatientHub({ data, urgent }: { data: PatientFinderData; urgent: UrgentLines }) {
   const reviewed = formatReviewDate(data.lastReviewed);
-  const entries: NeedEntry[] = CARE_NEEDS.map((n) => {
+  // What's going on opens beside the list; the help you have in mind and how you'd pay are filters, not needs,
+  // so they sit apart as plain links to their pages.
+  const kinds = CARE_NEEDS.filter((n) => !isNeed(n.id) && n.shape === "kind");
+  const pay = CARE_NEEDS.filter((n) => !isNeed(n.id) && n.shape !== "kind");
+  const entries: NeedEntry[] = CARE_NEEDS.filter((n) => isNeed(n.id)).map((n) => {
     const need = isNeed(n.id) ? n.id : null;
     const apps = data.apps.filter(n.matches).sort(pickOrderFor(need));
     const two = picksByGroup(apps, 4, need);
@@ -79,6 +84,27 @@ export function PatientHub({ data, urgent }: { data: PatientFinderData; urgent: 
           </h2>
           <div className="mt-6">
             <NeedExplorer entries={entries} label="Needs" />
+          </div>
+          <div className="mt-8 grid max-w-[56rem] gap-6 sm:grid-cols-2">
+            {[
+              { title: "Or by the help you have in mind", items: kinds },
+              { title: "Or by how you’d pay", items: pay },
+            ].map((f) => (
+              <div key={f.title}>
+                <h3 data-heading="sans" className="text-[14px] font-semibold text-label-secondary">
+                  {f.title}
+                </h3>
+                <ul className="mt-1 flex flex-wrap gap-x-6">
+                  {f.items.map((n) => (
+                    <li key={n.id}>
+                      <Link href={n.href} className={quietLink}>
+                        {n.label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
           </div>
           <p className="mt-6 max-w-[48rem] text-[13.5px] leading-relaxed text-label-tertiary">
             {pickOrderNote("hub")}
