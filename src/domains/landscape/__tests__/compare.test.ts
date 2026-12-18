@@ -14,7 +14,8 @@ import { priceSummaryFor } from "@/domains/tools/clinician-experience/model";
 import { COMPARE_MAX_CLINICIANS, compareFacts, needDefs, partStatuses, priceCell } from "../compare";
 import { cellDetail, compareNeeds, needCell, priceAt, STATUS_LABEL, type NeedDef } from "../compare-core";
 import { profileCoverage } from "../profile";
-import { catalogRow } from "../catalog";
+import { catalogRow, catalogRows } from "../catalog";
+import { CLINICIAN_JOBS, buildJobView } from "@/domains/tools/clinician-hub/model";
 
 const ROOT = path.join(process.cwd(), "data/tools-v4/products");
 const catalog: ClinicianToolV4[] = fs
@@ -124,5 +125,13 @@ describe("the catalog list", () => {
     for (const t of networks) expect(catalogRow(t).needs).toEqual(expect.arrayContaining(["insurance", "credentialing"]));
     const malpractice = catalog.filter((t) => t.primary_category === "malpractice-insurance");
     for (const t of malpractice) expect(catalogRow(t).needs).toContain("compliance");
+  });
+
+  it("orders each kind by the hub's reading order (editorial positioning, then A–Z)", () => {
+    const rows = catalogRows(catalog);
+    for (const job of CLINICIAN_JOBS) {
+      const expected = buildJobView(job, catalog).products.map((p) => p.slug);
+      expect(rows.filter((r) => r.job === job.slug).map((r) => r.slug), job.slug).toEqual(expected);
+    }
   });
 });

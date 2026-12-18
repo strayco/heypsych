@@ -20,6 +20,11 @@ import { cellDetail, compareNeeds, priceAt } from "@/domains/landscape/compare-c
 import { CoverageBadge, CoverageLegend } from "./CoverageStatus";
 
 const BAA_TEXT = { yes: "Signs a BAA", no: "No BAA", unknown: "Not stated", na: "Does not apply" } as const;
+
+/** "Client payments" reads "client payments" mid-sentence; "AI-drafted notes" keeps its capitals. */
+function soft(s: string): string {
+  return s.length > 1 && s[1] === s[1].toLowerCase() ? s[0].toLowerCase() + s.slice(1) : s;
+}
 const STATUS_WORDS: Record<string, string> = { verified: "Verified", vendor_provided: "Vendor states", public_source: "Public source", unverified: "Unverified" };
 
 interface Row {
@@ -32,15 +37,24 @@ interface Row {
 function NeedCellView({ cell, need }: { cell: NeedCell; need: NeedDef }) {
   const detail = cellDetail(cell, need);
   const onlyUnverified = cell.status === "unknown" && cell.unverified.length > 0;
+  // On a phone the badge says how much; naming what is missing is enough to say which part.
+  const short = detail.some((d) => d.startsWith("Not in our records")) ? detail.filter((d) => !d.startsWith("Includes ")) : detail;
   return (
     <div>
       <CoverageBadge status={cell.status} label={onlyUnverified ? "Not verified" : undefined} />
       {detail.length > 0 && (
-        <ul className="mt-1.5 space-y-0.5 text-[13.5px] leading-snug text-label-secondary">
-          {detail.map((d) => (
-            <li key={d}>{d}</li>
-          ))}
-        </ul>
+        <>
+          <ul className="mt-1.5 hidden space-y-0.5 text-[13.5px] leading-snug text-label-secondary md:block">
+            {detail.map((d) => (
+              <li key={d}>{d}</li>
+            ))}
+          </ul>
+          <ul className="mt-1 space-y-0.5 text-[13.5px] leading-snug text-label-secondary md:hidden">
+            {short.map((d) => (
+              <li key={d}>{d}</li>
+            ))}
+          </ul>
+        </>
       )}
     </div>
   );
@@ -96,16 +110,18 @@ function Table({ rows, products, caption, onRemove }: { rows: Row[]; products: C
       </div>
 
       {/* Phones: each row stacks, product by product. */}
-      <div className="space-y-3 md:hidden">
+      <div className="divide-y divide-[var(--color-separator)] overflow-hidden rounded-[20px] bg-white ring-1 ring-separator md:hidden">
         {rows.map((r) => (
-          <section key={r.id} aria-label={r.label} className="rounded-[20px] bg-white px-4 py-4 ring-1 ring-separator">
-            <h4 className="text-[15.5px] font-semibold leading-snug text-label-primary">{r.label}</h4>
-            {r.sub && <p className="mt-0.5 text-[13px] leading-snug text-label-tertiary">{r.sub}</p>}
-            <dl className="mt-3 space-y-3">
+          <section key={r.id} aria-label={r.label} className="px-4 py-3.5">
+            <h4 className="text-[15.5px] font-semibold leading-snug text-label-primary">
+              {r.label}
+              {r.sub && <span className="font-normal text-label-tertiary"> · {r.sub}</span>}
+            </h4>
+            <dl className="mt-2 space-y-2">
               {r.cells.map((c, i) => (
-                <div key={products[i].slug} className="grid grid-cols-[minmax(0,7.5rem)_minmax(0,1fr)] gap-3">
-                  <dt className="text-[14px] font-medium leading-snug text-label-secondary">{products[i].name}</dt>
-                  <dd className="min-w-0 text-[15px] leading-snug text-label-primary">{c}</dd>
+                <div key={products[i].slug} className="grid grid-cols-[minmax(0,6.5rem)_minmax(0,1fr)] gap-3">
+                  <dt className="pt-0.5 text-[13.5px] font-medium leading-snug text-label-secondary">{products[i].name}</dt>
+                  <dd className="min-w-0 text-[14.5px] leading-snug text-label-primary">{c}</dd>
                 </div>
               ))}
             </dl>
@@ -174,7 +190,7 @@ export function CompareTable({
       p.suits ? (
         <span key={p.slug}>
           <span className="block font-medium">{p.suits.label}</span>
-          <span className="mt-0.5 block text-[14px] leading-relaxed text-label-secondary">{p.suits.note}</span>
+          <span className="mt-0.5 block text-[13.5px] leading-snug text-label-secondary md:text-[14px] md:leading-relaxed">{p.suits.note}</span>
         </span>
       ) : (
         <span key={p.slug} className="text-label-tertiary">
@@ -266,7 +282,7 @@ export function CompareTable({
             <p className="mt-1.5 text-[15px] text-label-secondary">
               Starting from{" "}
               <Link href={`/practice#${focusNeed.id}`} className="hp-link">
-                {focusNeed.title.toLowerCase()}
+                {soft(focusNeed.title)}
               </Link>{" "}
               in the technology landscape.
             </p>
@@ -287,12 +303,12 @@ export function CompareTable({
           <ul className="mt-2 space-y-1.5 text-[15px] leading-relaxed text-label-primary">
             {comparison.switching.gains.length > 0 && (
               <li>
-                {comparison.switching.to}’s record adds: {comparison.switching.gains.join(", ").toLowerCase()}.
+                {comparison.switching.to}’s record adds: {comparison.switching.gains.map(soft).join(", ")}.
               </li>
             )}
             {comparison.switching.loses.length > 0 && (
               <li>
-                Its record doesn’t list, where {comparison.switching.from}’s does: {comparison.switching.loses.join(", ").toLowerCase()}. Check before you switch.
+                Its record doesn’t list, where {comparison.switching.from}’s does: {comparison.switching.loses.map(soft).join(", ")}. Check before you switch.
               </li>
             )}
           </ul>
@@ -302,7 +318,7 @@ export function CompareTable({
       {comparison.noneLists.length > 0 && (
         <p className="mt-5 max-w-[60rem] text-[15px] leading-relaxed text-label-secondary">
           <span className="font-medium text-label-primary">None of their records lists </span>
-          {comparison.noneLists.map((n) => n.title.toLowerCase()).join(", ")}. For these you would need another product or service, or handle them by hand.
+          {comparison.noneLists.map((n) => soft(n.title)).join(", ")}. For these you would need another product or service, or handle them by hand.
         </p>
       )}
 
