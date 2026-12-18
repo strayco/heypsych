@@ -128,7 +128,7 @@ function lower(list: string[]): string {
  * common side effects with their rates. Every gap says so.
  */
 /** Which treatments the comparison draws: up to three first-choice medications and three first-choice therapies. */
-export function comparisonCandidates(treatments: ComparableTreatment[]): ComparableTreatment[] {
+export function comparisonCandidates(treatments: ComparableTreatment[], therapyFirst = false): ComparableTreatment[] {
   // One product per molecule: three methylphenidate formulations are one choice, not three.
   const molecule = (t: ComparableTreatment) => t.name.split(/[\s(/]/)[0].toLowerCase();
   const firstLine = (m: string) => {
@@ -142,7 +142,10 @@ export function comparisonCandidates(treatments: ComparableTreatment[]): Compara
       return true;
     });
   };
-  return [...firstLine("medication").slice(0, 3), ...firstLine("therapy").slice(0, 3)];
+  // Medicines first unless the condition's guideline puts a psychological treatment first (first-choices.ts).
+  const meds = firstLine("medication").slice(0, 3);
+  const therapies = firstLine("therapy").slice(0, 3);
+  return therapyFirst ? [...therapies, ...meds] : [...meds, ...therapies];
 }
 
 export function firstChoiceComparison(
@@ -150,9 +153,10 @@ export function firstChoiceComparison(
   treatments: ComparableTreatment[],
   facts: Map<string, TreatmentFacts>,
   /** On a treatment's own page: that treatment, shown first and marked, beside the usual first choices. */
-  focus?: string
+  focus?: string,
+  therapyFirst = false
 ): Matrix | null {
-  let picks = comparisonCandidates(treatments);
+  let picks = comparisonCandidates(treatments, therapyFirst);
   if (focus && !picks.some((t) => t.slug === focus)) {
     const self = treatments.find((t) => t.slug === focus);
     if (self) picks = [self, ...picks].slice(0, 6);

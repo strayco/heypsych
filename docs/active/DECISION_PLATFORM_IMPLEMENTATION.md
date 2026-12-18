@@ -3043,7 +3043,9 @@ Architect ran as one parallel workstream (`0ba97df5`, `619befae`,
   position; "telehealth software" and "<product> alternatives" resolve to
   Practice; ambiguous queries get choices.
 - First choices name their guideline, population and jurisdiction, with
-  sources (`src/domains/treatments/first-choices.ts`), "not a ranking".
+  sources (`src/domains/treatments/first-choices.ts`), "not a ranking";
+  where the guideline puts a psychological treatment first (insomnia, PTSD,
+  panic, social anxiety) the therapies are shown before the medicines.
 - Practice Architect: the practice as the central object (tools as rails
   across stages, people and money where they arise), video as an operational
   choice (`plan/telehealth.ts`: recommended, available, in plan or add-on,

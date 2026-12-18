@@ -22,6 +22,7 @@ import { conditionFacts } from "@/domains/path/facts";
 import { SYMPTOM_REGISTRY } from "@/domains/symptoms/registry";
 import { getTreatmentsForCondition } from "@/domains/treatments/experience/treatments-for-condition";
 import { comparisonCandidates, firstChoiceComparison } from "@/domains/visual/condition-visuals";
+import { firstChoiceRule } from "@/domains/treatments/first-choices";
 import {
   clinicalDetail,
   everydayToolsFromCatalog,
@@ -127,7 +128,8 @@ export default async function ConditionPage({ params }: { params: Promise<{ slug
     const short = shortNameOf(entity.name, experience.shortName);
     const treatments = await getTreatmentsForCondition(slug);
     // The usual first choices, compared on what their records hold (structured, never scored).
-    const comparison = firstChoiceComparison(entity.name, treatments, await loadTreatmentFacts(comparisonCandidates(treatments).map((t) => t.slug)));
+    const therapyFirst = firstChoiceRule(slug)?.therapyFirst ?? false;
+    const comparison = firstChoiceComparison(entity.name, treatments, await loadTreatmentFacts(comparisonCandidates(treatments, therapyFirst).map((t) => t.slug)), undefined, therapyFirst);
     const [screeners, catalog] = await Promise.all([getResourcesByCategoryServer("assessments-screeners"), ToolService.getAll()]);
     // Links in clinical text are kept only to treatments whose own records list this condition.
     const keep = new Set(treatments.map((t) => t.slug));

@@ -25,6 +25,7 @@ import { treatmentV3ToEntity } from "@/lib/comparison/treatment-entity-adapter";
 import { TreatmentReference } from "@/components/reference/TreatmentReference";
 import { getTreatmentsForCondition } from "@/domains/treatments/experience/treatments-for-condition";
 import { comparisonCandidates, firstChoiceComparison } from "@/domains/visual/condition-visuals";
+import { firstChoiceRule } from "@/domains/treatments/first-choices";
 import { loadTreatmentFacts } from "@/domains/visual/treatment-facts";
 import { buildTreatmentExperience } from "@/domains/treatments/experience/model";
 import type { Matrix } from "@/domains/visual/schema";
@@ -136,8 +137,9 @@ export default async function TreatmentPage({ params }: { params: Promise<{ slug
     if (main) {
       const list = await getTreatmentsForCondition(main.slug);
       const self = treatment.identity?.slug ?? slug;
-      const picks = [...new Set([self, ...comparisonCandidates(list).map((t) => t.slug)])];
-      comparison = firstChoiceComparison(main.name, list, await loadTreatmentFacts(picks), self);
+      const therapyFirst = firstChoiceRule(main.slug)?.therapyFirst ?? false;
+      const picks = [...new Set([self, ...comparisonCandidates(list, therapyFirst).map((t) => t.slug)])];
+      comparison = firstChoiceComparison(main.name, list, await loadTreatmentFacts(picks), self, therapyFirst);
       if (comparison && comparison.rows.length < 2) comparison = null;
       comparedFor = comparison ? main.name : null;
     }

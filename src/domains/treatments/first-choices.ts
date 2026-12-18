@@ -24,6 +24,8 @@ export interface FirstChoiceRule {
   /** What the guidelines say, in one or two plain sentences, ending with what is shown. */
   basis: string;
   sources: GuidelineSource[];
+  /** The guideline puts a psychological treatment first, so therapies are shown before medicines. */
+  therapyFirst?: boolean;
 }
 
 const NOT_A_RANKING = "Medicines in the same group are similar options; this is not a ranking.";
@@ -56,13 +58,15 @@ export const FIRST_CHOICES: FirstChoiceRule[] = [
   {
     condition: /panic/,
     order: [/^sertraline/, /^paroxetine/, /^fluoxetine/, /^venlafaxine/, /^escitalopram/, /^cognitive-behavioral-therapy$/],
-    basis: `NICE CG113 recommends CBT for panic disorder and an SSRI when a medicine is chosen. Shown: SSRIs and an SNRI the FDA has approved for panic disorder in the US. ${NOT_A_RANKING}`,
+    basis: `NICE CG113 recommends CBT for panic disorder and an SSRI when a medicine is chosen. Shown: SSRIs the FDA has approved for panic disorder in the US. ${NOT_A_RANKING}`,
+    therapyFirst: true,
     sources: [{ label: "NICE CG113 (2011)", url: "https://www.nice.org.uk/guidance/cg113" }],
   },
   {
     condition: /social-anxiety/,
     order: [/^sertraline/, /^paroxetine/, /^venlafaxine/, /^escitalopram/, /^cognitive-behavioral-therapy$/],
     basis: `NICE CG159 recommends individual CBT first for social anxiety, and an SSRI (escitalopram or sertraline) when a medicine is chosen. Shown: medicines the FDA has approved for social anxiety disorder in the US. ${NOT_A_RANKING}`,
+    therapyFirst: true,
     sources: [{ label: "NICE CG159 (2013)", url: "https://www.nice.org.uk/guidance/cg159" }],
   },
   {
@@ -78,6 +82,7 @@ export const FIRST_CHOICES: FirstChoiceRule[] = [
     condition: /posttraumatic|ptsd/,
     order: [/^sertraline/, /^paroxetine/, /^venlafaxine/, /^cognitive-processing/, /^prolonged-exposure/, /^emdr$/, /^cognitive-therapy-ptsd/],
     basis: `The VA/DoD guideline recommends trauma-focused psychotherapy (such as CPT, prolonged exposure or EMDR) first, and sertraline, paroxetine or venlafaxine as medicines; sertraline and paroxetine are FDA-approved for PTSD. ${NOT_A_RANKING}`,
+    therapyFirst: true,
     sources: [
       { label: "VA/DoD PTSD guideline (2023)", url: "https://www.healthquality.va.gov/guidelines/MH/ptsd/" },
       { label: "NICE NG116 (2018)", url: "https://www.nice.org.uk/guidance/ng116" },
@@ -101,10 +106,10 @@ export const FIRST_CHOICES: FirstChoiceRule[] = [
   {
     condition: /insomnia/,
     order: [/^cognitive-behavioral-therapy-insomnia/],
-    basis: `CBT for insomnia is the recommended first treatment for adults (ACP); medicines are a second step, reviewed in the AASM guideline. This is not a ranking of the medicines shown.`,
+    basis: `CBT for insomnia is the recommended first treatment for adults (ACP), so it is shown first; medicines are a second step. This is not a ranking of the medicines shown.`,
+    therapyFirst: true,
     sources: [
       { label: "ACP guideline (2016)", url: "https://doi.org/10.7326/M15-2175" },
-      { label: "AASM guideline (2017)", url: "https://doi.org/10.5664/jcsm.6470" },
     ],
   },
 ];

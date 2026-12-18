@@ -6,7 +6,7 @@
 import { describe, expect, it } from "vitest";
 import { getTreatmentsForCondition } from "@/domains/treatments/experience/treatments-for-condition";
 import { comparisonCandidates } from "@/domains/visual/condition-visuals";
-import { FIRST_CHOICES } from "@/domains/treatments/first-choices";
+import { FIRST_CHOICES, firstChoiceRule } from "@/domains/treatments/first-choices";
 
 async function picks(condition: string) {
   const chosen = comparisonCandidates(await getTreatmentsForCondition(condition));
@@ -52,5 +52,16 @@ describe("the stated basis of first choices", () => {
       for (const s of r.sources) expect(s.url).toMatch(/^https:\/\//);
       expect(r.basis).toMatch(/not a ranking/);
     }
+  });
+
+  it("shows therapies first where the guideline puts a psychological treatment first", async () => {
+    for (const slug of ["insomnia-disorder", "posttraumatic-stress-disorder", "panic-disorder", "social-anxiety-disorder"]) {
+      const rule = firstChoiceRule(slug);
+      expect(rule?.therapyFirst, slug).toBe(true);
+      const chosen = comparisonCandidates(await getTreatmentsForCondition(slug), true);
+      expect(chosen[0]?.modality, slug).not.toBe("medication");
+    }
+    // Depression keeps medicines first: its guidelines name psychotherapy an equal first option, not the first.
+    expect(firstChoiceRule("major-depressive-disorder")?.therapyFirst).toBeFalsy();
   });
 });
