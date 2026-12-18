@@ -14,6 +14,7 @@ import { CONDITION_SLUGS } from "@/lib/entities/entity-slugs.generated";
 
 const ALIASES: Readonly<Record<string, readonly string[]>> = {
   insomnia: ["insomnia-disorder"],
+  "chronic-insomnia": ["insomnia-disorder"],
   depression: ["major-depressive-disorder"],
   "treatment-resistant-depression": ["major-depressive-disorder"],
   "depression-adjunctive": ["major-depressive-disorder"],

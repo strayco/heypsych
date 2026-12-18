@@ -129,7 +129,19 @@ function lower(list: string[]): string {
  */
 /** Which treatments the comparison draws: up to three first-choice medications and three first-choice therapies. */
 export function comparisonCandidates(treatments: ComparableTreatment[]): ComparableTreatment[] {
-  const firstLine = (m: string) => treatments.filter((t) => t.modality === m && t.weight < 0 && t.use !== "off_label");
+  // One product per molecule: three methylphenidate formulations are one choice, not three.
+  const molecule = (t: ComparableTreatment) => t.name.split(/[\s(/]/)[0].toLowerCase();
+  const firstLine = (m: string) => {
+    const seen = new Set<string>();
+    return treatments.filter((t) => {
+      if (t.modality !== m || t.weight >= 0 || t.use === "off_label") return false;
+      if (m !== "medication") return true;
+      const key = molecule(t);
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+  };
   return [...firstLine("medication").slice(0, 3), ...firstLine("therapy").slice(0, 3)];
 }
 

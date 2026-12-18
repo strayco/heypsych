@@ -158,6 +158,10 @@ export function frequencies(prevalence: string | null): Frequency[] {
   // Records also state rates as natural frequencies: "about 5 in 100 children".
   const natural = /(\d+(?:\.\d+)?)\s+in\s+100\s+([a-z][a-z -]*?)(?=\s+(?:and|worldwide|in|globally|will|have|are|experience)\b|[,.;)]|$)/gi;
   for (const match of [...prevalence.matchAll(re), ...prevalence.matchAll(natural)]) {
+    // The upper end of a range ("6 to 10 in 100", "6-10% of") is not a figure of its own:
+    // drawing it alone would overstate the rate, so a range draws nothing.
+    const before = prevalence.slice(Math.max(0, (match.index ?? 0) - 14), match.index ?? 0);
+    if (/\d(?:\.\d+)?\s*%?\s*(?:to|–|—|-)\s*$/i.test(before)) continue;
     const percent = Number(match[1]);
     if (!(percent > 0 && percent <= 100)) continue;
     const group = match[2].trim().replace(/^(the|all)\s+/i, "");

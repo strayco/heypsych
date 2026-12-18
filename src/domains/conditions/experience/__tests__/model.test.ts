@@ -20,6 +20,10 @@ describe("frequencies", () => {
   it("returns nothing it cannot read", () => {
     expect(frequencies("Rare; exact figures unknown.")).toEqual([]);
     expect(frequencies(null)).toEqual([]);
+    // A range is not its upper end.
+    expect(frequencies("Between 6 to 10 in 100 adults")).toEqual([]);
+    expect(frequencies("About 5-6% of adults")).toEqual([]);
+    expect(frequencies("About 5 to 6% of adults and 3% of children")).toMatchObject([{ group: "children", percent: 3 }]);
   });
 });
 
