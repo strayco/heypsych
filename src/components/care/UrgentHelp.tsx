@@ -65,7 +65,10 @@ export function UrgentHelp({
             )}
             {lifeline.chatUrl && (
               <a href={lifeline.chatUrl} target="_blank" rel="noopener noreferrer" className={outline}>
-                <MessageCircle aria-hidden className="hidden h-4 w-4 sm:block" /> Chat<span className="sr-only sm:not-sr-only">&nbsp;online</span>
+                <MessageCircle aria-hidden className="hidden h-4 w-4 sm:block" />
+                <span>
+                  Chat<span className="sr-only sm:not-sr-only">&nbsp;online</span>
+                </span>
                 <span className="sr-only"> with the {lifeline.name} (opens in a new tab)</span>
               </a>
             )}
