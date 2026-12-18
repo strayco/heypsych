@@ -2981,6 +2981,90 @@ Practice Architect sections above are those workstreams' own records.
 - The 37 guides list no sources.
 - `robots.txt` allows AI training crawlers by an earlier decision.
 
+### HeyPsych 1.0 final pass (2026-12-18, branch `claude/heypsych-1.0`, preview first)
+
+Founder directive "HeyPsych 1.0 final product refinement, consolidation and
+release": maximum underlying intelligence, minimum visible complexity, in
+three layers (immediate understanding, decision support, complete
+intelligence one step away). Principles in `docs/active/PRODUCT.md` §5–6 and
+`AGENTS.md`. Commits `56084d14`…`a75df31e` on top of `bbdc79f6`; Practice
+Architect ran as one parallel workstream (`0ba97df5`, `619befae`,
+`5be943cb`, `65b2b7b2`), merged at `8589bc91`.
+
+**Removed experiences:**
+- `/practice`: "Every need and product" and the second product inventory
+  (and their ItemList structured data), catalogue counts, per-need
+  methodology. All software is one link away (`/tools/for-clinicians`).
+- Understand and Treatment hubs: the appended A–Z indexes and every count.
+- Practice Architect's ten-decision entry screen: a first visit opens a
+  worked example practice, labelled as one; the decisions are a row inside
+  it.
+- Alternatives pages: "#1" ranks, "our reviewers' picks" best-for cards,
+  counts in titles, switching timelines with no record behind them.
+- Practice head-to-heads: the written verdicts ("comes out ahead"), the
+  duplicate table, the write-up and FAQs (40 of which quoted prices that
+  disagreed with the cost engine), with their FAQ structured data.
+- `/for-clinicians/platforms` and its five profiles (the catalog's provider
+  networks again, with unsourced figures) → catalog, 308.
+  `/tools/list-your-tool` and `/tools/become-a-partner` → `/tools/claim`, 308.
+- Stand-in initials on every product, everywhere.
+
+**Data corrections:**
+- Review attribution (`src/domains/review/attribution.ts`): the board's
+  review is preserved and stated once ("Reviewed by the HeyPsych Medical
+  Review Board, <month>"), a person only when on the roster; 146 treatment
+  records lost the non-existent "board-certified-psychiatrists" id and 12
+  more lost other non-roster ids. A test fails on any non-roster reviewer.
+- 47 secondary indications that were cautions, boxed-warning populations or
+  side effects (eszopiclone "depressive disorders", vigabatrin "psychosis",
+  four antipsychotics "dementia-related psychosis") moved to
+  `indications.cautions`: they no longer read "Also used for" on treatment
+  pages or list the medicine on that condition's page. Baclofen's alcohol
+  uses moved to off-label, as its record says.
+- Plain boxed warnings keep every warning a record carries (dementia and
+  suicidality for antipsychotics used in depression; neutropenia and
+  dementia for clozapine; heart rhythm and dementia for thioridazine; liver,
+  pancreas and pregnancy for valproate).
+- Comparisons: "FDA-approved" only where flagged (aripiprazole had read
+  "approved for dementia-related psychosis"); side-effect rates side by side
+  only when stated alike; the Lexapro/Zoloft tolerability verdict withheld.
+- Five care services typed by the help they give; IntakeQ's contradicted
+  "not for" removed and its current prices validated as a foundry candidate
+  (`data/intelligence/research/2026-12-18-intakeq-*`), awaiting approval;
+  nine product blurbs without prices or unsourced figures; a product is
+  listed for a need only when it does that work (`buildAtlas`).
+- The adult ADHD guide: written as prose with seven sources (DOIs checked),
+  its prevalence reconciled with the condition page (US adults 18–44, NCS-R:
+  4.4%; adults worldwide ≈2.5–2.8%; children ≈5%).
+
+**New behaviour:**
+- Search: an exact name goes straight to its page; a condition query lists
+  the condition and "Treatments for …", never medications ranked by
+  position; "telehealth software" and "<product> alternatives" resolve to
+  Practice; ambiguous queries get choices.
+- First choices name their guideline, population and jurisdiction, with
+  sources (`src/domains/treatments/first-choices.ts`), "not a ranking".
+- Practice Architect: the practice as the central object (tools as rails
+  across stages, people and money where they arise), video as an operational
+  choice (`plan/telehealth.ts`: recommended, available, in plan or add-on,
+  in use), insurance with adjustable assumptions and exact break-even
+  conditions (`practice-economics/conditions.ts`).
+- Care: prescription apps (digital therapeutics) as a kind of help; every
+  privacy grade with its meaning; needs apart from kind-of-help and payment
+  filters; a one-sentence order note.
+- Treatment pages: the scan facts beside the name on wide screens.
+
+**Left open:**
+- 36 of 37 guides list no sources; none was given references that do not
+  support its claims.
+- Lithium's record carries no boxed warning (the label has one): needs a
+  foundry candidate with the label's words.
+- Unflagged approvals (aripiprazole and brexpiprazole for depression, for
+  example) read "Also used for"; flagging them needs sourced candidates.
+- Phones get Practice Architect's stage rail and panels, not the connected
+  layer.
+- The practice comparison records' write-ups are withheld, not rewritten.
+
 <!-- END IMPLEMENTATION STATE -->
 
 ## Supabase egress fix (2026-10-26)

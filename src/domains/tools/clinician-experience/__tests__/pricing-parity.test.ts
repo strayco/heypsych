@@ -17,6 +17,7 @@ import { deriveArchitectMetadata } from "@/domains/architect/adapters/v4-product
 import { calculateProductCost } from "@/domains/architect/engines/cost-engine";
 import { fingerprintForProviders } from "@/domains/architect/schemas/fingerprint";
 import { loadArchitectCatalog } from "@/domains/architect/services/architect-catalog";
+import { ClinicianToolService } from "@/lib/tools/clinician-tool-service";
 import { buildLandscape } from "@/domains/landscape/landscape";
 import { buildClinicianToolExperience, ESTIMATE_MAX_PROVIDERS, priceSentence, priceSummaryFor, startingMonthlyCents } from "../model";
 import { estimateAt, formatCents } from "../format";
@@ -110,8 +111,13 @@ describe("a vendor's own quote threshold", () => {
 });
 
 describe("one price on the profile, in Explore and in Practice Architect", () => {
+  // Profiles, Explore and Architect all read the catalog through ClinicianToolService, which applies any live
+  // revision a person published (a local database can hold one); compare like with like.
+  const served = async () => new Map((await ClinicianToolService.loadClinicianTools()).map((t) => [t.slug, t]));
+
   it("Architect prices every product it offers from the same metadata the profile uses", async () => {
     const { metadataMap } = await loadArchitectCatalog();
+    const bySlug = await served();
     let checked = 0;
     for (const [slug, metadata] of metadataMap) {
       const t = bySlug.get(slug);
@@ -124,6 +130,7 @@ describe("one price on the profile, in Explore and in Practice Architect", () =>
 
   it("Explore's one-clinician price is the low end of the profile's range", async () => {
     const { metadataMap, displayMap } = await loadArchitectCatalog();
+    const bySlug = await served();
     const landscape = buildLandscape(metadataMap, displayMap);
     for (const slug of Object.keys(landscape.products)) {
       const t = bySlug.get(slug);
@@ -134,6 +141,7 @@ describe("one price on the profile, in Explore and in Practice Architect", () =>
 
   it("Architect's range at any headcount spans exactly the profile's plan estimates", async () => {
     const { metadataMap } = await loadArchitectCatalog();
+    const bySlug = await served();
     for (const [slug, metadata] of metadataMap) {
       const t = bySlug.get(slug);
       if (!t) continue;

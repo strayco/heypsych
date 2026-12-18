@@ -80,6 +80,13 @@ it before changing anything a visitor sees. In short:
   for information (`docs/active/design/VISUAL_INTELLIGENCE.md`).
 - Diagnostic codes are ICD-10-CM and are read only through
   `src/domains/conditions/classification.ts`.
+- A treatment's uses are its primary, secondary and off-label indications; a
+  condition it only warns about goes in `indications.cautions`
+  (`src/domains/treatments/__tests__/indication-cautions.test.ts` fails on a
+  use whose own context says otherwise). A plain boxed warning keeps every
+  warning the record carries (`plainBoxedWarning`).
+- Product prices on any page come from the cost engine (the landscape's
+  `monthlyCents`); written blurbs and comparisons carry none of their own.
 - Releases (`docs/active/RELEASING.md`): every production deploy is checked
   by `.github/workflows/production-integrity.yml`. Documentation ships with
   code, never alone. Every indexable page sets its own canonical on the page,

@@ -171,6 +171,16 @@ Remove what does not earn its place, then reconsider the experience.
 - Order and search position never imply that one treatment is clinically
   better. Where a page shows "usual first choices", it names the guideline,
   population and jurisdiction behind them (`src/domains/treatments/first-choices.ts`).
+- A use is something a record says a treatment is for. A condition the record
+  only warns about (a caution, a boxed-warning population, a side effect)
+  lives in `indications.cautions` and is never shown as a use or puts a
+  treatment on that condition's page. "FDA-approved" appears only where the
+  record flags the approval; "only X" only when no other record lists it.
+- Comparisons set figures side by side only when they are stated the same
+  way, say a shared safety fact once, and name no winner, by kind of practice
+  or otherwise. Written comparisons never carry prices of their own.
+- "Our reviewers" names no one: say whose notes they are (HeyPsych's), unless
+  a person on the board's roster did the review.
 - Unknown is never zero, never "unsupported", never "no". Partial is never
   full. Prevalence is not personal probability; association is not cause.
   Quantities keep their population, timeframe and comparator.
