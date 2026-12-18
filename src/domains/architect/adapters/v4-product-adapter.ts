@@ -32,18 +32,45 @@ import { mapV4ToArchitectCapabilities } from "./capability-mapping";
  * Maps V4 add-on keys to Architect capability IDs
  * Used to detect when a capability is provided via paid add-on
  */
+/**
+ * Paid add-ons in the records (`pricing.add_ons`, keyed by the vendor's own
+ * add-on name) and the capabilities they gate. An add-on never adds a
+ * capability: it marks one the product otherwise claims as available only at
+ * extra cost, so it reads as "add-on" (with its price where recorded), never
+ * as included. Every key here was checked against the records' add-on names;
+ * names that gate no capability (seats, tax filing, quality reporting, a
+ * website builder) or that only upgrade something already included
+ * (premium or group video) are deliberately absent.
+ */
 const ADDON_TO_CAPABILITIES: Record<string, string[]> = {
   // A generic e-prescribing add-on covers legend drugs. It is not evidence of
-  // EPCS, which must come from an explicit controlled-substance claim.
+  // EPCS, which must come from an explicit controlled-substance claim; when
+  // the add-on's own description names EPCS, an EPCS claim is gated by it
+  // too (see EPCS_IN_ADDON below).
   e_prescribing: ["prescribing-erx"],
   eprescribing: ["prescribing-erx"],
+  eprescribe: ["prescribing-erx"],
   care_aide_ai: ["ai-documentation-scribe"],
   ai_scribe: ["ai-documentation-scribe"],
   ai_notes: ["ai-documentation-scribe"],
+  ai_session_assistant: ["ai-documentation-scribe"],
+  therapyfuel_ai: ["ai-documentation-scribe"],
   wiley_treatment_planners: ["treatment-planning"],
   labs: ["labs-results"],
   telehealth: ["telehealth"],
+  telehealth_addon: ["telehealth"],
+  insurance_billing: ["claims-submission", "clearinghouse", "eligibility-verification", "denial-management"],
+  payroll: ["payroll-compensation"],
 };
+
+/** An e-prescribing add-on whose own description says it carries EPCS. */
+const EPCS_IN_ADDON = /\bEPCS\b|controlled substances?/i;
+
+/** Listed among add-ons but included in every plan: not an add-on. */
+function includedInEveryPlan(addon: { price_cents?: number; price_display?: string; description?: string }): boolean {
+  if (addon.price_cents && addon.price_cents > 0) return false;
+  return /^\s*included\s*$/i.test(addon.price_display ?? "") || /included in all plans/i.test(addon.description ?? "");
+}
 
 // ============================================================================
 // AUDIENCE MAPPINGS
@@ -167,10 +194,10 @@ function buildAddonCapabilityMap(
 
   for (const [addonKey, addonData] of Object.entries(addOns)) {
     const capabilities = ADDON_TO_CAPABILITIES[addonKey];
-    if (capabilities && addonData) {
-      for (const capId of capabilities) {
-        addonMap.set(capId, addonData.price_cents);
-      }
+    if (!capabilities || !addonData || includedInEveryPlan(addonData)) continue;
+    const gated = capabilities.includes("prescribing-erx") && EPCS_IN_ADDON.test(addonData.description ?? "") ? [...capabilities, "epcs"] : capabilities;
+    for (const capId of gated) {
+      addonMap.set(capId, addonData.price_cents);
     }
   }
 
