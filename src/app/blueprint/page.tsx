@@ -79,7 +79,7 @@ export default async function BlueprintPage() {
         </div>
 
         {/* A real Blueprint's first pages. Older links to /blueprint#sample land here. */}
-        <div id="sample" className="min-w-0 scroll-mt-24">
+        <div id="sample" className="w-full min-w-0 max-w-[640px] scroll-mt-24">
           <BlueprintPreview doc={sample} href={EXAMPLE} label="Open the complete example Blueprint, written for a fictional practice" />
         </div>
       </section>
