@@ -1,0 +1,205 @@
+[
+  {
+    "priority": 44,
+    "candidate": {
+      "contractVersion": "1.0.0",
+      "id": "cand_intakeq-practiceq-pricing-2026-12-18",
+      "domain": "pricing",
+      "entity": {
+        "kind": "clinician-product",
+        "slug": "intakeq-practiceq"
+      },
+      "attribute": "pricing.starting_price_cents",
+      "existingValue": 4990,
+      "proposedValue": 2990,
+      "overlay": {
+        "pricing": {
+          "model": "per-provider-month",
+          "starting_price_cents": 2990,
+          "starting_price_display": "From $29.90/month (Forms Only, low volume: 10 form submissions a month)",
+          "free_tier": false,
+          "free_trial_days": 14,
+          "quote_required": false,
+          "price_range": "budget",
+          "notes": "Pricing scales with practitioners. Discounted plans available for practices with lower client volumes—contact sales.",
+          "last_verified": "2026-09-15",
+          "tiers": [
+            {
+              "name": "IntakeQ Forms Only (low volume)",
+              "price": "$29.90/month + $10/additional practitioner",
+              "price_cents": 2990,
+              "description": "Forms, e-signatures and treatment notes; 10 form submissions a month. No appointment management."
+            },
+            {
+              "name": "IntakeQ Forms Only",
+              "price": "$54.90/month + $20/additional practitioner",
+              "price_cents": 5490,
+              "description": "Forms, e-signatures, treatment notes, HIPAA BAA, 2 assistant accounts. No appointment management."
+            },
+            {
+              "name": "PracticeQ Starter (low volume)",
+              "price": "$59.90/month + $25/additional practitioner",
+              "price_cents": 5990,
+              "description": "Practice management with scheduling, charting and telehealth; 25 appointments and 25 client form submissions a month per practitioner."
+            },
+            {
+              "name": "PracticeQ Pro",
+              "price": "$84.90/month + $30/additional practitioner",
+              "price_cents": 8490,
+              "description": "Practice management with scheduling, claims and superbills, charting and telehealth; 500 appointments and 500 form submissions a month per practitioner."
+            }
+          ],
+          "add_ons": {
+            "eprescribe": {
+              "price_cents": 6500,
+              "price_display": "$65/month per prescriber",
+              "description": "ePrescribing with EPCS. Up to 5 supporting staff free, $5/month each additional."
+            }
+          },
+          "transaction_fees": {
+            "form_conversion": "$9 per form (for converting existing forms to web format)",
+            "sms_overage": "Additional charges may apply beyond included limits"
+          }
+        }
+      },
+      "changeKind": "real-world-change",
+      "sources": [
+        {
+          "url": "https://intakeq.com/pricing",
+          "retrievedAt": "2026-12-18T09:00:00Z",
+          "quote": "$54.90",
+          "publisher": "IntakeQ",
+          "usage": "public-facts-cited"
+        },
+        {
+          "url": "https://intakeq.com/pricing",
+          "retrievedAt": "2026-12-18T09:00:00Z",
+          "quote": "$84.90",
+          "publisher": "IntakeQ",
+          "usage": "public-facts-cited"
+        },
+        {
+          "url": "https://intakeq.com/pricing",
+          "retrievedAt": "2026-12-18T09:00:00Z",
+          "quote": "$29.90",
+          "publisher": "IntakeQ",
+          "usage": "public-facts-cited"
+        },
+        {
+          "url": "https://intakeq.com/pricing",
+          "retrievedAt": "2026-12-18T09:00:00Z",
+          "quote": "$59.90",
+          "publisher": "IntakeQ",
+          "usage": "public-facts-cited"
+        },
+        {
+          "url": "https://www.practiceq.com/pricing",
+          "retrievedAt": "2026-12-18T09:00:00Z",
+          "quote": "PracticeQ pricing starts at $59.90/month for Starter and $84.90/month for Pro.",
+          "publisher": "PracticeQ",
+          "usage": "public-facts-cited"
+        }
+      ],
+      "verification": "quote-matched",
+      "uncertainty": [
+        "Prices are monthly list prices; neither page shows annual pricing.",
+        "A limited-time PracticeQ promotion (50% off the first two months) is not reflected.",
+        "AI Notes is offered through a Heidi integration (practiceq.com/features/ai-notes) with no published price; whether it is included or paid is not stated."
+      ],
+      "contradictions": [
+        "The record held $49.90 (Forms Only) and $74.90 (PracticeQ), last verified 2026-09-15; its FAQ said PracticeQ starts at $59/month. The vendor now publishes $54.90 and $84.90 for the regular tiers and $29.90 and $59.90 for the low-volume tiers.",
+        "The record's 'not for' list says 'practices wanting AI-powered documentation', but PracticeQ now offers AI Notes through Heidi."
+      ],
+      "riskTier": "nonclinical-fact",
+      "reviewState": "validated",
+      "producedBy": {
+        "pipeline": "foundry/pricing-research",
+        "version": "1.0.0",
+        "researcher": "ai-agent"
+      },
+      "gapId": "pricing-stale:intakeq-practiceq",
+      "checks": [
+        {
+          "check": "entity",
+          "ok": true,
+          "detail": "IntakeQ / PracticeQ (intakeq-practiceq)"
+        },
+        {
+          "check": "overlay",
+          "ok": true,
+          "detail": "Valid against the V4 schema"
+        },
+        {
+          "check": "overlay-matches-proposal",
+          "ok": true,
+          "detail": "pricing.starting_price_cents = 2990"
+        },
+        {
+          "check": "existing-value",
+          "ok": true,
+          "detail": "Matches the reviewed record"
+        },
+        {
+          "check": "source",
+          "ok": true,
+          "detail": "Quote found on https://intakeq.com/pricing (ignoring spacing between page elements)"
+        },
+        {
+          "check": "source",
+          "ok": true,
+          "detail": "Quote found on https://intakeq.com/pricing (ignoring spacing between page elements)"
+        },
+        {
+          "check": "source",
+          "ok": true,
+          "detail": "Quote found on https://intakeq.com/pricing (ignoring spacing between page elements)"
+        },
+        {
+          "check": "source",
+          "ok": true,
+          "detail": "Quote found on https://intakeq.com/pricing (ignoring spacing between page elements)"
+        },
+        {
+          "check": "source",
+          "ok": true,
+          "detail": "Quote found on https://www.practiceq.com/pricing"
+        },
+        {
+          "check": "plausibility",
+          "ok": true,
+          "detail": "$29.90 appears in the quoted text"
+        },
+        {
+          "check": "change-kind",
+          "ok": true,
+          "detail": "real-world-change"
+        },
+        {
+          "check": "validator",
+          "ok": true,
+          "detail": "v1.0.0: All checks passed"
+        }
+      ],
+      "history": [],
+      "downstream": {
+        "functions": [
+          "Telehealth",
+          "Records security",
+          "Scheduling",
+          "Intake",
+          "Client communication",
+          "Clinical records",
+          "AI note-taking",
+          "Payments",
+          "Prescribing",
+          "Billing and claims"
+        ],
+        "frontierAppearances": 11,
+        "monthlyDeltaCents": {
+          "one": -2000,
+          "three": -4000
+        }
+      }
+    }
+  }
+]
