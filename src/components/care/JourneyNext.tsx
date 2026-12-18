@@ -28,14 +28,26 @@ export interface JourneyStep {
   href: string;
 }
 
-export function JourneyNext({ title, steps, id = "next-steps" }: { title: string; steps: JourneyStep[]; id?: string }) {
+export function JourneyNext({
+  title,
+  steps,
+  id = "next-steps",
+  layout = "row",
+}: {
+  title: string;
+  steps: JourneyStep[];
+  id?: string;
+  /** "row": side by side from a tablet or laptop up; "list": one column, for a reading measure. */
+  layout?: "row" | "list";
+}) {
   if (steps.length === 0) return null;
+  const columns = layout === "list" ? "" : steps.length >= 3 ? "lg:grid-cols-3" : "md:grid-cols-2";
   return (
     <nav aria-labelledby={`${id}-title`} className="border-t border-separator pt-10 sm:pt-12">
       <h2 id={`${id}-title`} className="hp-heading">
         {title}
       </h2>
-      <ul role="list" className={`mt-6 grid gap-x-10 ${steps.length >= 3 ? "lg:grid-cols-3" : "md:grid-cols-2"}`}>
+      <ul role="list" className={`mt-6 grid gap-x-10 ${columns}`}>
         {steps.map((s) => {
           const { icon: Icon, label } = STAGE[s.stage];
           return (
