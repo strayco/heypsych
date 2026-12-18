@@ -161,6 +161,8 @@ export interface LearnArticle {
   slug: string;
   title: string;
   description: string;
+  /** The sources the guide's claims rest on, each checked against the claim it supports. */
+  sources?: { title: string; source?: string | null; url?: string | null }[];
   tags?: string[];
   category?: string;
   readingTime?: number;
@@ -225,7 +227,9 @@ export function fromLearn(article: LearnArticle, targets: LinkTargets): ArticleV
       resources: links(cl.resources, (s) => targets.resource(RESOURCE_ALIASES[s] ?? s), (s) => `/resources/${RESOURCE_ALIASES[s] ?? s}`),
       articles: links(cl.articles, (s) => targets.article(ARTICLE_ALIASES[s] ?? s), (s) => `/learn/${ARTICLE_ALIASES[s] ?? s}`),
     },
-    references: [],
+    references: (article.sources ?? [])
+      .filter((r) => r && typeof r.title === "string" && r.title.trim())
+      .map((r) => ({ title: r.title.trim(), source: r.source ?? null, url: r.url ?? null })),
   });
 }
 
