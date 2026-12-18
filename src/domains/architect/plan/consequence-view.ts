@@ -289,6 +289,7 @@ export function consequenceView(
   const video = kind === "delivery" && opts.metadataMap ? videoStart(before, after, opts.metadataMap) : null;
   if (kind === "delivery" && pa.delivery && pa.delivery !== pb.delivery) {
     note("care", DELIVERY_WORDS[pa.delivery]);
+    groups.changes.unshift(`How you see clients: ${DELIVERY_WORDS[pa.delivery].toLowerCase()}${pb.delivery ? `, instead of ${DELIVERY_WORDS[pb.delivery].toLowerCase()}` : ""}.`);
     if (video) {
       note("care", "Video sessions start", "telehealth_display", "Starts being used: you would see clients by video");
       groups.costs.unshift(video.subscription);

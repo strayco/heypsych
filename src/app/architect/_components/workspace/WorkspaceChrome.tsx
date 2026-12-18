@@ -59,7 +59,7 @@ export function WorkspaceHeader({
         <p className="flex items-center gap-3 text-[13px] text-label-tertiary">
           <span role="status">{saveStatus === "saving" ? "Saving…" : saveStatus === "error" ? "Not saved: this browser blocks storage" : "Saved in this browser"}</span>
           <button type="button" onClick={onNew} className="min-h-[32px] font-medium text-label-secondary underline decoration-separator underline-offset-4 hover:text-label-primary">
-            New decision
+            Start again
           </button>
         </p>
       </div>

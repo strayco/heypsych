@@ -11,7 +11,6 @@
 import { ChevronDown, Layers } from "lucide-react";
 import type { PracticeAnswers } from "@/domains/architect/plan";
 import { formatDollars } from "@/domains/practice-economics";
-import { ProductMonogram } from "@/components/catalog/ProductChip";
 import { OptionCards, type OptionCard } from "./StagePanel";
 
 export const TOOLS_PANEL_ID = "tools-panel";
@@ -29,7 +28,6 @@ export function ToolsBand({
   onPlan,
   onSetups,
   onCoverage,
-  onTool,
 }: {
   answers: PracticeAnswers;
   open: boolean;
@@ -43,7 +41,8 @@ export function ToolsBand({
   onPlan: () => void;
   onSetups: () => void;
   onCoverage: () => void;
-  onTool: (slug: string) => void;
+  /** Kept for callers; a tool opens from the practice above. */
+  onTool?: (slug: string) => void;
 }) {
   const s = answers.software;
   const range = s.knownMaxMonthlyCents > s.knownMonthlyCents ? `${formatDollars(s.knownMonthlyCents)} to ${formatDollars(s.knownMaxMonthlyCents)}` : formatDollars(s.knownMonthlyCents);
@@ -56,14 +55,14 @@ export function ToolsBand({
           </span>
           <div className="min-w-0">
             <h2 id="tools-title" data-heading="sans" className="hp-subheading">
-              {previewing ? <span className="text-sky-800">What would run it</span> : "What runs it"}
+              {previewing ? <span className="text-sky-800">Software, with this change</span> : "Software"}
               <span className="font-normal text-label-secondary">
                 {" "}
                 · {range} a month{s.unpriced ? ` + ${s.unpriced} without a published price` : ""}
               </span>
             </h2>
             <p className="mt-1 text-[13.5px] leading-snug text-label-secondary">
-              {answers.roster.length ? answers.roster.map((t) => t.name).join(", ") : "No tools yet"}. Each tool’s lowest to highest published plan, for {answers.headcount === 1 ? "one clinician" : `${answers.headcount} clinicians`}; a price that is not published is unknown, never free.
+              Each tool’s lowest to highest published plan, for {answers.headcount === 1 ? "one clinician" : `${answers.headcount} clinicians`}; a price that is not published is unknown, never free.
             </p>
           </div>
         </div>
@@ -88,29 +87,9 @@ export function ToolsBand({
       </div>
 
       {open && (
-        <div id={TOOLS_PANEL_ID} className="hp-panel-in grid gap-8 border-t border-separator px-5 py-6 sm:px-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-12">
-          <div className="min-w-0">
-            <h3 className="text-[13px] font-semibold text-label-tertiary">{previewing ? "The tools with this change" : "The tools now"}</h3>
-            <ul className="mt-2 divide-y divide-separator">
-              {answers.roster.map((t) => (
-                <li key={t.slug}>
-                  <button type="button" data-print-keep onClick={() => onTool(t.slug)} className="flex w-full items-center gap-3.5 py-3 text-left hover:bg-ivory/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-evergreen-500/50">
-                    <ProductMonogram slug={t.slug} name={t.name} size={34} />
-                    <span className="min-w-0 flex-1">
-                      <span className="block text-[15px] font-semibold text-label-primary">
-                        {t.name}
-                        {t.existing && <span className="ml-2 text-[12.5px] font-medium text-label-tertiary">You use it now</span>}
-                      </span>
-                      <span className="block text-[13.5px] leading-snug text-label-secondary">
-                        {t.work.join(", ")}
-                        {t.partly.length ? ` (${t.partly.join(", ")} in part)` : ""}
-                      </span>
-                    </span>
-                    <span className="shrink-0 text-right text-[14px] font-semibold tabular-nums text-label-primary">{t.priceText}</span>
-                  </button>
-                </li>
-              ))}
-            </ul>
+        <div id={TOOLS_PANEL_ID} className="hp-panel-in grid gap-8 border-t border-separator px-5 py-6 sm:px-8 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:gap-12">
+          <div className="min-w-0 lg:order-2">
+            <p className="text-[14px] leading-relaxed text-label-secondary">The tools and the stages they carry are drawn in the practice above; choose one there for its price, what it covers and what could replace it.</p>
             <p className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-[13.5px]">
               <button type="button" onClick={onCoverage} className="font-medium text-evergreen-700 underline decoration-evergreen-200 underline-offset-4">
                 Which tool does which part of the work
@@ -120,7 +99,7 @@ export function ToolsBand({
               </button>
             </p>
           </div>
-          <div className="min-w-0">
+          <div className="min-w-0 lg:order-1">
             {options && options.length > 1 ? (
               <OptionCards title="Other ways to run the whole practice" subtitle="Complete setups HeyPsych compared for this practice. Each is the whole practice worked out again." options={options} selected={selectedOption} onSelect={onSelectOption} />
             ) : (

@@ -35,8 +35,8 @@ export interface StageOptions {
   options: OptionCard[];
 }
 
-function FunctionRow({ station, names, change, onChange, locked }: { station: MapStation; names: Map<string, string>; change?: string; onChange: () => void; locked: boolean }) {
-  const state = STATE_WORDS[station.state];
+function FunctionRow({ station, names, change, detail, stateText, onChange, locked }: { station: MapStation; names: Map<string, string>; change?: string; detail?: string; stateText?: string; onChange: () => void; locked: boolean }) {
+  const state = stateText ? { text: stateText, tone: "text-label-secondary" } : STATE_WORDS[station.state];
   return (
     <li className={`flex items-start gap-3 py-3.5 ${change ? "-mx-3 rounded-xl bg-sky-50 px-3 ring-1 ring-sky-200" : ""}`}>
       <span className="min-w-0 flex-1">
@@ -51,6 +51,7 @@ function FunctionRow({ station, names, change, onChange, locked }: { station: Ma
             </span>
           ))}
         </span>
+        {detail && <span className="mt-1 block text-[13px] leading-snug text-label-secondary">{detail}</span>}
         {change && <span className="mt-1.5 block text-[13.5px] font-medium leading-snug text-sky-800">{change}</span>}
         {station.missingParts.length > 0 && station.state === "partial" && (
           <span className="mt-1 block text-[12.5px] leading-snug text-label-secondary">No tool here does {station.missingParts.join(", ").toLowerCase()}, by HeyPsych’s records.</span>
@@ -121,6 +122,8 @@ export function StagePanel({
   onChangeFunction,
   onEditNumber,
   aside,
+  details,
+  stateText,
 }: {
   stage: PracticeMap["stages"][number];
   names: Map<string, string>;
@@ -135,6 +138,10 @@ export function StagePanel({
   onEditNumber: (n: StageNumber, value: number | null) => void;
   /** In place of options, when a stage has no choices of its own. */
   aside?: React.ReactNode;
+  /** More about a function than its state (video: included or an add-on, in use or not). */
+  details?: Partial<Record<WorldObjectId, string>>;
+  /** A function's state in other words than the map's (video available but not in use). */
+  stateText?: Partial<Record<WorldObjectId, string>>;
 }) {
   const ui = STAGE_UI[stage.id];
   const art = ILLUSTRATIONS[ui.art];
@@ -158,7 +165,7 @@ export function StagePanel({
         <h3 className="mt-6 text-[13px] font-semibold text-label-tertiary">{previewing ? "With this change" : "What runs it now"}</h3>
         <ul className="mt-1 divide-y divide-separator">
           {stage.stations.map((st) => (
-            <FunctionRow key={st.objectId} station={st} names={names} change={changes?.[st.objectId]} locked={previewing} onChange={() => onChangeFunction(st.objectId)} />
+            <FunctionRow key={st.objectId} station={st} names={names} change={changes?.[st.objectId]} detail={details?.[st.objectId]} stateText={stateText?.[st.objectId]} locked={previewing} onChange={() => onChangeFunction(st.objectId)} />
           ))}
         </ul>
 

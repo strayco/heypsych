@@ -47,6 +47,7 @@ export function Consequences({
   stale,
   scrollOnOpen = true,
   actionsId,
+  controls,
   onApply,
   onCompare,
   onCancel,
@@ -63,6 +64,8 @@ export function Consequences({
   scrollOnOpen?: boolean;
   /** The actions row's id, so the page can tell when they are out of view. */
   actionsId?: string;
+  /** This version's own assumptions, adjustable in the preview only. */
+  controls?: React.ReactNode;
   onApply: () => void;
   onCompare: () => void;
   onCancel: () => void;
@@ -130,6 +133,7 @@ export function Consequences({
         </dl>
       ) : null}
       {view.outcomes.length > 0 && <p className="mt-4 max-w-[60rem] text-[14.5px] leading-relaxed text-label-primary">{view.outcomes.join(" ")}</p>}
+      {controls}
 
       {/* Six plain answers. */}
       <div className="mt-7 grid gap-x-8 gap-y-6 md:grid-cols-2 xl:grid-cols-3">
