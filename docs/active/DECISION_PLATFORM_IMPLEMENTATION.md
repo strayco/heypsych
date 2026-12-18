@@ -2938,8 +2938,34 @@ Practice Architect sections above are those workstreams' own records.
   "dynamic filesystem access" warnings.
 - On `next start`: production integrity 7/7 (75 static routes, 10 sitemaps
   with 30 samples, 225 token backgrounds, 9 filled buttons);
-  `native-runtime-e2e.mjs` PASS, all 9 steps, 0 connections; `release.mjs`
-  see the release record for the final run.
+  `native-runtime-e2e.mjs` PASS, all 9 steps, 0 connections, no page errors;
+  `release.mjs` PASS, 30 axe screens (WCAG 2.0–2.2 A/AA) clean at 1440 and
+  390, no overflow, no page errors (the only console errors are the
+  `/_vercel/*` scripts that exist only on Vercel).
+- `scripts/verify/journeys.mjs`: the directive's nine journeys walked at 1440
+  and 390 with no page errors or sideways scroll; `screens.mjs` captured 17
+  pages at 390, 430, 768, 1280, 1440 and 1920.
+- Unknown URLs return 404 (conditions, treatments, resources, guides, apps,
+  products, psychiatrists); every retired URL returns 308. Removing the old
+  `loading.tsx` screens turned the unknown-psychiatrist soft 404 into a 404.
+- An independent design review (an automated reviewer, not a person) found
+  22 issues; the ones touching truth or trust were fixed: the repeated
+  medication picture, the Lexapro/Zoloft verdict prose, the sample
+  Blueprint's "Yours" tags, raw fee names, decorative wave banners,
+  per-row reading times, a cropped phone banner.
+- Vercel preview for `8ebe16e2` deployed (status success), behind Vercel
+  sign-in. Rollback point: tag `rollback/pre-heypsych-1.0` at `d013eda7`, the
+  current production.
+
+**Left open (from the review and the workstreams):**
+- Practice Architect's entry is a decision picker; the concept opens straight
+  into the workspace.
+- Learn guides are bulleted and unsourced; the ADHD guide's prevalence uses a
+  different population from the condition page.
+- The Treatment hub still shows catalogue counts; "Who does what" is a large
+  table on a laptop; app rows show initials and an unexplained privacy grade.
+- The vendor pages (`/tools/list-your-tool`, `become-a-partner`, `claim`) keep
+  the older style; `/guide` had no consistency pass.
 
 **For the founder:**
 - Clinical sign-off for new patient-facing wording: "Who does what", the
