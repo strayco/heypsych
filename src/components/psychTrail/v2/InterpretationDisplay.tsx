@@ -88,7 +88,7 @@ function RouteInterpretationCard({ route, onTryNextRep }: RouteInterpretationCar
   const [showDetails, setShowDetails] = useState(false);
 
   return (
-    <div className="rounded-xl bg-surface border border-separator/30 overflow-hidden">
+    <div className="rounded-[22px] bg-white ring-1 ring-separator overflow-hidden">
       {/* Header */}
       <div className="p-5">
         <span className="text-xs font-medium uppercase tracking-wider text-accent">

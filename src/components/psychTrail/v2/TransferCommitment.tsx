@@ -172,7 +172,7 @@ export function TransferCommitment(props: TransferCommitmentProps) {
 
   if (submitted) {
     return (
-      <div className="rounded-xl bg-surface-grouped border border-separator p-6">
+      <div className="rounded-[22px] bg-white ring-1 ring-separator p-6">
         <div className="text-center">
           <div className="flex items-center justify-center gap-2 text-positive-600 text-lg font-medium mb-3">
             <Check className="h-5 w-5" />
@@ -197,7 +197,7 @@ export function TransferCommitment(props: TransferCommitmentProps) {
           )}
           <button
             onClick={handleContinue}
-            className="px-6 py-2.5 rounded-xl bg-canvas-elevated text-label-primary font-semibold transition-all hover:bg-white shadow-medium hover:shadow-large"
+            className="inline-flex min-h-11 items-center px-6 rounded-full bg-evergreen-800 text-white font-semibold transition-colors hover:bg-evergreen-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
           >
             Continue
           </button>
@@ -207,7 +207,7 @@ export function TransferCommitment(props: TransferCommitmentProps) {
   }
 
   return (
-    <div className="rounded-xl bg-surface-grouped border border-separator p-6 space-y-6">
+    <div className="rounded-[22px] bg-white ring-1 ring-separator p-6 space-y-6">
       {/* Transfer prompt */}
       <div>
         <h3 className="text-xs font-medium text-accent uppercase tracking-wider mb-2">A possible next step</h3>
