@@ -7,6 +7,7 @@
  * process from the local treatment files (no database).
  */
 
+import { preferIndex } from "@/domains/treatments/first-choices";
 import { getAllTreatmentSlugs, loadTreatment } from "@/lib/comparison/treatment-loader";
 import { medicationFamily } from "@/domains/hubs/treatment-hub";
 import { resolveConditionSlugs } from "@/lib/conditions/condition-aliases";
@@ -60,37 +61,6 @@ const FIRST_LINE: { condition: RegExp; families?: string[]; classes?: RegExp; sl
   { condition: /opioid/, slugs: /^(buprenorphine|methadone|naltrexone)/ },
   { condition: /borderline/, slugs: /^dialectical-behavior/ },
 ];
-
-/**
- * Within the first-line tier, the prototypes a person is usually offered first,
- * in that order (APA, NICE, CANMAT, AASM). Without this the tier fell back to
- * alphabetical order: bipolar I showed aripiprazole, asenapine and cariprazine
- * without lithium, depression bupropion, citalopram and desvenlafaxine. Used
- * only to order; the page never states the order as a ranking.
- */
-const PREFER: { condition: RegExp; order: RegExp[] }[] = [
-  {
-    condition: /adhd|attention-deficit/,
-    order: [/^methylphenidate/, /^lisdexamfetamine/, /^dextroamphetamine-amphetamine/, /^dexmethylphenidate/, /^dextroamphetamine/],
-  },
-  {
-    condition: /depress|dysthymi/,
-    order: [/^sertraline/, /^escitalopram/, /^bupropion/, /^fluoxetine/, /^venlafaxine/, /^duloxetine/, /^mirtazapine/, /^vortioxetine/, /^cognitive-behavioral-therapy$/, /^behavioral-activation/, /^interpersonal-therapy/],
-  },
-  { condition: /generalized-anxiety/, order: [/^escitalopram/, /^duloxetine/, /^venlafaxine/, /^sertraline/, /^paroxetine/, /^cognitive-behavioral-therapy$/] },
-  { condition: /panic/, order: [/^sertraline/, /^paroxetine/, /^fluoxetine/, /^venlafaxine/, /^escitalopram/, /^cognitive-behavioral-therapy$/] },
-  { condition: /social-anxiety/, order: [/^sertraline/, /^paroxetine/, /^venlafaxine/, /^escitalopram/, /^cognitive-behavioral-therapy$/] },
-  { condition: /obsessive|ocd/, order: [/^sertraline/, /^fluoxetine/, /^fluvoxamine/, /^paroxetine/, /^exposure-response-prevention/, /^cognitive-behavioral-therapy$/] },
-  { condition: /posttraumatic|ptsd/, order: [/^sertraline/, /^paroxetine/, /^venlafaxine/, /^cognitive-processing/, /^prolonged-exposure/, /^emdr$/, /^cognitive-therapy-ptsd/] },
-  { condition: /bipolar|mania|manic/, order: [/^lithium/, /^quetiapine-seroquel/, /^valproate/, /^lamotrigine/, /^aripiprazole-abilify/] },
-  { condition: /schizo|psychos/, order: [/^aripiprazole-abilify/, /^risperidone-risperdal/, /^olanzapine-zyprexa/, /^quetiapine-seroquel/] },
-  { condition: /insomnia/, order: [/^cognitive-behavioral-therapy-insomnia/] },
-];
-
-function preferIndex(conditionSlug: string, slug: string): number {
-  const rule = PREFER.find((r) => r.condition.test(conditionSlug));
-  return rule ? rule.order.findIndex((re) => re.test(slug)) : -1;
-}
 
 function isFirstLine(
   conditionSlug: string,
