@@ -83,7 +83,8 @@ function FigureView({ f, big = false, compact = false }: { f: Figure; big?: bool
   );
 }
 
-const sessions = (n: number | null) => (n === null ? "Never" : `${formatSessions(n)} a week`);
+// "2.3 sessions a week": the figure always carries what it counts.
+const sessions = (n: number | null) => (n === null ? "Never" : `${formatSessions(n)} ${n === 1 ? "session" : "sessions"} a week`);
 
 export function AnswerBand({
   entry,

@@ -78,7 +78,7 @@ export function ScenarioControls({
       ? [
           { path: `payers.${ins.id}.ratePerSessionCents`, key: "payers" as const, label: "Insurer’s allowed amount", unit: "dollars" as const, per: "a session", value: ins.ratePerSessionCents, write: (x: EconomicsAssumptions, v: number | null) => setPayer(ins.id, { ratePerSessionCents: v ?? 0 })(x) },
           { path: `payers.${ins.id}.collectionRate`, key: "payers" as const, label: "Collected from insurers", unit: "percent" as const, max: 1, value: ins.collectionRate, write: (x: EconomicsAssumptions, v: number | null) => setPayer(ins.id, { collectionRate: v ?? 0 })(x) },
-          { path: `payers.${ins.id}.paymentLagMonths`, key: "payers" as const, label: "Insurers pay after", unit: "count" as const, per: "months", integer: true, max: 6, value: ins.paymentLagMonths, write: (x: EconomicsAssumptions, v: number | null) => setPayer(ins.id, { paymentLagMonths: v ?? 0 })(x) },
+          { path: `payers.${ins.id}.paymentLagMonths`, key: "payers" as const, label: "Insurers pay after", unit: "count" as const, per: ins.paymentLagMonths === 1 ? "month" : "months", integer: true, max: 6, value: ins.paymentLagMonths, write: (x: EconomicsAssumptions, v: number | null) => setPayer(ins.id, { paymentLagMonths: v ?? 0 })(x) },
         ]
       : []),
     { path: "billingServiceRate", key: "billing", label: "Billing service, of insurance collected", unit: "percent", max: 1, nullable: true, value: a.billingServiceRate, write: (x, v) => ({ ...x, billingServiceRate: v }) },
