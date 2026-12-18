@@ -62,7 +62,7 @@ export function JobPage({
         </div>
 
         <div className="mt-8">
-          <CatalogList rows={rows} needs={[]} practices={practices} kinds={[{ slug: job.slug, kind: job.kind }]} fixedKind={job.slug} />
+          <CatalogList rows={rows} needs={[]} practices={practices} kinds={[{ slug: job.slug, kind: job.kind }]} fixedKind={job.slug} firstRows={6} />
         </div>
 
         {job.alsoIn.length > 0 && (
@@ -129,7 +129,7 @@ export function JobPage({
             </li>
           </ul>
           <p className="mt-6 max-w-3xl text-[13.5px] leading-relaxed text-label-tertiary">
-            Listed A–Z. Who each product suits comes from our reviewers’ notes; prices are what each vendor publishes, priced by the same engine as Practice Architect.{reviewed ? ` Most recent review ${reviewed}.` : ""} Commercial relationships don’t affect what is listed or in what order.
+            Products our reviewers positioned for more kinds of practice come first, then A–Z. Who each product suits comes from our reviewers’ notes; prices are what each vendor publishes, priced by the same engine as Practice Architect.{reviewed ? ` Most recent review ${reviewed}.` : ""} Commercial relationships don’t affect what is listed or in what order.
           </p>
         </nav>
       </div>

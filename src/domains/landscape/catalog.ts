@@ -9,7 +9,7 @@
 
 import type { ClinicianToolV4, PositioningSegment } from "@/lib/schemas/clinician-tool-v4";
 import { priceSummaryFor } from "@/domains/tools/clinician-experience/model";
-import { CLINICIAN_JOBS, PRACTICE_LABELS, jobSlugFor, toHubProduct, type BaaState } from "@/domains/tools/clinician-hub/model";
+import { CLINICIAN_JOBS, PRACTICE_LABELS, buildJobView, jobSlugFor, toHubProduct, type BaaState } from "@/domains/tools/clinician-hub/model";
 import { ATLAS_STAGES } from "./atlas";
 import { profileCoverage } from "./profile";
 
@@ -68,11 +68,18 @@ export function catalogRow(tool: ClinicianToolV4): CatalogRow {
   };
 }
 
-/** Every product filed under a job the catalog shows, A–Z within the catalog's order of jobs. */
+/**
+ * Every product filed under a job the catalog shows, in the catalog's order
+ * of jobs and, within a job, the hub's reading order: products our reviewers
+ * positioned for more kinds of practice first, niche products last, then
+ * A–Z (`buildJobView`). Editorial positioning only; never a commercial field.
+ */
 export function catalogRows(tools: ClinicianToolV4[]): CatalogRow[] {
   const order = new Map(CLINICIAN_JOBS.map((j, i) => [j.slug, i]));
+  const position = new Map<string, number>();
+  for (const job of CLINICIAN_JOBS) buildJobView(job, tools).products.forEach((p, i) => position.set(p.slug, i));
   return tools
     .filter((t) => order.has(jobSlugFor(t)))
     .map(catalogRow)
-    .sort((a, b) => order.get(a.job)! - order.get(b.job)! || a.name.localeCompare(b.name));
+    .sort((a, b) => order.get(a.job)! - order.get(b.job)! || (position.get(a.slug) ?? 0) - (position.get(b.slug) ?? 0) || a.name.localeCompare(b.name));
 }

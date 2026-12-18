@@ -36,6 +36,11 @@ const MAX_COMPARE = 4;
 const field =
   "min-h-[44px] w-full rounded-full border border-separator-opaque bg-white px-4 text-[15px] text-label-primary transition-shadow focus:border-evergreen-700 focus:outline-none focus:shadow-[0_0_0_4px_rgba(36,97,74,0.12)]";
 
+/** "EHR and practice management" keeps its capitals mid-sentence; "Telehealth" reads "telehealth". */
+function soft(s: string): string {
+  return s.length > 1 && s[1] === s[1].toLowerCase() ? s[0].toLowerCase() + s.slice(1) : s;
+}
+
 function fold(s: string): string {
   return s.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, " ").trim();
 }
@@ -46,6 +51,7 @@ export function CatalogList({
   practices,
   kinds,
   fixedKind = null,
+  firstRows = 4,
 }: {
   rows: CatalogRow[];
   needs: NeedGroup[];
@@ -54,6 +60,8 @@ export function CatalogList({
   kinds: { slug: string; kind: string }[];
   /** A category page lists one kind only. */
   fixedKind?: string | null;
+  /** Rows each kind shows before "Show all"; filters and search always show every match. */
+  firstRows?: number;
 }) {
   const [q, setQ] = useState("");
   const [need, setNeed] = useState("");
@@ -61,6 +69,7 @@ export function CatalogList({
   const [price, setPrice] = useState("");
   const [kind, setKind] = useState(fixedKind ?? "");
   const [chosen, setChosen] = useState<string[]>([]);
+  const [expanded, setExpanded] = useState<Set<string>>(() => new Set());
 
   useEffect(() => {
     const p = new URLSearchParams(window.location.search);
@@ -116,6 +125,9 @@ export function CatalogList({
     if (!fixedKind) setKind("");
     sync({ need: "", practice: "", price: "", kind: "" });
   };
+  // A kind folds to its first rows only while nothing narrows the list; any filter or search shows every match.
+  const collapsible = (g: { items: CatalogRow[] }) => !active && g.items.length > firstRows + 1;
+  const collapsed = (g: { slug: string; items: CatalogRow[] }) => collapsible(g) && !expanded.has(g.slug);
   const toggle = (slug: string) => setChosen((prev) => (prev.includes(slug) ? prev.filter((s) => s !== slug) : prev.length >= MAX_COMPARE ? prev : [...prev, slug]));
   const byslug = new Map(rows.map((r) => [r.slug, r]));
 
@@ -221,13 +233,14 @@ export function CatalogList({
                 </Link>
               </h2>
             )}
-            <ul className={`grid lg:grid-cols-2 lg:gap-x-10 ${fixedKind ? "border-t border-separator lg:border-t-0" : ""}`}>
-              {g.items.map((r) => {
+            <ul id={`rows-${g.slug}`} className={`grid lg:grid-cols-2 lg:gap-x-10 ${fixedKind ? "border-t border-separator lg:border-t-0" : ""}`}>
+              {g.items.map((r, i) => {
                 const note = practice ? r.practices.find((p) => p.id === practice)?.note ?? r.line : r.line;
                 const on = chosen.includes(r.slug);
                 const baa = BAA_TEXT[r.baa];
                 return (
-                  <li key={r.slug} className="group relative grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 border-b border-separator py-4">
+                  // Rows past the first few stay in the page (and in its links) until "Show all" opens them.
+                  <li key={r.slug} hidden={collapsed(g) && i >= firstRows} className="group relative grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 border-b border-separator py-4">
                     <div className="min-w-0">
                       {/* The whole row opens the profile; the compare toggle sits above it. */}
                       <Link
@@ -259,6 +272,24 @@ export function CatalogList({
                 );
               })}
             </ul>
+            {collapsible(g) && (
+              <button
+                type="button"
+                aria-expanded={!collapsed(g)}
+                aria-controls={`rows-${g.slug}`}
+                onClick={() =>
+                  setExpanded((prev) => {
+                    const next = new Set(prev);
+                    if (next.has(g.slug)) next.delete(g.slug);
+                    else next.add(g.slug);
+                    return next;
+                  })
+                }
+                className="mt-3 inline-flex min-h-[44px] items-center gap-1.5 text-[15px] font-medium text-evergreen-700 underline decoration-evergreen-200 underline-offset-4 hover:decoration-evergreen-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              >
+                {collapsed(g) ? `Show all ${g.items.length}${fixedKind ? "" : ` ${soft(g.kind)}`}` : "Show fewer"}
+              </button>
+            )}
           </section>
         ))}
         {shown.length === 0 && (
