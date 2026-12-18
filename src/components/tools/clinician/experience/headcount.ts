@@ -10,9 +10,7 @@
  */
 
 import { useSyncExternalStore } from "react";
-
-/** Practice Architect's saved practice (src/domains/architect/persistence/project-persistence.ts). */
-const PRACTICE_KEY = "heypsych.architect.project.v3";
+import { readSavedPractice } from "@/components/blueprint/saved-practice";
 
 export interface Headcount {
   clinicians: number;
@@ -24,23 +22,8 @@ const DEFAULT: Headcount = { clinicians: 1, fromPractice: false };
 
 /** The saved practice's clinicians, when the practice is the visitor's own rather than the untouched example. */
 function savedClinicians(): number | null {
-  try {
-    const raw = window.localStorage.getItem(PRACTICE_KEY);
-    if (!raw) return null;
-    const p = JSON.parse(raw) as {
-      onboardingComplete?: boolean;
-      profile?: { providerCount?: unknown };
-      economics?: { entered?: unknown[]; confirmed?: unknown[] };
-      plan?: { current?: unknown[] };
-    };
-    if (!p?.onboardingComplete) return null;
-    // The same test Practice Architect uses for "an example practice": nothing entered, confirmed or in use.
-    const own = Boolean(p.economics?.entered?.length || p.economics?.confirmed?.length || p.plan?.current?.length);
-    const n = p.profile?.providerCount;
-    return own && typeof n === "number" && Number.isInteger(n) && n >= 1 ? n : null;
-  } catch {
-    return null;
-  }
+  const saved = readSavedPractice();
+  return saved?.own ? saved.clinicians : null;
 }
 
 let state: Headcount | null = null;
