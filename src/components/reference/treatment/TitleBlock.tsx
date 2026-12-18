@@ -93,29 +93,32 @@ export function TitleBlock({
     <header className="mx-auto max-w-[1320px] px-5 pb-10 pt-6 sm:px-8 sm:pt-8">
       <Breadcrumbs trail={[{ label: "Treatment", href: "/treatments" }, { label: hub.label, href: hub.href }]} current={title} />
       {/* No picture on a single treatment: the kind's scene would repeat on hundreds of pages and could
-          read as a claim about what the treatment does. The facts lead instead (docs/active/PRODUCT.md §4). */}
-      <div className="mt-6 min-w-0">
-        <h1 itemProp="name headline" className={`hp-display ${title.length > 26 ? "max-w-[18ch]" : ""}`} style={title.length > 26 ? { fontSize: "clamp(2.5rem, 1.6rem + 3vw, 4.25rem)" } : undefined}>
-          {title}
-        </h1>
-        {aka && <p className="mt-3 text-[19px] leading-snug text-label-secondary sm:text-[22px]">{aka}</p>}
-        {definition && (
-          <p itemProp="abstract" className="hp-lede mt-5 max-w-[44rem] text-label-primary">
-            {definition}
-          </p>
+          read as a claim about what the treatment does. On a wide screen the facts a reader scans first sit
+          beside the name instead (docs/active/PRODUCT.md §4); on a phone they follow it. */}
+      <div className={`mt-6 grid gap-x-16 gap-y-9 ${facts.length > 0 ? "lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:items-end" : ""}`}>
+        <div className="min-w-0">
+          <h1 itemProp="name headline" className={`hp-display ${title.length > 26 ? "max-w-[18ch]" : ""}`} style={title.length > 26 ? { fontSize: "clamp(2.5rem, 1.6rem + 3vw, 4.25rem)" } : undefined}>
+            {title}
+          </h1>
+          {aka && <p className="mt-3 text-[19px] leading-snug text-label-secondary sm:text-[22px]">{aka}</p>}
+          {definition && (
+            <p itemProp="abstract" className="hp-lede mt-5 max-w-[44rem] text-label-primary">
+              {definition}
+            </p>
+          )}
+        </div>
+
+        {facts.length > 0 && (
+          <dl className="grid gap-x-10 gap-y-5 border-t border-separator pt-6 sm:grid-cols-2 lg:grid-cols-1 lg:gap-y-0 lg:divide-y lg:divide-separator lg:rounded-[22px] lg:border-t-0 lg:bg-white lg:px-6 lg:py-1 lg:ring-1 lg:ring-separator">
+            {facts.map((f) => (
+              <div key={f.id} className="min-w-0 lg:py-4">
+                <dt className="text-[13.5px] font-semibold text-label-tertiary">{f.label}</dt>
+                <dd className="mt-1.5 text-[16.5px] leading-snug text-label-primary">{f.value}</dd>
+              </div>
+            ))}
+          </dl>
         )}
       </div>
-
-      {facts.length > 0 && (
-        <dl className={`mt-9 grid gap-x-10 gap-y-5 border-t border-separator pt-6 sm:grid-cols-2 ${facts.length >= 3 ? "lg:grid-cols-[1.4fr_1fr_1.2fr]" : ""}`}>
-          {facts.map((f) => (
-            <div key={f.id} className="min-w-0">
-              <dt className="text-[13.5px] font-semibold text-label-tertiary">{f.label}</dt>
-              <dd className="mt-1.5 text-[16.5px] leading-snug text-label-primary">{f.value}</dd>
-            </div>
-          ))}
-        </dl>
-      )}
 
       {boxed && (
         <div role="note" aria-label="Boxed warning" className="mt-7 flex max-w-[58rem] gap-3.5 rounded-[20px] bg-caution-50 px-5 py-4 ring-1 ring-caution-200">
