@@ -67,15 +67,14 @@ async function to(page, text) {
 }
 async function fresh(page, url = "/architect") {
   // Architect holds a live-updates connection open, so wait for the page, not for an idle network.
-  await page.goto(`${BASE}/architect`, { waitUntil: "load" });
+  // Cleared from another page: the workspace saves its practice when it is left.
+  await page.goto(`${BASE}/blueprint`, { waitUntil: "load" });
   await page.evaluate(() => localStorage.clear());
   await page.goto(`${BASE}${url}`, { waitUntil: "load" });
 }
-async function open(page, role, intention) {
-  await fresh(page);
-  await page.getByRole("heading", { name: "What are you deciding?" }).waitFor();
-  if (role) await page.getByRole("button", { name: role, exact: true }).click();
-  await page.getByRole("button", { name: intention }).click();
+async function open(page, query) {
+  // Practice Architect has no entry screen: a link opens the practice its question implies.
+  await fresh(page, `/architect?${query}`);
   // Most decisions open on the practice stage by stage; a prescriber's opens on visits and fees first.
   await page
     .getByRole("heading", { name: "The practice, stage by stage" })
@@ -126,22 +125,16 @@ for (const [tag, viewport] of [["d", { width: 1440, height: 900 }], ["m", { widt
   await shot(page, `${tag}05-find-support`);
   await audit(page, `${tag} find support`);
 
-  // Architect: where a decision begins.
+  // Architect: straight into the example practice, its decisions inside it.
   await fresh(page);
-  await page.getByRole("heading", { name: "What are you deciding?" }).waitFor();
-  await shot(page, `${tag}06-architect-entry`);
-  await audit(page, `${tag} architect entry`);
-
-  // Starting a practice: the answer first, then the practice stage by stage.
-  await open(page, "Therapist", /Start my own practice/);
-  await page.evaluate(() => window.scrollTo(0, 0));
-  await shot(page, `${tag}07-start`);
-  await audit(page, `${tag} start a practice`);
+  await page.getByRole("heading", { name: "The practice, stage by stage" }).waitFor({ timeout: 60000 });
+  await settle(page);
+  await shot(page, `${tag}06-architect-workspace`);
+  await audit(page, `${tag} architect workspace`);
   await to(page, "The practice, stage by stage");
   await shot(page, `${tag}08-stages`);
   // Taking insurance: its consequences across the practice before anything changes.
-  await page.getByRole("tab", { name: /^Payment/ }).click();
-  await page.getByRole("radio", { name: /Private pay and insurance/ }).click({ timeout: 30000 });
+  await page.getByRole("button", { name: /Accept insurance/ }).click();
   const preview = page.getByRole("region", { name: /What would change if you took insurance as well/ });
   await preview.waitFor();
   await settle(page);
@@ -171,13 +164,22 @@ for (const [tag, viewport] of [["d", { width: 1440, height: 900 }], ["m", { widt
   await page.getByRole("button", { name: "Undo" }).first().click();
   await page.getByRole("radio", { name: /Private pay only/ }).waitFor();
 
-  // Leaving a job, replacing software, adding a clinician: each opens already worked out.
-  for (const [role, intention, name] of [
-    ["Therapist", /Leave my job for private practice/, "leave-job"],
-    ["Psychiatrist", /Replace software/, "replace-software"],
-    ["Psychologist", /Add a clinician/, "add-clinician"],
+  // Offering telehealth: an operational change even when the software already does video.
+  await page.getByRole("button", { name: /Offer telehealth/ }).click();
+  const video = page.getByRole("region", { name: /What would change if you also saw clients online/ });
+  await video.waitFor();
+  await settle(page);
+  await video.scrollIntoViewIfNeeded();
+  await shot(page, `${tag}12b-telehealth`);
+  await audit(page, `${tag} telehealth`);
+
+  // Leaving a job, replacing software, adding a clinician: each link opens already worked out.
+  for (const [query, name] of [
+    ["plan=leave-job", "leave-job"],
+    ["plan=choose-tool&services=meds", "replace-software"],
+    ["plan=add-clinician&services=testing", "add-clinician"],
   ]) {
-    await open(page, role, intention);
+    await open(page, query);
     await page.evaluate(() => window.scrollTo(0, 0));
     await shot(page, `${tag}13-${name}`);
     await audit(page, `${tag} ${name}`);

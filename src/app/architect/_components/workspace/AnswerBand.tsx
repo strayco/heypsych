@@ -95,6 +95,7 @@ export function AnswerBand({
   aside,
   note,
   compact = false,
+  showFigures = true,
   onSalary,
   onOpenNumbers,
 }: {
@@ -111,6 +112,8 @@ export function AnswerBand({
   note?: React.ReactNode;
   /** The answer to the question alone, in a row: the money in full is shown elsewhere. */
   compact?: boolean;
+  /** Off when the answer's figures are already on the page: the money in time and in a year only. */
+  showFigures?: boolean;
   onSalary: (cents: number | null) => void;
   onOpenNumbers: () => void;
 }) {
@@ -253,14 +256,16 @@ export function AnswerBand({
       <h2 id="money-title" className="hp-heading">
         {previewing ? <span className="text-sky-800">The money, with this change</span> : "The money"}
       </h2>
-      <div className={`mt-4 grid gap-8 ${curve ? "lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.3fr)] lg:gap-12" : ""}`}>
-        <div className={`grid gap-6 ${curve ? "sm:grid-cols-3 lg:grid-cols-1" : "sm:grid-cols-3"}`}>
-          {figures.map((x, i) => (
-            <FigureView key={x.id} f={x} big={i === 0} />
-          ))}
-        </div>
+      <div className={`mt-4 grid gap-8 ${curve && showFigures ? "lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.3fr)] lg:gap-12" : ""}`}>
+        {showFigures && (
+          <div className={`grid gap-6 ${curve ? "sm:grid-cols-3 lg:grid-cols-1" : "sm:grid-cols-3"}`}>
+            {figures.map((x, i) => (
+              <FigureView key={x.id} f={x} big={i === 0} />
+            ))}
+          </div>
+        )}
         {curve && runway && (
-          <div className="min-w-0 lg:border-l lg:border-separator lg:pl-12">
+          <div className={`min-w-0 ${showFigures ? "lg:border-l lg:border-separator lg:pl-12" : ""}`}>
             <h3 className="text-[15px] font-semibold text-label-primary">The first two years, month by month</h3>
             <div className="mt-4">
               <CashCurve

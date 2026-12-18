@@ -56,17 +56,16 @@ await step("explore: the work of a practice and what does it", async () => {
   await page.getByRole("button", { name: /Insurance billing/ }).first().click();
   await page.getByRole("link", { name: /Plan it in Practice Architect/ }).first().waitFor();
 });
-await step("architect: an intention → the practice, stage by stage", async () => {
+await step("architect: opens straight into the practice, stage by stage", async () => {
   await page.goto(`${BASE}/architect`, { waitUntil: "networkidle" });
-  await page.getByRole("button", { name: /Start my own practice/ }).click();
-  await page.getByRole("heading", { name: /A solo therapy practice/ }).waitFor();
+  await page.getByRole("heading", { name: /A solo therapy practice/ }).waitFor({ timeout: 60000 });
   await page.getByRole("heading", { name: "The practice, stage by stage" }).waitFor({ timeout: 30000 });
   await page.getByRole("tab", { name: /^Care/ }).click();
   await page.getByRole("tabpanel").getByRole("heading", { name: "Care" }).waitFor();
 });
 await step("architect: taking insurance → its consequences → compare → apply → undo", async () => {
-  await page.getByRole("tab", { name: /^Payment/ }).click();
-  await page.getByRole("radio", { name: /Private pay and insurance/ }).click({ timeout: 30000 });
+  // A decision taken inside the workspace previews its change.
+  await page.getByRole("button", { name: /Accept insurance/ }).click();
   // The consequences across the practice: the stage it reaches, the money, and what it takes.
   const preview = page.getByRole("region", { name: /What would change if you took insurance as well/ });
   await preview.waitFor();
@@ -93,10 +92,11 @@ await step("server paths with I/O (products API, gap counter)", async () => {
   await page.request.post(`${BASE}/api/intelligence/gaps-seen`, { headers: { origin: BASE }, data: { gapIds: ["pricing-unknown:mentalyc"] } });
 });
 await step("architect: choosing one tool → the full model", async () => {
-  page.once("dialog", (d) => d.accept());
-  await page.getByRole("button", { name: "New decision" }).click();
-  await page.getByRole("button", { name: "Psychiatrist", exact: true }).click();
-  await page.getByRole("button", { name: /Replace software/ }).click();
+  // A first visit from a link opens the practice its question implies (here a prescriber's).
+  // Cleared from another page, so the workspace cannot save its practice back on the way out.
+  await page.goto(`${BASE}/blueprint`, { waitUntil: "networkidle" });
+  await page.evaluate(() => localStorage.clear());
+  await page.goto(`${BASE}/architect?plan=choose-tool&services=meds`, { waitUntil: "networkidle" });
   await page.getByRole("heading", { name: /A tool for/ }).first().waitFor({ timeout: 30000 });
   // A prescribing practice's money waits for its own visits and fees: that is where the model opens.
   await page.getByRole("button", { name: "Set visits and fees" }).first().click();

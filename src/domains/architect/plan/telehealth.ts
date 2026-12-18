@@ -60,7 +60,7 @@ export function videoStatusText(v: VideoStatus): string {
           .map((c) => (c.access === "included" ? `${c.name} includes video` : c.addonPriceCents !== null ? `video is a ${formatDollars(c.addonPriceCents)} a month add-on in ${c.name}` : `video is an add-on in ${c.name} whose price is not published`))
           .join("; ")
           .replace(/^./, (x) => x.toUpperCase()) + ".";
-  return `${access} ${v.delivering ? "You see clients online." : "Not in use: you see clients in person."}${v.recommended && !v.delivering ? " HeyPsych’s rules recommend having it for every practice." : ""}`;
+  return `${access} ${v.delivering ? "You see clients online." : "You see clients in person now."}${v.recommended && !v.delivering ? " HeyPsych’s rules recommend having it for every practice." : ""}`;
 }
 
 /** What the atlas records a practice must meet to use tools for video sessions. */

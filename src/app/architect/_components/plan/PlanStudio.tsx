@@ -661,11 +661,14 @@ export function PlanStudio({ live }: { live: ArchitectLive }) {
     if (!pendingPlan.current) return;
     const p = pendingPlan.current;
     if (project.onboardingComplete) {
-      // A saved practice is kept. On a saved choose-a-tool decision, a link for one job moves the decision to it.
-      if (p.job && project.plan?.intention === "choose-tool" && project.plan.job !== p.job) {
-        pendingPlan.current = null;
-        replacePractice({ plan: { ...project.plan, job: p.job } });
-      }
+      // A saved practice is kept, never reshaped by a link: the link turns it to its question.
+      pendingPlan.current = null;
+      if (!project.plan) return;
+      replacePractice({ plan: { ...project.plan, intention: p.entry.intention, focus: p.entry.focus, ...(p.job ? { job: p.job } : {}) } });
+      setStageSel(p.entry.place && p.entry.place !== "tools" ? p.entry.place : null);
+      setToolsOpen(p.entry.place === "tools");
+      ledFor.current = null;
+      comparedFor.current = null;
       return;
     }
     pendingPlan.current = null;
@@ -1143,7 +1146,7 @@ export function PlanStudio({ live }: { live: ArchitectLive }) {
         {/* The money in full, one dimension of the practice: over time, and a year from billed to operating profit. */}
         {!previewing && !answers.withheld && (
           <div className="mt-12">
-            <AnswerBand entry={entry} answers={answers} ghost={null} slower={slowerAnswers} opening={opening} previewing={false} note={note} onSalary={setSalary} onOpenNumbers={() => setSheet("numbers")} />
+            <AnswerBand entry={entry} answers={answers} ghost={null} slower={slowerAnswers} opening={opening} previewing={false} note={note} showFigures={false} onSalary={setSalary} onOpenNumbers={() => setSheet("numbers")} />
           </div>
         )}
 
