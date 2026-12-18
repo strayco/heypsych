@@ -6,6 +6,7 @@
 import { describe, expect, it } from "vitest";
 import { getTreatmentsForCondition } from "@/domains/treatments/experience/treatments-for-condition";
 import { comparisonCandidates } from "@/domains/visual/condition-visuals";
+import { FIRST_CHOICES } from "@/domains/treatments/first-choices";
 
 async function picks(condition: string) {
   const chosen = comparisonCandidates(await getTreatmentsForCondition(condition));
@@ -40,5 +41,16 @@ describe("usual first choices", () => {
 
   it("insomnia includes CBT-I", async () => {
     expect((await picks("insomnia-disorder")).therapies).toContain("cognitive-behavioral-therapy-insomnia");
+  });
+});
+
+
+describe("the stated basis of first choices", () => {
+  it("every rule names its guidelines, with links, and says it is not a ranking", () => {
+    for (const r of FIRST_CHOICES) {
+      expect(r.sources.length, String(r.condition)).toBeGreaterThan(0);
+      for (const s of r.sources) expect(s.url).toMatch(/^https:\/\//);
+      expect(r.basis).toMatch(/not a ranking/);
+    }
   });
 });

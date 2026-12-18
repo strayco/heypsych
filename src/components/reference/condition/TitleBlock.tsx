@@ -37,7 +37,7 @@ export function TitleBlock({
   // names use the title size so a phone is not filled by the heading.
   const role = heading.length <= 16 ? "hp-display" : "hp-title";
   const meta = [
-    review.reviewed ? `Reviewed ${review.reviewed}` : null,
+    review.by,
     review.updated ? `updated ${review.updated}` : null,
   ].filter(Boolean);
 

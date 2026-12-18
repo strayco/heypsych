@@ -5,11 +5,11 @@
  * (a boxed warning, a research status), calm but not missable.
  */
 
+import { reviewAttribution, reviewedByLine, updatedLine } from "@/domains/review/attribution";
 import Link from "next/link";
 import { Check, FlaskConical, ShieldAlert } from "lucide-react";
 import { Breadcrumbs } from "@/components/directory/DirectoryIntro";
 import type { IllustrationId } from "@/lib/illustrations/registry";
-import { EditorialService } from "@/lib/data/editorial-service";
 import type { TreatmentV3 } from "@/lib/schemas/treatment-v3";
 import type { ConditionUse } from "@/domains/treatments/experience/model";
 import { conditionLabel, type TreatmentKind } from "@/domains/visual/treatment-visuals";
@@ -31,17 +31,13 @@ export interface Fact {
 
 /** "Reviewed by Dr. John Lee · November 2025" only when the reviewer resolves; otherwise when it was last updated. */
 function reviewLine(t: TreatmentV3): string | null {
-  const e = t.editorial;
-  const month = (iso?: string | null) => {
-    if (!iso) return null;
-    const d = new Date(iso);
-    return Number.isNaN(d.getTime()) ? null : d.toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" });
-  };
-  const reviewer = EditorialService.resolveReviewerIds(e?.medicalReviewerIds ?? []);
-  const reviewed = month(e?.lastReviewed);
-  if (reviewer && reviewed) return `Reviewed by ${reviewer.name} · ${reviewed}`;
-  const updated = month(e?.lastUpdated ?? e?.lastReviewed);
-  return updated ? `Updated ${updated}` : null;
+  // The board's review, named members only when they are on its roster (src/domains/review/attribution.ts).
+  const a = reviewAttribution(t.editorial);
+  const by = reviewedByLine(a);
+  if (by) return [by, updatedLine(a)].filter(Boolean).join(" · ");
+  const iso = t.editorial?.lastUpdated ?? null;
+  const d = iso ? new Date(iso) : null;
+  return d && !Number.isNaN(d.getTime()) ? `Updated ${d.toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" })}` : null;
 }
 
 /** "✓ Major depressive disorder, ✓ OCD, ✓ Panic disorder and 7 more". */

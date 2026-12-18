@@ -24,6 +24,7 @@ import type { Matrix } from "@/domains/visual/schema";
 import { frequencyFigures, type ClinicalSection, type EverydayTools, type Question, type ReviewLine, type Screener, type WhoAssesses } from "@/domains/visual/condition-reference";
 import { assessmentSteps, lifeStages, signClusters } from "@/domains/visual/condition-visuals";
 import { conditionSubject } from "@/lib/illustrations/subjects";
+import { firstChoiceRule } from "@/domains/treatments/first-choices";
 import { SaveToPath } from "@/components/path/SaveToPath";
 import { NextStepsSection } from "@/components/navigation";
 import { ClusterMap } from "@/components/visual/ClusterMap";
@@ -121,6 +122,7 @@ export function ConditionReference(props: Props) {
   const short = x.shortName && x.shortName.length < name.length ? x.shortName : null;
   const called = short ?? "it";
   const subject = conditionSubject(slug, family);
+  const firstChoices = firstChoiceRule(slug);
   const tint = subject.palette.tint;
 
   const aeo = (content.aeo ?? {}) as Record<string, unknown>;
@@ -287,6 +289,24 @@ export function ConditionReference(props: Props) {
                 <h3 id="first-choices" className="hp-heading scroll-mt-32">
                   How the usual first choices compare
                 </h3>
+                {firstChoices && (
+                  // Which guidelines the examples come from, for whom, and that the order is not a ranking.
+                  <p className="mt-3 max-w-[46rem] text-[14.5px] leading-relaxed text-label-secondary">
+                    {firstChoices.basis}{" "}
+                    <span className="text-label-tertiary">
+                      Sources:{" "}
+                      {firstChoices.sources.map((src, i) => (
+                        <span key={src.url}>
+                          {i > 0 ? ", " : ""}
+                          <a href={src.url} target="_blank" rel="noopener noreferrer" className="hp-link">
+                            {src.label}
+                          </a>
+                        </span>
+                      ))}
+                      .
+                    </span>
+                  </p>
+                )}
                 <div className="mt-6">
                   <ComparisonMatrix caption={props.comparison.caption} columns={props.comparison.columns} rows={props.comparison.rows} note={props.comparison.note} />
                 </div>

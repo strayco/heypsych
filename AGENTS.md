@@ -28,9 +28,16 @@ it before changing anything a visitor sees. In short:
   Practice, with search and urgent help on every page. No role picker; no
   fifth destination; no standalone product that competes with an existing
   journey. A new capability strengthens an existing journey.
-- Progressive disclosure and minimal cognitive burden: the few things that
-  matter first, depth on request. Never fix overload by shrinking type or
-  hiding everything in accordions; remove what does not earn its place.
+- Maximum underlying intelligence, minimum visible complexity: the few things
+  that matter first, depth on request, safety always visible. Never fix
+  overload by shrinking type, hiding it in accordions or appending an index;
+  remove what does not earn its place. Patient and professional experiences
+  get equal care.
+- Clinical review: the board's review is stated through
+  `src/domains/review/attribution.ts` (a person only when on the board's
+  roster; `src/domains/review/__tests__/attribution.test.ts` enforces it).
+  List order and search position never imply clinical superiority; "usual
+  first choices" carry their guideline basis.
 - Shared knowledge: one record per fact, reused everywhere; a new content
   entity must be reusable. Native, deterministic intelligence only.
 - Clinical integrity, editorial independence and commercial integrity (the

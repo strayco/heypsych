@@ -15,7 +15,18 @@ richer while the interface stays calm.
 
 People are not sorted by role. The same person may be a parent, a patient, a
 clinician and an owner on different days. Build for the question they are
-trying to answer.
+trying to answer. The patient experience gets the same design care and
+intellectual depth as the professional one.
+
+**The law: maximum underlying intelligence, minimum visible complexity.** The
+complete catalog exists; it never dominates an experience. Three layers, and
+the visitor controls the depth: (1) what this is and what I can do, (2) what
+matters to my question, (3) the full detail, evidence, assumptions and method.
+Safety information stays visible at every layer. Every visible element must
+answer: why it exists, why here, why now, what decision it supports, and
+whether something else already does its job. Never append an exhaustive index
+to a designed page, never hide an old interface in an accordion, and never
+move overload further down the page.
 
 ## 2. One product, four destinations
 
@@ -32,8 +43,12 @@ trying to answer.
 - Breadcrumbs start at the destination (Understand › ADHD).
 - A new content collection joins a destination. It never becomes a fifth.
 - Retired hubs redirect (308, `next.config.ts`): `/explore` → `/practice`,
-  `/browse` → `/conditions`, `/how-it-works` → `/psychtrails`. Never delete an
-  indexed URL without a redirect to its nearest equivalent.
+  `/browse` → `/conditions`, `/how-it-works` → `/psychtrails`, `/for-clinicians`
+  → `/practice`. Never delete an indexed URL without a redirect to its nearest
+  equivalent.
+- Complete browsing lives one step below a hub (topic pages, kind hubs, All
+  practice software), where every item is listed and crawled; hubs do not
+  repeat it.
 
 ## 3. Page patterns
 
@@ -147,6 +162,15 @@ Remove what does not earn its place, then reconsider the experience.
 - Clinical claims carry sources, review dates and the review state the record
   actually has. Never imply a review, reviewer, endorsement or consensus that
   does not exist. Automated reviewers are never described as clinicians.
+- Review attribution comes from one model (`src/domains/review/attribution.ts`):
+  the HeyPsych Medical Review Board's review, with its date, and a person only
+  when the record's id is on the board's roster. Board review and individual
+  attribution are separate facts; legacy metadata gaps never downgrade a real
+  board review. New consequential clinical wording goes to the board as a
+  short review package; formatting, metadata and presentation changes do not.
+- Order and search position never imply that one treatment is clinically
+  better. Where a page shows "usual first choices", it names the guideline,
+  population and jurisdiction behind them (`src/domains/treatments/first-choices.ts`).
 - Unknown is never zero, never "unsupported", never "no". Partial is never
   full. Prevalence is not personal probability; association is not cause.
   Quantities keep their population, timeframe and comparator.
@@ -163,6 +187,11 @@ Remove what does not earn its place, then reconsider the experience.
   visitor's browser unless they choose otherwise, and can be cleared.
 
 ## 7. Engineering for the next release
+
+After 1.0, HeyPsych evolves through focused, continuous releases, not redesign
+cycles. Every new capability strengthens an existing experience or is a
+genuinely necessary new one; every new entity is reusable; every abstraction
+justifies its upkeep; every release keeps the next one quick.
 
 - One record per fact, rendered everywhere it applies. A correction lands in
   one file and propagates.

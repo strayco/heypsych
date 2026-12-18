@@ -3,7 +3,6 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { getConditionsServer, getResourcesByCategoryServer } from "@/lib/data/server-queries";
 import { SITE_CONFIG } from "@/lib/seo/config";
-import { AZIndex } from "@/components/directory/AZIndex";
 import { CONDITION_TOPICS, FEATURED_TOPICS } from "@/components/directory/condition-topics";
 import { TopicMosaic, type CountedTopic } from "@/components/directory/TopicMosaic";
 import { SearchBox } from "@/components/search/SearchBox";
@@ -13,7 +12,7 @@ import { SearchBox } from "@/components/search/SearchBox";
  *
  * A title and one line, a search that understands everyday words, the
  * condition topics as a composition (the topics with flagship pictures
- * larger), the other ways in as quiet rows, and every condition A–Z last,
+ * larger), the other ways in as quiet rows; every condition is on its topic page,
  * every link in the HTML. Server-rendered; the browser receives one small
  * item per condition, not the records.
  */
@@ -82,7 +81,7 @@ export default async function ConditionsPage() {
       <section className="relative z-20 mx-auto max-w-[1320px] px-5 pb-10 pt-8 sm:px-8 sm:pb-14 sm:pt-12">
         <h1 className="hp-title">Understand</h1>
         <p className="hp-lede mt-4 max-w-[44rem]">
-          Plain-language guides to {listed.length} mental health conditions: what they can look like, how they are assessed and treated, and where to find care.
+          Plain-language guides to mental health conditions: what they can look like, how they are assessed and treated, and where to find care.
         </p>
         <div className="mt-7 max-w-[46rem]">
           <SearchBox variant="hero" placeholder="Try “can’t sleep”" label="Search conditions and symptoms" />
@@ -112,15 +111,8 @@ export default async function ConditionsPage() {
         </ul>
       </nav>
 
-      <section aria-labelledby="az-title" className="mx-auto mt-16 max-w-[1320px] px-5 pb-16 sm:mt-24 sm:px-8 sm:pb-24">
-        <h2 id="az-title" className="hp-heading">
-          All conditions, A–Z
-        </h2>
-        <div className="mt-6">
-          <AZIndex items={listed.map((c) => ({ href: `/conditions/${c.slug}`, title: c.name }))} label="All conditions" />
-        </div>
-        <p className="mt-10 border-t border-separator pt-6 text-[14px] text-label-tertiary">Educational information, not a diagnosis.</p>
-      </section>
+      {/* Every condition is listed on its topic's page; the hub does not repeat them as an index. */}
+      <p className="mx-auto mt-16 max-w-[1320px] border-t border-separator px-5 pb-16 pt-6 text-[14px] text-label-tertiary sm:mt-24 sm:px-8 sm:pb-24">Educational information, not a diagnosis.</p>
     </div>
   );
 }

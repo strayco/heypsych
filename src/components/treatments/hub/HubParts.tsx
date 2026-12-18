@@ -75,9 +75,6 @@ export function KindTiles({ tiles }: { tiles: KindTile[] }) {
                     {lead.title}
                   </Link>
                 </h3>
-                <span className="text-[14px] text-label-tertiary">
-                  {lead.count} {lead.noun}
-                </span>
               </div>
               <p className="mt-2 max-w-[38rem] text-[16px] leading-relaxed text-label-secondary">{lead.description}</p>
               {lead.families && (
@@ -86,14 +83,13 @@ export function KindTiles({ tiles }: { tiles: KindTile[] }) {
                     <li key={f.id} className="border-b border-separator">
                       <Link href={`${lead.href}#family-${f.id}`} className="group flex min-h-12 items-center justify-between gap-3 py-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
                         <span className="text-[16px] font-medium text-label-primary group-hover:text-evergreen-800">{f.label}</span>
-                        <span className="hp-figures text-[14px] text-label-tertiary">{f.count}</span>
                       </Link>
                     </li>
                   ))}
                 </ul>
               )}
               <Link href={lead.href} className="group mt-6 inline-flex min-h-11 items-center gap-1.5 text-[15.5px] font-semibold text-evergreen-700 hover:text-evergreen-900">
-                All {lead.count} {lead.noun} <ArrowRight aria-hidden className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+                All {lead.noun} <ArrowRight aria-hidden className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
               </Link>
             </div>
           </article>
@@ -108,9 +104,6 @@ export function KindTiles({ tiles }: { tiles: KindTile[] }) {
                       {k.title}
                     </Link>
                   </h3>
-                  <span className="text-[14px] text-label-tertiary">
-                    {k.count} {k.noun}
-                  </span>
                 </div>
                 <p className="mt-1.5 text-[15.5px] leading-relaxed text-label-secondary">{k.description}</p>
                 {k.links && (
@@ -118,7 +111,7 @@ export function KindTiles({ tiles }: { tiles: KindTile[] }) {
                     {k.links.map((l) => (
                       <li key={l.href}>
                         <Link href={l.href} className="inline-flex min-h-10 items-center gap-1.5 text-[15px] font-semibold text-evergreen-700 underline decoration-evergreen-200 underline-offset-4 hover:decoration-evergreen-700">
-                          {l.label} <span className="font-normal text-label-tertiary">{l.count}</span>
+                          {l.label}
                         </Link>
                       </li>
                     ))}
