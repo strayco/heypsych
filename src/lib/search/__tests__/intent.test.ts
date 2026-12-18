@@ -18,6 +18,8 @@ const CATALOG: SearchEntry[] = [
   e("software:doxy-me", "software", "Doxy.me", "/tools/for-clinicians/telehealth/doxy-me", []),
   e("comparison:doxy-me-vs-simplepractice", "comparison", "Doxy.me vs SimplePractice", "/tools/compare/doxy-me-vs-simplepractice", [], { pair: ["software:doxy-me", "software:simplepractice"] }),
   e("page:crisis", "support", "Immediate crisis support", "/resources/support-community/immediate-crisis", ["988", "crisis", "suicide"]),
+  e("workflow:video-sessions", "workflow", "Telehealth", "/practice#video-sessions", ["video sessions"]),
+  e("symptom:anxiety", "symptom", "Anxiety", "/symptoms/anxiety", []),
 ];
 
 const intent = (q: string) => resolveIntent(CATALOG, q);
@@ -58,23 +60,37 @@ describe("search intents", () => {
     expect(intent("anxiety in children")?.href).toBe("/conditions/generalized-anxiety-disorder");
   });
 
+  it("goes straight to what a query names exactly, and only when exactly one thing is named", () => {
+    expect(intent("ADHD")?.href).toBe("/conditions/attention-deficit-hyperactivity-disorder");
+    expect(intent("zoloft")?.href).toBe("/treatments/sertraline-zoloft");
+    expect(intent("CBT")?.href).toBe("/treatments/cognitive-behavioral-therapy");
+    expect(intent("psychiatrist")?.href).toBe("/psychiatrists");
+    expect(intent("telehealth software")?.href).toBe("/practice#video-sessions");
+  });
+
   it("offers no shortcut when nothing is clear, and never for a crisis", () => {
-    expect(intent("sertraline")).toBeNull();
     expect(intent("anxiety vs adhd")).toBeNull();
+    // "anxiety" names a symptom and is a condition's alias: two things, so the results offer both.
+    expect(intent("anxiety")).toBeNull();
     expect(intent("i want to kill myself")).toBeNull();
     expect(intent("suicide vs self harm")).toBeNull();
   });
 });
 
 
-describe("first choices in search", () => {
-  it("lists a condition's usual first choices in guideline order, not alphabetically", () => {
-    const med = (slug: string, title: string, rank: number): SearchEntry => ({
-      id: `medication:${slug}`, kind: "medication", title, href: `/treatments/${slug}`, terms: [], weight: 5,
-      uses: { first: ["adhd"], firstRank: { adhd: rank } },
-    });
-    const entries = [med("dexmethylphenidate-focalin", "Dexmethylphenidate", 3), med("methylphenidate-ritalin", "Methylphenidate", 0), med("lisdexamfetamine-vyvanse", "Lisdexamfetamine", 1)];
-    const meds = searchCatalog(entries, "adhd").find((g) => g.kind === "medication")!.entries.map((e) => e.title);
-    expect(meds).toEqual(["Methylphenidate", "Lisdexamfetamine", "Dexmethylphenidate"]);
+describe("treatments in search", () => {
+  it("a query naming a condition leads to its treatment options, not a ranked list of drugs", () => {
+    const med = (slug: string, title: string): SearchEntry => ({ id: `medication:${slug}`, kind: "medication", title, href: `/treatments/${slug}`, terms: [], weight: 5, uses: { first: ["adhd"] } });
+    const entries: SearchEntry[] = [
+      { id: "condition:adhd", kind: "condition", title: "ADHD", href: "/conditions/adhd", terms: ["adhd"], weight: 6 },
+      { id: "condition-treatments:adhd", kind: "condition-treatments", title: "Treatments for ADHD", href: "/conditions/adhd#treatment-title", terms: ["adhd"], weight: 5 },
+      med("dexmethylphenidate-focalin", "Dexmethylphenidate"),
+      med("methylphenidate-ritalin", "Methylphenidate"),
+    ];
+    const groups = searchCatalog(entries, "adhd");
+    expect(groups.some((g) => g.kind === "medication")).toBe(false);
+    expect(groups.find((g) => g.kind === "condition-treatments")?.entries[0].href).toBe("/conditions/adhd#treatment-title");
+    // Naming a medicine still finds it.
+    expect(searchCatalog(entries, "methylphenidate")[0].entries[0].title).toBe("Methylphenidate");
   });
 });

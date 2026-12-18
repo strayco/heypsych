@@ -51,6 +51,7 @@ export const ICON: Record<SearchKind, React.ComponentType<{ className?: string; 
   software: Laptop,
   workflow: Waypoints,
   comparison: ArrowLeftRight,
+  "condition-treatments": Sprout,
   page: Compass,
 };
 
@@ -110,6 +111,8 @@ export function SearchBox({ variant = "compact", autoFocus = false, placeholder 
     const q = query.trim();
     if (!q) return;
     if (active >= 0 && flat[active]) go(flat[active].href);
+    // A clear destination ("adhd", "zoloft vs prozac") is where Enter goes; otherwise every page is searched.
+    else if (intent) go(intent.href);
     else go(`/search?q=${encodeURIComponent(q)}`);
   };
 

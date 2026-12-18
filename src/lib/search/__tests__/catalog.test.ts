@@ -53,11 +53,13 @@ describe("the search catalog", () => {
     expect(found).toContain("/find-support");
   });
 
-  it("leads with the condition and finds its usual medicines", () => {
+  it("leads with the condition and its treatment options, never a ranked list of drugs", () => {
     const groups = searchCatalog(entries, "adhd");
     expect(groups[0].kind).toBe("condition");
-    const meds = groups.find((g) => g.kind === "medication")?.entries.map((e) => e.href) ?? [];
-    expect(meds.some((h) => /methylphenidate|amphetamine|lisdexamfetamine/.test(h))).toBe(true);
+    expect(groups.find((g) => g.kind === "condition-treatments")?.entries[0].href).toMatch(/^\/conditions\/attention-deficit-hyperactivity-disorder#treatment/);
+    expect(groups.some((g) => g.kind === "medication")).toBe(false);
+    // A named medicine is still found by name.
+    expect(searchCatalog(entries, "methylphenidate")[0].entries[0].href).toMatch(/methylphenidate/);
   });
 
   it("lists a crisis line once", () => {

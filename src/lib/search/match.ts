@@ -24,6 +24,7 @@ export type SearchKind =
   | "software"
   | "workflow"
   | "comparison"
+  | "condition-treatments"
   | "page";
 
 export interface SearchEntry {
@@ -35,7 +36,7 @@ export interface SearchEntry {
   /** Lowercased words that also find this entry. */
   terms: string[];
   /** Conditions a treatment is used for: first-line uses, then other approved uses. They find it, a step below its own names. */
-  uses?: { first?: string[]; other?: string[]; firstRank?: Record<string, number> };
+  uses?: { first?: string[]; other?: string[] };
   /** Base importance, 1–9. */
   weight: number;
   /** For a comparison page: the two things it compares, by their own entry ids. */
@@ -62,6 +63,7 @@ export const KIND_LABEL: Record<SearchKind, string> = {
   software: "Practice software",
   workflow: "In the practice landscape",
   comparison: "Comparisons",
+  "condition-treatments": "Treatment options",
   page: "On HeyPsych",
 };
 
@@ -78,6 +80,7 @@ const KIND_BONUS: Partial<Record<SearchKind, number>> = {
   page: 4,
   resource: 2,
   comparison: 7,
+  "condition-treatments": 12,
 };
 
 /** Words that carry no meaning for matching ("therapy near me" is a search for therapy). */
@@ -129,23 +132,38 @@ export function isCrisisQuery(query: string): boolean {
 }
 
 /** How well one query (already normalized) matches an entry: its name, then its other names, then the conditions it is used for. */
-function scoreEntry(e: SearchEntry, title: string, q: string, qWords: string[]): number {
+/** How well a query matches an entry's own names (title, aliases, brands, synonyms). */
+function nameScore(e: SearchEntry, title: string, q: string, qWords: string[]): number {
   let best = scoreText(title, q, qWords);
   for (const t of e.terms) {
     const s = scoreText(t, q, qWords);
     // A synonym or alias is a strong signal, a little below the name itself.
     if (s > 0) best = Math.max(best, s - 4);
   }
+  return best;
+}
+
+/**
+ * How well a query matches the conditions a treatment is used for. Equal for
+ * every first-line treatment of a condition: search position never implies
+ * that one treatment is clinically better than another (docs/active/PRODUCT.md §6).
+ */
+function indicationScore(e: SearchEntry, q: string, qWords: string[]): number {
+  let best = 0;
   for (const t of e.uses?.first ?? []) {
     const s = scoreText(t, q, qWords);
-    // Among a condition's first choices, the usual prototypes come first (methylphenidate before dexmethylphenidate).
-    if (s >= 70) best = Math.max(best, s - 22 - Math.min(12, e.uses?.firstRank?.[t] ?? 6) * 0.4);
+    if (s >= 70) best = Math.max(best, s - 22);
   }
   for (const t of e.uses?.other ?? []) {
     const s = scoreText(t, q, qWords);
     if (s >= 70) best = Math.max(best, s - 30);
   }
   return best;
+}
+
+/** How well one query (already normalized) matches an entry: its name, then its other names, then the conditions it is used for. */
+function scoreEntry(e: SearchEntry, title: string, q: string, qWords: string[]): number {
+  return Math.max(nameScore(e, title, q, qWords), indicationScore(e, q, qWords));
 }
 
 export function searchCatalog(entries: SearchEntry[], query: string, perGroup = 4): SearchGroup[] {
@@ -156,8 +174,19 @@ export function searchCatalog(entries: SearchEntry[], query: string, perGroup = 
   const q = meaningful.length ? meaningful.join(" ") : raw;
   const qWords = q.split(" ").filter(Boolean);
   const scored: (SearchEntry & { score: number })[] = [];
+  // When the query names a condition ("adhd", "adhd in teenagers", "anxiety vs adhd"), treatments
+  // step aside unless the query also names them: a list of drugs picked by how they match the word
+  // would read as a ranking. The condition's own "Treatments for…" entry leads to its options, in context.
+  const conditionWords = new Set(
+    [q, ...qWords].filter((w) => entries.some((e) => e.kind === "condition" && nameScore(e, normalize(e.title), w, w.split(" ")) >= 96))
+  );
+  const otherWords = qWords.filter((w) => !conditionWords.has(w));
   for (const e of entries) {
     const title = normalize(e.title);
+    if (conditionWords.size && (e.kind === "medication" || e.kind === "therapy" || e.kind === "treatment")) {
+      const named = otherWords.some((w) => nameScore(e, title, w, [w]) >= 70);
+      if (!named) continue;
+    }
     let best = scoreEntry(e, title, q, qWords);
     // Several words that no one entry holds together ("anxiety therapist"): each word on its own finds
     // its entries, ranked below anything that matches the whole query.
@@ -200,8 +229,16 @@ export function bestMatch(entries: SearchEntry[], text: string, kinds: SearchKin
   let best: { e: SearchEntry; s: number } | null = null;
   for (const e of entries) {
     if (!kinds.includes(e.kind)) continue;
-    const s = scoreEntry(e, normalize(e.title), q, qWords);
+    const s = nameScore(e, normalize(e.title), q, qWords);
     if (s >= min && (!best || s > best.s || (s === best.s && e.weight > best.e.weight))) best = { e, s };
   }
   return best?.e ?? null;
+}
+
+/** Entries among `kinds` that a phrase names outright (its title or an alias, not a partial or a "used for"). */
+export function exactMatches(entries: SearchEntry[], text: string, kinds: SearchKind[]): SearchEntry[] {
+  const q = normalize(text);
+  if (q.length < 2) return [];
+  const qWords = q.split(" ").filter(Boolean);
+  return entries.filter((e) => kinds.includes(e.kind) && nameScore(e, normalize(e.title), q, qWords) >= 96);
 }

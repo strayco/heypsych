@@ -10,10 +10,10 @@
  * interest in its URL beyond the public page it names.
  */
 
-import { bestMatch, isCrisisQuery, normalize, type SearchEntry } from "./match";
+import { bestMatch, exactMatches, isCrisisQuery, normalize, type SearchEntry } from "./match";
 
 export interface SearchIntent {
-  kind: "compare" | "alternatives" | "directory" | "affordable" | "plan" | "condition";
+  kind: "compare" | "alternatives" | "directory" | "affordable" | "plan" | "condition" | "entity" | "practice";
   /** What the destination is, in a few words. */
   title: string;
   /** One line on what the visitor will find there. */
@@ -102,10 +102,33 @@ function conditionIntent(entries: SearchEntry[], q: string): SearchIntent | null
   return { kind: "condition", title: c.title, note: `What it is and how it can look in ${m[1]}, how it is assessed and treated.`, href: c.href };
 }
 
+/** "telehealth software", "prescribing software", "ehr for therapists": the need in the technology landscape. */
+function practiceIntent(entries: SearchEntry[], q: string): SearchIntent | null {
+  if (!/\b(software|platform|platforms|system|tools?|apps?|ehr|emr)\b/.test(q)) return null;
+  const need = q.replace(/\b(software|platform|platforms|system|tools?|apps?|for|therapists?|psychiatrists?|practices?|clinicians?|best|a|the)\b/g, " ").replace(/\s+/g, " ").trim();
+  if (!need) return null;
+  const w = bestMatch(entries, need, ["workflow"], 82);
+  if (!w) return null;
+  return { kind: "practice", title: `${w.title} in the technology landscape`, note: "What it does, the products that do it, their published prices and what to check first.", href: w.href };
+}
+
+/**
+ * A query that names exactly one condition, medication, therapy or symptom ("adhd", "zoloft", "cbt")
+ * goes straight to it. Two or more exact names ("anxiety" is a symptom and a condition's alias) are
+ * left to the grouped results, which offer each.
+ */
+function entityIntent(entries: SearchEntry[], q: string): SearchIntent | null {
+  const exact = exactMatches(entries, q, ["condition", "medication", "therapy", "treatment", "symptom", "assessment"]);
+  if (exact.length !== 1) return null;
+  const e = exact[0];
+  return { kind: "entity", title: e.title, note: e.subtitle ?? "", href: e.href };
+}
+
 export function resolveIntent(entries: SearchEntry[], query: string): SearchIntent | null {
   // Someone who may be in danger gets the crisis line first, never a shortcut elsewhere.
   if (isCrisisQuery(query)) return null;
   const q = normalize(query);
-  if (q.length < 4) return null;
-  return compareIntent(entries, q) ?? alternativesIntent(entries, q) ?? planIntent(q) ?? careIntent(q) ?? conditionIntent(entries, q);
+  // Three letters is enough for the abbreviations people search by (cbt, ocd, tms).
+  if (q.length < 3) return null;
+  return compareIntent(entries, q) ?? alternativesIntent(entries, q) ?? planIntent(q) ?? careIntent(q) ?? conditionIntent(entries, q) ?? practiceIntent(entries, q) ?? entityIntent(entries, q);
 }
