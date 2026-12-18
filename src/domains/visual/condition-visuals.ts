@@ -37,16 +37,28 @@ export function signClusters(x: ConditionExperience, maxGroups = 6, maxItems = 3
   }));
 }
 
-/** The record's evaluation, in its order, as steps. */
+/** Who carries out the evaluation is said where the page talks about finding care, not as a step. */
+const NOT_A_STEP = new Set(["team_and_process", "team_and_context"]);
+
+/**
+ * The record's evaluation, in its order, as steps: named parts
+ * (`evaluation.clinical_interview`), or, where a record lists its evaluation
+ * as plain sentences (`evaluation_approach`), each sentence as a step.
+ */
 export function assessmentSteps(content: Record<string, unknown>): PathwayStep[] {
   const ev = content.evaluation;
-  if (!ev || typeof ev !== "object" || Array.isArray(ev)) return [];
-  return Object.entries(ev as Record<string, unknown>)
-    .map(([k, v]) => {
-      const text = Array.isArray(v) ? list(v).join(", ") : str(v);
-      return text ? { id: k, title: labelFor(k), detail: shorten(text, 220) } : null;
-    })
-    .filter((s): s is NonNullable<typeof s> => s !== null);
+  if (ev && typeof ev === "object" && !Array.isArray(ev)) {
+    const steps = Object.entries(ev as Record<string, unknown>)
+      .filter(([k]) => !NOT_A_STEP.has(k))
+      .map(([k, v]) => {
+        const text = Array.isArray(v) ? list(v).join(", ") : str(v);
+        return text ? { id: k, title: labelFor(k), detail: shorten(text, 220) } : null;
+      })
+      .filter((s): s is NonNullable<typeof s> => s !== null);
+    if (steps.length) return steps;
+  }
+  const sentences = Array.isArray(content.evaluation_approach) ? list(content.evaluation_approach) : Array.isArray(ev) ? list(ev) : [];
+  return sentences.map((s, i) => ({ id: `step-${i + 1}`, title: shorten(s, 160) }));
 }
 
 /** How the condition shows at each age the record describes, in its order. */

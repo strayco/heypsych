@@ -9,7 +9,6 @@
 import Link from "next/link";
 import { Lock, Phone } from "lucide-react";
 import type { AssessmentShellView } from "@/domains/resources/experience/assessment";
-import { Waves } from "@/components/illustrations/Waves";
 import { Breadcrumbs } from "@/components/directory/DirectoryIntro";
 import { AssessmentQuestionnaire } from "./AssessmentQuestionnaire";
 
@@ -24,8 +23,7 @@ export function AssessmentShell({ shell: x, entity }: { shell: AssessmentShellVi
 
   return (
     <div className="bg-canvas">
-      <header className="relative isolate overflow-hidden">
-        <Waves tone="sky" seed={x.name} className="absolute right-0 top-0 -z-10 h-[130px] w-full opacity-70 sm:h-[280px] sm:w-[62%] sm:opacity-95 [mask-image:linear-gradient(to_right,transparent,black_40%)]" />
+      <header>
         <div className="mx-auto max-w-[1320px] px-5 pb-10 pt-6 sm:px-8 sm:pt-8">
           <Breadcrumbs
             trail={[
@@ -34,12 +32,12 @@ export function AssessmentShell({ shell: x, entity }: { shell: AssessmentShellVi
             ]}
             current={x.name}
           />
-          <div className="mt-6 grid gap-10 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:items-end lg:gap-16">
+          <div className="mt-5 grid gap-10 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:items-end lg:gap-16">
             <div className="min-w-0">
-              <p className="text-[13px] font-semibold uppercase tracking-[0.08em] text-sky-800">{qualities.join(" · ")}</p>
-              <h1 className="hp-display mt-3 text-[52px] sm:text-[76px] lg:text-[88px]">{x.name}</h1>
-              {x.fullName && <p className="mt-2 text-[18px] text-label-secondary sm:text-[20px]">{x.fullName}</p>}
-              {x.summary && <p className="mt-5 max-w-[42rem] text-[18px] leading-relaxed text-label-primary sm:text-[19px]">{x.summary}</p>}
+              <h1 className={x.name.length <= 16 ? "hp-display" : "hp-title"}>{x.name}</h1>
+              {x.fullName && <p className="mt-2 text-[19px] leading-snug text-label-secondary sm:text-[21px]">{x.fullName}</p>}
+              {x.summary && <p className="hp-lede mt-5 max-w-[42rem] text-label-primary">{x.summary}</p>}
+              <p className="mt-3 text-[14px] text-label-tertiary">{qualities.join(" · ")}</p>
               <div className="mt-7 flex flex-wrap items-center gap-x-4 gap-y-3">
                 <a href="#questionnaire" className="inline-flex min-h-12 items-center rounded-full bg-evergreen-800 px-6 text-[15px] font-semibold text-white transition-colors hover:bg-evergreen-900">
                   Start the questions
@@ -47,11 +45,11 @@ export function AssessmentShell({ shell: x, entity }: { shell: AssessmentShellVi
                 <p className="text-[14px] text-label-secondary">Your answers stay on this page. Nothing is saved or sent.</p>
               </div>
             </div>
-            <dl className="grid grid-cols-3 gap-2 sm:gap-2.5 lg:grid-cols-1">
+            <dl className="border-t border-separator">
               {glance.map((g) => (
-                <div key={g.label} className="rounded-[18px] bg-surface/90 p-3 ring-1 ring-separator sm:rounded-[20px] sm:p-5">
-                  <dt className="text-[11px] font-semibold uppercase tracking-[0.08em] text-sky-800 sm:text-[12px]">{g.label}</dt>
-                  <dd className="mt-1.5 text-[14px] leading-snug text-label-primary sm:text-[16px]">{g.value}</dd>
+                <div key={g.label} className="flex items-baseline justify-between gap-4 border-b border-separator py-3.5">
+                  <dt className="text-[14px] text-label-tertiary">{g.label}</dt>
+                  <dd className="text-right text-[16px] font-medium leading-snug text-label-primary">{g.value}</dd>
                 </div>
               ))}
             </dl>

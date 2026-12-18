@@ -166,41 +166,6 @@ export function NoticedButton({ slug, name }: { slug: string; name: string }) {
 }
 
 // ---------------------------------------------------------------------------
-// What it can look like
-// ---------------------------------------------------------------------------
-
-export function ExampleStepper({ examples }: { examples: string[] }) {
-  const [index, setIndex] = useState(0);
-  if (examples.length === 0) return null;
-  const go = (delta: number) => setIndex((i) => (i + delta + examples.length) % examples.length);
-
-  return (
-    <figure className="rounded-[28px] bg-ivory p-7 sm:p-10">
-      <blockquote aria-live="polite" className="font-display text-[22px] leading-snug text-label-primary sm:text-[27px]">
-        {examples[index]}
-      </blockquote>
-      <figcaption className="mt-6 flex items-center justify-between gap-4">
-        <span className="flex gap-1.5" aria-label={`Example ${index + 1} of ${examples.length}`}>
-          {examples.map((_, i) => (
-            <span key={i} aria-hidden="true" className={`h-1.5 rounded-full transition-all duration-300 motion-reduce:transition-none ${i === index ? "w-6 bg-evergreen-700" : "w-1.5 bg-fill-primary"}`} />
-          ))}
-        </span>
-        {examples.length > 1 && (
-          <span className="flex gap-2">
-            <button type="button" onClick={() => go(-1)} aria-label="Previous example" className="h-11 w-11 rounded-full bg-surface text-label-primary ring-1 ring-separator hover:ring-evergreen-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
-              ←
-            </button>
-            <button type="button" onClick={() => go(1)} aria-label="Next example" className="h-11 w-11 rounded-full bg-surface text-label-primary ring-1 ring-separator hover:ring-evergreen-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
-              →
-            </button>
-          </span>
-        )}
-      </figcaption>
-    </figure>
-  );
-}
-
-// ---------------------------------------------------------------------------
 // Where it can come from
 // ---------------------------------------------------------------------------
 

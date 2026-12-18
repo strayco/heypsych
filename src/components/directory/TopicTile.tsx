@@ -48,7 +48,7 @@ export function TopicTile({ title, href, tone, description, meta, seed, size = "
       </span>
       <span className="mt-4 block">
         {description && (
-          <span className={`block max-w-[34ch] text-label-secondary ${feature ? "text-[15.5px] leading-relaxed" : "hidden text-[14px] leading-snug sm:line-clamp-3"}`}>{description}</span>
+          <span className={`block max-w-[34ch] text-label-secondary ${feature ? "text-[15.5px] leading-relaxed" : "hidden text-[14px] leading-snug sm:block"}`}>{description}</span>
         )}
         <span className={`flex items-center justify-between gap-3 ${description ? (feature ? "mt-3" : "sm:mt-3") : ""}`}>
           {meta && <span className={`text-[13px] font-medium ${t.ink}`}>{meta}</span>}

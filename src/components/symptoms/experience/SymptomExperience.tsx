@@ -1,27 +1,26 @@
 /**
  * Symptom experience
  *
- * The whole symptom page, in the same visual language as condition and
- * treatment pages: a banner in the tone of the experience's area, the
- * experience in one line and in people's own words, a way to note it
- * privately, then what it can look like, where it can come from (mental
- * health and otherwise), what it often comes with, a screener, and when to
- * get help. Everything shown comes from the record.
+ * The whole symptom page, in the language of the condition references: the
+ * experience named large, in one plain line and in people's own words, a way
+ * to note it privately, then what it can look like, where it can come from
+ * (mental health and otherwise, chosen one at a time), what it often comes
+ * with, a screener, and when to get help. Typography over cards; everything
+ * shown comes from the record.
  */
 
 import Link from "next/link";
 import { ArrowRight, ClipboardCheck, Phone } from "lucide-react";
 import type { SymptomExperience as Model } from "@/domains/symptoms/experience/model";
-import { Waves } from "@/components/illustrations/Waves";
 import { Breadcrumbs } from "@/components/directory/DirectoryIntro";
 import { TONE_STYLE } from "@/components/directory/tone";
 import { symptomAreaTone } from "@/components/directory/topics";
-import { ExampleStepper, NoticedButton, SourceExplorer } from "./SymptomIslands";
+import { NoticedButton, SourceExplorer } from "./SymptomIslands";
 
 function Section({ id, title, intro, children, className = "" }: { id: string; title: string; intro?: string; children: React.ReactNode; className?: string }) {
   return (
     <section id={id} aria-labelledby={`${id}-title`} className={`scroll-mt-32 ${className}`}>
-      <h2 id={`${id}-title`} className="hp-title text-[30px] sm:text-[38px]">
+      <h2 id={`${id}-title`} className="hp-heading">
         {title}
       </h2>
       {intro && <p className="mt-2 max-w-2xl text-[16px] leading-relaxed text-label-secondary">{intro}</p>}
@@ -30,9 +29,17 @@ function Section({ id, title, intro, children, className = "" }: { id: string; t
   );
 }
 
+/** "2025-01-15" → "January 2025"; anything else as written. */
+function reviewed(value: string): string {
+  const m = value.match(/^(\d{4})-(\d{2})/);
+  if (!m) return value;
+  return new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, 1)).toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" });
+}
+
 export function SymptomExperience({ symptom: x }: { symptom: Model }) {
-  const tone = symptomAreaTone(x.category?.id);
-  const t = TONE_STYLE[tone];
+  const t = TONE_STYLE[symptomAreaTone(x.category?.id)];
+  // One display line per page: short names carry the display size, long ones the title size.
+  const role = x.name.length <= 16 ? "hp-display" : "hp-title";
 
   const nav = [
     x.examples.length > 0 ? { id: "looks-like", label: "What it looks like" } : null,
@@ -45,12 +52,7 @@ export function SymptomExperience({ symptom: x }: { symptom: Model }) {
   return (
     <div itemScope itemType="https://schema.org/MedicalWebPage">
       {/* Opening ------------------------------------------------------------ */}
-      <header className="relative isolate overflow-hidden">
-        <Waves
-          tone={tone}
-          seed={x.slug}
-          className="absolute right-0 top-0 -z-10 h-[130px] w-full opacity-70 sm:h-[280px] sm:w-[62%] sm:opacity-95 [mask-image:linear-gradient(to_right,transparent,black_40%)]"
-        />
+      <header>
         <div className="mx-auto max-w-[1320px] px-5 pb-10 pt-6 sm:px-8 sm:pt-8">
           <Breadcrumbs
             trail={[
@@ -60,19 +62,19 @@ export function SymptomExperience({ symptom: x }: { symptom: Model }) {
             ]}
             current={x.name}
           />
-          <div className="mt-6 grid gap-10 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:items-end lg:gap-16">
+          <div className="mt-5 grid gap-10 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:items-end lg:gap-16">
             <div className="min-w-0">
-              <h1 itemProp="name headline" className="hp-display text-[48px] sm:text-[72px] lg:text-[84px]">
+              <h1 itemProp="name headline" className={role}>
                 {x.name}
               </h1>
-              <p itemProp="abstract" className="mt-5 max-w-[42rem] text-[18px] leading-relaxed text-label-primary sm:text-[20px]">
+              <p itemProp="abstract" className="hp-lede mt-5 max-w-[42rem] text-label-primary">
                 {x.lede}
               </p>
 
               {x.phrases.length > 0 && (
-                <ul aria-label="How people describe it" className="mt-5 flex flex-wrap gap-2">
+                <ul aria-label="How people describe it" className="mt-5 flex flex-wrap gap-x-5 gap-y-1">
                   {x.phrases.map((phrase) => (
-                    <li key={phrase} className={`rounded-[18px] rounded-bl-md px-3.5 py-1.5 text-[14.5px] italic text-label-secondary ${t.ground} ring-1 ring-black/[0.04]`}>
+                    <li key={phrase} className="font-display text-[17px] italic leading-relaxed text-label-secondary">
                       “{phrase}”
                     </li>
                   ))}
@@ -84,21 +86,19 @@ export function SymptomExperience({ symptom: x }: { symptom: Model }) {
             </div>
 
             {x.glance.length > 0 && (
-              <ul aria-label="At a glance" className="grid gap-2.5 sm:grid-cols-3 lg:grid-cols-1">
+              <dl aria-label="At a glance" className="border-t border-separator">
                 {x.glance.map((tile) => (
-                  <li key={tile.id}>
-                    <a
-                      href={tile.href}
-                      className={`group block rounded-[20px] p-4 ring-1 transition-colors sm:p-5 ${
-                        tile.id === "help" ? "bg-terracotta-50 ring-terracotta-100 hover:ring-terracotta-200" : "bg-surface/90 ring-separator hover:ring-evergreen-300"
-                      }`}
-                    >
-                      <span className={`block text-[12px] font-semibold uppercase tracking-[0.08em] ${tile.id === "help" ? "text-terracotta-800" : t.ink}`}>{tile.label}</span>
-                      <span className="mt-1.5 block text-[15.5px] leading-snug text-label-primary">{tile.value}</span>
+                  <div key={tile.id} className="border-b border-separator">
+                    <a href={tile.href} className="group block py-4">
+                      <dt className={`flex items-center gap-2 text-[13px] font-semibold ${tile.id === "help" ? "text-terracotta-800" : t.ink}`}>
+                        <span aria-hidden className={`h-2 w-2 rounded-full ${tile.id === "help" ? "bg-terracotta-500" : t.dot}`} />
+                        {tile.label}
+                      </dt>
+                      <dd className="mt-1 text-[16px] leading-snug text-label-primary group-hover:text-evergreen-800">{tile.value}</dd>
                     </a>
-                  </li>
+                  </div>
                 ))}
-              </ul>
+              </dl>
             )}
           </div>
         </div>
@@ -123,19 +123,23 @@ export function SymptomExperience({ symptom: x }: { symptom: Model }) {
           <div className="grid gap-14 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] lg:gap-16">
             {x.examples.length > 0 && (
               <Section id="looks-like" title="What it can look like" intro="Everyday moments people describe.">
-                <ExampleStepper examples={x.examples} />
+                <ul className="space-y-5">
+                  {x.examples.map((e) => (
+                    <li key={e} className="border-l-2 border-evergreen-200 pl-5 font-display text-[19px] leading-snug text-label-primary sm:text-[21px]">
+                      {e}
+                    </li>
+                  ))}
+                </ul>
               </Section>
             )}
             {x.related.length > 0 && (
               <Section id="comes-with" title="Often comes with" intro="Other experiences that commonly show up alongside it.">
-                <ul className="flex flex-wrap gap-2">
+                <ul className="border-t border-separator">
                   {x.related.map((r) => (
-                    <li key={r.slug}>
-                      <Link
-                        href={`/symptoms/${r.slug}`}
-                        className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-surface px-4 text-[15px] font-medium text-label-primary ring-1 ring-separator transition-colors hover:text-evergreen-800 hover:ring-evergreen-300"
-                      >
-                        {r.name} <ArrowRight aria-hidden className="h-4 w-4 text-label-tertiary" />
+                    <li key={r.slug} className="border-b border-separator">
+                      <Link href={`/symptoms/${r.slug}`} className="group flex min-h-12 items-center justify-between gap-3 py-3 text-[16px] font-medium text-label-primary hover:text-evergreen-800">
+                        {r.name}
+                        <ArrowRight aria-hidden className="h-4 w-4 shrink-0 text-label-tertiary transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none" />
                       </Link>
                     </li>
                   ))}
@@ -151,7 +155,7 @@ export function SymptomExperience({ symptom: x }: { symptom: Model }) {
           </Section>
         )}
 
-        <div className={`grid gap-6 ${x.assessments.length > 0 ? "lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] lg:gap-10" : ""}`}>
+        <div className={`grid gap-12 ${x.assessments.length > 0 ? "lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] lg:gap-16" : ""}`}>
           {x.assessments.length > 0 && (
             <Section id="check-in" title="Check in with yourself" intro="A short, validated questionnaire can help you put words to it before an appointment.">
               <ul className="space-y-2.5">
@@ -172,36 +176,33 @@ export function SymptomExperience({ symptom: x }: { symptom: Model }) {
           )}
 
           <Section id="get-help" title="When to get help">
-            <div className="rounded-[26px] bg-evergreen-50 p-6 ring-1 ring-evergreen-100 sm:p-8">
-              {x.whenToSeekHelp.length > 0 && (
-                <ul className="grid gap-3">
-                  {x.whenToSeekHelp.map((item) => (
-                    <li key={item} className="flex gap-3 text-[16px] leading-snug text-label-primary">
-                      <span aria-hidden className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-evergreen-600" />
-                      {item}
-                    </li>
-                  ))}
-                </ul>
-              )}
-              <div className="mt-6 flex flex-wrap items-center gap-3">
-                <Link href="/psychiatrists" className="inline-flex min-h-11 items-center rounded-full bg-evergreen-800 px-5 text-[15px] font-semibold text-white hover:bg-evergreen-900">
-                  Find a psychiatrist
-                </Link>
-                <a href="tel:988" className="inline-flex min-h-11 items-center gap-2 rounded-full bg-terracotta-50 px-5 text-[15px] font-semibold text-terracotta-800 ring-1 ring-terracotta-200 hover:ring-terracotta-300">
-                  <Phone aria-hidden className="h-4 w-4" /> In crisis? Call or text 988
-                </a>
-                <Link href="/symptoms" className="inline-flex min-h-11 items-center px-2 text-[15px] font-medium text-evergreen-800 underline decoration-evergreen-200 underline-offset-4 hover:decoration-evergreen-700">
-                  Explore other symptoms
-                </Link>
-              </div>
+            {x.whenToSeekHelp.length > 0 && (
+              <ul className="grid gap-3">
+                {x.whenToSeekHelp.map((item) => (
+                  <li key={item} className="flex gap-3 text-[16.5px] leading-snug text-label-primary">
+                    <span aria-hidden className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-evergreen-600" />
+                    {item}
+                  </li>
+                ))}
+              </ul>
+            )}
+            <div className="mt-7 flex flex-wrap items-center gap-3">
+              <Link href="/psychiatrists" className="inline-flex min-h-12 items-center gap-2 rounded-full bg-evergreen-800 px-6 text-[15.5px] font-semibold text-white hover:bg-evergreen-900">
+                Find a psychiatrist <ArrowRight aria-hidden className="h-4 w-4" />
+              </Link>
+              <a href="tel:988" className="inline-flex min-h-12 items-center gap-2 rounded-full bg-terracotta-50 px-5 text-[15px] font-semibold text-terracotta-800 ring-1 ring-terracotta-200 hover:ring-terracotta-300">
+                <Phone aria-hidden className="h-4 w-4" /> In crisis? Call or text 988
+              </a>
+              <Link href="/symptoms" className="inline-flex min-h-12 items-center px-2 text-[15px] font-medium text-evergreen-800 underline decoration-evergreen-200 underline-offset-4 hover:decoration-evergreen-700">
+                Other symptoms
+              </Link>
             </div>
           </Section>
         </div>
 
         <footer className="border-t border-separator pt-6">
-          <p className="max-w-3xl text-[13px] leading-relaxed text-label-tertiary">
-            General information about a common experience, not a diagnosis or medical advice. What you are going through may have many explanations; a qualified professional can help you understand yours.
-            {x.lastReviewed && <> Reviewed {x.lastReviewed}.</>}
+          <p className="text-[14px] text-label-tertiary">
+            Educational information, not a diagnosis.{x.lastReviewed && <> Reviewed {reviewed(x.lastReviewed)}.</>}
           </p>
         </footer>
       </div>
