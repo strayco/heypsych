@@ -1,19 +1,18 @@
 /**
  * /tools: Apps and online care, inside Find care.
  *
- * Leads with what is going on (sleep, anxiety, low mood…). On a laptop, a
- * need opens beside the list into a few options from each kind of help it
- * has; on a phone each need is a link to its page, which shows the same few
- * first. The kind of help and the way of paying are filters, not needs, so
- * they sit apart as links to their own pages. Search for anyone who already
- * knows the name. Urgent help sits above everything, because no app is the
- * answer to a crisis. The whole catalog lives on the need pages, on request.
+ * Leads with what is going on (sleep, anxiety, low mood…). Choosing a need
+ * opens it in place into a few options from each kind of help it has (beside
+ * the list on a laptop, right under it on a phone), with every option one
+ * link further on the need's own page. The kind of help and the way of
+ * paying are filters, not needs, so they sit apart as links to their own
+ * pages. Search for anyone who already knows the name. Urgent help sits
+ * above everything, because no app is the answer to a crisis.
  */
 
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { Breadcrumbs } from "@/components/directory/DirectoryIntro";
-import { Waves } from "@/components/illustrations/Waves";
 import { SponsoredCard } from "@/components/commercial/SponsoredCard";
 import { UrgentLine } from "@/components/care/UrgentHelp";
 import { CONTAINER } from "@/components/care/tones";
@@ -48,9 +47,10 @@ export function PatientHub({ data, urgent }: { data: PatientFinderData; urgent: 
       href: n.href,
       panel: (
         <div>
-          <h3 className="hp-heading">{n.label}</h3>
-          <p className="mt-2 max-w-[40rem] text-[16px] leading-relaxed text-label-secondary">{n.line}</p>
-          <div className="mt-6">
+          {/* On a phone the row above already names the need and says what is there. */}
+          <h3 className="hp-heading hidden lg:block">{n.label}</h3>
+          <p className="mt-2 hidden max-w-[40rem] text-[16px] leading-relaxed text-label-secondary lg:block">{n.line}</p>
+          <div className="lg:mt-6">
             <OptionGroups groups={groups} idPrefix={`hub-${n.id}`} headingLevel={4} />
           </div>
           <Link href={n.href} className={`${quietLink} mt-5`}>
@@ -63,8 +63,7 @@ export function PatientHub({ data, urgent }: { data: PatientFinderData; urgent: 
 
   return (
     <div className="min-h-screen bg-canvas">
-      <section className="relative isolate z-20">
-        <Waves tone="mist" seed="Apps and online care" className="absolute right-0 top-0 -z-10 h-[112px] w-full opacity-60 sm:h-[220px] sm:w-[52%] sm:opacity-90 [mask-image:linear-gradient(to_right,transparent,black_45%)]" />
+      <section className="relative z-20">
         <div className={`${CONTAINER} pb-8 pt-6 sm:pb-10 sm:pt-8`}>
           <Breadcrumbs trail={[{ label: "Find care", href: "/find-support" }]} current="Apps and online care" />
           <h1 className="hp-title mt-5 sm:mt-6">Apps and online care</h1>

@@ -28,37 +28,10 @@
 
 import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import {
-  ArrowLeftRight,
-  ArrowRight,
-  BookOpen,
-  Building2,
-  ClipboardPlus,
-  Compass,
-  MessageCircle,
-  MessageSquare,
-  MessagesSquare,
-  Phone,
-  Smartphone,
-  Stethoscope,
-  Users,
-  X,
-  type LucideIcon,
-} from "lucide-react";
+import { ArrowLeftRight, ArrowRight, MessageCircle, MessageSquare, Phone, X } from "lucide-react";
 import { KINDS_OF_HELP, KINDS_OF_HELP_NOTE, type KindOfHelp, type KindOfHelpId, type Scope } from "@/domains/patient-support/kinds-of-help";
 import type { UrgentLines } from "@/domains/patient-support/urgent-lines";
-
-const ICON: Record<KindOfHelpId, LucideIcon> = {
-  learning: BookOpen,
-  "self-guided": Smartphone,
-  "prescription-apps": ClipboardPlus,
-  peer: Users,
-  coaching: Compass,
-  therapy: MessagesSquare,
-  psychiatry: Stethoscope,
-  specialized: Building2,
-  crisis: Phone,
-};
+import { KIND_OF_HELP_ICON as ICON } from "./kind-icons";
 
 /** Short names, where two kinds share a line (the compare chooser, column heads on a phone). */
 const SHORT: Record<KindOfHelpId, string> = {
