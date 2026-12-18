@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { resolveIntent } from "../intent";
-import type { SearchEntry } from "../match";
+import { searchCatalog, type SearchEntry } from "../match";
 
 const e = (id: string, kind: SearchEntry["kind"], title: string, href: string, terms: string[] = [], extra: Partial<SearchEntry> = {}): SearchEntry => ({ id, kind, title, href, terms, weight: 5, ...extra });
 
@@ -63,5 +63,18 @@ describe("search intents", () => {
     expect(intent("anxiety vs adhd")).toBeNull();
     expect(intent("i want to kill myself")).toBeNull();
     expect(intent("suicide vs self harm")).toBeNull();
+  });
+});
+
+
+describe("first choices in search", () => {
+  it("lists a condition's usual first choices in guideline order, not alphabetically", () => {
+    const med = (slug: string, title: string, rank: number): SearchEntry => ({
+      id: `medication:${slug}`, kind: "medication", title, href: `/treatments/${slug}`, terms: [], weight: 5,
+      uses: { first: ["adhd"], firstRank: { adhd: rank } },
+    });
+    const entries = [med("dexmethylphenidate-focalin", "Dexmethylphenidate", 3), med("methylphenidate-ritalin", "Methylphenidate", 0), med("lisdexamfetamine-vyvanse", "Lisdexamfetamine", 1)];
+    const meds = searchCatalog(entries, "adhd").find((g) => g.kind === "medication")!.entries.map((e) => e.title);
+    expect(meds).toEqual(["Methylphenidate", "Lisdexamfetamine", "Dexmethylphenidate"]);
   });
 });

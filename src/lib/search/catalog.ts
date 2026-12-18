@@ -229,13 +229,19 @@ export async function buildSearchCatalog(): Promise<SearchEntry[]> {
   const conditionWords = new Map(
     entries.filter((e) => e.kind === "condition").map((e) => [e.href.replace("/conditions/", ""), [e.title, ...e.terms].map((t) => t.toLowerCase()).filter((t) => t.split(" ").length <= 5).slice(0, 5)])
   );
-  const uses = new Map<string, { first: Set<string>; other: Set<string> }>();
+  const uses = new Map<string, { first: Set<string>; other: Set<string>; rank: Map<string, number> }>();
   for (const [conditionSlug, names] of conditionWords) {
+    // The index orders each condition's first choices (guideline prototypes first); search keeps that order.
+    let position = 0;
     for (const t of await getTreatmentsForCondition(conditionSlug)) {
       const first = t.weight < 0 && t.use !== "off_label";
       if (!first && !t.fdaApproved) continue;
-      const u = uses.get(t.slug) ?? { first: new Set<string>(), other: new Set<string>() };
-      for (const n of names) (first ? u.first : u.other).add(n);
+      const u = uses.get(t.slug) ?? { first: new Set<string>(), other: new Set<string>(), rank: new Map<string, number>() };
+      for (const n of names) {
+        (first ? u.first : u.other).add(n);
+        if (first) u.rank.set(n, Math.min(u.rank.get(n) ?? Infinity, position));
+      }
+      if (first) position++;
       uses.set(t.slug, u);
     }
   }
@@ -244,7 +250,9 @@ export async function buildSearchCatalog(): Promise<SearchEntry[]> {
     const u = uses.get(e.href.replace(/^\/treatments\//, ""));
     if (!u) continue;
     const other = [...u.other].filter((n) => !u.first.has(n));
-    e.uses = { ...(u.first.size ? { first: [...u.first].slice(0, 12) } : {}), ...(other.length ? { other: other.slice(0, 12) } : {}) };
+    const first = [...u.first].slice(0, 12);
+    const firstRank = Object.fromEntries(first.map((n) => [n, u.rank.get(n) ?? 99]));
+    e.uses = { ...(first.length ? { first, firstRank } : {}), ...(other.length ? { other: other.slice(0, 12) } : {}) };
   }
 
   // One entry per page, and one per service: an app record of a crisis line is the support entry's twin.

@@ -35,7 +35,7 @@ export interface SearchEntry {
   /** Lowercased words that also find this entry. */
   terms: string[];
   /** Conditions a treatment is used for: first-line uses, then other approved uses. They find it, a step below its own names. */
-  uses?: { first?: string[]; other?: string[] };
+  uses?: { first?: string[]; other?: string[]; firstRank?: Record<string, number> };
   /** Base importance, 1–9. */
   weight: number;
   /** For a comparison page: the two things it compares, by their own entry ids. */
@@ -138,7 +138,8 @@ function scoreEntry(e: SearchEntry, title: string, q: string, qWords: string[]):
   }
   for (const t of e.uses?.first ?? []) {
     const s = scoreText(t, q, qWords);
-    if (s >= 70) best = Math.max(best, s - 22);
+    // Among a condition's first choices, the usual prototypes come first (methylphenidate before dexmethylphenidate).
+    if (s >= 70) best = Math.max(best, s - 22 - Math.min(12, e.uses?.firstRank?.[t] ?? 6) * 0.4);
   }
   for (const t of e.uses?.other ?? []) {
     const s = scoreText(t, q, qWords);
