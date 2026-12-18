@@ -163,10 +163,15 @@ for (const [tag, viewport] of [["d", { width: 1440, height: 900 }], ["m", { widt
   await audit(page, `${tag} applied`);
   await page.getByRole("button", { name: "Undo" }).first().click();
   await page.getByRole("radio", { name: /Private pay only/ }).waitFor();
+  await settle(page);
 
   // Offering telehealth: an operational change even when the software already does video.
-  await page.getByRole("button", { name: /Offer telehealth/ }).click();
   const video = page.getByRole("region", { name: /What would change if you also saw clients online/ });
+  // The decision row re-renders as the undo settles; a click that lands mid-render is tried once more.
+  for (let attempt = 0; attempt < 2 && !(await video.isVisible()); attempt++) {
+    await page.getByRole("button", { name: /Offer telehealth/ }).click();
+    await video.waitFor({ timeout: 10000 }).catch(() => {});
+  }
   await video.waitFor();
   await settle(page);
   await video.scrollIntoViewIfNeeded();

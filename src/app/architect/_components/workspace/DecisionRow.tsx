@@ -30,7 +30,9 @@ export function DecisionRow({ active, done, onDecide }: { active: EntryId; /** D
       <h2 id="decisions-title" data-heading="sans" className="text-[13px] font-semibold text-label-tertiary">
         What are you deciding?
       </h2>
-      <ul className="-mx-5 mt-2.5 flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 [&::-webkit-scrollbar]:hidden">
+      {/* relative: the visually hidden notes inside the buttons are absolutely positioned and must stay inside
+          the scrolling row, or they widen the page on a phone. */}
+      <ul className="relative -mx-5 mt-2.5 flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 [&::-webkit-scrollbar]:hidden">
         {DECISIONS.map((d) => {
           const on = d.id === active;
           return (

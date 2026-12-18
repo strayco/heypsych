@@ -65,6 +65,11 @@ const JOURNEYS = [
     steps: [{ goto: "/architect?plan=add-clinician" }],
   },
   {
+    id: "digital-support",
+    who: "Someone looking for an app or online support between appointments, and what it costs and does with their data",
+    steps: [{ goto: "/find-support" }, { follow: /Support between appointments/i }, { follow: /^Sleep/i, optional: true }],
+  },
+  {
     id: "researcher-evidence",
     who: "An experienced clinician reaching the evidence beneath a public explanation",
     steps: [{ goto: "/conditions/attention-deficit-hyperactivity-disorder" }, { follow: /clinical detail/i, optional: true }],

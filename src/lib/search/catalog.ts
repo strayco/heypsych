@@ -50,7 +50,13 @@ const TREATMENT_LABEL: Record<string, string> = {
 
 const clean = (s: unknown): string => (typeof s === "string" ? s.replace(/\s+/g, " ").trim() : "");
 const words = (list: unknown): string[] => (Array.isArray(list) ? list.map(clean).filter(Boolean) : []);
-const shorten = (s: string, max = 110) => (s.length > max ? `${s.slice(0, max - 1).trimEnd()}…` : s);
+/** A result line whole when it is short; otherwise to its last clause that fits, never cut mid-word with "…". */
+const shorten = (s: string, max = 120) => {
+  if (s.length <= max) return s;
+  const head = s.slice(0, max);
+  const cut = Math.max(head.lastIndexOf(", "), head.lastIndexOf("; "), head.lastIndexOf(" — "), head.lastIndexOf(" – "), head.lastIndexOf(" ("));
+  return cut >= 40 ? s.slice(0, cut).replace(/[,;:]+$/, "") : s;
+};
 const firstSentence = (s: string) => clean(s).match(/^.+?[.!?](\s|$)/)?.[0].trim() ?? clean(s);
 
 function indexable(entities: Entity[], href: (e: Entity) => string): Entity[] {

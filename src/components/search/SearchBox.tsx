@@ -272,7 +272,7 @@ export function SearchBox({ variant = "compact", autoFocus = false, placeholder 
                         </span>
                         <span className="min-w-0">
                           <span className="block text-[15px] font-medium leading-snug text-label-primary">{e.title}</span>
-                          {e.subtitle && <span className="mt-0.5 block truncate text-[13px] leading-snug text-label-secondary">{e.subtitle}</span>}
+                          {e.subtitle && <span className="mt-0.5 block line-clamp-2 text-[13px] leading-snug text-label-secondary">{e.subtitle}</span>}
                         </span>
                       </li>
                     );
