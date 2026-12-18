@@ -47,7 +47,7 @@ beforeAll(async () => {
     const t = await loadTreatment(slug);
     if (!t) continue;
     records.push(t);
-    source.set(t.identity.slug, norm(JSON.stringify(t)).replace(/\\n/g, " "));
+    source.set(t.identity.slug, norm(JSON.stringify(t).replace(/\\n/g, " ").replace(/\\"/g, '"')));
   }
 }, 120_000);
 

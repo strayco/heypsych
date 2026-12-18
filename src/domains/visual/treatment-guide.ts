@@ -146,7 +146,7 @@ export function splitBoxed(plain: string | null): string[] {
 
 /** A serious risk's short name for a sentence: "Severe low blood sodium", "Tardive dyskinesia"; null when it has none short enough. */
 function shortName(w: Warning): string | null {
-  const head = w.headline.split(/\s[–-]\s/)[0].replace(/\.$/, "").trim();
+  const head = w.headline.split(/\s[–-]\s/)[0].replace(/\.$/, "").replace(/\s*\([^()]*\)\s*$/, "").trim();
   return head.length >= 4 && head.length <= 48 ? head : null;
 }
 
@@ -243,15 +243,37 @@ export function usesAnswer(groups: UseGroups, kind: TreatmentKind): string | nul
 /** Digits for answers read at a glance: "6 conditions". */
 const n = (count: number, noun: string) => `${count} ${count === 1 ? noun : `${noun}s`}`;
 
-function named(uses: { name: string }[], more = 0): string {
-  const shown = uses.slice(0, 2).map((u, i) => (i === 0 ? conditionLabel(u.name) : lowerFirst(conditionLabel(u.name))));
+/**
+ * A use's name as a page shows it: the record's condition name in sentence
+ * case, without a note claiming approval that the record does not flag
+ * ("Epilepsy (FDA-approved)" on a use whose approval is not recorded).
+ */
+export function useLabel(u: { name: string; fdaApproved?: boolean }): string {
+  const label = conditionLabel(u.name);
+  return u.fdaApproved ? label : label.replace(/\s*\([^()]*\bFDA\b[^()]*\)/i, "").trim();
+}
+
+/** "Major depressive disorder, generalized anxiety disorder and 11 more": short names, so the answer stays an answer. */
+function named(uses: { name: string; fdaApproved?: boolean }[], more = 0): string {
+  // A use written as a description ("Long-term weight management, alongside a reduced-calorie diet…") answers by its first phrase.
+  const short = uses
+    .map((u) => useLabel(u).split(/\s*\(/)[0].trim())
+    .map((name) => (name.length > 60 ? name.split(/,\s/)[0] : name))
+    .filter((name) => name.length >= 3);
+  const take = short[0] && short[0].length > 45 ? 1 : 2;
+  const shown = short.slice(0, take).map((name, i) => (i === 0 ? name : lowerFirst(name)));
   const rest = uses.length - shown.length + more;
   return rest > 0 ? `${shown.join(", ")} and ${rest} more` : joinWords(shown);
 }
 
 /** "Nausea, diarrhea and insomnia": the record's most common, in its order of how often. */
 export function effectsAnswer(effects: SideEffect[]): string | null {
-  const names = effects.slice(0, 3).map((e, i) => (i === 0 ? upperFirst(e.effect) : lowerFirst(e.effect)));
+  // A long entry ("Movement side effects: shaking, stiffness…") answers by its name.
+  const names = effects
+    .map((e) => e.effect.split(/[:(]/)[0].replace(/\s*[,;]\s*$/, "").trim())
+    .filter((name) => name.length >= 3 && name.length <= 40)
+    .slice(0, 3)
+    .map((name, i) => (i === 0 ? upperFirst(name) : lowerFirst(name)));
   return names.length ? joinWords(names) : null;
 }
 
