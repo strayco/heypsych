@@ -1,18 +1,20 @@
 "use client";
 
 /**
- * Visual navigation through the dimensions of a topic.
+ * The five parts of a topic as one guided sequence.
+ *
+ * A path of nodes, one per part, each with its name and a line saying what
+ * that part answers, taken from the record. Across the page from a tablet
+ * up; down the side on a phone, so every part is in view and none is cut off
+ * at the screen's edge. Choosing a part shows it below; each part ends with
+ * the next one, so the page reads as a guide rather than one long scroll.
  *
  * Every panel is rendered on the server and stays in the page, so people
- * without JavaScript, printers and search engines read all of it; the tabs
- * show one at a time, follow the address (#assessment), and support arrow
- * keys as a WAI-ARIA tab list. Which dimensions exist depends on what the
- * record actually holds.
- *
- * Links work across panels: an address naming a tab opens it and brings the
- * tabs into view; one naming something inside a hidden panel (#across-ages)
- * opens that panel and scrolls to it. On a phone the tabs are one row that
- * scrolls sideways, and the chosen tab is kept in view.
+ * without JavaScript, printers and search engines read all of it. Each panel
+ * carries its part's id (#assessment, #treatment), so links from other pages
+ * land on that part; an address naming something inside a panel
+ * (#across-ages) opens the panel and scrolls to it. The parts are a WAI-ARIA
+ * tab list: arrow keys, Home and End move between them.
  */
 
 import { useCallback, useEffect, useId, useRef, useState } from "react";
@@ -20,7 +22,7 @@ import { Activity, ClipboardCheck, HeartHandshake, MapPin, Network, Pill, Sprout
 
 export type DimensionIcon = "look" | "assessment" | "treatment" | "support" | "related" | "activity" | "living" | "care";
 
-const ICONS: Record<DimensionIcon, React.ComponentType<{ className?: string; "aria-hidden"?: boolean }>> = {
+const ICONS: Record<DimensionIcon, React.ComponentType<{ className?: string; "aria-hidden"?: boolean; strokeWidth?: number }>> = {
   look: Sun,
   assessment: ClipboardCheck,
   treatment: Pill,
@@ -34,9 +36,13 @@ const ICONS: Record<DimensionIcon, React.ComponentType<{ className?: string; "ar
 export interface ReferenceTab {
   id: string;
   label: string;
+  /** What this part answers, in a line from the record ("Two groups of signs, and how they change with age"). */
+  teaser?: string | null;
   icon: DimensionIcon;
   panel: React.ReactNode;
 }
+
+const PHONE = "(max-width: 767px)";
 
 export function ReferenceTabs({ tabs, label }: { tabs: ReferenceTab[]; label: string }) {
   const base = useId();
@@ -44,68 +50,81 @@ export function ReferenceTabs({ tabs, label }: { tabs: ReferenceTab[]; label: st
   const [enhanced, setEnhanced] = useState(false);
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
   const listRef = useRef<HTMLDivElement>(null);
+  const panelRefs = useRef<Record<string, HTMLElement | null>>({});
 
-  // Arriving at, or following a link to, #<tab> or #<something inside a panel>.
+  /**
+   * Bring a chosen part into view. On a phone the parts list is tall, so the
+   * panel itself comes up; from a tablet up the path and the top of the panel
+   * come into view together. Nothing moves when the part is already in view.
+   */
+  const reveal = useCallback((id: string, smooth: boolean) => {
+    // Two frames: the panel is shown first, then measured.
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => {
+        const phone = window.matchMedia(PHONE).matches;
+        const target = phone ? panelRefs.current[id] : listRef.current;
+        if (!target) return;
+        const top = target.getBoundingClientRect().top;
+        if (top >= 56 && top < window.innerHeight * (phone ? 0.4 : 0.55)) return;
+        const behavior = smooth && !window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "smooth" : "auto";
+        target.scrollIntoView({ block: "start", behavior });
+      }),
+    );
+  }, []);
+
+  // Arriving at, or following a link to, #<part> or #<something inside a part>.
   useEffect(() => {
     setEnhanced(true);
-    const reduce = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const fromHash = (arriving: boolean) => {
       const h = decodeURIComponent(window.location.hash.slice(1));
       if (!h) return;
       if (tabs.some((t) => t.id === h)) {
         setActive(h);
-        // Bring the tabs (and the panel under them) into view when they are not.
-        requestAnimationFrame(() => {
-          const top = listRef.current?.getBoundingClientRect().top ?? 0;
-          if (arriving || top < 0 || top > window.innerHeight * 0.6) listRef.current?.scrollIntoView({ block: "start", behavior: arriving || reduce() ? "auto" : "smooth" });
-        });
+        reveal(h, !arriving);
         return;
       }
       const target = document.getElementById(h);
       const owner = target?.closest<HTMLElement>("[data-tab-panel]")?.dataset.tabPanel;
       if (target && owner && tabs.some((t) => t.id === owner)) {
         setActive(owner);
-        requestAnimationFrame(() => requestAnimationFrame(() => target.scrollIntoView({ block: "start", behavior: arriving || reduce() ? "auto" : "smooth" })));
+        const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        requestAnimationFrame(() => requestAnimationFrame(() => target.scrollIntoView({ block: "start", behavior: arriving || reduce ? "auto" : "smooth" })));
       }
     };
     fromHash(true);
     const onHash = () => fromHash(false);
     window.addEventListener("hashchange", onHash);
     return () => window.removeEventListener("hashchange", onHash);
-  }, [tabs]);
-
-  // Keep the chosen tab in view in the phone's sideways row.
-  useEffect(() => {
-    if (!enhanced) return;
-    const i = tabs.findIndex((t) => t.id === active);
-    const el = refs.current[i];
-    const list = listRef.current;
-    if (!el || !list || list.scrollWidth <= list.clientWidth) return;
-    // The row is positioned, so offsetLeft is measured from its start.
-    const left = el.offsetLeft;
-    if (left < list.scrollLeft || left + el.offsetWidth > list.scrollLeft + list.clientWidth) list.scrollTo({ left: Math.max(0, left - 20), behavior: "smooth" });
-  }, [active, enhanced, tabs]);
-
-  // Up to four tabs sit in one row from a tablet up; five or more need a laptop's width.
-  const wide = tabs.length > 4;
+  }, [tabs, reveal]);
 
   const select = useCallback(
-    (id: string, focus = false) => {
+    (id: string, how: "pointer" | "keyboard") => {
       setActive(id);
-      history.replaceState(null, "", `#${id}`);
-      if (focus) refs.current[tabs.findIndex((t) => t.id === id)]?.focus();
+      try {
+        history.replaceState(null, "", `#${id}`);
+      } catch {
+        // History can be unavailable in embedded views; the part still opens.
+      }
+      if (how === "keyboard") refs.current[tabs.findIndex((t) => t.id === id)]?.focus();
+      // A tap on the phone's list opens a panel below it: bring that panel up.
+      else if (window.matchMedia(PHONE).matches) reveal(id, true);
     },
-    [tabs],
+    [tabs, reveal],
   );
 
   const onKey = (e: React.KeyboardEvent, i: number) => {
     const n = tabs.length;
-    const to = e.key === "ArrowRight" ? (i + 1) % n : e.key === "ArrowLeft" ? (i - 1 + n) % n : e.key === "Home" ? 0 : e.key === "End" ? n - 1 : -1;
+    const forward = e.key === "ArrowRight" || e.key === "ArrowDown";
+    const back = e.key === "ArrowLeft" || e.key === "ArrowUp";
+    const to = forward ? (i + 1) % n : back ? (i - 1 + n) % n : e.key === "Home" ? 0 : e.key === "End" ? n - 1 : -1;
     if (to >= 0) {
       e.preventDefault();
-      select(tabs[to].id, true);
+      select(tabs[to].id, "keyboard");
     }
   };
+
+  const n = tabs.length;
+  const inset = `calc(100% / ${2 * n})`;
 
   return (
     <div>
@@ -113,11 +132,12 @@ export function ReferenceTabs({ tabs, label }: { tabs: ReferenceTab[]; label: st
         ref={listRef}
         role="tablist"
         aria-label={label}
-        className={`relative -mx-5 flex scroll-mt-24 gap-2 overflow-x-auto px-5 pb-3 [scrollbar-width:none] sm:-mx-8 sm:px-8 [&::-webkit-scrollbar]:hidden ${
-          wide ? "lg:mx-0 lg:grid lg:gap-2.5 lg:overflow-visible lg:px-0" : "md:mx-0 md:grid md:gap-2.5 md:overflow-visible md:px-0"
-        }`}
-        style={{ gridTemplateColumns: `repeat(${tabs.length}, minmax(0, 1fr))` }}
+        className="relative grid scroll-mt-24 gap-1 md:gap-0 md:[grid-template-columns:repeat(var(--n),minmax(0,1fr))]"
+        style={{ ["--n" as string]: String(n) }}
       >
+        {/* The path between the parts: drawn, not read; the tab names carry the meaning. */}
+        <span aria-hidden className="absolute bottom-8 left-[33px] top-8 w-px bg-separator-opaque md:hidden" />
+        <span aria-hidden className="absolute top-[37px] hidden h-px bg-separator-opaque md:block" style={{ left: inset, right: inset }} />
         {tabs.map((t, i) => {
           const Icon = ICONS[t.icon];
           const on = active === t.id;
@@ -131,30 +151,51 @@ export function ReferenceTabs({ tabs, label }: { tabs: ReferenceTab[]; label: st
               type="button"
               role="tab"
               aria-selected={on}
-              aria-controls={`${base}-panel-${t.id}`}
+              aria-controls={t.id}
+              aria-labelledby={`${base}-name-${t.id}`}
+              aria-describedby={t.teaser ? `${base}-teaser-${t.id}` : undefined}
               tabIndex={on ? 0 : -1}
-              onClick={() => select(t.id)}
+              onClick={() => select(t.id, "pointer")}
               onKeyDown={(e) => onKey(e, i)}
-              className={`relative flex min-h-12 shrink-0 items-center gap-2.5 rounded-[18px] px-4 py-2.5 text-left transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 sm:gap-3 sm:rounded-[20px] sm:px-5 sm:py-4 ${
-                on ? "bg-evergreen-800 text-white shadow-elevated" : "bg-white/80 text-label-primary ring-1 ring-separator hover:bg-white"
+              className={`group relative flex min-h-[3.75rem] items-center gap-4 rounded-[20px] px-3 py-2.5 text-left transition-[background-color,box-shadow] duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 motion-reduce:transition-none md:min-h-0 md:flex-col md:items-center md:gap-3 md:rounded-[18px] md:px-2 md:py-2 md:text-center ${
+                on ? "bg-surface shadow-soft ring-1 ring-separator md:bg-transparent md:shadow-none md:ring-0" : "hover:bg-surface/70 md:hover:bg-transparent"
               }`}
             >
-              <Icon aria-hidden className={`h-[18px] w-[18px] shrink-0 sm:h-6 sm:w-6 ${on ? "text-botanical-200" : "text-evergreen-700"}`} />
-              <span className="whitespace-nowrap text-[15px] font-semibold leading-tight sm:whitespace-normal sm:text-[16.5px]">{t.label}</span>
-              {on && <span aria-hidden className="absolute -bottom-[7px] left-8 hidden h-3.5 w-3.5 rotate-45 rounded-[2px] bg-evergreen-800 sm:block" />}
+              <span
+                aria-hidden
+                className={`relative z-10 flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-[background-color,color,box-shadow] duration-200 motion-reduce:transition-none md:h-[58px] md:w-[58px] ${
+                  on ? "bg-evergreen-800 text-white shadow-elevated" : "bg-surface text-evergreen-700 shadow-soft ring-1 ring-separator-opaque group-hover:ring-evergreen-300"
+                }`}
+              >
+                <Icon aria-hidden strokeWidth={1.6} className="h-[19px] w-[19px] md:h-6 md:w-6" />
+              </span>
+              <span className="min-w-0">
+                <span id={`${base}-name-${t.id}`} className={`block text-[16px] font-semibold leading-snug md:text-[16.5px] ${on ? "text-evergreen-900" : "text-label-primary"}`}>
+                  {t.label}
+                </span>
+                {t.teaser && (
+                  <span id={`${base}-teaser-${t.id}`} className="mt-0.5 block text-[14px] leading-snug text-label-secondary md:hidden lg:mt-1 lg:block lg:text-label-tertiary">
+                    {t.teaser}
+                  </span>
+                )}
+              </span>
             </button>
           );
         })}
       </div>
+
       {tabs.map((t) => (
         <section
           key={t.id}
-          id={`${base}-panel-${t.id}`}
+          ref={(el) => {
+            panelRefs.current[t.id] = el;
+          }}
+          id={t.id}
           data-tab-panel={t.id}
           role="tabpanel"
           aria-labelledby={`${base}-tab-${t.id}`}
           hidden={enhanced && active !== t.id}
-          className={`mt-8 sm:mt-10 ${enhanced ? "hp-panel-in" : "border-t border-separator pt-8 first-of-type:border-0"}`}
+          className={`mt-10 scroll-mt-24 sm:mt-14 ${enhanced ? "hp-panel-in" : "border-t border-separator pt-10 first-of-type:border-0"}`}
         >
           {t.panel}
         </section>

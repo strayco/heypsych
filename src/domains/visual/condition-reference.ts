@@ -46,25 +46,72 @@ export function shortNameOf(name: string, shortName: string | null): string | nu
 export interface FrequencyFigure {
   filled: number;
   total: number;
-  /** "About 1 in 14 adults, in a given year": the rate, its population and its timeframe. */
+  /** The record's own rate, per 100 ("5"), as stated. */
+  percent: number;
+  /** "1 in 20": the natural frequency, as drawn. */
+  rate: string;
+  /** "children": who the rate is about, in the record's words. */
+  group: string;
+  /** "worldwide": the place, only when the record names one for this rate. */
+  place: string | null;
+  /** "in a given year": the timeframe, only when the record gives one. */
+  timeframe: string | null;
+  /** "About 1 in 14 adults, in a given year": the rate, its population, place and timeframe. */
   caption: string;
 }
 
 const TIMEFRAME = /\b(in a given year|each year|every year|in their lifetime|at some point in (?:their|life|their lives)|at some point)\b/i;
+const PLACE = /\b(worldwide|globally|around the world|in the (?:US|U\.S\.|United States)|in (?:the )?(?:UK|United Kingdom|England|Europe|Canada|Australia))\b/i;
 
 /**
  * The figures to draw for a record's stated rates. A rate given as a range
  * ("6 to 10 in 100") is not drawn: a figure of either end would state a
  * precision the record does not have, so the sentence carries it alone.
+ * A place is kept only from the clause that states the rate ("worldwide" in
+ * "5 in 100 children and 2.5 in 100 adults worldwide"), never borrowed from a
+ * neighbouring sentence about something else.
  */
 export function frequencyFigures(prevalence: string | null, frequencies: { group: string; percent: number; display: string; dots: { total: number; filled: number } | null }[]): FrequencyFigure[] {
   if (!prevalence) return [];
-  const timeframe = prevalence.match(TIMEFRAME)?.[1] ?? null;
+  const clauses = prevalence.split(/(?<=[.;])\s+/);
   return frequencies
     .filter((f) => f.dots)
     .filter((f) => !new RegExp(`\\d+(?:\\.\\d+)?\\s*(?:to|–|-|and)\\s*${String(f.percent).replace(".", "\\.")}\\s*(?:%|in\\s+100)`, "i").test(prevalence))
     .slice(0, 2)
-    .map((f) => ({ filled: f.dots!.filled, total: f.dots!.total, caption: `About ${f.display} ${f.group}${timeframe ? `, ${timeframe.toLowerCase()}` : ""}` }));
+    .map((f) => {
+      const number = new RegExp(`(^|[^\\d.])${String(f.percent).replace(".", "\\.")}\\s*(?:%|in\\s+100)`, "i");
+      const clause = clauses.find((c) => number.test(c)) ?? prevalence;
+      const place = clause.match(PLACE)?.[1] ?? null;
+      const timeframe = (clause.match(TIMEFRAME)?.[1] ?? prevalence.match(TIMEFRAME)?.[1] ?? null)?.toLowerCase() ?? null;
+      return {
+        filled: f.dots!.filled,
+        total: f.dots!.total,
+        percent: f.percent,
+        rate: f.display,
+        group: f.group,
+        place,
+        timeframe,
+        caption: `About ${f.display} ${f.group}${place ? ` ${place}` : ""}${timeframe ? `, ${timeframe}` : ""}`,
+      };
+    });
+}
+
+/**
+ * What a record's prevalence sentence says beyond the rates its figures draw
+ * ("It is more common in women."), so the page does not state a figure twice;
+ * the whole sentence when nothing is drawn; null when the figures say it all.
+ * A clause is left out only when it states a rate a figure draws.
+ */
+export function beyondTheFigures(prevalence: string | null, figures: FrequencyFigure[]): string | null {
+  if (!prevalence) return null;
+  if (figures.length === 0) return prevalence;
+  const drawn = figures.map((f) => new RegExp(`(^|[^\\d.])${String(f.percent).replace(".", "\\.")}\\s*(?:%|in\\s+100)`, "i"));
+  const rest = prevalence
+    .split(/(?<=[.;])\s+/)
+    .filter((clause) => !drawn.some((re) => re.test(clause)))
+    .map((clause) => clause.trim().replace(/;$/, "."));
+  if (rest.length === 0) return null;
+  return rest.map((clause) => clause.charAt(0).toUpperCase() + clause.slice(1)).join(" ");
 }
 
 // ---------------------------------------------------------------------------
@@ -115,6 +162,98 @@ export function questionsOf(content: Record<string, unknown>): Question[] {
   return raw
     .map((f) => (isObj(f) ? { q: str(f.question) ?? str(f.q) ?? "", a: str(f.answer) ?? str(f.a) ?? "" } : null))
     .filter((f): f is Question => !!f && f.q.length > 0 && f.a.length > 0);
+}
+
+/** The five pathways of a condition reference, by their tab ids (#look … #care). */
+export type PathwayId = "look" | "assessment" | "treatment" | "living" | "care";
+
+/**
+ * Which pathway a question belongs to, read from its words: where to start
+ * (finding care), medicines and therapies (treatment), telling it apart and
+ * diagnosis (getting assessed), daily life, school, work and the course over
+ * time (living with it), and everything about what it is, its signs and
+ * causes (what it can look like). The first rule that matches wins; a
+ * question nothing matches stays with what it can look like.
+ */
+const QUESTION_RULES: { id: PathwayId; test: RegExp }[] = [
+  { id: "care", test: /\b(what should I do if I (?:think|suspect|might)|where (?:can|do|should) I (?:get|find|go|start)|who (?:can|should) (?:I see|diagnose|treat|help)|how (?:do|can) I find|how much does .* cost|insurance cover)/i },
+  { id: "living", test: /\b(talk to (?:my|our|a|your) |tell (?:my|our|someone|people|others)|explain .* to (?:my|our))/i },
+  {
+    id: "treatment",
+    test: /\b(medications?|medicines?|meds|pills?|drugs?|prescri\w*|antidepressants?|stimulants?|SSRIs?|treat(?:ed|s|ing|ment|ments)?|therap(?:y|ies|ist|ists)|CBT|DBT|EMDR|ERP|coaching|cured?|cures|counsel+ing|supplements?|side effects?|manage[ds]?|managing)\b/i,
+  },
+  { id: "assessment", test: /\b(vs\.?|versus|difference between|different from|differ from|tell (?:them|it|the two) apart|diagnos\w*|test(?:ed|s|ing)?|assess\w*|screen\w*|how (?:do|can) (?:I|you) (?:know|tell)|the same as|same thing|or (?:just|simply)|could it be)\b/i },
+  { id: "look", test: /\b(can (?:children|kids|teens|teenagers|adults|men|women|boys|girls|babies|toddlers|older adults) (?:have|get|develop)|more common in|genetic|inherit\w*|runs? in (?:my|the) family|caus\w*|trigger\w*|brain|chemical|symptoms?|signs?|what is|what does .* (?:feel|look) like)/i },
+  { id: "living", test: /\b(work|job|career|school|college|universit\w*|stud(?:y|ying|ents?)|relationships?|partner|marri\w*|famil(?:y|ies)|parent\w*|child(?:ren)?|kids?|teen\w*|outgrow|go(?:es)? away|recover\w*|come(?:s)? back|relapse|lifelong|permanent|forever|disabilit\w*|accommodations?|daily life|everyday|live|living|cope|coping|support|worse with age|ever .* again|driv(?:e|ing))\b/i },
+];
+
+export function pathwayOfQuestion(q: string): PathwayId {
+  return QUESTION_RULES.find((r) => r.test.test(q))?.id ?? "look";
+}
+
+/**
+ * The record's questions placed in the pathways the page has, each once, in
+ * the record's order. A question whose pathway the page does not show joins
+ * what it can look like (or the first pathway there is), so none is lost.
+ */
+export function questionsByPathway(questions: Question[], shown: PathwayId[]): Record<PathwayId, Question[]> {
+  const out: Record<PathwayId, Question[]> = { look: [], assessment: [], treatment: [], living: [], care: [] };
+  const fallback: PathwayId = shown.includes("look") ? "look" : shown[0] ?? "look";
+  for (const question of questions) {
+    const id = pathwayOfQuestion(question.q);
+    out[shown.includes(id) ? id : fallback].push(question);
+  }
+  return out;
+}
+
+// ---------------------------------------------------------------------------
+// Guides that continue a condition
+
+/** A guide (data/learn) as the condition page needs it. */
+export interface GuideRecord {
+  slug: string;
+  title: string;
+  description: string | null;
+  minutes: number | null;
+  /** Condition slugs the guide's own crosslinks name. */
+  conditions: string[];
+}
+
+export interface GuideLink {
+  href: string;
+  title: string;
+  description: string | null;
+  minutes: number | null;
+}
+
+/** A guide file as read from data/learn, reduced to what the page needs. */
+export function guideRecord(raw: unknown): GuideRecord | null {
+  if (!isObj(raw)) return null;
+  const slug = str(raw.slug);
+  const title = str(raw.title);
+  if (!slug || !title) return null;
+  const cross = isObj(raw.crosslinks) ? raw.crosslinks : {};
+  const minutes = typeof raw.readingTime === "number" && raw.readingTime > 0 ? Math.round(raw.readingTime) : null;
+  return {
+    slug,
+    title,
+    description: str(raw.description),
+    minutes,
+    conditions: Array.isArray(cross.conditions) ? cross.conditions.filter((c): c is string => typeof c === "string") : [],
+  };
+}
+
+/**
+ * Guides to keep reading about a condition: those whose own crosslinks name
+ * it, the ones naming fewest other conditions first (the most specific),
+ * then A–Z. Two at most.
+ */
+export function guidesFor(slug: string, guides: GuideRecord[], limit = 2): GuideLink[] {
+  return guides
+    .filter((g) => g.conditions.includes(slug))
+    .sort((a, b) => a.conditions.length - b.conditions.length || a.title.localeCompare(b.title))
+    .slice(0, limit)
+    .map((g) => ({ href: `/learn/${g.slug}`, title: g.title, description: g.description, minutes: g.minutes }));
 }
 
 // ---------------------------------------------------------------------------
