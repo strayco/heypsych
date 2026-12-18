@@ -88,7 +88,7 @@ export function CostAnswer({ pricing, maxProviders, slug }: { pricing: Pricing; 
 
   return (
     <div>
-      <h2 id="cost-title" className="text-[15px] font-semibold text-label-secondary">
+      <h2 id="cost-title" data-heading="sans" className="font-sans text-[15px] font-semibold tracking-normal text-label-secondary">
         What it would cost
       </h2>
 
@@ -103,19 +103,31 @@ export function CostAnswer({ pricing, maxProviders, slug }: { pricing: Pricing; 
             {plans.length > 1 ? `, on ${lowest.o.name}, the lowest published plan at this size` : ""}.
           </p>
           {lowest.at.note && <p className="mt-1 text-[13.5px] leading-snug text-label-tertiary">{lowest.at.note}.</p>}
+          {/* What the cheapest plan includes, in the vendor's words, qualifies the figure beside it. */}
+          {plans.length > 1 && lowest.o.description && (
+            <p className="mt-3 border-l-2 border-caution-300 pl-3 text-[14px] leading-snug text-label-secondary">
+              <span className="font-medium text-label-primary">{lowest.o.name}:</span> {lowest.o.description}
+            </p>
+          )}
         </>
       ) : quotedAll ? (
         <>
           <p className="mt-2 font-display text-[34px] font-semibold leading-tight text-label-primary">By quote</p>
           <p className="mt-1.5 text-[15px] leading-snug text-label-secondary">At {people(n)} the vendor quotes a price.</p>
         </>
+      ) : pricing.unit ? (
+        <>
+          <p className="mt-2 flex flex-wrap items-baseline gap-x-2">
+            <span className="hp-figures font-display text-[44px] font-semibold leading-none tracking-[-0.02em] text-label-primary">{pricing.headline}</span>
+            <span className="text-[16px] text-label-secondary">a month</span>
+          </p>
+          <p className="mt-2 text-[15px] leading-snug text-label-secondary">{pricing.perProvider ? "Per clinician, from the vendor’s published price." : "From the vendor’s published price."}</p>
+        </>
       ) : (
         <>
-          <p className="mt-2 font-display text-[30px] font-semibold leading-tight text-label-primary">
-            {pricing.headline}
-            {pricing.unit && <span className="ml-1.5 font-sans text-[16px] font-normal text-label-secondary">{pricing.unit}</span>}
-          </p>
-          {pricing.model && <p className="mt-1.5 text-[15px] text-label-secondary">{pricing.model}</p>}
+          <p className="mt-2 font-display text-[30px] font-semibold leading-tight text-label-primary">{pricing.headline}</p>
+          {/* How it is charged, unless the headline already says it ("Free for providers" and "Free"). */}
+          {pricing.model && !pricing.headline.toLowerCase().includes(pricing.model.toLowerCase()) && <p className="mt-1.5 text-[15px] text-label-secondary">{pricing.model}</p>}
         </>
       )}
 
@@ -127,7 +139,7 @@ export function CostAnswer({ pricing, maxProviders, slug }: { pricing: Pricing; 
 
       {plans.length > 1 && (
         <div className="mt-5">
-          <h3 className="text-[14px] font-semibold text-label-primary">Each plan at {people(n)}</h3>
+          <h3 data-heading="sans" className="font-sans text-[14px] font-semibold text-label-primary">Each plan at {people(n)}</h3>
           <ul className="mt-1.5 divide-y divide-[var(--color-separator)]">
             {rows.map(({ o, at }) => (
               <li key={o.id} className="flex items-baseline justify-between gap-4 py-2 text-[15px]">
@@ -141,7 +153,7 @@ export function CostAnswer({ pricing, maxProviders, slug }: { pricing: Pricing; 
 
       {extras.length > 0 && (
         <div className="mt-5 rounded-[14px] bg-ivory/70 px-4 py-3.5">
-          <h3 className="text-[14px] font-semibold text-label-primary">Not in {lowest || plans.length > 1 ? "these figures" : "this price"}</h3>
+          <h3 data-heading="sans" className="font-sans text-[14px] font-semibold text-label-primary">Not in {lowest || plans.length > 1 ? "these figures" : "this price"}</h3>
           <ul className="mt-1.5 space-y-1.5">
             {extras.slice(0, 4).map((e) => (
               <li key={e.key} className="text-[14px] leading-snug text-label-secondary">

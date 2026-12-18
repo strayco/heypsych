@@ -131,7 +131,8 @@ export function coverageByDomain(coverage: ProfileCoverage): CoverageDomain[] {
         title: n.title,
         href: `/practice#${n.id}`,
         status: n.label ? n.label.toLowerCase() : (STATUS_WORDS[n.status] ?? null),
-        qualifier: qualifierFrom(n.detail),
+        // A paid add-on already says so; its add-on parts would repeat it.
+        qualifier: qualifierFrom(n.status === "add-on" ? n.detail.filter((line) => !line.startsWith("Add-on:")) : n.detail),
       })),
     notListed: d.needs.filter((n) => n.status === "unknown" && !n.label).map((n) => ({ id: n.id, title: n.title, href: `/practice#${n.id}` })),
   }));

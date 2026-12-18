@@ -251,7 +251,7 @@ export function ClinicianToolExperience({
                 const Icon = DOMAIN_ICON[d.id] ?? Layers;
                 return (
                   <div key={d.id} className="grid gap-3 py-5 sm:grid-cols-[minmax(0,13rem)_minmax(0,1fr)] sm:gap-6">
-                    <h3 className="flex items-center gap-3 text-[15.5px] font-semibold leading-snug text-label-primary">
+                    <h3 data-heading="sans" className="flex items-center gap-3 self-start font-sans text-[15.5px] font-semibold leading-snug text-label-primary">
                       <span aria-hidden className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#FDFBF7] text-evergreen-800 shadow-[0_4px_12px_rgba(74,67,54,0.09),0_1px_2px_rgba(74,67,54,0.07)] ring-1 ring-black/[0.05]">
                         <Icon aria-hidden className="h-[18px] w-[18px]" strokeWidth={1.6} />
                       </span>
@@ -320,26 +320,31 @@ export function ClinicianToolExperience({
                 {baa.state === "no" ? "Client health information should not go into it." : "Ask which plans include it. A signed agreement is one requirement of HIPAA, not compliance on its own."}
               </Weigh>
             )}
-            <Weigh claim="Security attestations">
-              <span className="flex flex-wrap gap-x-5 gap-y-1">
-                {attestations.map((c) => (
-                  <span key={c.id}>
-                    {c.label}: <span className="font-medium text-label-primary">{STATE_TEXT[c.state]}</span>
-                    {c.detail ? ` (${c.detail})` : ""}
-                    {c.source && (
-                      <>
-                        {" "}
-                        <Source source={c.source} />
-                      </>
-                    )}
-                  </span>
-                ))}
-              </span>
-              <span className="mt-1 block text-[14px] text-label-tertiary">“Not stated” means the record has no answer either way.</span>
-            </Weigh>
+            {/* An insurer or directory has nothing to attest; a row of "does not apply" would say nothing. */}
+            {attestations.some((c) => c.state !== "na") && (
+              <Weigh claim="Security attestations">
+                <span className="flex flex-wrap gap-x-5 gap-y-1">
+                  {attestations.map((c) => (
+                    <span key={c.id}>
+                      {c.label}: <span className="font-medium text-label-primary">{STATE_TEXT[c.state]}</span>
+                      {c.detail ? ` (${c.detail})` : ""}
+                      {c.source && (
+                        <>
+                          {" "}
+                          <Source source={c.source} />
+                        </>
+                      )}
+                    </span>
+                  ))}
+                </span>
+                <span className="mt-1 block text-[14px] text-label-tertiary">“Not stated” means the record has no answer either way.</span>
+              </Weigh>
+            )}
             {x.epcs && <Weigh claim={x.epcs.headline}>{x.epcs.detail}</Weigh>}
             <Weigh claim={priceFact}>
-              {x.pricing.lastVerified ? `HeyPsych last checked the vendor’s prices on ${day(x.pricing.lastVerified)}.` : "HeyPsych has not checked the vendor’s prices yet."} Confirm the current price, which plan includes the work you need, and any fees for card payments, claims or messages.
+              {x.pricing.lastVerified ? `HeyPsych last checked the vendor’s prices on ${day(x.pricing.lastVerified)}.` : "HeyPsych has not checked the vendor’s prices yet."} Confirm the current price
+              {x.pricing.options.length > 1 ? " and which plan includes what you need" : " and what it includes"}
+              {x.pricing.fees.length > 0 ? ", and the fees listed with the plans" : ""}.
             </Weigh>
           </dl>
         </Answer>
@@ -351,19 +356,26 @@ export function ClinicianToolExperience({
               {integrations.length > 0 && (
                 <div className="min-w-0">
                   <h3 className="hp-subheading">Works with</h3>
-                  <ul className="mt-3 space-y-2">
-                    {integrations.map((i) => (
-                      <li key={i.name} className="text-[15.5px] leading-snug">
-                        <span className="font-medium text-label-primary">{i.name}</span>
-                        {i.notes && <span className="text-label-secondary"> · {i.notes}</span>}
-                      </li>
+                  <p className="mt-2 text-[15.5px] leading-relaxed text-label-primary">
+                    {integrations.map((i, k) => (
+                      <span key={i.name}>
+                        {k > 0 && (k === integrations.length - 1 && x.integrations.length === integrations.length ? " and " : ", ")}
+                        <span className="font-medium">{i.name}</span>
+                        {i.notes && <span className="text-label-secondary"> ({soft(i.notes)})</span>}
+                      </span>
                     ))}
-                  </ul>
-                  {x.integrations.length > integrations.length && (
-                    <a href="#guide-integrations" className={`${BUTTON.quiet} mt-1`}>
-                      Every integration
-                    </a>
-                  )}
+                    {x.integrations.length > integrations.length && (
+                      <>
+                        {" "}
+                        and{" "}
+                        <a href="#guide-integrations" className="hp-link">
+                          others
+                        </a>
+                      </>
+                    )}
+                    .
+                  </p>
+                  <p className="mt-2 text-[13.5px] text-label-tertiary">As the vendor states them.</p>
                 </div>
               )}
               {replaces.length > 0 && (
