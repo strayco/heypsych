@@ -52,9 +52,9 @@ await step("blueprint page: the sample, composed on the server from the live cat
 await step("clinician tool profile", async () => { await page.goto(`${BASE}/tools/for-clinicians`, { waitUntil: "networkidle" }); });
 await step("explore: the work of a practice and what does it", async () => {
   await page.goto(`${BASE}/practice`, { waitUntil: "networkidle" });
-  await page.getByRole("heading", { name: "Get paid" }).waitFor();
+  await page.getByRole("heading", { name: /Payments and revenue/ }).first().waitFor();
   await page.getByRole("button", { name: /Insurance billing/ }).first().click();
-  await page.getByRole("link", { name: /Compare options for my practice/ }).first().waitFor();
+  await page.getByRole("link", { name: /Plan it in Practice Architect/ }).first().waitFor();
 });
 await step("architect: an intention → the practice, stage by stage", async () => {
   await page.goto(`${BASE}/architect`, { waitUntil: "networkidle" });

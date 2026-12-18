@@ -97,7 +97,7 @@ export function Consequences({
       <ol aria-label="Stages this reaches" className="mt-5 flex flex-wrap items-center gap-x-1.5 gap-y-2">
         {stages.map((id, i) => (
           <li key={id} className="flex items-center gap-1.5">
-            <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[13px] font-medium ${lit.has(id) ? "bg-white text-sky-800 ring-2 ring-sky-400" : "text-label-tertiary ring-1 ring-separator"}`}>
+            <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[13px] font-medium ${lit.has(id) ? "bg-white text-sky-800 ring-2 ring-sky-400" : "text-label-secondary ring-1 ring-separator"}`}>
               {lit.has(id) && <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-sky-500" />}
               {STAGE_UI[id].title}
               <span className="sr-only">{lit.has(id) ? ": changes" : ": stays as it is"}</span>

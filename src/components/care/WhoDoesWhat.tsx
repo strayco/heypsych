@@ -92,30 +92,29 @@ export function WhoDoesWhat({ kinds = KINDS_OF_HELP }: { kinds?: KindOfHelp[] })
               </Link>
             </h3>
             <p className="mt-1 text-[15px] leading-snug text-label-secondary">{k.what}</p>
-            <dl className="mt-3 text-[14.5px] leading-snug">
-              <div className="grid grid-cols-2 gap-x-4 rounded-[14px] bg-canvas px-3.5 py-2.5">
-                <div>
-                  <dt className="text-[13px] font-medium text-label-tertiary">Diagnose?</dt>
-                  <dd className="mt-0.5">
-                    <ScopeAnswer scope={k.diagnose} />
-                  </dd>
-                </div>
-                <div>
-                  <dt className="text-[13px] font-medium text-label-tertiary">Prescribe?</dt>
-                  <dd className="mt-0.5">
-                    <ScopeAnswer scope={k.prescribe} />
-                  </dd>
-                </div>
+            {/* Each dt/dd pair sits in one div directly inside the dl, as the HTML spec allows. */}
+            <dl className="mt-3 grid grid-cols-2 gap-x-4 text-[14.5px] leading-snug">
+              <div className="rounded-l-[14px] bg-canvas py-2.5 pl-3.5">
+                <dt className="text-[13px] font-medium text-label-tertiary">Diagnose?</dt>
+                <dd className="mt-0.5">
+                  <ScopeAnswer scope={k.diagnose} />
+                </dd>
               </div>
-              <div className="mt-2.5">
+              <div className="-ml-4 rounded-r-[14px] bg-canvas py-2.5 pl-4 pr-3.5">
+                <dt className="text-[13px] font-medium text-label-tertiary">Prescribe?</dt>
+                <dd className="mt-0.5">
+                  <ScopeAnswer scope={k.prescribe} />
+                </dd>
+              </div>
+              <div className="col-span-2 mt-2.5">
                 <dt className="inline font-medium text-label-primary">Who: </dt>
                 <dd className="inline text-label-secondary">{k.who}</dd>
               </div>
-              <div className="mt-1.5">
+              <div className="col-span-2 mt-1.5">
                 <dt className="inline font-medium text-label-primary">Format: </dt>
                 <dd className="inline text-label-secondary">{k.format}</dd>
               </div>
-              <div className="mt-1.5">
+              <div className="col-span-2 mt-1.5">
                 <dt className="inline font-medium text-label-primary">Pay: </dt>
                 <dd className="inline text-label-secondary">{k.pay}</dd>
               </div>

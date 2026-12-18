@@ -73,10 +73,15 @@ async function fresh(page, url = "/architect") {
 }
 async function open(page, role, intention) {
   await fresh(page);
-  await page.getByRole("heading", { name: "What are you planning?" }).waitFor();
+  await page.getByRole("heading", { name: "What are you deciding?" }).waitFor();
   if (role) await page.getByRole("button", { name: role, exact: true }).click();
   await page.getByRole("button", { name: intention }).click();
-  await page.getByRole("heading", { name: "The practice, stage by stage" }).waitFor({ timeout: 30000 });
+  // Most decisions open on the practice stage by stage; a prescriber's opens on visits and fees first.
+  await page
+    .getByRole("heading", { name: "The practice, stage by stage" })
+    .or(page.getByRole("button", { name: "Set visits and fees" }))
+    .first()
+    .waitFor({ timeout: 30000 });
   await settle(page);
 }
 
@@ -123,26 +128,24 @@ for (const [tag, viewport] of [["d", { width: 1440, height: 900 }], ["m", { widt
 
   // Architect: where a decision begins.
   await fresh(page);
-  await page.getByRole("heading", { name: "What are you planning?" }).waitFor();
+  await page.getByRole("heading", { name: "What are you deciding?" }).waitFor();
   await shot(page, `${tag}06-architect-entry`);
   await audit(page, `${tag} architect entry`);
 
-  // Scenario B: a clinician weighing leaving a job, with their salary.
-  await open(page, "Therapist", /Leave my job for private practice/);
-  await page.getByLabel("What does your job pay a year?").first().fill("95000");
-  await page.getByRole("button", { name: "Compare", exact: true }).first().click();
-  await settle(page);
+  // Starting a practice: the answer first, then the practice stage by stage.
+  await open(page, "Therapist", /Start my own practice/);
   await page.evaluate(() => window.scrollTo(0, 0));
-  await shot(page, `${tag}07-leave-job`);
-  await audit(page, `${tag} leave a job`);
+  await shot(page, `${tag}07-start`);
+  await audit(page, `${tag} start a practice`);
   await to(page, "The practice, stage by stage");
-  await shot(page, `${tag}08-leave-job-stages`);
-  // A choice opens its consequences before anything changes.
-  await page.getByRole("tab", { name: /Payment/ }).click();
-  await page.getByRole("radio", { name: /Both/ }).first().click();
-  await page.getByRole("button", { name: "Make it my plan" }).waitFor();
+  await shot(page, `${tag}08-stages`);
+  // Taking insurance: its consequences across the practice before anything changes.
+  await page.getByRole("tab", { name: /^Payment/ }).click();
+  await page.getByRole("radio", { name: /Private pay and insurance/ }).click({ timeout: 30000 });
+  const preview = page.getByRole("region", { name: /What would change if you took insurance as well/ });
+  await preview.waitFor();
   await settle(page);
-  await page.getByRole("button", { name: "Make it my plan" }).scrollIntoViewIfNeeded();
+  await preview.scrollIntoViewIfNeeded();
   await shot(page, `${tag}09-consequences`);
   await audit(page, `${tag} consequences`);
   if (!phone) {
@@ -154,37 +157,37 @@ for (const [tag, viewport] of [["d", { width: 1440, height: 900 }], ["m", { widt
   }
   // Compare side by side: the whole practice worked out again for each version.
   await page.getByRole("button", { name: "Compare side by side" }).click();
-  await page.getByRole("dialog").waitFor();
+  // A table on a desktop; on a phone the versions stack, so wait for whichever renders.
+  await page.getByRole("columnheader", { name: /Take insurance too/ }).or(page.getByText(/Take insurance too/)).first().waitFor();
   await settle(page);
   await shot(page, `${tag}11-compare`);
   await audit(page, `${tag} compare`);
   await page.keyboard.press("Escape");
+  // Apply, then undo: nothing is lost.
+  await page.getByRole("button", { name: "Apply to my practice" }).click();
+  await settle(page);
+  await shot(page, `${tag}12-applied`);
+  await audit(page, `${tag} applied`);
+  await page.getByRole("button", { name: "Undo" }).first().click();
+  await page.getByRole("radio", { name: /Private pay only/ }).waitFor();
 
-  // Scenario A: an established psychiatrist choosing a documentation tool, no questionnaire.
-  await open(page, "Psychiatrist", /Choose or replace one tool/);
-  await page.evaluate(() => window.scrollTo(0, 0));
-  await shot(page, `${tag}13-choose-tool`);
-  await audit(page, `${tag} choose a tool`);
-  await to(page, "The practice, stage by stage");
-  await shot(page, `${tag}14-choose-tool-stages`);
+  // Leaving a job, replacing software, adding a clinician: each opens already worked out.
+  for (const [role, intention, name] of [
+    ["Therapist", /Leave my job for private practice/, "leave-job"],
+    ["Psychiatrist", /Replace software/, "replace-software"],
+    ["Psychologist", /Add a clinician/, "add-clinician"],
+  ]) {
+    await open(page, role, intention);
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await shot(page, `${tag}13-${name}`);
+    await audit(page, `${tag} ${name}`);
+  }
 
-  // A psychiatrist opening a practice: the money waits for their own visits and fees.
-  await open(page, "Psychiatrist", /Start my own practice/);
-  await page.evaluate(() => window.scrollTo(0, 0));
-  await shot(page, `${tag}14b-psychiatrist-start`);
-  await audit(page, `${tag} prescriber, figures withheld`);
-
-  // Scenario C: a therapist rethinking software to cut admin.
-  await open(page, "Therapist", /Rethink my software/);
-  await page.evaluate(() => window.scrollTo(0, 0));
-  await shot(page, `${tag}15-software`);
-  await audit(page, `${tag} software`);
-
-  // Scenario D: a growing practice adding a clinician.
-  await open(page, "Psychologist", /Add a clinician/);
-  await page.evaluate(() => window.scrollTo(0, 0));
-  await shot(page, `${tag}16-add-clinician`);
-  await audit(page, `${tag} add a clinician`);
+  // The Blueprint, Practice Architect's output.
+  await page.goto(`${BASE}/blueprint`, { waitUntil: "load" });
+  await settle(page);
+  await shot(page, `${tag}14-blueprint`);
+  await audit(page, `${tag} blueprint`);
 
   await page.close();
 }

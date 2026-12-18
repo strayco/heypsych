@@ -120,7 +120,7 @@ export default async function BlueprintPage() {
             <span className="mt-2 grid gap-x-6 gap-y-1 text-[12.5px] text-label-secondary sm:grid-cols-2">
               {sample.sections.slice(0, 10).map((s, i) => (
                 <span key={s.id} className="flex gap-2">
-                  <span className="w-4 shrink-0 text-right tabular-nums text-label-quaternary">{i + 1}</span>
+                  <span className="w-4 shrink-0 text-right tabular-nums text-label-tertiary">{i + 1}</span>
                   {s.title}
                 </span>
               ))}

@@ -103,8 +103,15 @@ export function PracticeStrip({
             onClick={() => onSelect(stage.id)}
             onKeyDown={(e) => onKey(e, i)}
             className={`group relative flex min-h-[48px] shrink-0 items-center gap-2.5 rounded-[24px] py-2 pl-3 pr-4 text-left transition-[background-color,box-shadow,opacity,filter] duration-300 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-evergreen-500/50 md:block md:min-w-0 md:rounded-[22px] md:p-4 lg:flex lg:items-start lg:gap-3.5 ${
-              on ? `${lit ? "bg-sky-50" : "bg-white"} shadow-elevated ring-2 ring-evergreen-700` : lit ? "bg-sky-50 ring-2 ring-sky-400" : "bg-white/80 ring-1 ring-separator hover:bg-white hover:ring-evergreen-200"
-            } ${quiet ? "opacity-55 saturate-50 hover:opacity-90" : ""}`}
+              on
+                ? `${lit ? "bg-sky-50" : "bg-white"} shadow-elevated ring-2 ring-evergreen-700`
+                : lit
+                  ? "bg-sky-50 ring-2 ring-sky-400"
+                  : quiet
+                    ? // A stage a change does not reach steps back without losing legible text: the card empties and its picture greys, the words keep full contrast.
+                      "bg-transparent ring-1 ring-separator hover:bg-white [&_img]:opacity-40 [&_img]:grayscale"
+                    : "bg-white/80 ring-1 ring-separator hover:bg-white hover:ring-evergreen-200"
+            }`}
           >
             {/* The arrow to the next stage (tablet up). */}
             {i < stages.length - 1 && <ArrowRight aria-hidden className="absolute -right-[15px] top-1/2 z-10 hidden h-3.5 w-3.5 -translate-y-1/2 text-label-quaternary md:block lg:-right-[17px]" />}
