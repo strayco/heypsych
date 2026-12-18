@@ -273,10 +273,6 @@ export const ATLAS_STAGES: AtlasStageDef[] = [
         lead: true,
         routes: ["malpractice-insurance"],
         baseline: true,
-        requirements: [
-          "Every vendor that handles client health information must sign a HIPAA business associate agreement with the practice. A signed agreement is one requirement of HIPAA, not compliance on its own.",
-          "A security attestation (SOC 2 or HITRUST) is a vendor’s independent evidence of its controls. Where a vendor gives none, HeyPsych’s records say “not stated”, which is not the same as no.",
-        ],
       },
       {
         id: "reporting",

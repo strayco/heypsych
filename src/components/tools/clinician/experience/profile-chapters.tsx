@@ -33,11 +33,14 @@ const QUIET =
 
 const STATE_TEXT = { yes: "Yes", no: "No", unknown: "Not stated", na: "Does not apply" } as const;
 
-/** "A, B and more": a short teaser that never needs an ellipsis. */
+/** Longest teaser the chapter index shows whole on a phone (it clamps to one line). */
+const TEASER_MAX = 40;
+
+/** "A, B and more": as many names as fit a teaser whole, never ending in an ellipsis; null when none fits. */
 function names(list: string[], max = 2): string | null {
-  if (list.length === 0) return null;
-  if (list.length <= max) return list.length === 1 ? list[0] : `${list.slice(0, -1).join(", ")} and ${list[list.length - 1]}`;
-  return `${list.slice(0, max).join(", ")} and more`;
+  const said = (n: number) => (n === list.length ? (n === 1 ? list[0] : `${list.slice(0, n - 1).join(", ")} and ${list[n - 1]}`) : `${list.slice(0, n).join(", ")} and more`);
+  for (let n = Math.min(max, list.length); n >= 1; n--) if (said(n).length <= TEASER_MAX) return said(n);
+  return null;
 }
 
 function Prose({ children }: { children: React.ReactNode }) {
@@ -81,7 +84,7 @@ export function buildProfileChapters({
   chapters.push({
     id: "plans",
     title: "Plans and add-ons",
-    teaser: names(plans.map((o) => o.name), 3) ?? "How it’s priced",
+    teaser: names(plans.map((o) => o.name), 3) ?? (plans.length > 1 ? "Every plan, add-on and fee" : "How it’s priced"),
     group: "The product",
     minutes: 2,
     content: (

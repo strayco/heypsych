@@ -13,6 +13,7 @@ import { BlueprintPreview } from "@/components/blueprint/BlueprintPreview";
 import { BlueprintActions } from "@/components/blueprint/BlueprintActions";
 import { COMMERCE_UI_ENABLED } from "@/lib/config/launch";
 import { getSampleBlueprint } from "./_lib/sample";
+import { HOLDS } from "./_lib/holds";
 
 const canonical = `${siteConfig.url}/blueprint`;
 const EXAMPLE = "/blueprint/example";
@@ -34,17 +35,6 @@ export const metadata: Metadata = {
 // The preview is built from the live catalog; regenerate daily or when a
 // price is published (the catalog read is tagged).
 export const revalidate = 86400;
-
-/** What a Blueprint holds, each one a part of the example to open. */
-const HOLDS: { id: string; title: string; text: string; section: string }[] = [
-  { id: "conclusions", title: "Conclusions", text: "What the practice comes to: operating profit, break-even and the cash it needs, on the first page.", section: "summary" },
-  { id: "decisions", title: "Decisions", text: "The setup chosen for each stage of the practice, beside the complete setups and alternatives worth comparing.", section: "architecture" },
-  { id: "costs", title: "Costs", text: "Every tool at your headcount, a year of revenue and expenses, and the first 24 months of cash.", section: "technology" },
-  { id: "dependencies", title: "Dependencies", text: "What has to come first: decisions before verification, verification before contracts, setup before moving data.", section: "implementation" },
-  { id: "tasks", title: "Tasks", text: "The steps in order, and the questions to settle with each vendor before you sign.", section: "procurement" },
-  { id: "questions", title: "Open questions", text: "Every assumption listed with example values marked, and what moves the result most.", section: "assumptions" },
-  { id: "resources", title: "Resources", text: "Where every price and rule comes from, with the date each price was checked.", section: "sources" },
-];
 
 const FAQ = [
   {

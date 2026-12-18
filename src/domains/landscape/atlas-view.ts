@@ -158,12 +158,22 @@ function compareSet(area: AtlasArea): string[] {
 }
 
 /**
+ * What a baseline property asks of every vendor. Said only on /practice: the
+ * atlas's `requirements` also feed the Blueprint and Practice Architect's
+ * consequences, which already carry the business associate agreement.
+ */
+const BASELINE_CHECKS = [
+  "Every vendor that handles client health information must sign a HIPAA business associate agreement with the practice. A signed agreement is one requirement of HIPAA, not compliance on its own.",
+  "A security attestation (SOC 2 or HITRUST) is a vendor’s independent evidence of its controls. Where a vendor gives none, HeyPsych’s records say “not stated”, which is not the same as no.",
+];
+
+/**
  * What to check before choosing: the need's own requirements and EPCS's
  * verification. Products that do the work only in part are named beside the
  * claim they qualify (`platformsPartly`, `othersPartly`), not repeated here.
  */
 function checksFor(area: AtlasArea): string[] {
-  const checks = [...(area.requirements ?? [])];
+  const checks = [...(area.requirements ?? []), ...(area.baseline ? BASELINE_CHECKS : [])];
   if (area.capabilities.includes("epcs")) checks.push(`${EPCS_UNVERIFIED_HEADLINE}: every EPCS claim in HeyPsych’s records is the vendor’s own, so confirm the edition and plan that include it.`);
   return checks;
 }
