@@ -33,7 +33,7 @@ async function setup(profile: Partial<PracticeProfile>) {
     const w = plan.build();
     const after = snapshotOf(w.project, c.metadataMap);
     const change = explainChange(before, after, w.kind);
-    return { change, after, view: consequenceView(before, after, change, w.kind) };
+    return { change, after, view: consequenceView(before, after, change, w.kind, { metadataMap: c.metadataMap }) };
   };
   return { plans, view };
 }
@@ -87,14 +87,40 @@ describe("seeing clients online", () => {
     expect(v.groups.find((g) => g.id === "costs")!.title).toBe("What costs less");
   });
 
-  it("also seeing clients online, when the tools already do video, changes nothing in the model and says why", async () => {
+  it("starting video is an operational change: the subscription finding, stated even when it is nothing, and the work it takes", async () => {
     const { view } = await setup({ payment: "cash", delivery: "in-person", stage: "established" });
     const { view: v } = view("delivery:hybrid");
-    expect(v.isEmpty).toBe(true);
+    expect(v.isEmpty).toBe(false);
+    // The money in the model does not move, and the view says so rather than inventing a cost.
     expect(v.figures).toEqual([]);
-    expect(group(v, "same")[0]).toBe("Nothing in this model of the practice changes.");
-    expect(group(v, "same").some((l) => /^Video sessions: .+ already does them\.$/.test(l))).toBe(true);
+    expect(group(v, "same")[0]).toBe("The money in the model stays as it is: the same caseload, fees and software.");
+    const subscription = group(v, "costs")[0];
+    expect(subscription).toMatch(/^No new subscription cost: .+ already includes? video sessions in the plan HeyPsych prices\.$|^Video is a paid add-on in /);
+    const takes = group(v, "takes").join(" ");
+    expect(takes).toMatch(/Equipment:/);
+    expect(takes).toMatch(/Booking:/);
+    expect(takes).toMatch(/Notes: record in each session/);
+    // The atlas's own requirement for video tools.
+    expect(takes).toMatch(/business associate agreement/);
+    expect(v.stations.telehealth_display).toMatch(/Starts being used/);
     expect(v.stages.find((s) => s.stageId === "care")!.affected).toBe(true);
+  });
+});
+
+describe("conditions to match, from the engine", () => {
+  it("the insurer rate and the caseload that would earn what private pay does are exact, and are conditions", async () => {
+    const { computeEconomics, conditionsToMatch, exampleAssumptions: ex } = await import("@/domains/practice-economics");
+    const tech = { knownMonthlyCents: 18_800, unpricedCount: 0, toolCount: 3 };
+    const cash = ex({ ...startingProfile("start"), payment: "cash" });
+    const both = ex({ ...startingProfile("start"), payment: "both" });
+    const target = (computeEconomics(cash, tech) as { status: "complete"; figures: { annual: { operatingProfitCents: number } } }).figures.annual.operatingProfitCents;
+    const c = conditionsToMatch(both, tech, target);
+    expect(c.insuranceRateCents).not.toBeNull();
+    const atRate = computeEconomics({ ...both, payers: both.payers.map((p) => (p.kind === "insurance" ? { ...p, ratePerSessionCents: c.insuranceRateCents! } : p)) }, tech);
+    if (atRate.status !== "complete") throw new Error("invalid");
+    // Rounded to the dollar: within a dollar a session over a year's sessions.
+    expect(Math.abs(atRate.figures.annual.operatingProfitCents - target)).toBeLessThan(100 * 1200);
+    expect(c.heldSessionsPerWeek).toBeGreaterThan(c.heldSessionsNow!);
   });
 });
 
