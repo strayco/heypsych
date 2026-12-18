@@ -165,8 +165,10 @@ export function ClinicianToolExperience({
 
   return (
     <div>
+      {/* The opening and the five answers share one grid, so on wide screens the cost panel sits beside the title and stays in view. */}
+      <div className={`${CONTAINER} grid lg:grid-cols-[minmax(0,1fr)_minmax(0,22.5rem)] lg:gap-x-12 xl:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] xl:gap-x-16`}>
       {/* Opening ------------------------------------------------------------ */}
-      <header className={`${CONTAINER} pb-10 pt-8 sm:pb-12 sm:pt-12`}>
+      <header className="min-w-0 pb-10 pt-8 sm:pb-12 sm:pt-12 lg:col-start-1">
         <Breadcrumbs trail={[{ label: "Practice", href: "/practice" }, { label: "All practice software", href: "/tools/for-clinicians" }, { label: category.label, href: category.href }]} />
         {x.company && x.company !== x.name && <p className="mt-7 text-[15px] font-medium text-label-secondary">{x.company}</p>}
         <h1 className={`hp-title ${x.company && x.company !== x.name ? "mt-3" : "mt-7"}`}>{x.name}</h1>
@@ -195,8 +197,6 @@ export function ClinicianToolExperience({
         {visit?.partner && <p className="mt-3 text-[13px] text-label-tertiary">Partner link: we may earn a commission if you sign up. It doesn’t affect what we list or in what order.</p>}
       </header>
 
-      {/* The five answers, the cost panel beside them on wide screens -------- */}
-      <div className={`${CONTAINER} grid lg:grid-cols-[minmax(0,1fr)_minmax(0,22.5rem)] lg:gap-x-12 xl:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] xl:gap-x-16`}>
         {/* 1. Who it suits */}
         <Answer id="fit" title="Who it suits">
           <div className={`grid gap-8 ${x.notFor.length > 0 ? "md:grid-cols-2 md:gap-10" : ""}`}>
@@ -297,7 +297,7 @@ export function ClinicianToolExperience({
         )}
 
         {/* 3. What it would cost: the one contextual panel */}
-        <aside aria-labelledby="cost-title" className="min-w-0 pb-10 lg:col-start-2 lg:row-span-4 lg:row-start-1 lg:pb-12 lg:pt-12">
+        <aside aria-labelledby="cost-title" className="min-w-0 pb-10 lg:col-start-2 lg:row-span-5 lg:row-start-1 lg:pb-12 lg:pt-12">
           <div id="cost" className="scroll-mt-24 rounded-2xl border border-separator bg-white px-5 py-6 shadow-[0_12px_32px_rgba(74,67,54,0.07)] sm:px-6 lg:sticky lg:top-24">
             <CostAnswer pricing={x.pricing} maxProviders={maxProviders} slug={slug} />
           </div>
