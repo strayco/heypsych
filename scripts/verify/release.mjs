@@ -75,9 +75,11 @@ async function fresh(page, url = "/architect") {
 async function open(page, query) {
   // Practice Architect has no entry screen: a link opens the practice its question implies.
   await fresh(page, `/architect?${query}`);
-  // Most decisions open on the practice stage by stage; a prescriber's opens on visits and fees first.
+  // Most decisions open on the practice stage by stage, then their preview renames it "with this change";
+  // a prescriber's opens on visits and fees first. Any of the three means the practice is there.
   await page
     .getByRole("heading", { name: "The practice, stage by stage" })
+    .or(page.getByRole("heading", { name: "The practice, with this change" }))
     .or(page.getByRole("button", { name: "Set visits and fees" }))
     .first()
     .waitFor({ timeout: 30000 });
