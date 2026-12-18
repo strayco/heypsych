@@ -1,21 +1,35 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 420" role="img" aria-labelledby="t"><title id="t">An open book with leaves growing from its pages</title>
-  <rect width="560" height="420" fill="#F5ECDA"/>
-  <circle cx="440" cy="96" r="54" fill="#E9A585" opacity=".8"/>
-  <path d="M0 330 C120 316 220 338 320 330 C410 323 480 314 560 320 V420 H0 Z" fill="#E7D7B8"/>
-  <!-- stems and leaves rising from the book -->
-  <path d="M282 228 C276 180 286 130 318 92" fill="none" stroke="#3B603A" stroke-width="4" stroke-linecap="round"/>
-  <path d="M318 92 C320 60 344 40 376 40 C372 72 350 92 318 92 Z" fill="#24614A"/>
-  <path d="M296 150 C270 128 238 128 214 146 C238 170 270 172 296 150 Z" fill="#8AB98C"/>
-  <path d="M286 196 C306 170 338 162 366 172 C348 200 316 210 286 196 Z" fill="#5A8F58"/>
-  <!-- book -->
-  <path d="M280 236 C240 214 180 206 120 214 V338 C180 330 240 338 280 360 Z" fill="#FBF9F4"/>
-  <path d="M280 236 C320 214 380 206 440 214 V338 C380 330 320 338 280 360 Z" fill="#FFFFFF"/>
-  <path d="M280 236 V360" stroke="#E2DBCC" stroke-width="2"/>
-  <path d="M112 222 V346 C176 336 236 344 280 368 C324 344 384 336 448 346 V222 L440 214 V338 C380 330 320 338 280 360 C240 338 180 330 120 338 V214 Z" fill="#1E5640"/>
-  <g fill="none" stroke="#E2DBCC" stroke-width="5" stroke-linecap="round">
-    <path d="M150 248 C190 244 226 250 256 262 M150 270 C190 266 226 272 256 284 M150 292 C182 289 214 294 240 302"/>
-    <path d="M310 262 C340 250 376 244 410 248 M310 284 C340 272 376 266 410 270 M326 304 C350 296 380 291 410 292"/>
-  </g>
-  <path d="M60 420 C54 384 76 356 110 350 C114 386 92 412 60 420 Z" fill="#24614A"/>
-  <path d="M470 420 C474 392 498 372 530 370 C528 400 504 418 470 420 Z" fill="#8AB98C"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900">
+<defs>
+<filter id="p" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".28" numOctaves="3" seed="52" result="f"/><feColorMatrix in="f" values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 .97 0 0 3.4 0 -1.86" result="a"/><feColorMatrix in="f" values="0 0 0 0 .12 0 0 0 0 .14 0 0 0 0 .12 0 0 -2 0 .82" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="a"/></feMerge></filter>
+<filter id="c" x="-3%" y="-3%" width="106%" height="106%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".018" numOctaves="3" seed="52" result="w"/><feDisplacementMap in="SourceGraphic" in2="w" scale="6" xChannelSelector="R" yChannelSelector="G"/></filter>
+<linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F7EFDF"/><stop offset="1" stop-color="#F3E6CF"/></linearGradient>
+<radialGradient id="gl"><stop offset="0" stop-color="#FBE3BC" stop-opacity="0.9"/><stop offset="1" stop-color="#FBE3BC" stop-opacity="0"/></radialGradient>
+<linearGradient id="tb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E6D3B2"/><stop offset="1" stop-color="#D4BC94"/></linearGradient>
+<linearGradient id="pl" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FFFDF8"/><stop offset="1" stop-color="#F1E9DA"/></linearGradient>
+<linearGradient id="pr" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#F1E9DA"/><stop offset="1" stop-color="#FFFDF8"/></linearGradient>
+<linearGradient id="cv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2E6B52"/><stop offset="1" stop-color="#1E5640"/></linearGradient>
+<linearGradient id="la" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#4E8A5E"/><stop offset="1" stop-color="#8EC07F"/></linearGradient>
+<linearGradient id="lb" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#2F7052"/><stop offset="1" stop-color="#5E9C70"/></linearGradient>
+<path id="lf" d="M0 0C-18-14-28-40-22-70-4-58 6-30 0 0Z"/>
+<path id="rl" d="M0 0C-6-8-8-22 0-34 8-22 6-8 0 0Z"/>
+</defs>
+<rect width="1200" height="900" fill="url(#sk)"/>
+<circle cx="900" cy="220" r="380" fill="url(#gl)"/>
+<circle cx="900" cy="230" r="70" fill="#F8D9AE"/>
+<path fill="url(#tb)" d="M-20 700H1220V915H-20Z"/>
+<path fill="none" stroke="#F1E4CC" stroke-width="3" opacity=".8" d="M-20 700H1220"/>
+<ellipse cx="700" cy="780" rx="330" ry="22" fill="#B59C74" opacity=".35"/>
+<path fill="url(#cv)" d="M396 600C500 576 620 580 700 612 780 580 900 576 1004 600V770C900 750 780 754 700 786 620 754 500 750 396 770Z"/>
+<g fill="none" stroke="#5E8F64" stroke-width="5" stroke-linecap="round"><path d="M700 640C696 560 680 480 650 400M700 640C706 540 730 450 770 370M700 640C700 520 704 420 712 300M700 640C680 590 640 540 590 506M700 640C730 600 780 560 840 540"/></g>
+<g fill="url(#lb)"><use href="#lf" transform="translate(650 402) rotate(-30) scale(1.5)"/><use href="#lf" transform="translate(770 372) scale(-1.5 1.5) rotate(-28)"/><use href="#lf" transform="translate(592 508) rotate(-60) scale(1.3)"/><use href="#lf" transform="translate(838 542) scale(-1.3 1.3) rotate(-60)"/></g>
+<g fill="url(#la)"><use href="#lf" transform="translate(712 304) rotate(-10) scale(1.4)"/><use href="#lf" transform="translate(712 304) scale(-1.4 1.4) rotate(-14)"/><use href="#lf" transform="translate(676 470) rotate(-50) scale(1.1)"/><use href="#lf" transform="translate(740 450) scale(-1.1 1.1) rotate(-46)"/><use href="#lf" transform="translate(708 380) rotate(-40)"/><use href="#lf" transform="translate(708 380) scale(-1 1) rotate(-40)"/></g>
+<g fill="#6E9F62"><use href="#rl" transform="translate(620 560) rotate(-70)"/><use href="#rl" transform="translate(612 540) rotate(-40)"/><use href="#rl" transform="translate(640 520) rotate(-60)"/><use href="#rl" transform="translate(780 520) rotate(60)"/><use href="#rl" transform="translate(800 500) rotate(40)"/><use href="#rl" transform="translate(770 500) rotate(70)"/></g>
+<ellipse cx="712" cy="292" rx="12" ry="16" fill="#E39272"/>
+<path fill="url(#pl)" d="M412 590C510 566 630 572 700 608V770C630 738 510 734 412 756Z"/>
+<path fill="url(#pr)" d="M988 590C890 566 770 572 700 608V770C770 738 890 734 988 756Z"/>
+<g fill="none" stroke="#D9CDB8" stroke-width="5" stroke-linecap="round" opacity=".8"><path d="M470 612C530 604 600 608 660 622"/><path d="M470 640C530 632 590 636 650 650"/><path d="M470 668C530 660 604 664 664 678"/><path d="M470 696C530 688 580 692 640 704"/><path d="M744 616C804 608 870 612 930 606"/><path d="M750 644C810 636 870 640 930 634"/><path d="M740 672C800 664 870 668 930 662"/><path d="M760 700C820 692 870 696 930 692"/></g>
+<path fill="none" stroke="#CDBFA6" stroke-width="3" d="M700 608V770"/>
+<g fill="url(#la)"><use href="#lf" transform="translate(704 620) rotate(-80) scale(.9)"/><use href="#lf" transform="translate(696 624) scale(-.9 .9) rotate(-80)"/></g>
+<g fill="#8EC07F" opacity=".85"><use href="#rl" transform="translate(500 360) rotate(-30) scale(1.2)"/><use href="#rl" transform="translate(930 420) rotate(40)"/></g>
+<rect width="1200" height="900" filter="url(#p)" opacity="0.2"/>
 </svg>

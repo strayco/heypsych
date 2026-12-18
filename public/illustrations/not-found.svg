@@ -1,16 +1,37 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 420" role="img" aria-labelledby="t"><title id="t">A path dividing at a signpost among hills</title>
-  <rect width="560" height="420" fill="#E3ECF4"/>
-  <circle cx="132" cy="120" r="56" fill="#E9A585"/>
-  <path d="M0 236 C90 214 170 226 250 242 C330 258 420 238 560 226 V420 H0 Z" fill="#9AB4CF"/>
-  <path d="M0 276 C100 250 190 266 280 286 C370 306 460 284 560 270 V420 H0 Z" fill="#5A8F58"/>
-  <path d="M0 330 C96 306 186 320 280 340 C376 360 466 338 560 322 V420 H0 Z" fill="#2E7357"/>
-  <!-- two paths -->
-  <path d="M276 420 C280 384 270 360 250 340 C222 314 168 300 120 296 L132 290 C186 292 236 306 266 330 C286 346 296 364 300 384 C304 364 316 344 340 328 C372 306 420 296 466 298 L456 304 C414 306 378 318 354 338 C330 358 322 386 326 420 Z" fill="#F2D7BE"/>
-  <!-- signpost -->
-  <rect x="296" y="236" width="8" height="120" rx="3" fill="#80422F"/>
-  <path d="M304 244 H372 L388 258 L372 272 H304 Z" fill="#FBF9F4"/>
-  <path d="M296 282 H228 L212 296 L228 310 H296 Z" fill="#FBF9F4"/>
-  <path d="M318 258 H358 M236 296 H280" stroke="#B9D5C1" stroke-width="5" stroke-linecap="round"/>
-  <path d="M40 420 C34 382 58 352 96 346 C100 384 76 412 40 420 Z" fill="#17432F"/>
-  <path d="M480 420 C480 388 504 364 538 360 C538 394 514 416 480 420 Z" fill="#17432F"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900">
+<defs>
+<filter id="p" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".28" numOctaves="3" seed="53" result="f"/><feColorMatrix in="f" values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 .97 0 0 3.4 0 -1.86" result="a"/><feColorMatrix in="f" values="0 0 0 0 .12 0 0 0 0 .14 0 0 0 0 .12 0 0 -2 0 .82" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="a"/></feMerge></filter>
+<filter id="c" x="-3%" y="-3%" width="106%" height="106%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".018" numOctaves="3" seed="53" result="w"/><feDisplacementMap in="SourceGraphic" in2="w" scale="6" xChannelSelector="R" yChannelSelector="G"/></filter>
+<linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D6E4F0"/><stop offset="0.6" stop-color="#E8EEF2"/><stop offset="1" stop-color="#F4ECE0"/></linearGradient>
+<radialGradient id="gl"><stop offset="0" stop-color="#FBE3C8" stop-opacity="0.9"/><stop offset="1" stop-color="#FBE3C8" stop-opacity="0"/></radialGradient>
+<linearGradient id="h1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#A9C2D6"/><stop offset="1" stop-color="#93B0C8"/></linearGradient>
+<linearGradient id="h2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8FBF8F"/><stop offset="1" stop-color="#6FA370"/></linearGradient>
+<linearGradient id="h3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5E9A70"/><stop offset="1" stop-color="#447F5A"/></linearGradient>
+<linearGradient id="h4" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3A7A5C"/><stop offset="1" stop-color="#245F47"/></linearGradient>
+<linearGradient id="pa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F7E7CF"/><stop offset="1" stop-color="#EED5B4"/></linearGradient>
+<linearGradient id="wd" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9A7454"/><stop offset="1" stop-color="#6E4F38"/></linearGradient>
+<linearGradient id="bd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FBF6EC"/><stop offset="1" stop-color="#EFE4D2"/></linearGradient>
+<linearGradient id="tr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5E9466"/><stop offset="1" stop-color="#3F7450"/></linearGradient>
+</defs>
+<rect width="1200" height="900" fill="url(#sk)"/>
+<circle cx="330" cy="230" r="300" fill="url(#gl)"/>
+<circle cx="330" cy="240" r="66" fill="#F6D3B4"/>
+<g filter="url(#c)">
+<path fill="url(#h1)" d="M-20 480C120 450 260 444 400 456 540 468 660 452 800 436 940 420 1080 424 1220 440V915H-20Z"/>
+<path fill="url(#h2)" d="M-20 560C140 530 300 526 460 540 620 554 760 540 920 520 1040 506 1140 506 1220 512V915H-20Z"/>
+<path fill="url(#h3)" d="M-20 650C160 620 340 618 520 632 700 646 880 636 1060 614 1140 604 1190 602 1220 602V915H-20Z"/>
+<path fill="url(#h4)" d="M-20 790C140 766 280 770 400 790 470 802 510 840 520 915H-20Z"/>
+<path fill="url(#h4)" d="M1220 770C1080 752 960 764 880 800 830 824 800 866 796 915H1220Z"/>
+</g>
+<g fill="url(#tr)"><path d="M200 548C200 512 220 490 244 490 268 490 288 512 288 548Z"/><path d="M280 544C280 516 296 498 314 498 332 498 348 516 348 544Z"/><path d="M960 520C960 486 980 466 1002 466 1024 466 1044 486 1044 520Z"/></g>
+<path fill="url(#pa)" d="M560 915C580 840 620 760 640 700 646 680 640 664 626 650 590 618 480 600 380 590L384 582C500 586 620 602 660 632 676 644 684 652 688 660 694 650 704 640 720 630 770 600 880 584 1000 578L1004 586C900 594 790 612 748 640 732 652 724 670 724 690 724 760 760 840 800 915Z"/>
+<path fill="none" stroke="#E6C9A4" stroke-width="2.2" opacity=".6" d="M590 900C610 820 640 750 660 700"/>
+<ellipse cx="704" cy="706" rx="40" ry="8" fill="#2E5A44" opacity=".3"/>
+<path fill="url(#wd)" d="M696 706V520C696 514 700 510 706 510 712 510 716 514 716 520V706Z"/>
+<path fill="url(#bd)" d="M716 534H832L860 560 832 586H716Z"/>
+<path fill="url(#bd)" d="M696 600H588L560 626 588 652H696Z"/>
+<path fill="none" stroke="#D9805A" stroke-width="3" d="M716 534H832L860 560 832 586H716M696 600H588L560 626 588 652H696"/>
+<path fill="none" stroke="#C9D9CE" stroke-width="6" stroke-linecap="round" d="M740 560H812M612 626H676"/>
+<g fill="none" stroke="#2F5E46" stroke-width="3" stroke-linecap="round"><path d="M120 820C118 794 112 776 102 764M134 820C138 796 146 780 158 770M1080 820C1078 796 1072 780 1062 768M1094 820C1098 798 1106 784 1118 774"/></g>
+<rect width="1200" height="900" filter="url(#p)" opacity="0.22"/>
 </svg>

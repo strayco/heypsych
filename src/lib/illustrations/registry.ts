@@ -90,9 +90,9 @@ const ENTRIES: Record<IllustrationId, Entry> = {
   "find-care": { alt: "A lighthouse on a green headland casting a warm beam over the sea", subjects: ["care", "support", "crisis"], ground: "#F8E6DA", width: 1200, height: 900, focus: "72% 45%", version: "20261217" },
   "professional-tools": { alt: "A laptop showing a checklist on a desk, with a plant and a cup", subjects: ["practice software", "workflows", "clinicians"], ground: "#E3EEEA", width: 1200, height: 900, focus: "58% 55%", version: "20261217" },
   "practice-architect": { alt: "Leaves and a drafting line over a practice plan", subjects: ["practice architect", "planning"], ground: "#17432F", width: 1600, height: 600, focus: "76% 50%", version: "20261217" },
-  learn: { alt: "An open book with leaves growing from its pages", subjects: ["learn", "guides", "reference"], ground: "#F5ECDA" },
-  psychtrails: { file: "treatment-path.svg", alt: "Trail markers along a mountain path at first light", subjects: ["psychtrails", "practice", "scenarios"], ground: "#E3ECF4" },
-  "not-found": { alt: "A path dividing at a signpost among hills", subjects: ["not found", "errors"], ground: "#E3ECF4" },
+  learn: { alt: "An open book with leaves growing from its pages", subjects: ["learn", "guides", "reference"], ground: "#F5ECDA", width: 1200, height: 900, focus: "58% 55%", version: "20261217" },
+  psychtrails: { alt: "Trail markers along a mountain path at first light, the sun rising in the pass", subjects: ["psychtrails", "practice", "scenarios"], ground: "#E3ECF4", width: 1200, height: 900, focus: "60% 58%", version: "20261217" },
+  "not-found": { alt: "A path dividing at a signpost among hills", subjects: ["not found", "errors"], ground: "#E3ECF4", width: 1200, height: 900, focus: "56% 62%", version: "20261217" },
 
   "condition-adhd": { alt: "A person in calm profile facing a bright point framed by focus marks, with a checklist and a calendar drifting among flowing ribbons", subjects: ["ADHD", "attention"], ground: "#E8EEF2", width: 1200, height: 900, focus: "60% 45%", version: "20261217" },
   "condition-depression": { alt: "First light lifting behind quiet, misty hills, a young plant opening in the foreground", subjects: ["depression", "low mood"], ground: "#E6E9EF", width: 1200, height: 900, focus: "68% 60%", version: "20261217" },
