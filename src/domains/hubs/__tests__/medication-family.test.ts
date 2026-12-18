@@ -49,6 +49,20 @@ describe("treatment page wording", () => {
     expect(plainBoxedWarning("Elderly patients with dementia-related psychosis treated with antipsychotic drugs are at an increased risk of death.")).toMatch(/older adults with dementia-related psychosis/);
     expect(plainBoxedWarning("Methadone exposes patients to the risks of opioid addiction, abuse, and misuse. Use with benzodiazepines…", "Methadone")).toMatch(/^Carries opioid risks/);
   });
+
+  it("keeps every boxed warning a record carries, in the record's order", () => {
+    const antipsychotic = plainBoxedWarning(
+      "Older adults with dementia-related psychosis who take antipsychotic medicines have a higher risk of death. In short-term studies, antidepressants increased the risk of suicidal thoughts and behavior in children, teens and young adults."
+    );
+    expect(antipsychotic).toMatch(/^Raises the risk of death in older adults with dementia-related psychosis\..*suicidal thoughts/);
+    const thioridazine = plainBoxedWarning("It prolongs the QTc interval and has caused torsades de pointes. Older adults with dementia-related psychosis treated with antipsychotics have a higher risk of death.");
+    expect(thioridazine).toMatch(/heart-rhythm.*dementia-related psychosis/);
+    // A whole-text rule that spans sentences still leads, and nothing is said twice.
+    const valproate = plainBoxedWarning("Serious or fatal hepatotoxicity has occurred. Life-threatening pancreatitis has been reported. In pregnancy, valproate can cause major congenital malformations.");
+    expect(valproate).toMatch(/^Can cause serious liver damage and harm a developing baby\./);
+    expect(valproate).toMatch(/pancreas/);
+    expect(valproate.match(/liver/g)).toHaveLength(1);
+  });
 });
 
 describe("condition aliases", () => {

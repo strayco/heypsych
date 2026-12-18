@@ -18,18 +18,28 @@ function Cell({ cell }: { cell: ComparisonCell }) {
     <div>
       {cell.label && <p className="text-[13px] font-semibold text-label-tertiary">{cell.label}</p>}
       {cell.text && <p className={`text-[15.5px] leading-relaxed text-label-primary ${cell.label ? "mt-1" : ""}`}>{cell.text}</p>}
-      {cell.items.length > 0 && (
-        <ul className={`space-y-1.5 ${cell.label ? "mt-1.5" : ""}`}>
-          {cell.items.map((item) => (
-            <li key={item.text} className={`text-[15.5px] leading-snug ${item.shared ? "text-label-secondary" : "font-medium text-label-primary"}`}>
-              {item.text}
-              {item.note && <span className="hp-figures font-normal text-label-tertiary"> · {item.note}</span>}
-              {item.shared && <span className="whitespace-nowrap font-normal text-label-tertiary"> · in common</span>}
-            </li>
-          ))}
-        </ul>
+      {cell.items.length > 0 && <Items items={cell.items} spaced={Boolean(cell.label)} />}
+      {cell.more && cell.more.items.length > 0 && (
+        <>
+          <p className="mt-3 text-[13px] font-semibold text-label-tertiary">{cell.more.label}</p>
+          <Items items={cell.more.items} spaced />
+        </>
       )}
     </div>
+  );
+}
+
+function Items({ items, spaced }: { items: ComparisonCell["items"]; spaced: boolean }) {
+  return (
+    <ul className={`space-y-1.5 ${spaced ? "mt-1.5" : ""}`}>
+      {items.map((item) => (
+        <li key={item.text} className={`text-[15.5px] leading-snug ${item.shared ? "text-label-secondary" : "font-medium text-label-primary"}`}>
+          {item.text}
+          {item.note && <span className="hp-figures font-normal text-label-tertiary"> · {item.note}</span>}
+          {item.shared && <span className="whitespace-nowrap font-normal text-label-tertiary"> · in common</span>}
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -45,7 +55,9 @@ function Name({ name, slug, i }: { name: string; slug: string; i: number }) {
 }
 
 export function TreatmentComparisonView({ model, headingLevel = 2 }: { model: TreatmentComparisonModel; headingLevel?: 2 | 3 }) {
-  const { treatments, rows, shared, evidence, usesSummary, updated } = model;
+  const { treatments, rows, shared, evidence, usesSummary, updated, effectsNote } = model;
+  const anyShared = rows.some((r) => r.cells.some((c) => c.items.some((i) => i.shared)));
+  const tableNote = [effectsNote, anyShared ? "“In common” marks what every treatment here shares." : null].filter(Boolean).join(" ");
   const H = headingLevel === 2 ? "h2" : "h3";
   return (
     <div>
@@ -111,7 +123,7 @@ export function TreatmentComparisonView({ model, headingLevel = 2 }: { model: Tr
             </div>
           ))}
         </div>
-        <p className="mt-3 text-[13.5px] leading-relaxed text-label-tertiary">Side-effect rates are from clinical studies, as each record states them; they describe groups of people, not what will happen to any one person. “In common” marks what every treatment here shares.</p>
+        {tableNote && <p className="mt-3 text-[13.5px] leading-relaxed text-label-tertiary">{tableNote}</p>}
       </section>
 
       {/* What they share --------------------------------------------------- */}

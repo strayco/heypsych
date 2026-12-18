@@ -60,6 +60,34 @@ describe("treatment comparison", () => {
     expect(sharedB).toEqual(["Major depressive disorder"]);
   });
 
+  it("calls a use FDA-approved only where the record flags it, and never claims a use a record warns against", async () => {
+    const recs = await records(["quetiapine-seroquel", "aripiprazole-abilify"]);
+    const m = compareTreatments(recs);
+    expect(m.usesSummary ?? "").not.toMatch(/dementia/i);
+    const uses = m.rows.find((r) => r.id === "uses")!;
+    uses.cells.forEach((cell, i) => {
+      if (cell.label !== "FDA-approved for") return;
+      const flagged = (recs[i].clinical_profile?.indications?.primary ?? []).concat(recs[i].clinical_profile?.indications?.secondary ?? []).filter((c) => c.fda_approved).length;
+      expect(cell.items.length).toBeLessThanOrEqual(flagged);
+    });
+    // Both carry the antipsychotic and the antidepressant boxed warnings, said once each, marked in common.
+    const risks = m.rows.find((r) => r.id === "risks")!;
+    for (const cell of risks.cells) {
+      const boxed = cell.items.find((i) => i.text.startsWith("Boxed warning"));
+      expect(boxed?.text).toMatch(/dementia-related psychosis.*suicidal thoughts/);
+      expect(boxed?.shared).toBe(true);
+      expect(cell.items.filter((i) => /suicid/i.test(i.text))).toHaveLength(1);
+    }
+  });
+
+  it("sets side-effect rates side by side only when the records state them the same way", async () => {
+    const m = compareTreatments(await records(["escitalopram-lexapro", "sertraline-zoloft"]));
+    const effects = m.rows.find((r) => r.id === "effects")!;
+    const notes = effects.cells.flatMap((c) => c.items.map((i) => i.note).filter(Boolean));
+    if (m.effectsNote?.startsWith("The records state how often")) expect(notes).toEqual([]);
+    else expect(notes.every((n) => /in 100/.test(n!)) || notes.every((n) => !/in 100/.test(n!))).toBe(true);
+  });
+
   it("never calls a therapy FDA-approved", async () => {
     const m = compareTreatments(await records(["cognitive-behavioral-therapy", "sertraline-zoloft"]));
     const uses = m.rows.find((r) => r.id === "uses")!;

@@ -219,6 +219,8 @@ export const IndicationsProfileSchema = z.object({
   primary: z.array(ConditionLinkSchema).optional(),
   secondary: z.array(ConditionLinkSchema).optional(),
   off_label: z.array(ConditionLinkSchema).optional(),
+  /** Conditions the record advises care with: a caution, warning or side effect. Never read as a use. */
+  cautions: z.array(ConditionLinkSchema).optional(),
   contraindicated_conditions: z.array(z.string()).optional(),
   summary: z.string().optional(),
 });

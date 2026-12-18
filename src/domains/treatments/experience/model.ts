@@ -191,52 +191,74 @@ function boxed(warning: string | string[] | undefined): string | null {
  * patients…"); these say what it means for the person taking it. Each rule
  * matches the standard class warning; anything else falls back to the
  * record's own first sentence.
+ *
+ * A record can carry several boxed warnings: an antipsychotic used for
+ * depression carries the dementia warning and the antidepressant one;
+ * clozapine carries neutropenia and dementia; thioridazine heart rhythm and
+ * dementia. The rule for the whole text comes first, then every independent
+ * warning found sentence by sentence, so none is dropped.
  */
+type BoxedRule = { id: string; independent?: boolean; test: (t: string, drug: string) => boolean; text: (t: string) => string };
+const BOXED_RULES: BoxedRule[] = [
+  { id: "neutropenia", independent: true, test: (t) => /neutropenia|neutrophil/.test(t), text: () => "Can drop white blood cells dangerously low, so regular blood tests are required." },
+  { id: "opioid-treatment", test: (t, d) => /buprenorphine|methadone/.test(d) && /opioid/.test(t), text: () => "Carries opioid risks: misuse, overdose and dangerously slowed breathing, especially with alcohol, benzodiazepines or other sedatives." },
+  {
+    id: "suicidality",
+    independent: true,
+    test: (t) => /suicid/.test(t),
+    // Antidepressants: under 25. ADHD non-stimulants: children and teens.
+    text: (t) => `In ${/adhd/.test(t) ? "children and teens" : "people under 25"}, it can raise suicidal thoughts, mostly in the first months or after a dose change. Tell someone right away if that happens.`,
+  },
+  { id: "dementia", independent: true, test: (t) => /dementia/.test(t) && /psychosis|behavior/.test(t), text: () => "Raises the risk of death in older adults with dementia-related psychosis. It is not approved for that." },
+  { id: "sleep-behaviors", independent: true, test: (t) => /complex sleep behavio|sleep-?walking|sleep-?driving/.test(t), text: () => "Can cause sleep-walking, sleep-driving and other actions while not fully awake. Stop it and tell your prescriber if that happens." },
+  {
+    id: "sedatives-with-opioids",
+    test: (t, d) => /opioid/.test(t) && (/benzodiazep|phenobarbital|barbiturate/.test(t) || /azepam|zolam|clobazam|clorazepate|chlordiazepoxide/.test(d)),
+    text: () => "Taking it with opioids, alcohol or other sedatives can slow breathing dangerously. Stop it gradually, with your prescriber, rather than all at once.",
+  },
+  { id: "stimulant-misuse", test: (t) => /abuse|misuse/.test(t) && /stimulant|amphetamine|methylphenidate/.test(t), text: () => "Can be misused and lead to addiction. Take it only as prescribed and keep it somewhere secure." },
+  { id: "opioid", test: (t) => /opioid/.test(t) && /addiction|abuse|misuse|overdose/.test(t), text: () => "Carries opioid risks: misuse, overdose and dangerously slowed breathing, especially with alcohol or sedatives." },
+  { id: "skin", independent: true, test: (t) => /stevens|epidermal necrolysis|serious rash/.test(t), text: () => "Can cause a rare but serious skin reaction. Call your prescriber about any new rash, especially in the first two months." },
+  { id: "blood", independent: true, test: (t) => /aplastic anemia|agranulocytosis/.test(t), text: () => "Can rarely cause a dangerous blood disorder, so blood tests are needed." },
+  {
+    id: "liver",
+    independent: true,
+    test: (t) => /hepatotoxic|liver/.test(t),
+    text: (t) => (/pregnan|fetal|birth defect|teratogen/.test(t) ? "Can cause serious liver damage and harm a developing baby. Regular blood tests are needed." : "Can cause serious liver damage. Regular blood tests are needed."),
+  },
+  { id: "pancreas", independent: true, test: (t) => /pancreatitis/.test(t), text: () => "Can rarely cause life-threatening inflammation of the pancreas; severe stomach pain needs urgent care." },
+  { id: "heart-rhythm", independent: true, test: (t) => /qt|torsade/.test(t), text: () => "Can cause a dangerous heart-rhythm problem. An ECG may be needed before and during treatment." },
+  {
+    id: "breathing-restricted",
+    test: (t) => /respiratory depression|breathing/.test(t) && /oxybate|cns depressant|central nervous system depressant/.test(t),
+    text: () => "Can slow breathing dangerously, especially with alcohol or sedatives. It is only available through a restricted program.",
+  },
+  { id: "driving", test: (t) => /driv/.test(t) && /impair/.test(t), text: () => "Impairs driving. Do not drive or do other risky activities for at least 12 hours after a dose." },
+  { id: "vision", independent: true, test: (t) => /visual field|\bvision\b/.test(t), text: () => "Can cause permanent loss of side vision, so regular eye exams are required." },
+  { id: "under-2", test: (t) => /younger than 2|under 2 years/.test(t), text: () => "Not for children under 2: it can slow their breathing dangerously." },
+  { id: "monitored-setting", test: (t) => /continuous monitoring|continuously monitor|hospital/.test(t) && /administ/.test(t), text: () => "Given only in hospitals or clinics that can monitor breathing continuously." },
+  { id: "lactic-acidosis", test: (t) => /lactic acidosis/.test(t), text: () => "Rarely causes lactic acidosis, a dangerous build-up of acid in the blood." },
+  { id: "sedation", test: (t) => /sedation|loss of consciousness/.test(t) && /infusion|administration/.test(t), text: () => "Can cause heavy sedation or passing out, so it is given only where you can be monitored." },
+];
+
 export function plainBoxedWarning(text: string, name = ""): string {
   const t = text.toLowerCase();
+  // The drug's own name decides the non-stimulant wording ("children and teens").
   const drug = name.toLowerCase();
-  if (/neutropenia|neutrophil/.test(t))
-    return "Can drop white blood cells dangerously low, so regular blood tests are required.";
-  if (/buprenorphine|methadone/.test(drug) && /opioid/.test(t))
-    return "Carries opioid risks: misuse, overdose and dangerously slowed breathing, especially with alcohol, benzodiazepines or other sedatives.";
-  if (/suicid/.test(t)) {
-    // Antidepressants: under 25. ADHD non-stimulants: children and teens.
-    const who = /atomoxetine|viloxazine/.test(drug) || /adhd/.test(t) ? "children and teens" : "people under 25";
-    return `In ${who}, it can raise suicidal thoughts, mostly in the first months or after a dose change. Tell someone right away if that happens.`;
-  }
-  if (/dementia/.test(t) && /psychosis|behavior/.test(t))
-    return "Raises the risk of death in older adults with dementia-related psychosis. It is not approved for that.";
-  if (/complex sleep behavio|sleep-?walking|sleep-?driving/.test(t))
-    return "Can cause sleep-walking, sleep-driving and other actions while not fully awake. Stop it and tell your prescriber if that happens.";
-  if (/opioid/.test(t) && (/benzodiazep|phenobarbital|barbiturate/.test(t) || /azepam|zolam|clobazam|clorazepate|chlordiazepoxide/.test(drug)))
-    return "Taking it with opioids, alcohol or other sedatives can slow breathing dangerously. Stop it gradually, with your prescriber, rather than all at once.";
-  if (/abuse|misuse/.test(t) && /stimulant|amphetamine|methylphenidate/.test(t))
-    return "Can be misused and lead to addiction. Take it only as prescribed and keep it somewhere secure.";
-  if (/opioid/.test(t) && /addiction|abuse|misuse|overdose/.test(t))
-    return "Carries opioid risks: misuse, overdose and dangerously slowed breathing, especially with alcohol or sedatives.";
-  if (/stevens|epidermal necrolysis|serious rash/.test(t))
-    return "Can cause a rare but serious skin reaction. Call your prescriber about any new rash, especially in the first two months.";
-  if (/hepatotoxic|liver/.test(t))
-    return /pregnan|fetal|birth defect|teratogen/.test(t)
-      ? "Can cause serious liver damage and harm a developing baby. Regular blood tests are needed."
-      : "Can cause serious liver damage. Regular blood tests are needed.";
-  if (/qt|torsade/.test(t))
-    return "Can cause a dangerous heart-rhythm problem. An ECG may be needed before and during treatment.";
-  if (/respiratory depression|breathing/.test(t) && /oxybate|cns depressant|central nervous system depressant/.test(t))
-    return "Can slow breathing dangerously, especially with alcohol or sedatives. It is only available through a restricted program.";
-  if (/driv/.test(t) && /impair/.test(t))
-    return "Impairs driving. Do not drive or do other risky activities for at least 12 hours after a dose.";
-  if (/visual field|\bvision\b/.test(t))
-    return "Can cause permanent loss of side vision, so regular eye exams are required.";
-  if (/younger than 2|under 2 years/.test(t))
-    return "Not for children under 2: it can slow their breathing dangerously.";
-  if (/continuous monitoring|continuously monitor|hospital/.test(t) && /administ/.test(t))
-    return "Given only in hospitals or clinics that can monitor breathing continuously.";
-  if (/lactic acidosis/.test(t))
-    return "Rarely causes lactic acidosis, a dangerous build-up of acid in the blood.";
-  if (/sedation|loss of consciousness/.test(t) && /infusion|administration/.test(t))
-    return "Can cause heavy sedation or passing out, so it is given only where you can be monitored.";
-  return firstSentence(text.replace(/^\[?[^\]:]*boxed warning\]?:\s*/i, ""), 140) ?? text;
+  const first = BOXED_RULES.find((r) => r.test(t, drug));
+  const plain = (r: BoxedRule, s: string) => (r.id === "suicidality" && /atomoxetine|viloxazine/.test(drug) ? r.text("adhd") : r.text(s));
+  if (!first) return firstSentence(text.replace(/^\[?[^\]:]*boxed warning\]?:\s*/i, ""), 140) ?? text;
+  const found: { id: string; at: number; text: string }[] = [];
+  const sentencesOf = t.split(/\n+|(?<=[.!?])\s+(?=[a-z(])/);
+  sentencesOf.forEach((sentence, at) => {
+    const rule = BOXED_RULES.find((r) => r.test(sentence, drug));
+    if (!rule || found.some((f) => f.id === rule.id)) return;
+    if (rule.id === first.id) found.push({ id: rule.id, at, text: plain(first, t) });
+    else if (rule.independent) found.push({ id: rule.id, at, text: plain(rule, sentence) });
+  });
+  // The whole-text rule may span sentences (liver and pregnancy); it still leads when no single sentence holds it.
+  if (!found.some((f) => f.id === first.id)) found.unshift({ id: first.id, at: -1, text: plain(first, t) });
+  return found.sort((a, b) => a.at - b.at).map((f) => f.text).join(" ");
 }
 
 const TIME_WORDS = /^(?:day|days|week|weeks|month|months|first|after|year|years|session|sessions|hour|hours|minute|minutes|long[- ]term)\b/i;
