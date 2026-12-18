@@ -116,18 +116,18 @@ export function layoutModel(o: LayoutOptions): ModelGeometry {
   const compact = o.compact;
   const labelSize = compact ? 15 : W >= 620 ? 20 : 18;
   const labelH = Math.round(labelSize * 1.3);
-  const labelGap = compact ? 5 : 10;
+  const labelGap = compact ? 4 : 10;
   const stroke = compact ? 1.25 : 1.5;
   const rim = compact ? 3 : 5;
   const margin = compact ? 5 : 7;
   const pad = 4;
-  const nodeOf = (r: number) => (compact ? clamp(0.42 * r, 64, 72) : clamp(0.39 * r, 84, 112));
+  // Phones: 64 to 72 pixel nodes (60 on the narrowest screens), never below a comfortable touch target.
+  const nodeOf = (r: number) => (compact ? clamp(0.42 * r, W >= 330 ? 64 : 60, 72) : clamp(0.39 * r, 84, 112));
   const centreSize = 26;
   const centreH = Math.round(centreSize * 1.2);
 
   // The legend gets a row of its own unless it fits beside the bottom label.
   const legendRow = 24;
-  const widest = Math.max(...o.items.map((i) => measure(i.label, labelSize, "semibold")));
   const bottomItem = [...o.items].sort((a, b) => Math.abs(180 - a.angle) - Math.abs(180 - b.angle))[0];
   const bottomW = measure(bottomItem?.label ?? "", labelSize, "semibold");
 

@@ -51,16 +51,23 @@ describe("every line of an explanation says what it is", () => {
 });
 
 describe("taking insurance, read across the practice", () => {
-  it("reaches Payment only, with the claims work, the payer mix, later money, credentialing and the example rate", async () => {
+  it("reaches Intake and Billing, with the claims work, the payer mix, later money, credentialing and the example rate", async () => {
     const { view } = await setup({ payment: "cash", delivery: "in-person", stage: "established" });
     const { view: v } = view("payment:both");
     expect(v.isEmpty).toBe(false);
-    expect(v.stages.filter((s) => s.affected).map((s) => s.stageId)).toEqual(["paid"]);
-    expect(v.stations.billing_ledger).toMatch(/insurance claims/);
+    // Where the work is done in a client's path, from each capability's lifecycle stage: benefits are
+    // checked at intake (an access-stage capability) though the billing system does it; claims, the
+    // clearinghouse and denials are billing. Nothing in the records reaches Operations.
+    expect(v.stages.filter((s) => s.affected).map((s) => s.stageId)).toEqual(["welcome", "paid"]);
+    expect(v.stages.find((s) => s.stageId === "welcome")!.notes).toEqual(["Adds eligibility checks"]);
+    expect(v.stages.find((s) => s.stageId === "paid")!.notes[0]).toMatch(/^Adds insurance claims/);
+    expect(v.stages.find((s) => s.stageId === "run")!.affected).toBe(false);
+    // The function is still marked once, with all of its new work.
+    expect(v.stations.billing_ledger).toMatch(/insurance claims.*eligibility checks/);
     expect(group(v, "changes").join(" ")).toMatch(/Billing now includes insurance claims/);
     expect(group(v, "changes").some((l) => /insurers at \$110 a session \(an example\)/.test(l))).toBe(true);
     expect(group(v, "changes").some((l) => /Money arrives later: insurers pay 1 month after the session/.test(l))).toBe(true);
-    expect(group(v, "same")[0]).toBe("Access, Intake, Care and Operations stay as they are.");
+    expect(group(v, "same")[0]).toBe("Access, Care and Operations stay as they are.");
     expect(group(v, "same").some((l) => /^The same caseload/.test(l))).toBe(true);
     // The atlas's own record, not new wording.
     expect(group(v, "takes").some((l) => /^Payer credentialing with each plan you join: billing an insurer requires being credentialed with that insurer first\.$/.test(l))).toBe(true);
