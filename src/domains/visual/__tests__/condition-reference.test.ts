@@ -132,10 +132,10 @@ describe("trusted links", () => {
 
 describe("review line", () => {
   it("states a review only when the record names the board or a reviewer", () => {
-    expect(reviewLine({ reviewBoard: "official", lastReviewed: "2025-11-24", lastUpdated: "2026-12-16" }, {})).toEqual({ reviewed: "November 2025", updated: "December 2026", sources: 0 });
+    expect(reviewLine({ reviewBoard: "official", lastReviewed: "2025-11-24", lastUpdated: "2026-12-16" }, {})).toEqual({ by: "Reviewed by the HeyPsych Medical Review Board, November 2025", reviewed: "November 2025", updated: "December 2026", sources: 0 });
     expect(reviewLine({ medicalReviewerIds: [], reviewBoard: "none", lastReviewed: "2025-11-24" }, {}).reviewed).toBeNull();
     expect(reviewLine({ medicalReviewerIds: ["john-lee-md"], lastReviewed: "2025-11-24", lastUpdated: "2025-11-30" }, {}).updated).toBeNull();
-    expect(reviewLine(undefined, { citations: [{ text: "A source" }] })).toEqual({ reviewed: null, updated: null, sources: 1 });
+    expect(reviewLine(undefined, { citations: [{ text: "A source" }] })).toEqual({ by: null, reviewed: null, updated: null, sources: 1 });
   });
 });
 

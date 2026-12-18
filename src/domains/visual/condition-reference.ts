@@ -10,6 +10,7 @@
  * Checked on every condition record in `__tests__/condition-reference.test.ts`.
  */
 
+import { reviewAttribution, reviewedByLine } from "@/domains/review/attribution";
 import { classificationOf, icdCodes } from "@/domains/conditions/classification";
 import { labelFor } from "@/domains/conditions/experience/model";
 import { isClinicianFacing, isCrisisTool, isListable, toFinderApp } from "@/domains/patient-tools/finder/model";
@@ -70,6 +71,8 @@ export function frequencyFigures(prevalence: string | null, frequencies: { group
 // Review state
 
 export interface ReviewLine {
+  /** "Reviewed by the HeyPsych Medical Review Board, November 2025" (src/domains/review/attribution.ts); null without a dated board review. */
+  by: string | null;
   /** "November 2025", only when the record shows a review by the board or a named reviewer. */
   reviewed: string | null;
   /** "December 2026", only when the record was updated in a later month than its review. */
@@ -78,16 +81,6 @@ export interface ReviewLine {
   sources: number;
 }
 
-function monthYear(iso: unknown): { label: string; key: number } | null {
-  const s = str(iso);
-  if (!s || !/^\d{4}-\d{2}(-\d{2})?/.test(s)) return null;
-  const d = new Date(`${s.slice(0, 10).padEnd(10, "-01").replace(/-$/, "")}T00:00:00Z`);
-  if (Number.isNaN(d.getTime())) return null;
-  return {
-    label: d.toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" }),
-    key: d.getUTCFullYear() * 12 + d.getUTCMonth(),
-  };
-}
 
 export function citationsOf(content: Record<string, unknown>): { text: string; url: string | null }[] {
   const raw = Array.isArray(content.citations) ? content.citations : Array.isArray(content.references) ? content.references : [];
@@ -97,16 +90,13 @@ export function citationsOf(content: Record<string, unknown>): { text: string; u
 }
 
 export function reviewLine(editorial: unknown, content: Record<string, unknown>): ReviewLine {
-  const e = isObj(editorial) ? editorial : {};
-  const reviewers = Array.isArray(e.medicalReviewerIds) ? e.medicalReviewerIds.filter((r) => typeof r === "string" && r.trim()) : [];
-  const board = str(e.reviewBoard);
-  // A date alone is not a review: the record must name the board or a reviewer.
-  const shows = board === "official" || reviewers.length > 0;
-  const reviewed = shows ? monthYear(e.lastReviewed) : null;
-  const updated = monthYear(e.lastUpdated);
+  // One attribution model for every clinical page: board review and named members are separate facts.
+  const a = reviewAttribution(editorial);
+  const label = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" }) : null);
   return {
-    reviewed: reviewed?.label ?? null,
-    updated: reviewed && updated && updated.key > reviewed.key ? updated.label : null,
+    by: reviewedByLine(a),
+    reviewed: label(a.reviewed),
+    updated: label(a.updated),
     sources: citationsOf(content).length,
   };
 }
