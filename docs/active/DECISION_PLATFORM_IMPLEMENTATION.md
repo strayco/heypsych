@@ -2757,6 +2757,84 @@ Closes the production advisories left open above. Dependencies only: no source c
 
 **Left open:** 41 advisories in development-only packages. Lighthouse CI needs a major upgrade; the rest have in-range fixes. `npm audit fix` crashes in npm 10.9.8 (`Cannot read properties of null (reading 'edgesOut')`), so this upgrade's in-range updates were made with `npm update`.
 
+### HeyPsych 1.0 — Find care, one care experience (2026-12-17, CARE workstream branch)
+
+Founder direction (sections 17–18): one care experience instead of provider
+directories, online services, apps and support navigation side by side;
+direct discovery with optional guidance; kinds of help never presented as
+interchangeable or as a ladder; cost, coverage and limits understandable;
+unverified availability never shown as confirmed.
+
+**`/find-support` (the hub):** urgent band first (988 call, text and chat,
+Crisis Text Line, 911, other lines; server-rendered, read from the crisis
+records with the contract's hardcoded lines as fallback); starting points as
+typographic rows (therapist, psychiatrist, child or teen, affordable, between
+appointments, search) with the guided start last; "Who does what", the eight
+kinds of help side by side (`src/domains/patient-support/kinds-of-help.ts`,
+`src/components/care/WhoDoesWhat.tsx`: a table from a laptop up, short
+entries on a phone). The affordable row carries `id="affordable"` for search.
+`SupportEntry.tsx` and the "How the guided start works" pathway are removed.
+
+**New routes:** `/find-support/affordable` (free lines; lower-cost therapy
+gated on the routes HeyPsych's therapist guide lists; insurance, Medicaid and
+Medicare; EAPs and student counseling as their records describe them; free
+apps and groups) and `/find-support/young-people` (youth lines from the crisis
+records, who to talk to first in the reviewed primary-care wording, services
+whose one-liner says they serve children, teens or families, family and youth
+groups). Both are composed from records in `src/app/find-support/_lib/`.
+
+**`/tools` and the 14 need pages:** lead with needs (`src/domains/patient-tools/needs.ts`).
+A need opens beside the list on a laptop (links enhanced into a vertical tab
+list) and links to its page on a phone. Each page shows a few options from
+each kind of help (apps on your own, peer support and coaching, therapy,
+psychiatry), then every option on request (a native disclosure with filters
+for kind, need and payment). Order (`pickOrder`, `pickOrderFor`, stated on the
+page): regular care before intensive and prescription-only products; on a
+need page, options made mainly for that need; elsewhere, services for more
+than one need before single-need programs; then research on record, a
+published price, privacy grade, name. Never store review counts, payment or
+commercial fields. Every option names its kind, one complete line (the
+record's one-liner), the price as recorded ("Price not published" replaces
+"Paid"), research and privacy, each said plainly when missing.
+Removed: the support ladder, the fit picker with role picks ("Most used" was
+won by store review counts), the glance strip, shelves, `AppCard`, `FactRow`,
+the ladder and fit models and their tests.
+
+**App profiles:** breadcrumb from Find care, the lists' kind label, "Who it
+suits" as two plain lists (good fit / not the right fit; the tap widget is
+gone), no truncated alternatives or guide teasers, fact chips removed,
+plainer trade-offs. URLs, canonicals and JSON-LD unchanged.
+
+**`/psychiatrists`:** one location field (city and state, or ZIP) plus an
+optional specialty; name search one tap away; results keep only
+psychiatrists practising where asked (the registry's "Psychiatry" search also
+returned neurologists and mailing-address matches); idle, empty and error
+states with next steps, other routes and 988. Profiles are server-rendered
+from NPPES with their own canonical, registered specialties (no longer called
+board certifications), licenses, the NPPES record link and what to ask the
+practice. The search API no longer fills in "MD" when the registry has no
+credential (`src/app/api/providers/search/route.ts`).
+
+**Support pages:** the three kinds of support are links between their pages;
+breadcrumbs name the page; the crisis-lines filter offers ten audiences
+instead of 29 count chips. Numbers as held ("Text VOICE to 20121", the
+Veterans line "Call 988, then press 1").
+
+**Evidence (dev server, local data):** `tsc --noEmit` clean; `vitest run`
+120 files passed, 8 skipped; 2,329 tests passed, 83 skipped, 0 failed (new:
+finder kinds, order and complete lines; kinds of help; urgent lines; location
+parsing; hub privacy and urgent-first rendering). ESLint on touched files: 0
+errors. JavaScript disabled: urgent help present on the hub, the guided start,
+both new routes, `/tools`, a need page, `/psychiatrists` and the support pages.
+Screens at 390/768/1280/1440: `Claude outputs/heypsych-1.0/care/`.
+
+**Open, for the owner:** the new patient-facing wording in kinds-of-help and
+the two route pages needs clinical sign-off (contract §12.4); the
+`hazelden-betty-ford` record is typed as a crisis tool; some therapy records
+(e.g. DynamiCare Health, a contingency-management recovery program) carry the
+therapy-platform type; the NAMI HelpLine text keyword should be re-checked in
+the quarterly crisis review.
+
 <!-- END IMPLEMENTATION STATE -->
 
 ## Supabase egress fix (2026-10-26)

@@ -610,3 +610,25 @@ wording, not new clinical guidance:
 Analytics: `hadCrisisSignal` was removed from `support_path_shown`, and the
 event is not sent when the path shown is crisis support.
 
+### 12.4 HeyPsych 1.0: the Find care hub (2026-12-17)
+
+No change to the evaluator, the urgency gate, crisis handling, routing or
+the journey (`NextStepJourney`, still at `/find-support?need=support`).
+
+- The entry is now the Find care hub. `SupportEntry.tsx` ("What brings you
+  here?") is replaced by direct routes in the visitor's words (therapist,
+  psychiatrist, a child or teen, affordable care, support between
+  appointments, search) with the guided start offered last as "Not sure yet",
+  using the sentence authorized in §12.2–12.3 unchanged
+  (`src/app/find-support/_lib/routes.ts`). Guidance stays optional.
+- Urgent help opens every Find care page, server-rendered: 988 (call, text,
+  chat), the Crisis Text Line, 911 and the full crisis list. Numbers are read
+  from the crisis records; if none load, the hardcoded `CRISIS_RESOURCES`
+  stand in (`src/domains/patient-support/urgent-lines.ts`). Checked with
+  JavaScript disabled.
+- "Who does what" (`src/domains/patient-support/kinds-of-help.ts`) restates
+  general US scope of practice and reuses the reviewed support-path wording
+  where it says the same thing; new patient-facing wording there (credentials,
+  diagnose and prescribe answers, how people usually pay) needs the clinical
+  owner's sign-off like the rest of §12.
+
