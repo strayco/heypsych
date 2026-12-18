@@ -1,297 +1,207 @@
 /**
- * A treatment or medication, as a visual reference.
+ * A treatment, as a reference people can take in quickly and go deeper in.
  *
- * The same system as a condition: what it is called and what it is, in
- * plain words; the few facts that orient (what it's for, when it starts
- * working, what to know); then the dimensions the record holds as tabs
- * (what it's for, what to expect, side effects, your situation, when to
- * get help). The interactive explorers are the existing ones, fed by the
- * treatment model; the full clinical guide follows as the deeper layer.
+ * The title block says what it is called, what kind of treatment it is and
+ * what it is, with the few facts a reader scans in seconds and anything that
+ * must be known first. Then the pathways that fit its kind, one open at a
+ * time:
+ *
+ * - medicines and supplements: what it's for, how it works, what to expect,
+ *   side effects and risks, how it compares, questions to ask;
+ * - therapies and complementary approaches: what happens, what it's for,
+ *   what it asks of you, what can be hard, who provides it, evidence and
+ *   limits, related approaches;
+ * - procedures and treatments in research: what happens, what it's for,
+ *   side effects and risks, who provides it, evidence and limits, how it
+ *   compares.
+ *
+ * Every pathway is built from the record by `src/domains/visual/`
+ * adapters; one the record cannot fill is left out. The clinical detail
+ * follows for the reader who wants the record in full.
  */
 
-import Link from "next/link";
 import type { TreatmentV3 } from "@/lib/schemas/treatment-v3";
-import { buildTreatmentExperience, firstSentence } from "@/domains/treatments/experience/model";
-import { UsesExplorer } from "@/components/treatments/experience/UsesExplorer";
-import { SideEffectExplorer } from "@/components/treatments/experience/SideEffectExplorer";
-import { SituationPicker } from "@/components/treatments/experience/SituationPicker";
-import { FeelJourney } from "@/components/treatments/experience/FeelJourney";
-import { SaveToPath } from "@/components/path/SaveToPath";
-import { treatmentFacts } from "@/domains/path/facts";
-import { featureFlags } from "@/lib/config/feature-flags";
-import { Waves, toneFor } from "@/components/illustrations/Waves";
-import { ReferenceTabs, type ReferenceTab } from "./ReferenceTabs";
-import { ComparisonMatrix } from "@/components/visual/ComparisonMatrix";
 import type { Matrix } from "@/domains/visual/schema";
+import { buildTreatmentExperience } from "@/domains/treatments/experience/model";
+import {
+  brandLine,
+  classLine,
+  courseOf,
+  definitionOf,
+  displayTitle,
+  evidenceOf,
+  groupedUses,
+  howTaken,
+  isDrugLike,
+  outcomesOf,
+  participationOf,
+  plain,
+  providersOf,
+  researchStatus,
+  risksOf,
+  sentences,
+  sourcesOf,
+  stoppingOf,
+  boxedPlainOf,
+  interactionsSituation,
+  takingOf,
+  timelineOf,
+  timeToWork,
+  timingNotesOf,
+  treatmentKind,
+} from "@/domains/visual/treatment-visuals";
+import { curatedComparisonsFor, familyOf, relatedApproaches } from "@/domains/visual/treatment-relations";
+import { treatmentFacts } from "@/domains/path/facts";
+import { treatmentQuestions } from "@/domains/path/questions";
+import { featureFlags } from "@/lib/config/feature-flags";
+import { SaveToPath } from "@/components/path/SaveToPath";
+import { Pathways, type PathwayTab } from "./treatment/Pathways";
+import { TitleBlock, UsesFact, type Fact } from "./treatment/TitleBlock";
+import { ClinicalDetail } from "./treatment/ClinicalDetail";
+import {
+  AsksPanel,
+  ComparePanel,
+  EvidencePanel,
+  ExpectPanel,
+  HardPanel,
+  HowItWorksPanel,
+  ProvidersPanel,
+  QuestionsPanel,
+  RisksPanel,
+  SessionsPanel,
+  UsesPanel,
+  clinicianFor,
+} from "./treatment/panels";
 
-const HUBS: Record<string, { label: string; href: string }> = {
-  medication: { label: "Medications", href: "/treatments/medications" },
-  therapy: { label: "Therapies", href: "/treatments/therapy" },
-  supplement: { label: "Supplements", href: "/treatments/supplements" },
-  alternative: { label: "Complementary approaches", href: "/treatments/alternative" },
-  interventional: { label: "Procedures", href: "/treatments/interventional" },
-  investigational: { label: "Investigational", href: "/treatments/investigational" },
-};
+type Rec = Record<string, unknown>;
 
-/**
- * Words that depend on the kind of treatment: who to talk to, whether "approved"
- * and "off-label" apply, and whether the record's risks are reasons to get help
- * at once (a medicine's serious risks) or things worth knowing (a therapy's).
- */
-function kindWords(modality: string) {
-  switch (modality) {
-    case "medication":
-      return { clinician: "your prescriber", advice: "your prescriber or pharmacist", effects: "Side effects", drug: true, urgent: true };
-    case "investigational":
-      return { clinician: "the study team", advice: "a clinician", effects: "Side effects", drug: true, urgent: true };
-    case "interventional":
-      return { clinician: "the treating clinician", advice: "the treating clinician", effects: "Side effects", drug: true, urgent: true };
-    case "therapy":
-      return { clinician: "your therapist", advice: "a clinician", effects: "What can be hard", drug: false, urgent: false };
-    case "supplement":
-      return { clinician: "a clinician or pharmacist", advice: "a clinician or pharmacist", effects: "Side effects", drug: false, urgent: false };
-    default:
-      return { clinician: "a clinician", advice: "a clinician", effects: "Possible downsides", drug: false, urgent: false };
-  }
-}
+const section = (t: TreatmentV3, type: string) => (t.sections ?? []).find((s) => s.type === type) as Rec | undefined;
+const text = (v: unknown) => (typeof v === "string" && v.trim() ? v : null);
 
-function PanelHead({ title, intro }: { title: string; intro?: string | null }) {
-  return (
-    <div className="max-w-[46rem]">
-      <h2 className="hp-title text-[32px] sm:text-[42px]">{title}</h2>
-      {intro && <p className="mt-3 text-[16.5px] leading-relaxed text-label-secondary">{intro}</p>}
-    </div>
-  );
-}
+export async function TreatmentReference({
+  treatment,
+  comparison = null,
+  comparedFor = null,
+}: {
+  treatment: TreatmentV3;
+  /** Built on the server: this treatment beside the usual first choices for its main use. */
+  comparison?: Matrix | null;
+  comparedFor?: string | null;
+}) {
+  const t = treatment;
+  const x = buildTreatmentExperience(t);
+  const kind = treatmentKind(t);
+  const slug = t.identity.slug;
+  const title = displayTitle(t);
+  const aka = [brandLine(t), classLine(t)].filter(Boolean).join(" · ") || null;
+  const groups = groupedUses(x, kind);
+  const drug = isDrugLike(kind);
+  const medicine = kind === "medication" || kind === "supplement";
+  const course = courseOf(t);
+  const risks = risksOf(t, x);
+  const evidence = evidenceOf(t);
+  const sources = sourcesOf(t);
+  const facts = treatmentFacts(t);
+  // The shared plain boxed warning can be clipped; questions quote the whole sentence.
+  const boxedPlain = boxedPlainOf(x);
+  const questions = treatmentQuestions(x.name, facts).map((q) => (q.basis && q.basis === facts.boxedWarning ? { ...q, basis: boxedPlain } : q));
+  // Situations as the record states them; "On other medicines" rebuilt so no interaction is cut short.
+  const interactions = interactionsSituation(t);
+  const situations = [...x.situations.filter((s) => s.id !== "interactions"), ...(interactions ? [interactions] : [])];
+  const curated = curatedComparisonsFor(slug).map((c) => ({ slug: c.slug, name: c.name }));
+  const mainUse = [...groups.main, ...groups.other].find((u) => u.hasPage) ?? null;
 
-export function TreatmentReference({ treatment, comparison = null, comparedFor = null }: { treatment: TreatmentV3; /** Built on the server: this treatment beside the usual first choices for its main use. */ comparison?: Matrix | null; comparedFor?: string | null }) {
-  const x = buildTreatmentExperience(treatment);
-  const modality = treatment.taxonomy?.modality ?? "medication";
-  const hub = HUBS[modality] ?? { label: "Treatments", href: "/treatments" };
-  const words = kindWords(modality);
-  const generic = treatment.identity?.generic_name;
-  const brands = treatment.identity?.brand_names ?? [];
-  // "Sertraline (Zoloft)" reads as Sertraline, with the brand beside the class.
-  const title = generic ? generic.replace(/^./, (c) => c.toUpperCase()) : x.name.replace(/\s*\(.*\)\s*$/, "");
-  const subtitle = [brands.length ? brands.slice(0, 3).join(", ") : null, x.kind].filter(Boolean).join(" · ");
-  const reviewedRaw = treatment.editorial?.lastReviewed ?? treatment.editorial?.lastUpdated;
-  const reviewed = reviewedRaw ? new Date(reviewedRaw).toLocaleDateString("en-US", { month: "long", year: "numeric" }) : null;
-  const slug = treatment.identity?.slug ?? title.toLowerCase();
-  const plainName = title;
-
-  const tabs: ReferenceTab[] = [];
-  if (x.uses.length) {
-    tabs.push({
+  // The facts a reader scans in seconds.
+  const scan: Fact[] = [];
+  const listed = [...groups.main, ...groups.other];
+  const usesTotal = listed.length + groups.extra.length;
+  if (usesTotal > 0) {
+    scan.push({
       id: "uses",
-      label: "What it’s for",
-      icon: "look",
-      panel: (
-        <div>
-          <PanelHead title="What it’s for" intro={words.drug ? `Choose a condition to see how ${plainName} is used for it, and whether it is approved for that use.` : `Choose a condition to see how ${plainName} is used for it.`} />
-          <div className="mt-8">
-            <UsesExplorer uses={x.uses} treatmentName={plainName} drug={words.drug} />
-          </div>
-        </div>
-      ),
+      label: kind === "therapy" || kind === "complementary" ? "Commonly used for" : listed.length ? "Used for" : "Used off-label for",
+      value: <UsesFact uses={listed.length ? listed : groups.extra} approved={drug && groups.approved} total={usesTotal} />,
     });
   }
-  if (x.feel) {
-    tabs.push({
-      id: "expect",
-      label: "What to expect",
-      icon: "activity",
-      panel: (
-        <div>
-          <PanelHead title="What to expect" intro="What is common at each point, step by step. The lines are typical experiences written as examples, not quotes from individuals; everyone’s course is different." />
-          <div className="mt-8">
-            <FeelJourney journey={x.feel} />
-          </div>
-        </div>
-      ),
-    });
-  }
-  if (x.sideEffects.length) {
-    tabs.push({
-      id: "side-effects",
-      label: words.effects,
-      icon: "assessment",
-      panel: (
-        <div>
-          <PanelHead
-            title={words.effects}
-            intro={words.drug ? `How many people in 100 notice each one in clinical studies. Many early side effects fade within a few weeks; tell ${words.clinician} about any that do not.` : `What people commonly find hard, and how often where studies report it. Raise any that last with ${words.clinician}.`}
-          />
-          <div className="mt-8">
-            <SideEffectExplorer effects={x.sideEffects} />
-          </div>
-        </div>
-      ),
-    });
-  }
-  if (x.situations.length) {
-    tabs.push({
-      id: "situation",
-      label: "Your situation",
-      icon: "support",
-      panel: (
-        <div>
-          <PanelHead title="Your situation" intro={`Choose what applies. Always talk it through with ${words.clinician}.`} />
-          <div className="mt-8">
-            <SituationPicker situations={x.situations} advice={words.advice} />
-          </div>
-        </div>
-      ),
-    });
-  }
-  if (x.warnings.length || x.boxedWarning) {
-    // A medicine's serious risks are reasons to get help at once; a therapy's are things worth knowing.
-    const urgent = words.urgent || Boolean(x.boxedWarning);
-    tabs.push({
-      id: "safety",
-      label: urgent ? "Get help if" : "Worth knowing",
-      icon: "related",
-      panel: (
-        <div>
-          <PanelHead title={urgent ? "Get help right away if" : "Worth knowing"} intro={urgent ? null : "Risks the record notes for this treatment."} />
-          <div className={`mt-8 rounded-[26px] p-6 sm:p-8 ${urgent ? "bg-terracotta-50" : "bg-ivory"}`}>
-            {x.warnings.length > 0 && (
-              <ul className="grid gap-x-10 gap-y-2.5 sm:grid-cols-2">
-                {x.warnings.map((w) => (
-                  <li key={w.headline}>
-                    {w.detail ? (
-                      <details className="group">
-                        <summary className="flex cursor-pointer list-none gap-2.5 py-1 text-[16px] leading-snug text-label-primary [&::-webkit-details-marker]:hidden">
-                          <span aria-hidden className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-terracotta-500" />
-                          <span className="flex-1">{w.headline}</span>
-                          <span aria-hidden className="text-label-tertiary transition-transform group-open:rotate-45">+</span>
-                        </summary>
-                        <p className="mt-1 pl-4 text-[14px] leading-relaxed text-label-secondary">{w.detail}</p>
-                      </details>
-                    ) : (
-                      <p className="flex gap-2.5 py-1 text-[16px] leading-snug text-label-primary">
-                        <span aria-hidden className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-terracotta-500" />
-                        {w.headline}
-                      </p>
-                    )}
-                  </li>
-                ))}
-              </ul>
-            )}
-            {x.boxedWarning && (
-              <p className={`text-[15px] leading-relaxed text-label-secondary ${x.warnings.length ? "mt-6 border-t border-terracotta-200 pt-5" : ""}`}>
-                <strong className="text-label-primary">Boxed warning. </strong>
-                {x.boxedWarningPlain ?? firstSentence(x.boxedWarning, 400)}
-                <span className="mt-2 block text-[13px] text-label-tertiary">Official wording: {firstSentence(x.boxedWarning, 400)}</span>
-              </p>
-            )}
-            <p className="mt-5 text-[15px] font-medium text-label-primary">
-              Thoughts of suicide? Call or text{" "}
-              <a href="tel:988" className="font-semibold underline underline-offset-4">
-                988
-              </a>
-              , any time (US).
-            </p>
-          </div>
-        </div>
-      ),
-    });
+  if (medicine) {
+    const taken = howTaken(t);
+    if (taken) scan.push({ id: "taken", label: "How it’s taken", value: taken });
+    const when = timeToWork(t);
+    if (when) scan.push({ id: "when", label: "Time to work", value: when });
+  } else if (course) {
+    if (course.length) scan.push({ id: "course", label: "A typical course", value: course.length });
+    const sessions = [course.sessionLength, course.frequency ? course.frequency.charAt(0).toLowerCase() + course.frequency.slice(1) : null].filter(Boolean).join(", ");
+    if (sessions) scan.push({ id: "sessions", label: "Sessions", value: sessions.charAt(0).toUpperCase() + sessions.slice(1) });
   }
 
-  if (comparison && comparedFor) {
-    tabs.splice(1, 0, {
-      id: "compare",
-      label: "How it compares",
-      icon: "treatment",
-      panel: (
-        <div>
-          <PanelHead title="How it compares" intro={`${plainName} beside the usual first choices for ${comparedFor.toLowerCase()}, on what each treatment’s record holds. A comparison, not a recommendation.`} />
-          <div className="mt-8">
-            <ComparisonMatrix caption={comparison.caption} columns={comparison.columns} rows={comparison.rows} note={comparison.note} />
-          </div>
-        </div>
-      ),
-    });
-  }
+  // Where "compare" starts: this treatment beside the first other usual choice, or another of its family.
+  const family = await familyOf(t);
+  const other = comparison?.rows.find((r) => !r.current)?.id ?? family?.members[0]?.slug ?? null;
+  const compareHref = other ? `/treatments/compare?items=${slug},${other}` : `/treatments/compare?items=${slug}`;
 
-  const [lead, ...rest] = (x.lede ?? "").split(/(?<=[.!?])\s+/);
+  const mechanism = sentences(text(section(t, "mechanism")?.text), 2);
+  const tabs: PathwayTab[] = [];
+  const add = (id: string, label: string, icon: PathwayTab["icon"], panel: React.ReactNode) => {
+    if (panel) tabs.push({ id, label, icon, panel });
+  };
+
+  const usesPanel = UsesPanel({ groups, kind, name: title, outcomes: medicine ? [] : outcomesOf(t) });
+  const risksPanel = RisksPanel({
+    kind,
+    name: title,
+    risks,
+    boxed: x.boxedWarning ? plain(x.boxedWarning) : null,
+    situations,
+    summary: sentences(text(section(t, "adverse_effects")?.summary), 2),
+  });
+
+  if (medicine) {
+    const details = ((t.clinical_profile?.modality_details as Rec | undefined)?.details ?? {}) as Rec;
+    const supplementFacts = kind === "supplement" ? [{ label: "What it is", value: text(details.compound_type) }, { label: "Where it comes from", value: text(details.natural_source) }].filter((f): f is { label: string; value: string } => Boolean(f.value)) : [];
+    add("uses", "What it’s for", "uses", usesPanel);
+    add("how-it-works", "How it works", "how", HowItWorksPanel({ name: title, mechanism, placeInCare: sentences(text(section(t, "clinical_context")?.text), 3), family, facts: supplementFacts, compareHref: other ? compareHref : null }));
+    add("expect", "What to expect", "expect", ExpectPanel({ name: title, timeline: timelineOf(t, x), notes: timingNotesOf(t), taking: takingOf(t), stopping: stoppingOf(t) }));
+    add("risks", "Side effects & risks", "risks", risksPanel);
+    add("compare", "How it compares", "compare", ComparePanel({ name: title, matrix: comparison, comparedFor, compareHref, curated }));
+    add(
+      "questions",
+      "Questions to ask",
+      "questions",
+      QuestionsPanel({ kind, questions, save: featureFlags.pathWorkspace ? <SaveToPath kind="treatment" slug={slug} name={x.name} facts={facts} /> : null })
+    );
+  } else {
+    const participation = participationOf(t);
+    const providers = providersOf(t);
+    const research = kind === "procedure" || kind === "investigational";
+    const related = mainUse && !research ? await relatedApproaches(t, mainUse.slug) : [];
+    const alongside = ((section(t, "integration_support")?.concurrent_therapies ?? []) as unknown[]).filter((v): v is string => typeof v === "string" && v.trim().length > 0);
+    add("sessions", "What happens", "sessions", SessionsPanel({ name: title, kind, mechanism, course }));
+    add("uses", "What it’s for", "uses", usesPanel);
+    if (research) {
+      add("risks", "Side effects & risks", "risks", risksPanel);
+    } else {
+      add("asks", "What it asks of you", "asks", AsksPanel({ course, participation }));
+      add("hard", "What can be hard", "hard", HardPanel({ overall: sentences(text((t.clinical_profile?.safety as Rec | undefined)?.overall_safety), 1), risks }));
+    }
+    add("providers", "Who provides it", "providers", ProvidersPanel({ kind, providers, screening: participation?.screening ?? [], questions }));
+    add("evidence", "Evidence and limits", "evidence", EvidencePanel({ evidence, sourceCount: sources.length }));
+    add(research ? "compare" : "related", research ? "How it compares" : "Related approaches", research ? "compare" : "related", ComparePanel({ name: title, matrix: comparison, comparedFor: comparedFor ?? mainUse?.name ?? null, compareHref, curated, related, alongside }));
+  }
 
   return (
     <div className="bg-canvas" itemScope itemType="https://schema.org/MedicalWebPage">
-      <header className="relative isolate overflow-hidden">
-        <Waves tone={toneFor(modality)} seed={slug} className="absolute right-0 top-0 -z-10 h-[150px] w-full opacity-70 sm:h-[300px] sm:w-[66%] sm:opacity-95 [mask-image:linear-gradient(to_right,transparent,black_40%)]" />
-        <div className="mx-auto max-w-[1320px] px-5 pb-8 pt-6 sm:px-8 sm:pt-8">
-          <nav aria-label="Breadcrumb" className="text-[14px] text-label-tertiary">
-            <ol className="flex flex-wrap items-center gap-1.5">
-              <li>
-                <Link href="/treatments" className="font-medium text-evergreen-700 hover:underline">
-                  Reference
-                </Link>
-              </li>
-              <li aria-hidden>›</li>
-              <li>
-                <Link href={hub.href} className="font-medium text-evergreen-700 hover:underline">
-                  {hub.label}
-                </Link>
-              </li>
-              <li aria-hidden>›</li>
-              <li aria-current="page" className="text-label-secondary">
-                {title}
-              </li>
-            </ol>
-          </nav>
-          <h1 itemProp="name headline" className={`hp-display mt-6 ${title.length > 22 ? "text-[44px] sm:text-[64px]" : "text-[56px] sm:text-[84px] lg:text-[96px]"}`}>
-            {title}
-          </h1>
-          {subtitle && <p className="mt-2 text-[19px] text-label-secondary sm:text-[22px]">{subtitle}</p>}
-          {lead && (
-            <>
-              <p itemProp="abstract" className="mt-6 max-w-[48rem] text-[18px] leading-relaxed text-label-primary sm:text-[19px]">
-                {lead} {rest.length > 0 && <span className="hidden text-label-secondary sm:inline">{rest.join(" ")}</span>}
-              </p>
-              {rest.length > 0 && (
-                <details className="group mt-2 sm:hidden">
-                  <summary className="cursor-pointer list-none text-[15px] font-medium text-evergreen-700 [&::-webkit-details-marker]:hidden">
-                    <span className="group-open:hidden">Read more</span>
-                    <span className="hidden group-open:inline">Less</span>
-                  </summary>
-                  <p className="mt-2 text-[16px] leading-relaxed text-label-secondary">{rest.join(" ")}</p>
-                </details>
-              )}
-            </>
-          )}
-          <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3 text-[13.5px] text-label-tertiary">
-            {reviewed && (
-              <span>
-                Clinically reviewed {reviewed} ·{" "}
-                <Link href="/about/review-methodology" className="underline decoration-separator-opaque underline-offset-4 hover:text-label-secondary">
-                  how we review
-                </Link>
-              </span>
-            )}
-            {featureFlags.pathWorkspace && treatment.identity?.slug && <SaveToPath kind="treatment" slug={treatment.identity.slug} name={x.name} facts={treatmentFacts(treatment)} />}
-          </div>
-          {x.glance.length > 0 && (
-            <div className="mt-8 grid gap-3 sm:grid-cols-3">
-              {x.glance.map((tile) => (
-                <a key={tile.id} href={`#${tile.id === "uses" ? "uses" : tile.id === "onset" ? "expect" : "safety"}`} className={`group rounded-[20px] px-5 py-4 transition-shadow hover:shadow-elevated ${tile.tone === "caution" ? "bg-caution-50 ring-1 ring-caution-200" : "bg-white ring-1 ring-separator"}`}>
-                  <p className={`text-[12px] font-semibold uppercase tracking-[0.07em] ${tile.tone === "caution" ? "text-caution-700" : "text-label-tertiary"}`}>{tile.label}</p>
-                  <p className="mt-1.5 text-[15.5px] leading-snug text-label-primary">{tile.value}</p>
-                </a>
-              ))}
-            </div>
-          )}
-        </div>
-      </header>
+      <TitleBlock treatment={t} kind={kind} title={title} aka={aka} definition={definitionOf(t)} facts={scan} boxed={boxedPlain} status={researchStatus(t)} />
 
-      <div className="mx-auto max-w-[1320px] px-5 pb-6 sm:px-8">
-        {tabs.length > 0 && <ReferenceTabs tabs={tabs} label={`${title}: topics`} />}
-        <div className="mt-14 flex flex-col gap-4 border-t border-separator pt-6 text-[13.5px] text-label-tertiary sm:flex-row sm:items-center sm:justify-between">
-          <p>Educational information to help you ask good questions. It does not replace advice from {words.advice}.</p>
-          <a href="#full-guide" className="font-medium text-evergreen-700 underline decoration-evergreen-200 underline-offset-4">
-            Clinical detail and sources
-          </a>
+      {tabs.length > 0 && (
+        <div className="mx-auto max-w-[1320px] px-5 pb-6 sm:px-8">
+          <Pathways tabs={tabs} label={`${title}: pathways`} />
         </div>
-      </div>
+      )}
+
+      <p className="mx-auto max-w-[1320px] px-5 pb-12 pt-8 text-[14px] text-label-tertiary sm:px-8">
+        Educational information, not a diagnosis or medical advice. Decisions about {kind === "therapy" || kind === "complementary" ? "treatment" : /^[A-Z][a-z]/.test(title) ? title.charAt(0).toLowerCase() + title.slice(1) : title} are made with {clinicianFor(kind)}.
+      </p>
+
+      <ClinicalDetail treatment={t} kind={kind} title={title} />
     </div>
   );
 }

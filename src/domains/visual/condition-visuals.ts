@@ -152,7 +152,17 @@ export function firstChoiceComparison(
   const rows: MatrixRow[] = picks.map((t) => {
     const f = facts.get(t.slug)!;
     const isDrug = t.modality === "medication" || t.modality === "interventional";
-    const approved: MatrixCell = !isDrug ? { kind: "na", text: "Not a drug: no FDA approval applies" } : t.fdaApproved ? { kind: "yes", text: "FDA-approved for this" } : t.use === "off_label" ? { kind: "no", text: "Used off-label" } : { kind: "no", text: "Not FDA-approved for this" };
+    // A use the record does not flag is unknown, not "not approved": records flag approval only where checked.
+    const approved: MatrixCell =
+      t.modality === "investigational"
+        ? { kind: "no", text: "In research; not an approved treatment" }
+        : !isDrug
+          ? { kind: "na", text: "Not a drug: no FDA approval applies" }
+          : t.fdaApproved
+            ? { kind: "yes", text: "FDA-approved for this" }
+            : t.use === "off_label"
+              ? { kind: "no", text: "Used off-label" }
+              : { kind: "unknown", text: "Approval for this use not in HeyPsych’s records" };
     const onset = onsetFor(f.onset, conditionName);
     const session = f.sessionLength ? `${f.sessionLength.replace(/\bminutes\b/, "minute").replace(/\bhours\b/, "hour")} sessions` : null;
     const given = t.modality === "therapy" ? [session, f.formats.length ? lower(f.formats) : null].filter(Boolean).join("; ") : f.routes.length ? lower(f.routes) : "";
@@ -167,9 +177,10 @@ export function firstChoiceComparison(
       cells: [
         { kind: "text", text: KIND_WORD[t.modality] ?? "Treatment" },
         approved,
-        onset ? { kind: "text", text: shorten(onset, 90) } : { kind: "unknown" },
-        given ? { kind: "text", text: shorten(given, 90) } : { kind: "unknown" },
-        sideText ? { kind: "text", text: shorten(sideText, 110) } : t.modality === "therapy" ? { kind: "na", text: "Not a drug; see what can be hard" } : { kind: "unknown" },
+        // Cells keep the record's whole wording; a table cell wraps, it is never cut short.
+        onset ? { kind: "text", text: onset } : { kind: "unknown" },
+        given ? { kind: "text", text: given } : { kind: "unknown" },
+        sideText ? { kind: "text", text: sideText } : t.modality === "therapy" ? { kind: "na", text: "Not a drug; see what can be hard" } : { kind: "unknown" },
       ],
     };
   });

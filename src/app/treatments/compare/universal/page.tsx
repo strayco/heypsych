@@ -9,7 +9,7 @@
  * → /treatments/compare?items=a,b,c&condition=x
  */
 
-import { redirect, permanentRedirect } from "next/navigation";
+import { permanentRedirect } from "next/navigation";
 
 interface PageProps {
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;

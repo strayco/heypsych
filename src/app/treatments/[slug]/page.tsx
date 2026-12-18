@@ -17,9 +17,6 @@ import { notFound } from "next/navigation";
 import { Metadata } from "next";
 import { MetadataFactory } from "@/lib/seo/metadata-factory";
 import { SchemaFactory, safeJsonLd } from "@/lib/seo/schema-factory";
-import { enhanceEntityContent } from "@/lib/linking/content-enhancer";
-import { pruneDeadLinks } from "@/lib/linking/live-paths";
-import TreatmentClientWrapper from "./client-wrapper";
 import { getEntityType, isTreatmentType } from "@/lib/utils/entity-type";
 
 // Canonical treatment loader - single source of truth
@@ -29,7 +26,8 @@ import { TreatmentReference } from "@/components/reference/TreatmentReference";
 import { getTreatmentsForCondition } from "@/domains/treatments/experience/treatments-for-condition";
 import { comparisonCandidates, firstChoiceComparison } from "@/domains/visual/condition-visuals";
 import { loadTreatmentFacts } from "@/domains/visual/treatment-facts";
-import { buildTreatmentExperience, feelJourney } from "@/domains/treatments/experience/model";
+import { buildTreatmentExperience } from "@/domains/treatments/experience/model";
+import type { Matrix } from "@/domains/visual/schema";
 
 // Generate static params for ALL treatments
 // Pre-renders all treatment pages at build time for instant page loads
@@ -97,8 +95,8 @@ export async function generateMetadata({
   }
 }
 
-// Server Component - Fetches data on server (or from cache)
-// Generates complete schema.org stack for SEO + inline links
+// Server Component: the whole reference is rendered here from the local
+// record (no client wrapper), with the complete schema.org stack.
 export default async function TreatmentPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
 
@@ -109,7 +107,7 @@ export default async function TreatmentPage({ params }: { params: Promise<{ slug
     notFound();
   }
 
-  // Convert to Entity format for component compatibility
+  // Convert to Entity format for schema generation
   const entity = treatmentV3ToEntity(treatment);
 
   // Validate that this is actually a treatment, not a resource/condition/provider
@@ -119,10 +117,6 @@ export default async function TreatmentPage({ params }: { params: Promise<{ slug
     notFound();
   }
 
-  // Content enhancement for automatic inline crosslinking
-  // Detects entity names in content and injects {link:} syntax
-  const enhancedEntity = await enhanceEntityContent(entity);
-
   // Generate complete schema.org stack (5 schemas):
   // 1. Primary schema (Drug, MedicalTherapy, or generic treatment)
   // 2. MedicalWebPage (universal)
@@ -131,24 +125,24 @@ export default async function TreatmentPage({ params }: { params: Promise<{ slug
   // 5. FAQPage (auto-generated or explicit)
   const schemas = SchemaFactory.generateAll(entity);
 
-  // If a record's shape ever defeats the model, the page keeps its original
-  // layout rather than failing.
-  let intro: React.ReactNode = undefined;
+  // How it compares with the usual first choices for its main use (approved
+  // first), on what the records hold. A comparison that cannot be built is
+  // left out; the rest of the page does not depend on it.
+  let comparison: Matrix | null = null;
+  let comparedFor: string | null = null;
   try {
     const x = buildTreatmentExperience(treatment);
-    // How it compares with the usual first choices for its main use (approved first), on what the records hold.
     const main = x.uses.find((u) => u.fdaApproved && u.hasPage) ?? x.uses.find((u) => u.hasPage && !u.offLabel);
-    let comparison = null;
     if (main) {
       const list = await getTreatmentsForCondition(main.slug);
       const self = treatment.identity?.slug ?? slug;
       const picks = [...new Set([self, ...comparisonCandidates(list).map((t) => t.slug)])];
       comparison = firstChoiceComparison(main.name, list, await loadTreatmentFacts(picks), self);
       if (comparison && comparison.rows.length < 2) comparison = null;
+      comparedFor = comparison ? main.name : null;
     }
-    intro = <TreatmentReference treatment={treatment} comparison={comparison} comparedFor={main?.name ?? null} />;
   } catch (error) {
-    console.error("[TreatmentPage] Experience failed; using the original layout:", slug, error);
+    console.error("[TreatmentPage] Comparison failed; leaving it out:", slug, error);
   }
 
   return (
@@ -162,14 +156,7 @@ export default async function TreatmentPage({ params }: { params: Promise<{ slug
         />
       ))}
 
-      {/* Pass enhanced entity data to client component for interactivity */}
-      {/* Entity names are automatically linked inline via {link:} syntax */}
-      <TreatmentClientWrapper
-        entity={pruneDeadLinks(enhancedEntity)}
-        intro={intro}
-        // The opening shows "What people feel" as a journey; the guide skips it.
-        guideOmit={intro && feelJourney(treatment.sections) ? ["patient_experience"] : []}
-      />
+      <TreatmentReference treatment={treatment} comparison={comparison} comparedFor={comparedFor} />
     </>
   );
 }

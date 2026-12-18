@@ -1,8 +1,8 @@
 /**
- * Comparison Components
- *
- * Reusable components for treatment comparison functionality.
+ * Treatment comparison components: the decision-first view, the picker and
+ * the actions on a comparison.
  */
 
-export { CompareButton } from "./CompareButton";
-export { UnifiedComparison } from "./UnifiedComparison";
+export { TreatmentComparisonView } from "./TreatmentComparisonView";
+export { ComparePicker } from "./ComparePicker";
+export { CompareActions } from "./CompareActions";
