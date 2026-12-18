@@ -209,6 +209,8 @@ export function PlanStudio({ live }: { live: ArchitectLive }) {
   const [view, setView] = useState<"design" | "blueprint">("design");
   const [printOnOpen, setPrintOnOpen] = useState(false);
   const pendingPlan = useRef<{ entry: EntryContract; profile: Partial<PracticeProfile>; job?: WorldObjectId } | null>(null);
+  /** A product carried from its profile (`&product=`), to place in the practice as a preview. */
+  const [placing, setPlacing] = useState<{ slug: string; notice?: string } | null>(null);
   const pendingView = useRef<"blueprint" | null>(null);
   const comparedFor = useRef<string | null>(null);
   const ledFor = useRef<string | null>(null);
@@ -258,6 +260,20 @@ export function PlanStudio({ live }: { live: ArchitectLive }) {
     return toolOptions(project, ctx, stageJob, project.updatedAt, 2);
   }, [project, active, stageJob, intentionId, stageOfJob, selectedStage, ctx]);
 
+  // A product from its profile, placed in the practice by the same tool-options
+  // engine: beside the others, or in a platform's place when the work sits inside one.
+  const placingJob = useMemo<WorldObjectId | null>(() => {
+    if (!placing || !metadataMap.size) return null;
+    const caps = new Set((metadataMap.get(placing.slug)?.capabilities ?? []).map((c) => c.capabilityId as string));
+    const fits = (id: WorldObjectId) => WORLD_OBJECTS[id].capabilityIds.some((c) => caps.has(c));
+    if (job && fits(job)) return job;
+    return applicableJobs.find(fits) ?? null;
+  }, [placing, metadataMap, job, applicableJobs]);
+  const placedProduct = useMemo(() => {
+    if (!placing || !project || !active || !placingJob) return null;
+    return toolOptions(project, ctx, placingJob, project.updatedAt, 12).options.find((o) => o.slug === placing.slug) ?? null;
+  }, [placing, project, active, placingJob, ctx]);
+
   // --- Every version of the practice there is to preview or compare -----------------
   const scenarios = useMemo(() => {
     const out = new Map<string, Scenario>();
@@ -284,8 +300,12 @@ export function PlanStudio({ live }: { live: ArchitectLive }) {
       const after = snapshotOf(a.project, metadataMap);
       out.set(id, { id, kind: "tools", name: a.name, phrase: a.phrase, group: "From a tool’s page", project: a.project, after, change: explainChange(before, after, "tools") });
     }
+    if (placedProduct) {
+      const after = snapshotOf(placedProduct.project, metadataMap);
+      out.set(`product:${placedProduct.slug}`, { id: `product:${placedProduct.slug}`, kind: "option", name: placedProduct.name, phrase: placedProduct.phrase, group: "From a tool’s page", detail: placedProduct.reasons[0], project: placedProduct.project, after, change: explainChange(before, after, "tools") });
+    }
     return out;
-  }, [before, whatIfs.rows, whatIfs.previous, whatIfs.pending, tools, stageTools, stageJob, adhocs, metadataMap]);
+  }, [before, whatIfs.rows, whatIfs.previous, whatIfs.pending, tools, stageTools, stageJob, adhocs, placedProduct, metadataMap]);
 
   const resolve = useCallback((id: string) => (id === "tools:best" ? bestVersionId(whatIfs.decision) : id), [whatIfs.decision]);
 
@@ -303,9 +323,39 @@ export function PlanStudio({ live }: { live: ArchitectLive }) {
     setCompared(wanted.filter(isLive).slice(0, MAX_COMPARED));
   }, [planKey, contract, resolve, scenarios, whatIfs.pending, whatIfs.rows.length, answers?.withheld]);
 
+  // A product carried from its profile: previewed in the practice, never applied without the clinician.
+  useEffect(() => {
+    if (!placing || placing.notice !== undefined || !active || !metadataMap.size) return;
+    const name = displayMap.get(placing.slug)?.name;
+    if (!name) {
+      setPlacing(null);
+      return;
+    }
+    if (!placingJob) {
+      setPlacing({ ...placing, notice: `${name} does none of the work this practice needs, by HeyPsych’s records.` });
+      return;
+    }
+    const id = `product:${placing.slug}`;
+    if (scenarios.get(id)) {
+      if (planKey) ledFor.current = planKey;
+      setStageSel(map?.stages.find((st) => st.stations.some((x) => x.objectId === placingJob))?.id ?? null);
+      setPreview({ id, from: "stage", arrival: true });
+      setPlacing({ ...placing, notice: "" });
+    } else if (!placedProduct) {
+      setPlacing({ ...placing, notice: `${name} is not among the options HeyPsych’s rules find for ${workName(placingJob, project!.profile)} in a practice like this one.` });
+    }
+  }, [placing, active, metadataMap, displayMap, placingJob, placedProduct, scenarios, planKey, map, project]);
+
+  // Once its preview is applied or closed, the product has done its job.
+  useEffect(() => {
+    if (placing?.notice === "" && preview?.id !== `product:${placing.slug}`) setPlacing(null);
+  }, [placing, preview]);
+
   // The change the clinician's question is about, previewed on arrival.
   useEffect(() => {
     if (!planKey || ledFor.current === planKey) return;
+    // A product carried from its profile is previewed instead.
+    if (placing && placing.notice === undefined) return;
     for (const id of entry.lead) {
       const rid = resolve(id);
       if (!rid) continue;
@@ -324,7 +374,7 @@ export function PlanStudio({ live }: { live: ArchitectLive }) {
       ledFor.current = planKey;
       if (entry.place === "tools") setToolsOpen(true);
     }
-  }, [planKey, entry, resolve, scenarios, whatIfs.pending, whatIfs.decision, whatIfs.rows]);
+  }, [planKey, entry, resolve, scenarios, whatIfs.pending, whatIfs.decision, whatIfs.rows, placing]);
 
   // A preview of a practice that has since changed is closed rather than shown with old figures.
   const shownPreview = preview ? (scenarios.get(preview.id) ?? null) : null;
@@ -545,9 +595,15 @@ export function PlanStudio({ live }: { live: ArchitectLive }) {
       const jobParam = params.get("job");
       pendingPlan.current = { entry: found, profile: shape, ...(found.intention === "choose-tool" && jobParam && /^[a-z_]{2,40}$/.test(jobParam) ? { job: jobParam as WorldObjectId } : {}) };
     }
+    // A product from its profile: placed in the practice as a preview (a new plan opens on choosing a tool).
+    const product = params.get("product");
+    if (product && /^[a-z0-9-]{2,80}$/.test(product)) {
+      setPlacing({ slug: product });
+      if (!found) pendingPlan.current = { entry: entryFromParam("choose-tool")!, profile: {} };
+    }
     // Used once: a later "New decision" must not start it again.
-    if (found || params.has("view")) {
-      for (const k of ["plan", "size", "payment", "delivery", "services", "job", "view"]) params.delete(k);
+    if (found || params.has("view") || params.has("product")) {
+      for (const k of ["plan", "size", "payment", "delivery", "services", "job", "view", "product"]) params.delete(k);
       const rest = params.toString();
       window.history.replaceState(null, "", `${window.location.pathname}${rest ? `?${rest}` : ""}${window.location.hash}`);
     }
@@ -858,6 +914,8 @@ export function PlanStudio({ live }: { live: ArchitectLive }) {
       startFromWhatYouHave
     );
 
+  const placingNote = placing?.notice ? <p className="mb-4 rounded-2xl bg-caution-50 px-4 py-3 text-[14.5px] text-label-primary ring-1 ring-caution-200">{placing.notice}</p> : null;
+
   // What the figures leave out for the change being considered.
   const note =
     shownPreview?.kind === "team" && shownPreview.after.model.headcount > before.model.headcount
@@ -906,7 +964,7 @@ export function PlanStudio({ live }: { live: ArchitectLive }) {
             slower={slowerAnswers}
             opening={opening}
             previewing={previewing && !shownPreview?.change.isEmpty}
-            aside={aside}
+            aside={placingNote || aside ? <>{placingNote}{aside}</> : null}
             note={note}
             onSalary={setSalary}
             onOpenNumbers={() => setSheet("numbers")}
