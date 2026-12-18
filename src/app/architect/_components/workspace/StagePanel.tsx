@@ -53,7 +53,7 @@ function FunctionRow({ station, names, change, onChange, locked }: { station: Ma
         </span>
         {change && <span className="mt-1.5 block text-[13.5px] font-medium leading-snug text-sky-800">{change}</span>}
         {station.missingParts.length > 0 && station.state === "partial" && (
-          <span className="mt-1 block text-[12.5px] leading-snug text-label-tertiary">No tool here does {station.missingParts.join(", ").toLowerCase()}, by HeyPsych’s records.</span>
+          <span className="mt-1 block text-[12.5px] leading-snug text-label-secondary">No tool here does {station.missingParts.join(", ").toLowerCase()}, by HeyPsych’s records.</span>
         )}
       </span>
       {!locked && !station.isExternal && (

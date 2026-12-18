@@ -27,7 +27,8 @@ substitute for one of the above.
 
 - **Shapes:** `src/domains/visual/schema.ts` (`PathwayStep`, `Cluster`, `Stage`, `MatrixRow`/`MatrixCell`, `Matrix`).
 - **Adapters** turn records into shapes:
-  - `src/domains/visual/condition-visuals.ts` (signs, ages, assessment steps, first-choice comparison);
+  - `src/domains/visual/condition-visuals.ts` (signs, ages, assessment steps, first-choice comparison; the usual first choices follow the guideline prototypes in `src/domains/treatments/experience/treatments-for-condition.ts`, one product per molecule);
+  - `condition-reference.ts` (the condition page's five pathways, frequency figures with their timeframe and no figure for a range, the clinical-detail layer); `__tests__/condition-reference.test.ts` runs over every condition record;
   - `treatment-facts.ts` (server: onset, delivery, side-effect rates from treatment records);
   - `treatment-visuals.ts` (title block, time to work, timeline, course of therapy, risks, evidence, sources), `treatment-comparison.ts` (two to four records compared), `treatment-relations.ts` and `treatment-groups.ts` (families, related approaches, hub groups). `__tests__/treatment-visuals.test.ts` checks every shown clause against its record.
   - A page never hand-draws a diagram; it asks an adapter, so a new condition or treatment gets its visuals from its record alone.

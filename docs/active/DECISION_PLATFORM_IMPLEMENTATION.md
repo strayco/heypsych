@@ -126,13 +126,14 @@ did not invalidate the structural conclusions below.
 
 ### Homepage and navigation
 
-- Revalidated 2026-12-16, live in production since the visual-renaissance
-  release (`main` at `4cc3d4ea`). The header is Explore, Practice Architect,
-  Reference ▾ and Find care ▾ menus, and universal search
-  (`src/components/layout/header.tsx`). The homepage leads with search and
-  four ways in, with no audience picker. See "Visual Renaissance" and
-  "Production release" in Implementation state. The bullets below are the
-  2026-09-02 snapshot.
+- Revalidated 2026-12-17 on the HeyPsych 1.0 branch (`claude/heypsych-1.0`,
+  not yet in production): the header is the four destinations of
+  `docs/active/PRODUCT.md` (Understand, Treatment, Find care, Practice), search
+  and "Help now" (`src/lib/navigation/destinations.ts`,
+  `src/components/layout/header.tsx`). Production still runs the
+  visual-renaissance header (Explore, Practice Architect, Reference ▾, Find
+  care ▾). See "HeyPsych 1.0" in Implementation state. The bullets below are
+  the 2026-09-02 snapshot.
 - `src/components/home/AudienceGateway.tsx` already presents patient and
   clinician entry points.
 - `src/app/page.tsx` still follows the gateway with catalog-oriented search,
@@ -2851,6 +2852,108 @@ Founder direction (HeyPsych 1.0, Part VIII): the practice as the central object,
 **Verified by execution (dev server on local data):** `tsc` clean; full unit suite 122 files, 2,340 passed, 83 skipped, 0 failed (new: `consequence-view.test.ts`, `addon-mapping.test.ts`, the composer's stage and learning test); ESLint clean on changed files; `native-runtime-e2e.mjs` PASS with 0 connections (blueprint page, an intention to the stages, insurance consequences, compare, apply, undo, every setup, a tool to the full model). Screens at 1440 and 390 and a Blueprint PDF: `Claude outputs/heypsych-1.0/architect/`.
 
 **Not done:** illustrations are the placeholder scene until the stage art lands; the four-width review and `next build` are left to integration.
+
+### HeyPsych 1.0: one product, four destinations (2026-12-17, branch `claude/heypsych-1.0`, preview first)
+
+Founder directive "HeyPsych 1.0 — the master product directive". The
+founder asked for an integrated preview before production, and for the
+Next.js security upgrade to ship with this release rather than alone. The
+standing product and design authority is now `docs/active/PRODUCT.md`
+(summarised in `AGENTS.md`). Six workstreams ran in parallel worktrees
+against one brief; the lead integrated and reviewed them. The Find care and
+Practice Architect sections above are those workstreams' own records.
+
+**Information architecture:**
+- Navigation is Understand (`/conditions`), Treatment (`/treatments`), Find
+  care (`/find-support`) and Practice (`/practice`), plus search and "Help
+  now" (crisis lines). No role picker. Breadcrumbs start at the destination.
+- Practice is one product with two activities, a bar on every Practice page:
+  Discover technology (`/practice`, `/tools/for-clinicians/**`,
+  `/tools/compare`, `/tools/alternatives`) and Design your practice
+  (`/architect`, `/blueprint`).
+- Redirects (308, `next.config.ts`): `/explore` → `/practice`, `/browse` →
+  `/conditions`, `/how-it-works` → `/psychtrails`, `/for-clinicians` →
+  `/practice`, `/resources/articles-guides` → `/learn`,
+  `/treatments/compare/universal` → `/treatments/compare`, and nine
+  duplicate guides to the fuller twin (46 guides → 37). The
+  `/conditions/other/*` duplicates already redirected; their dead route files
+  are gone.
+
+**Surfaces (each workstream's commits carry the detail):**
+- Homepage: the founder's line, search with concrete starting points, four
+  illustrated destinations, one Practice Architect band of the practice's
+  stages, one sentence on sources and placement. The topic list and the
+  four-icon trust strip are gone.
+- Understand: five server-rendered pathways per condition (what it can look
+  like, getting assessed, treatment, living with it, finding care), the
+  subject's own picture and palette (`src/lib/illustrations/subjects.ts`),
+  clinical detail with ICD-10-CM via `classification.ts`, the hub as an
+  illustrated composition plus the full A–Z. Symptoms and assessments in the
+  same language.
+- Treatment: medication and therapy layouts of their own (`Timeline`,
+  `RateList`), comparisons that lead with differences and never name a
+  winner, the hub and six kind hubs. 181 pages had text cut off with "…";
+  none remain.
+- Find care: one hub (urgent help first, direct routes, "Who does what"),
+  `/find-support/affordable` and `/find-support/young-people`, apps and online
+  care by need with a stated order, the psychiatrist directory rebuilt.
+- Practice: the atlas with ten lead needs and one need always open (the
+  platform matrix and the 19-card overload are gone), comparison on request
+  with a status vocabulary that never turns unknown into "no", profiles in a
+  buyer's order, one collapsed catalog.
+- Practice Architect: ten decisions, the practice stage by stage, the
+  preview of a change across the practice (apply, undo, compare), economics
+  that never call billed revenue income, the Blueprint as its printable
+  output. `/architect?product=<slug>` places a product as a preview.
+- Illustration: all 35 registry ids redrawn as textured, subject-specific
+  scenes (`docs/active/design/ILLUSTRATION.md`); the six flat botanical scenes
+  and the generic wave banners on reference pages are retired.
+- Search: deterministic intents over the catalog (`src/lib/search/intent.ts`):
+  comparisons, alternatives, the directory, lower-cost care, Practice
+  Architect decisions, age questions. Crisis queries never get a shortcut.
+- Guides and PsychTrails: one article per subject, the subject's picture on
+  an article, an illustrated PsychTrails entry.
+
+**Truth fixes found on the way:**
+- The usual first choices on condition pages fell back to alphabetical order
+  (bipolar I without lithium, depression without sertraline or escitalopram,
+  ADHD without methylphenidate). Each condition now names its guideline
+  prototypes in order; one product per molecule; methamphetamine is no
+  longer an ADHD first choice; CBT-I reaches insomnia.
+- The frequency parser read the top of a range as a rate; a range now draws
+  no figure.
+- Add-ons sold separately (IntakeQ and TherapyNotes e-prescribing, five more)
+  counted as included capabilities; they are add-ons everywhere now.
+- Five fabricated reviewer profiles (placeholder license numbers, a real
+  hospital named) sat unused in `data/editorial/reviewers/`; deleted. The
+  About and review-board pages describe only the review that exists.
+- 140 treatment records name a reviewer id that does not exist
+  ("board-certified-psychiatrists"); those pages say "Updated <month>", not
+  "Reviewed".
+
+**Verification on the integrated branch:**
+- `tsc` clean; ESLint 0 errors (817 warnings, from 890); unit tests 130
+  files, 2,395 passed, 83 skipped, 0 failed.
+- `next build` (local-only env) exits 0: 1,299 static pages, the same four
+  "dynamic filesystem access" warnings.
+- On `next start`: production integrity 7/7 (75 static routes, 10 sitemaps
+  with 30 samples, 225 token backgrounds, 9 filled buttons);
+  `native-runtime-e2e.mjs` PASS, all 9 steps, 0 connections; `release.mjs`
+  see the release record for the final run.
+
+**For the founder:**
+- Clinical sign-off for new patient-facing wording: "Who does what", the
+  affordable and young-people pages, and the guideline ordering of first
+  choices.
+- Product decisions: telehealth from an in-person practice shows no change
+  in the model (telehealth is treated as recommended for every practice);
+  insurance is compared at the same caseload.
+- Data for the foundry: IntakeQ's FAQ ($59) vs its plans ($74.90); IntakeQ's
+  "not for" list vs its AI notes; GoodTherapy under team and supervision and
+  Berries under insurance billing; Hazelden Betty Ford typed as a crisis tool;
+  DynamiCare typed as therapy; the NAMI HelpLine text keyword.
+- The 37 guides list no sources.
+- `robots.txt` allows AI training crawlers by an earlier decision.
 
 <!-- END IMPLEMENTATION STATE -->
 

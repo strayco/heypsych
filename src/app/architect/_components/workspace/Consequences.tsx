@@ -143,7 +143,7 @@ export function Consequences({
                 {g.title}
               </h3>
               {empty ? (
-                <p className="mt-1.5 pl-[26px] text-[14px] text-label-tertiary">{NOTHING[g.id]}</p>
+                <p className="mt-1.5 pl-[26px] text-[14px] text-label-secondary">{NOTHING[g.id]}</p>
               ) : (
                 <ul className="mt-1.5 space-y-1.5 pl-[26px]">
                   {g.lines.map((l) => (
