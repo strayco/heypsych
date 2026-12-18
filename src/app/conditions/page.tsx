@@ -18,9 +18,9 @@ import { SearchBox } from "@/components/search/SearchBox";
  */
 
 export const metadata: Metadata = {
-  title: "Mental Health Conditions A-Z | Evidence-Based Information",
+  title: "Mental health conditions, explained",
   description:
-    "Comprehensive, evidence-based information on mental health conditions including symptoms, diagnosis, treatment options, and support resources. Browse conditions A-Z.",
+    "Mental health conditions by topic: what each one can look like, how it is assessed, the treatments usually tried and where to find care. Start from a condition or from what you are noticing.",
   keywords:
     "mental health conditions, psychiatric disorders, mental illness, depression, anxiety, ADHD, bipolar disorder, PTSD, schizophrenia, mental health diagnosis",
   alternates: {
@@ -28,9 +28,8 @@ export const metadata: Metadata = {
   },
   openGraph: {
     images: ["/images/og/heypsych.png?v=20261216"],
-    title: "Mental Health Conditions A-Z",
-    description:
-      "Comprehensive, evidence-based information on mental health conditions including symptoms, diagnosis, treatment, and support.",
+    title: "Mental health conditions, explained",
+    description: "What each condition can look like, how it is assessed, the treatments usually tried and where to find care.",
     url: `${SITE_CONFIG.url}/conditions`,
     type: "website",
     siteName: SITE_CONFIG.name,
@@ -38,9 +37,8 @@ export const metadata: Metadata = {
   twitter: {
     images: ["/images/og/heypsych.png?v=20261216"],
     card: "summary_large_image",
-    title: "Mental Health Conditions A-Z",
-    description:
-      "Evidence-based information on mental health conditions: symptoms, diagnosis, treatment, and support.",
+    title: "Mental health conditions, explained",
+    description: "What each condition can look like, how it is assessed, the treatments usually tried and where to find care.",
   },
 };
 
