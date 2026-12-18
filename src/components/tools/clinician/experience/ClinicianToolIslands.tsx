@@ -37,7 +37,7 @@ function atHeadcount(o: PriceOption, n: number): At {
   if (o.estimate.quoteFrom !== undefined && n >= o.estimate.quoteFrom) return { text: "By quote", note: `The vendor quotes from ${o.estimate.quoteFrom} clinicians`, cents: null };
   const cents = estimateAt(o.estimate, n);
   // At one clinician the listed price says it; beyond, how the vendor charges explains the figure.
-  return { text: formatCents(cents), note: n > 1 && o.estimate.byProviders.length > 1 ? o.estimate.how : null, cents };
+  return { text: formatCents(cents), note: n > 1 && o.estimate.byProviders.length > 1 ? `Charged as ${o.estimate.how}` : null, cents };
 }
 
 /** The most clinicians any plan's estimate covers before the vendor quotes, within the engine's range. */
@@ -228,7 +228,7 @@ export function PlanList({ pricing, maxProviders }: { pricing: Pricing; maxProvi
                 </p>
               </div>
               <p className="mt-1 text-[14px] leading-snug text-label-secondary">Listed by the vendor: {o.price ?? "not listed"}</p>
-              {at.note && <p className="mt-0.5 text-[13px] leading-snug text-label-tertiary">{at.note}</p>}
+              {at.note && <p className="mt-0.5 text-[13px] leading-snug text-label-tertiary">{at.note}.</p>}
               {o.description && <p className="mt-2 text-[14.5px] leading-relaxed text-label-secondary">{o.description}</p>}
             </li>
           );
