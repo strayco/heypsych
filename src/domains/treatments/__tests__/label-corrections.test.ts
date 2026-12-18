@@ -64,3 +64,59 @@ describe("boxed warnings match current labeling", () => {
     expect(suboxone.clinical_profile?.safety?.precautions?.[0]).toMatch(/central nervous system depressants/);
   });
 });
+
+describe("approved uses carry their approval, and only approved uses do", () => {
+  const use = async (slug: string, name: RegExp) => {
+    const u = (await experience(slug)).x.uses.find((x) => name.test(x.name));
+    if (!u) throw new Error(`${slug}: no use ${name}`);
+    return u;
+  };
+
+  it("flags the approvals the labels list", async () => {
+    const approved: [string, RegExp][] = [
+      ["aripiprazole-abilify", /^Major Depressive Disorder$/],
+      ["brexpiprazole-rexulti", /^Major Depressive Disorder$/],
+      ["cariprazine-vraylar", /^Major Depressive Disorder$/],
+      ["quetiapine-seroquel", /^Major Depressive Disorder$/],
+      ["quetiapine-er-seroquel-xr", /^Major Depressive Disorder$/],
+      ["chlorpromazine-thorazine", /^Schizophrenia$/],
+      ["chlorpromazine-thorazine", /^Bipolar Disorder$/],
+      ["chlorpromazine-thorazine", /^Nausea And Vomiting$/],
+      ["carbamazepine-tegretol", /^Bipolar I Disorder$/],
+      ["esketamine-spravato", /^Suicidal Ideation$/],
+      ["modafinil-provigil", /^Obstructive Sleep Apnea$/],
+      ["armodafinil-nuvigil", /^Obstructive Sleep Apnea$/],
+      ["doxepin-sinequan", /^Major Depressive Disorder$/],
+      ["trifluoperazine-stelazine", /^Anxiety$/],
+      ["prochlorperazine-compazine", /^Anxiety$/],
+      ["ziprasidone-geodon", /^Acute Agitation$/],
+      ["olanzapine-zyprexa", /^Bipolar Depression$/],
+      ["fluoxetine-prozac", /^Bipolar Disorder$/],
+      ["midazolam-versed-nayzilam", /^Procedural Anxiety$/],
+      ["milnacipran-savella", /^Fibromyalgia$/],
+      ["clorazepate-tranxene", /^Generalized Anxiety Disorder$/],
+      ["metformin-psychiatry-weight-gain", /^Type 2 Diabetes$/],
+    ];
+    for (const [slug, name] of approved) {
+      const u = await use(slug, name);
+      expect(u.fdaApproved && !u.offLabel, `${slug} ${u.name}`).toBe(true);
+    }
+  });
+
+  it("does not call metformin approved for weight gain, or brexanolone approved after its withdrawal", async () => {
+    const weight = await use("metformin-psychiatry-weight-gain", /Weight Gain/);
+    expect(weight.fdaApproved).toBe(false);
+    expect(weight.offLabel).toBe(true);
+    const { t, x } = await experience("brexanolone-zulresso");
+    expect(x.uses.some((u) => u.fdaApproved)).toBe(false);
+    expect(t.clinical_profile?.access?.regulatory_status).toBe("discontinued");
+    expect(x.facts).toContain("No longer marketed in the US");
+    expect(x.facts.some((f) => /FDA approved/.test(f))).toBe(false);
+  });
+
+  it("keeps zuranolone's 'not approved for MDD' out of its uses", async () => {
+    const { t, x } = await experience("zuranolone-zurzuvae");
+    expect(x.uses.map((u) => u.name)).not.toContain("Major Depressive Disorder");
+    expect(t.clinical_profile?.indications?.cautions?.some((c) => c.condition_slug === "major-depressive-disorder")).toBe(true);
+  });
+});
