@@ -37,8 +37,8 @@ function readRegistry() {
     const num = (k) => Number(body.match(new RegExp(`\\b${k}:\\s*(\\d+)`))?.[1]) || undefined;
     out[m[1]] = {
       file: str("file") ?? `${m[1]}.svg`,
-      width: num("width") ?? 560,
-      height: num("height") ?? 420,
+      width: num("width") ?? 1200,
+      height: num("height") ?? 900,
       focus: str("focus") ?? "65% 50%",
     };
   }
