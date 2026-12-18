@@ -9,7 +9,7 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import type { EverydayTools } from "@/domains/visual/condition-reference";
 
-export function EverydayToolsList({ tools }: { tools: EverydayTools }) {
+export function EverydayToolsList({ tools, showMore = true }: { tools: EverydayTools; /** The link to the whole list, unless the page already shows it. */ showMore?: boolean }) {
   return (
     <div>
       <ul className="grid gap-4 md:grid-cols-3">
@@ -24,7 +24,7 @@ export function EverydayToolsList({ tools }: { tools: EverydayTools }) {
         ))}
       </ul>
       <p className="mt-4 max-w-[52rem] text-[13.5px] leading-relaxed text-label-tertiary">{tools.criterion}</p>
-      {tools.more && (
+      {showMore && tools.more && (
         <Link href={tools.more.href} className="mt-3 inline-flex min-h-11 items-center gap-1.5 text-[15px] font-semibold text-evergreen-800 underline decoration-evergreen-200 underline-offset-4 hover:decoration-evergreen-700">
           {tools.more.label} <ArrowRight aria-hidden className="h-4 w-4" />
         </Link>

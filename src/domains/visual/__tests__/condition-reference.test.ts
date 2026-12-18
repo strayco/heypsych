@@ -12,10 +12,15 @@ import { linkConditions } from "@/domains/conditions/experience/related";
 import { frequencies } from "@/domains/conditions/experience/model";
 import { assessmentSteps } from "../condition-visuals";
 import {
+  beyondTheFigures,
   clinicalDetail,
   criteriaOf,
   everydayTools,
   frequencyFigures,
+  guideRecord,
+  guidesFor,
+  pathwayOfQuestion,
+  questionsByPathway,
   questionsOf,
   reviewLine,
   screenerFor,
@@ -109,7 +114,30 @@ describe("frequency figures", () => {
     const yearly = "About 7 in 100 adults have depression in a given year; it is more common in women.";
     expect(frequencyFigures(yearly, frequencies(yearly)).map((f) => f.caption)).toEqual(["About 1 in 14 adults, in a given year"]);
     const adhd = "About 5 in 100 children and 2.5 in 100 adults worldwide are thought to have ADHD.";
-    expect(frequencyFigures(adhd, frequencies(adhd)).map((f) => f.caption)).toEqual(["About 1 in 20 children", "About 1 in 40 adults"]);
+    expect(frequencyFigures(adhd, frequencies(adhd)).map((f) => f.caption)).toEqual(["About 1 in 20 children worldwide", "About 1 in 40 adults worldwide"]);
+  });
+
+  it("keeps a place only from the clause that states the rate", () => {
+    // "Around the world" here is about disability, not about how many adults have it.
+    const mdd = "About 7 in 100 adults have depression in a given year; it is more common in women. Around the world it is a major cause of disability, and it often comes back.";
+    const [f] = frequencyFigures(mdd, frequencies(mdd));
+    expect(f).toMatchObject({ rate: "1 in 14", group: "adults", place: null, timeframe: "in a given year" });
+  });
+
+  it("says what the sentence adds beyond the figures, never a drawn rate twice", () => {
+    const adhd = "About 5 in 100 children and 2.5 in 100 adults worldwide are thought to have ADHD.";
+    expect(beyondTheFigures(adhd, frequencyFigures(adhd, frequencies(adhd)))).toBeNull();
+    const mdd = "About 7 in 100 adults have depression in a given year; it is more common in women. Around the world it is a major cause of disability, and it often comes back.";
+    expect(beyondTheFigures(mdd, frequencyFigures(mdd, frequencies(mdd)))).toBe("It is more common in women. Around the world it is a major cause of disability, and it often comes back.");
+    // Nothing drawn: the whole sentence stays.
+    const range = "About 6 to 10 in 100 adults have long-term (chronic) insomnia disorder.";
+    expect(beyondTheFigures(range, frequencyFigures(range, frequencies(range)))).toBe(range);
+    for (const c of conditions) {
+      const p = typeof (c.data as Record<string, unknown>)?.prevalence === "string" ? ((c.data as Record<string, unknown>).prevalence as string) : null;
+      const figures = frequencyFigures(p, frequencies(p));
+      const rest = beyondTheFigures(p, figures);
+      for (const f of figures) expect(rest ?? "", `${c.slug}: ${f.caption}`).not.toMatch(new RegExp(`(^|[^\\d.])${String(f.percent).replace(".", "\\.")}\\s*(%|in 100)`));
+    }
   });
 
   it("draws no range on any record", () => {
@@ -199,5 +227,48 @@ describe("everyday tools", () => {
     const broad = tool({ slug: "broad", name: "Broad", needs: ["anxiety-stress"], rank: 0 });
     expect(everydayTools("obsessive-compulsive-disorder", "OCD", [broad, named])!.apps.map((a) => a.slug)).toEqual(["named"]);
     expect(everydayTools("speech-sound-disorder", "Speech Sound Disorder", [tool({ needs: ["focus-adhd"] })])).toBeNull();
+  });
+});
+
+describe("questions by pathway, on every record", () => {
+  const ALL = ["look", "assessment", "treatment", "living", "care"] as const;
+
+  it("places every question once, in the record's order, in a part the page shows", () => {
+    for (const c of conditions) {
+      const qs = questionsOf((c.data ?? {}) as Record<string, unknown>);
+      for (const shown of [[...ALL], ["look", "assessment", "care"] as (typeof ALL)[number][], ["assessment", "care"] as (typeof ALL)[number][]]) {
+        const placed = questionsByPathway(qs, shown);
+        const flat = Object.values(placed).flat();
+        expect(flat.length, c.slug).toBe(qs.length);
+        expect(new Set(flat.map((q) => q.q)).size, c.slug).toBe(qs.length);
+        for (const id of ALL) if (!shown.includes(id)) expect(placed[id], `${c.slug} ${id}`).toEqual([]);
+        for (const id of shown) {
+          const order = placed[id].map((q) => qs.indexOf(q));
+          expect(order, `${c.slug} ${id} order`).toEqual([...order].sort((a, b) => a - b));
+        }
+      }
+    }
+  });
+
+  it("reads where a question belongs from its words", () => {
+    expect(pathwayOfQuestion("What should I do if I think I have ADHD?")).toBe("care");
+    expect(pathwayOfQuestion("Is ADHD medication safe? Will it change my child's personality?")).toBe("treatment");
+    expect(pathwayOfQuestion("ADHD vs Anxiety: How can I tell them apart?")).toBe("assessment");
+    expect(pathwayOfQuestion("Why is ADHD diagnosed more often in boys than girls?")).toBe("assessment");
+    expect(pathwayOfQuestion("How do I talk to my child about their ADHD diagnosis?")).toBe("living");
+    expect(pathwayOfQuestion("Will my child outgrow ADHD?")).toBe("living");
+    expect(pathwayOfQuestion("Is ADHD genetic?")).toBe("look");
+    expect(pathwayOfQuestion("Can children have GAD?")).toBe("look");
+    expect(pathwayOfQuestion("Why do I worry even when everything is fine?")).toBe("look");
+  });
+});
+
+describe("guides to keep reading", () => {
+  it("lists guides whose own crosslinks name the condition, most specific first, two at most", () => {
+    const g = (slug: string, conditions: string[]) => guideRecord({ slug, title: slug.toUpperCase(), description: "d", readingTime: 6, crosslinks: { conditions } })!;
+    const guides = [g("broad", ["attention-deficit-hyperactivity-disorder", "major-depressive-disorder", "generalized-anxiety-disorder"]), g("adhd", ["attention-deficit-hyperactivity-disorder"]), g("other", ["insomnia-disorder"]), g("pair", ["attention-deficit-hyperactivity-disorder", "major-depressive-disorder"])];
+    expect(guidesFor("attention-deficit-hyperactivity-disorder", guides).map((x) => x.href)).toEqual(["/learn/adhd", "/learn/pair"]);
+    expect(guidesFor("speech-sound-disorder", guides)).toEqual([]);
+    expect(guideRecord({ title: "No slug" })).toBeNull();
   });
 });

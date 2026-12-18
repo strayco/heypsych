@@ -197,7 +197,8 @@ export function ConditionReference(props: Props) {
     care: true,
   };
   const shown = (["look", "assessment", "treatment", "living", "care"] as PathwayId[]).filter((id) => has[id]);
-  const asked = questionsByPathway(questions, shown);
+  // The question whose answer already opens "Finding care" is not asked again below it.
+  const asked = questionsByPathway(who?.question ? questions.filter((q) => q.q !== who.question) : questions, shown);
 
   const labels: Record<PathwayId, string> = {
     look: "What it can look like",
@@ -494,13 +495,25 @@ export function ConditionReference(props: Props) {
               )}
               {tools && (
                 <Depth id="tools" title="Apps and coaching">
-                  <EverydayToolsList tools={tools} />
+                  {/* The part's own button already leads to the whole list for this need. */}
+                  <EverydayToolsList tools={tools} showMore={false} />
                 </Depth>
               )}
               {reactions.length > 0 && (
-                <Depth id="after-diagnosis" title="After a diagnosis">
+                <Depth id="after-diagnosis" title="After a diagnosis" intro="What people often feel when they are first diagnosed.">
                   <div className="max-w-[46rem]">
-                    <Bullets items={reactions.slice(0, 8)} />
+                    <Bullets items={reactions.slice(0, 4)} />
+                    {reactions.length > 4 && (
+                      <details className="group mt-3">
+                        <summary className="inline-flex min-h-11 cursor-pointer list-none items-center text-[15px] font-semibold text-evergreen-800 underline decoration-evergreen-200 underline-offset-4 hover:decoration-evergreen-700 [&::-webkit-details-marker]:hidden">
+                          <span className="group-open:hidden">{Math.min(reactions.length, 8) - 4} more</span>
+                          <span className="hidden group-open:inline">Fewer</span>
+                        </summary>
+                        <div className="mt-3">
+                          <Bullets items={reactions.slice(4, 8)} />
+                        </div>
+                      </details>
+                    )}
                   </div>
                 </Depth>
               )}

@@ -24,7 +24,8 @@ function shorten(text: string, max: number): string {
   if (clean.length <= max) return clean;
   const cut = clean.slice(0, max);
   const stop = Math.max(cut.lastIndexOf(". "), cut.lastIndexOf("; "));
-  return stop > max * 0.5 ? cut.slice(0, stop + 1) : `${cut.slice(0, cut.lastIndexOf(" ")).replace(/[,;:]$/, "")}…`;
+  // Cut at a clause, the clause ends as a sentence: "…medical conditions." not "…medical conditions;".
+  return stop > max * 0.5 ? cut.slice(0, stop + 1).replace(/;$/, ".") : `${cut.slice(0, cut.lastIndexOf(" ")).replace(/[,;:]$/, "")}…`;
 }
 
 /** The condition's symptom groups as branches of one concept, a few signs each. */
