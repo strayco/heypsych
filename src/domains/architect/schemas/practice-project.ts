@@ -307,6 +307,12 @@ export const PracticePlanZ = z.object({
    * build that does not know a value ignores it, and older builds strip it.
    */
   focus: z.string().max(40).optional(),
+  /**
+   * When the clinician first made the practice their own (applied a change,
+   * set a number, a tool or its details). Unset: still the example practice
+   * the plan opened on, and the workspace says so.
+   */
+  edited: z.string().optional(),
 });
 export type PracticePlan = z.infer<typeof PracticePlanZ>;
 

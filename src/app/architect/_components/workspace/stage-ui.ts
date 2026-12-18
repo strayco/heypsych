@@ -1,37 +1,26 @@
 /**
- * How the five stages of a practice look: their names, what happens in
- * each, an icon and an illustration. Presentation only; which functions a
- * stage holds and their state come from the practice map.
+ * How the five domains of a practice look: their names, what happens in
+ * each, and one line icon at one stroke weight. Presentation only; which
+ * functions a domain holds and their state come from the practice map.
  */
 
-import { Armchair, ClipboardList, CreditCard, Settings2, Signpost } from "lucide-react";
-import type { JourneyStageId, MapStation, PracticeMap } from "@/domains/architect/world/practice-map";
-import type { IllustrationId } from "@/lib/illustrations/registry";
+import { ClipboardList, CreditCard, DoorClosed, Heart, Layers } from "lucide-react";
+import type { JourneyStageId, MapStation } from "@/domains/architect/world/practice-map";
 
-export type IconType = React.ComponentType<{ className?: string; "aria-hidden"?: boolean | "true" | "false"; strokeWidth?: number }>;
+export type IconType = React.ComponentType<{ className?: string; "aria-hidden"?: boolean | "true" | "false"; strokeWidth?: number; style?: React.CSSProperties }>;
 
-export const STAGE_UI: Record<JourneyStageId, { title: string; note: string; icon: IconType; art: IllustrationId }> = {
-  found: { title: "Access", note: "How clients find you and ask for care", icon: Signpost, art: "stage-access" },
-  welcome: { title: "Intake", note: "Booking, forms and staying in touch", icon: ClipboardList, art: "stage-intake" },
-  care: { title: "Care", note: "Seeing clients, in person or online", icon: Armchair, art: "stage-care" },
-  paid: { title: "Payment", note: "Getting paid and keeping records", icon: CreditCard, art: "stage-payment" },
-  run: { title: "Operations", note: "Running the practice behind the care", icon: Settings2, art: "stage-operations" },
+export const STAGE_UI: Record<JourneyStageId, { title: string; note: string; icon: IconType }> = {
+  found: { title: "Access", note: "How clients find you and ask for care", icon: DoorClosed },
+  welcome: { title: "Intake", note: "Booking, screening, paperwork and staying in touch", icon: ClipboardList },
+  care: { title: "Care", note: "Sessions, notes and records", icon: Heart },
+  paid: { title: "Billing", note: "Payments, claims and collections", icon: CreditCard },
+  run: { title: "Operations", note: "Running the practice behind the care", icon: Layers },
 };
-
-const OPEN: ReadonlySet<MapStation["state"]> = new Set(["open", "partial"]);
-
-/** A stage's state in words: covered, or the first decision still to make. */
-export function stageStatus(stage: PracticeMap["stages"][number]): { open: boolean; action: string | null; openCount: number } {
-  const open = stage.stations.filter((s) => OPEN.has(s.state));
-  const first = open[0];
-  if (!first) return { open: false, action: null, openCount: 0 };
-  return { open: true, action: first.state === "open" ? `Choose ${first.name.toLowerCase()}` : `Finish ${first.name.toLowerCase()}`, openCount: open.length };
-}
 
 export const STATE_WORDS: Record<MapStation["state"], { text: string; tone: string }> = {
   supported: { text: "Covered", tone: "text-botanical-700" },
-  partial: { text: "Partly covered", tone: "text-caution-700" },
-  open: { text: "Not decided", tone: "text-caution-700" },
+  partial: { text: "Partly covered", tone: "text-caution-800" },
+  open: { text: "Not decided", tone: "text-caution-800" },
   elsewhere: { text: "Handled outside software", tone: "text-label-secondary" },
   "not-needed": { text: "Not needed", tone: "text-label-tertiary" },
   external: { text: "Arranged outside software", tone: "text-label-secondary" },
