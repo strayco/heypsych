@@ -13,6 +13,8 @@
 
 import { isCapabilityApplicable } from "../adapters/profile-to-fingerprint";
 import { WORLD_OBJECTS, type WorldObjectId } from "../world/object-registry";
+import type { ProductArchitectureMetadata } from "../schemas/product-metadata";
+import { videoStart } from "./telehealth";
 import { JOURNEY, type JourneyStageId, type PracticeMap } from "../world/practice-map";
 import { formatDollars, formatPercent, formatSessions, type EconomicsFigures, type Payer } from "@/domains/practice-economics";
 import { ATLAS_STAGES } from "@/domains/landscape/atlas";
@@ -145,7 +147,13 @@ function figureRows(before: PracticeSnapshot, after: PracticeSnapshot, withheld:
   return out;
 }
 
-export function consequenceView(before: PracticeSnapshot, after: PracticeSnapshot, change: PracticeChange, kind: WhatIfKind | "option" | "other", opts: { withheld?: boolean } = {}): ConsequenceView {
+export function consequenceView(
+  before: PracticeSnapshot,
+  after: PracticeSnapshot,
+  change: PracticeChange,
+  kind: WhatIfKind | "option" | "other",
+  opts: { withheld?: boolean; metadataMap?: Map<string, ProductArchitectureMetadata> } = {}
+): ConsequenceView {
   const pb = before.project.profile;
   const pa = after.project.profile;
   const groups: Record<ConsequenceGroupId, string[]> = { changes: [], same: [], costs: [], gone: [], takes: [], unknown: [] };
@@ -275,12 +283,23 @@ export function consequenceView(before: PracticeSnapshot, after: PracticeSnapsho
   }
 
   // The change itself reaches its own stage even when nothing else moves.
+  // Starting video is an operational change even when the software already
+  // has it: the subscription finding (nothing new to pay is a finding) and
+  // the work of offering it are both stated.
+  const video = kind === "delivery" && opts.metadataMap ? videoStart(before, after, opts.metadataMap) : null;
   if (kind === "delivery" && pa.delivery && pa.delivery !== pb.delivery) {
     note("care", DELIVERY_WORDS[pa.delivery]);
-    const video = after.map.stations.find((s) => s.objectId === "telehealth_display");
-    const videoBefore = before.map.stations.find((s) => s.objectId === "telehealth_display");
-    if (video && videoBefore && video.carriers.length && video.carriers.join() === videoBefore.carriers.join() && pa.delivery !== "in-person") {
-      groups.same.push(`Video sessions: ${list(video.carriers.map(nameOf))} already ${video.carriers.length === 1 ? "does" : "do"} them.`);
+    groups.changes.unshift(`How you see clients: ${DELIVERY_WORDS[pa.delivery].toLowerCase()}${pb.delivery ? `, instead of ${DELIVERY_WORDS[pb.delivery].toLowerCase()}` : ""}.`);
+    if (video) {
+      note("care", "Video sessions start", "telehealth_display", "Starts being used: you would see clients by video");
+      groups.costs.unshift(video.subscription);
+      groups.takes.push(...video.work);
+    } else {
+      const station = after.map.stations.find((s) => s.objectId === "telehealth_display");
+      const stationBefore = before.map.stations.find((s) => s.objectId === "telehealth_display");
+      if (station && stationBefore && station.carriers.length && station.carriers.join() === stationBefore.carriers.join() && pa.delivery !== "in-person") {
+        groups.same.push(`Video sessions: ${list(station.carriers.map(nameOf))} already ${station.carriers.length === 1 ? "does" : "do"} them.`);
+      }
     }
   }
   if (kind === "delivery" && pa.delivery !== pb.delivery) {
@@ -297,7 +316,7 @@ export function consequenceView(before: PracticeSnapshot, after: PracticeSnapsho
   }));
   const untouched = stages.filter((s) => !s.affected).map((s) => STAGE_TITLES[s.stageId]);
   if (untouched.length && untouched.length < stages.length) groups.same.unshift(`${list(untouched)} ${untouched.length === 1 ? "stays" : "stay"} as ${untouched.length === 1 ? "it is" : "they are"}.`);
-  if (change.isEmpty) groups.same.unshift("Nothing in this model of the practice changes.");
+  if (change.isEmpty) groups.same.unshift(video ? "The money in the model stays as it is: the same caseload, fees and software." : "Nothing in this model of the practice changes.");
 
   const titles: Record<ConsequenceGroupId, string> = {
     changes: "What changes",
@@ -308,7 +327,7 @@ export function consequenceView(before: PracticeSnapshot, after: PracticeSnapsho
     unknown: "What is not known yet",
   };
   return {
-    isEmpty: change.isEmpty,
+    isEmpty: change.isEmpty && !video,
     stages,
     stations,
     figures: figureRows(before, after, withheld),

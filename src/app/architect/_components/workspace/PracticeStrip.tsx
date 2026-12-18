@@ -16,7 +16,6 @@ import Image from "next/image";
 import { AlertCircle, ArrowRight, Check } from "lucide-react";
 import type { JourneyStageId, PracticeMap } from "@/domains/architect/world/practice-map";
 import type { StageImpact } from "@/domains/architect/plan";
-import { ProductMonogram } from "@/components/catalog/ProductChip";
 import { ILLUSTRATIONS } from "@/lib/illustrations/registry";
 import { STAGE_UI, stageStatus } from "./stage-ui";
 
@@ -42,7 +41,6 @@ export function PracticeStrip({
   selected,
   onSelect,
   impacts,
-  names,
 }: {
   map: PracticeMap;
   /** The open stage; null while the tools that run the whole practice are open instead. */
@@ -50,7 +48,8 @@ export function PracticeStrip({
   onSelect: (id: JourneyStageId) => void;
   /** While a change is previewed: which stages it reaches. */
   impacts: StageImpact[] | null;
-  names: Map<string, string>;
+  /** Kept for callers; the tools are drawn below the stages, not on them. */
+  names?: Map<string, string>;
 }) {
   const rail = useRef<HTMLDivElement>(null);
   const stages = map.stages;
@@ -87,7 +86,6 @@ export function PracticeStrip({
         const impact = impacts?.find((x) => x.stageId === stage.id) ?? null;
         const lit = !!impact?.affected;
         const quiet = !!impacts && !lit;
-        const carriers = [...new Set(stage.stations.flatMap((s) => s.carriers))];
         const art = ILLUSTRATIONS[ui.art];
         const label = `${ui.title}: ${lit ? `changes (${impact!.notes.join("; ")})` : status.open ? status.action : "covered"}`;
         return (
@@ -136,14 +134,6 @@ export function PracticeStrip({
               ) : status.action ? (
                 <span className="mt-2 hidden rounded-full bg-caution-50 px-2.5 py-1 text-[12px] font-medium text-caution-800 ring-1 ring-caution-200 md:inline-flex">{status.action}</span>
               ) : null}
-              {carriers.length > 0 && !lit && (
-                <span className="mt-2.5 hidden items-center gap-1 lg:flex">
-                  {carriers.slice(0, 4).map((slug) => (
-                    <ProductMonogram key={slug} slug={slug} name={names.get(slug) ?? slug} size={20} />
-                  ))}
-                  {carriers.length > 4 && <span className="text-[12px] text-label-tertiary">+{carriers.length - 4}</span>}
-                </span>
-              )}
             </span>
 
             {/* Phones: the state as a mark beside the name. */}

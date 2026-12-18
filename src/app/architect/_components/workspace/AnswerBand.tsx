@@ -71,11 +71,11 @@ export function SalaryInline({ initial, onSet }: { initial?: number; onSet: (cen
   );
 }
 
-function FigureView({ f, big = false }: { f: Figure; big?: boolean }) {
+function FigureView({ f, big = false, compact = false }: { f: Figure; big?: boolean; compact?: boolean }) {
   return (
     <div className="min-w-0">
       <p className="text-[14.5px] font-semibold text-label-primary">{f.label}</p>
-      <p className={`mt-1.5 font-display font-semibold leading-none tracking-[-0.02em] text-label-primary tabular-nums ${big ? "text-[40px] sm:text-[48px]" : "text-[30px] sm:text-[34px]"}`}>{f.value}</p>
+      <p className={`mt-1.5 font-display font-semibold leading-none tracking-[-0.02em] text-label-primary tabular-nums ${compact ? "text-[28px] sm:text-[32px]" : big ? "text-[40px] sm:text-[48px]" : "text-[30px] sm:text-[34px]"}`}>{f.value}</p>
       {f.now && <p className="mt-1.5 text-[13.5px] font-medium text-sky-800">Now {f.now}</p>}
       {f.note && <p className="mt-1.5 text-[13.5px] leading-snug text-label-secondary">{f.note}</p>}
       {f.action && <div className="mt-3">{f.action}</div>}
@@ -94,6 +94,8 @@ export function AnswerBand({
   previewing,
   aside,
   note,
+  compact = false,
+  showFigures = true,
   onSalary,
   onOpenNumbers,
 }: {
@@ -108,6 +110,10 @@ export function AnswerBand({
   aside?: React.ReactNode;
   /** What the figures leave out, for this kind of change. */
   note?: React.ReactNode;
+  /** The answer to the question alone, in a row: the money in full is shown elsewhere. */
+  compact?: boolean;
+  /** Off when the answer's figures are already on the page: the money in time and in a year only. */
+  showFigures?: boolean;
   onSalary: (cents: number | null) => void;
   onOpenNumbers: () => void;
 }) {
@@ -118,8 +124,8 @@ export function AnswerBand({
 
   if (answers.withheld) {
     return (
-      <section aria-labelledby="answer-title" className="rounded-[28px] bg-white p-6 ring-1 ring-separator sm:p-8">
-        <h2 id="answer-title" className="hp-heading">
+      <section aria-labelledby={compact ? "answer-title" : "money-title"} className="rounded-[28px] bg-white p-6 ring-1 ring-separator sm:p-8">
+        <h2 id={compact ? "answer-title" : "money-title"} className="hp-heading">
           Your visits and fees decide this
         </h2>
         <p className="mt-2 max-w-[46rem] text-[15.5px] leading-relaxed text-label-secondary">{answers.withheld}</p>
@@ -222,20 +228,44 @@ export function AnswerBand({
           ];
   }
 
-  const curve = opening && runway && (entry.id !== "costs" || !previewing);
-  return (
-    <section aria-labelledby="answer-title" className="rounded-[28px] bg-white p-5 ring-1 ring-separator sm:p-8">
-      <h2 id="answer-title" data-heading="sans" className="text-[13px] font-semibold text-label-tertiary">
-        {previewing ? <span className="text-sky-800">With this change</span> : entry.id === "costs" ? "What it costs" : opening ? "What it takes" : "What it earns and costs"}
-      </h2>
-      <div className={`mt-4 grid gap-8 ${curve ? "lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.3fr)] lg:gap-12" : ""}`}>
-        <div className={`grid gap-6 ${curve ? "sm:grid-cols-3 lg:grid-cols-1" : "sm:grid-cols-3"}`}>
-          {figures.map((x, i) => (
-            <FigureView key={x.id} f={x} big={i === 0} />
+  if (compact) {
+    return (
+      <section aria-labelledby="answer-title" className="rounded-[24px] bg-white/80 px-5 py-5 ring-1 ring-separator sm:px-7">
+        <h2 id="answer-title" data-heading="sans" className="text-[13px] font-semibold text-label-tertiary">
+          {entry.id === "costs" ? "What it costs" : entry.id === "leave-job" ? "Against your job" : opening ? "What opening takes" : "What it earns and costs"}
+        </h2>
+        <div className="mt-3 grid gap-x-8 gap-y-5 sm:grid-cols-3">
+          {figures.map((x) => (
+            <FigureView key={x.id} f={{ ...x, note: x.id === "level" || x.id === "savings" ? x.note : undefined }} compact />
           ))}
         </div>
+        {aside && <div className="mt-5 border-t border-separator pt-5">{aside}</div>}
+        <p className="mt-4 text-[13px] text-label-secondary">
+          {examples ? "Built on example figures, marked where they appear. " : ""}
+          <a href="#money" className="font-medium text-evergreen-700 underline decoration-evergreen-200 underline-offset-4 hover:decoration-evergreen-600">
+            The money in full
+          </a>
+        </p>
+      </section>
+    );
+  }
+
+  const curve = opening && runway && (entry.id !== "costs" || !previewing);
+  return (
+    <section id="money" aria-labelledby="money-title" className="scroll-mt-28 rounded-[28px] bg-white p-5 ring-1 ring-separator sm:p-8">
+      <h2 id="money-title" className="hp-heading">
+        {previewing ? <span className="text-sky-800">The money, with this change</span> : "The money"}
+      </h2>
+      <div className={`mt-4 grid gap-8 ${curve && showFigures ? "lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.3fr)] lg:gap-12" : ""}`}>
+        {showFigures && (
+          <div className={`grid gap-6 ${curve ? "sm:grid-cols-3 lg:grid-cols-1" : "sm:grid-cols-3"}`}>
+            {figures.map((x, i) => (
+              <FigureView key={x.id} f={x} big={i === 0} />
+            ))}
+          </div>
+        )}
         {curve && runway && (
-          <div className="min-w-0 lg:border-l lg:border-separator lg:pl-12">
+          <div className={`min-w-0 ${showFigures ? "lg:border-l lg:border-separator lg:pl-12" : ""}`}>
             <h3 className="text-[15px] font-semibold text-label-primary">The first two years, month by month</h3>
             <div className="mt-4">
               <CashCurve

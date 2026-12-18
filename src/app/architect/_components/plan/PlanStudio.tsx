@@ -43,9 +43,12 @@ import {
   choiceRows,
   compareScenarios,
   consequenceView,
+  entry as entryById,
   entryFromParam,
   entryOf,
   entryProfile,
+  videoStatus,
+  videoStatusText,
   explainChange,
   intention as intentionOf,
   priceRangeText,
@@ -65,6 +68,7 @@ import {
 import { trackArchitectEvent } from "@/domains/architect/analytics";
 import { markFirstInteraction } from "@/components/path/analytics";
 import { confirmAssumption, formatDollars, markEntered, type EconomicsAssumptions } from "@/domains/practice-economics";
+import { ROLE_CHOICES } from "@/domains/architect/plan";
 import { useFlag } from "@/lib/live/client";
 import { usePracticeProject } from "../world/usePracticeProject";
 import { ObjectInspector } from "../world/ObjectInspector";
@@ -76,7 +80,6 @@ import { PracticeMap } from "../studio/PracticeMap";
 import { ProductInspector } from "../studio/ProductInspector";
 import { assignLaneColors } from "../studio/lane-colors";
 import type { ArchitectLive } from "../studio/live";
-import { IntentionEntry } from "./IntentionEntry";
 import { DepthSheet } from "./DepthSheet";
 import { SoftwareIntake } from "./SoftwareIntake";
 import { ScenarioTable, type ScenarioHead } from "./ScenarioTable";
@@ -89,6 +92,10 @@ import { Consequences } from "../workspace/Consequences";
 import { ToolsBand } from "../workspace/ToolsBand";
 import { BlueprintView } from "../workspace/BlueprintView";
 import { PreviewBar, UndoToast, WorkspaceHeader } from "../workspace/WorkspaceChrome";
+import { PracticeRelations } from "../workspace/PracticeRelations";
+import { DecisionRow } from "../workspace/DecisionRow";
+import { ScenarioControls } from "../workspace/ScenarioControls";
+import type { EntryId } from "@/domains/architect/plan";
 import { plainFragment, stageStatus } from "../workspace/stage-ui";
 import { stageNumbers, type StageNumber } from "../workspace/stage-numbers";
 
@@ -209,6 +216,10 @@ export function PlanStudio({ live }: { live: ArchitectLive }) {
   const [view, setView] = useState<"design" | "blueprint">("design");
   const [printOnOpen, setPrintOnOpen] = useState(false);
   const pendingPlan = useRef<{ entry: EntryContract; profile: Partial<PracticeProfile>; job?: WorldObjectId } | null>(null);
+  /** A version's own assumptions, set inside its preview (the practice as it is stays untouched). */
+  const [scenarioEdits, setScenarioEdits] = useState<Record<string, EconomicsAssumptions>>({});
+  /** The example practice opens once; a link's own practice, or a saved one, comes first. */
+  const started = useRef(false);
   /** A product carried from its profile (`&product=`), to place in the practice as a preview. */
   const [placing, setPlacing] = useState<{ slug: string; notice?: string } | null>(null);
   const pendingView = useRef<"blueprint" | null>(null);
@@ -280,6 +291,14 @@ export function PlanStudio({ live }: { live: ArchitectLive }) {
     if (!before) return out;
     const add = (r: WhatIfRow, stale: boolean) => {
       if (!r.computed || out.has(r.id)) return;
+      const edited = scenarioEdits[r.id];
+      if (edited && !stale) {
+        // Worked out again with the assumptions the clinician set in its preview.
+        const project = { ...r.computed.whatIf.project, economics: edited };
+        const after = snapshotOf(project, metadataMap);
+        out.set(r.id, { id: r.id, kind: r.kind, name: shortWhatIf(r.id, r.phrase), phrase: r.phrase, group: GROUP_OF[r.kind], project, after, change: explainChange(before, after, r.kind) });
+        return;
+      }
       out.set(r.id, { id: r.id, stale, kind: r.kind, name: shortWhatIf(r.id, r.phrase), phrase: r.phrase, group: GROUP_OF[r.kind], project: r.computed.whatIf.project, after: r.computed.after, change: r.computed.change });
     };
     for (const r of whatIfs.rows) add(r, false);
@@ -305,7 +324,7 @@ export function PlanStudio({ live }: { live: ArchitectLive }) {
       out.set(`product:${placedProduct.slug}`, { id: `product:${placedProduct.slug}`, kind: "option", name: placedProduct.name, phrase: placedProduct.phrase, group: "From a tool’s page", detail: placedProduct.reasons[0], project: placedProduct.project, after, change: explainChange(before, after, "tools") });
     }
     return out;
-  }, [before, whatIfs.rows, whatIfs.previous, whatIfs.pending, tools, stageTools, stageJob, adhocs, placedProduct, metadataMap]);
+  }, [before, whatIfs.rows, whatIfs.previous, whatIfs.pending, tools, stageTools, stageJob, adhocs, placedProduct, metadataMap, scenarioEdits]);
 
   const resolve = useCallback((id: string) => (id === "tools:best" ? bestVersionId(whatIfs.decision) : id), [whatIfs.decision]);
 
@@ -406,6 +425,7 @@ export function PlanStudio({ live }: { live: ArchitectLive }) {
       replacePractice({ profile: next.profile, assignments: next.assignments, economics: next.economics, decisions: next.decisions });
       setLastChange({ phrase });
       setAdhocs({});
+      setScenarioEdits({});
       setPreview(null);
       comparedFor.current = null;
       markFirstInteraction("architect");
@@ -462,6 +482,7 @@ export function PlanStudio({ live }: { live: ArchitectLive }) {
   const startPlan = useCallback(
     (e: EntryContract, role: ClinicalRole, shape: Partial<PracticeProfile> = {}, chosenJob?: WorldObjectId) => {
       if (!project) return;
+      started.current = true;
       const stamp = new Date().toISOString();
       const profile = { ...entryProfile(e, role), ...shape };
       const plan = { intention: e.intention, startedAt: stamp, ...(e.focus ? { focus: e.focus } : {}), ...(chosenJob ? { job: chosenJob } : {}) };
@@ -484,7 +505,9 @@ export function PlanStudio({ live }: { live: ArchitectLive }) {
   );
 
   const newPlan = () => {
-    if (!window.confirm("Start a new decision? This clears this practice and its numbers from this browser.")) return;
+    if (!window.confirm("Start again from the example practice? This clears your practice and its numbers from this browser.")) return;
+    started.current = false;
+    setScenarioEdits({});
     reset();
     setHistory([]);
     setLastChange(null);
@@ -521,6 +544,27 @@ export function PlanStudio({ live }: { live: ArchitectLive }) {
     ledFor.current = null;
     setPreview(null);
     trackArchitectEvent("architect_area_view", { source: `choose-tool:${id}` });
+  };
+
+  /**
+   * A decision taken inside the workspace: the practice turns to that
+   * question, and a change it is about is previewed (never applied). A
+   * question about opening a practice plans it as a new one, as a change
+   * that can be undone.
+   */
+  const decide = (id: EntryId) => {
+    if (!project?.plan) return;
+    const e = entryById(id);
+    setPreview(null);
+    if (e.group === "starting" && project.profile.stage !== "new") {
+      become("planned it as a new practice", withProfile(project, { ...project.profile, stage: "new" }, ctx, { compose, now: new Date().toISOString() }), "decision");
+    }
+    replacePractice({ plan: { ...project.plan, intention: e.intention, focus: e.focus } });
+    setStageSel(e.place && e.place !== "tools" ? e.place : null);
+    setToolsOpen(e.place === "tools");
+    ledFor.current = null;
+    comparedFor.current = null;
+    trackArchitectEvent("architect_area_view", { source: `decision:${id}` });
   };
 
   // The tools the practice uses today.
@@ -617,16 +661,27 @@ export function PlanStudio({ live }: { live: ArchitectLive }) {
     if (!pendingPlan.current) return;
     const p = pendingPlan.current;
     if (project.onboardingComplete) {
-      // A saved practice is kept. On a saved choose-a-tool decision, a link for one job moves the decision to it.
-      if (p.job && project.plan?.intention === "choose-tool" && project.plan.job !== p.job) {
-        pendingPlan.current = null;
-        replacePractice({ plan: { ...project.plan, job: p.job } });
-      }
+      // A saved practice is kept, never reshaped by a link: the link turns it to its question.
+      pendingPlan.current = null;
+      if (!project.plan) return;
+      replacePractice({ plan: { ...project.plan, intention: p.entry.intention, focus: p.entry.focus, ...(p.job ? { job: p.job } : {}) } });
+      setStageSel(p.entry.place && p.entry.place !== "tools" ? p.entry.place : null);
+      setToolsOpen(p.entry.place === "tools");
+      ledFor.current = null;
+      comparedFor.current = null;
       return;
     }
     pendingPlan.current = null;
     startPlan(p.entry, (p.profile.roles?.[0] as ClinicalRole | undefined) ?? "therapist", p.profile, p.job);
   }, [project, ready, startPlan, replacePractice]);
+
+  // No entry screen: a first visit opens straight into the example practice
+  // (every figure marked as an example); a link's own practice, or a saved
+  // practice, comes first.
+  useEffect(() => {
+    if (!project || !ready || project.onboardingComplete || pendingPlan.current || started.current) return;
+    startPlan(entryById("start"), "therapist");
+  }, [project, ready, startPlan]);
 
   // Saved practices from before automatic coverage: fill what each chosen product already covers.
   const applicable = useMemo(
@@ -704,7 +759,6 @@ export function PlanStudio({ live }: { live: ArchitectLive }) {
 
   // --- Render -------------------------------------------------------------------
   if (!isHydrated || !project) return <Loading />;
-  if (!project.onboardingComplete) return <IntentionEntry ready={ready} failed={!!error && !ready} onChoose={(e, role) => startPlan(e, role)} />;
   if (error && !ready) {
     return (
       <div className="mx-auto max-w-[720px] px-5 py-16 text-[15px] text-label-secondary">
@@ -713,7 +767,7 @@ export function PlanStudio({ live }: { live: ArchitectLive }) {
       </div>
     );
   }
-  if (!answers || !before || !map || isInitialLoading) return <Loading />;
+  if (!project.onboardingComplete || !answers || !before || !map || isInitialLoading) return <Loading />;
 
   const p = before.project.profile;
   const identity = answers.identity;
@@ -741,7 +795,7 @@ export function PlanStudio({ live }: { live: ArchitectLive }) {
   const previewing = !!shownPreview;
   const shown = shownPreview?.after ?? before;
   const shownAnswers = shownPreview ? (answerPractice(shownPreview.after.project, shownPreview.after.model, shownPreview.after.map) as PracticeAnswers) : answers;
-  const consequences = shownPreview ? consequenceView(before, shownPreview.after, shownPreview.change, shownPreview.kind, { withheld: !!answers.withheld }) : null;
+  const consequences = shownPreview ? consequenceView(before, shownPreview.after, shownPreview.change, shownPreview.kind, { withheld: !!answers.withheld, metadataMap }) : null;
   const slower = !previewing ? scenarios.get("pace:slower") : undefined;
   const slowerAnswers = slower && !slower.stale ? (answerPractice(slower.after.project, slower.after.model, slower.after.map) as PracticeAnswers) : null;
   const opening = p.stage === "new" || p.stage === undefined;
@@ -797,7 +851,7 @@ export function PlanStudio({ live }: { live: ArchitectLive }) {
     const sc = scenarios.get(id);
     if (!sc && !whatIfs.pending) return "Not offered for this practice";
     if (!sc || sc.stale) return "Working it out…";
-    if (sc.change.isEmpty) return "Nothing in the model changes";
+    if (sc.change.isEmpty) return sc.kind === "delivery" ? "No change in the money; the work is listed" : "Nothing in the model changes";
     const h = headlineOf(sc)[0];
     return h ? plainFragment(h.text) : undefined;
   };
@@ -924,6 +978,30 @@ export function PlanStudio({ live }: { live: ArchitectLive }) {
         ? "Insurance is compared with the same caseload. How much faster it fills a caseload, and how long credentialing takes before payments start, are not modeled."
         : null;
 
+  // A version that takes insurance: its own assumptions, adjustable in its preview only.
+  const insuranceVersion = shownPreview?.kind === "payment" && shownPreview.after.model.assumptions.payers.some((x) => x.kind === "insurance" && x.share > 0) && !answers.withheld;
+  const fBefore = before.model.economics.status === "complete" ? before.model.economics.figures : null;
+  const fAfter = shownPreview?.after.model.economics.status === "complete" ? shownPreview.after.model.economics.figures : null;
+  const controls =
+    insuranceVersion && shownPreview ? (
+      <ScenarioControls
+        assumptions={shownPreview.after.model.assumptions}
+        baseline={before.model.assumptions}
+        technology={shownPreview.after.model.technology}
+        targetProfitCents={fBefore?.annual.operatingProfitCents ?? null}
+        profitCents={fAfter?.annual.operatingProfitCents ?? null}
+        edited={!!scenarioEdits[shownPreview.id]}
+        onEdit={(next) => setScenarioEdits((e) => ({ ...e, [shownPreview.id]: next }))}
+        onReset={() =>
+          setScenarioEdits((e) => {
+            const rest = { ...e };
+            delete rest[shownPreview.id];
+            return rest;
+          })
+        }
+      />
+    ) : null;
+
   const stageCons = consequences && shownPreview ? (
     <div id="consequences">
       <Consequences
@@ -934,6 +1012,7 @@ export function PlanStudio({ live }: { live: ArchitectLive }) {
         stale={!!shownPreview.stale}
         scrollOnOpen={!preview?.arrival}
         actionsId={CONSEQUENCE_ACTIONS}
+        controls={controls}
         onApply={() => adopt(shownPreview.id)}
         onCompare={() => compareNow(shownPreview.id)}
         onCancel={() => setPreview(null)}
@@ -942,13 +1021,26 @@ export function PlanStudio({ live }: { live: ArchitectLive }) {
     </div>
   ) : null;
 
+  // Video: recommended, available, included or an add-on, and in use or not, kept apart.
+  const video = videoStatus(shown, metadataMap);
+  const videoDetails = shown.map.stations.some((x) => x.objectId === "telehealth_display") ? { telehealth_display: videoStatusText(video) } : undefined;
+  const videoState = !video.delivering && video.carriers.length ? { telehealth_display: "Available, not in use" } : undefined;
+
+  // Decisions the practice has already made, said on their buttons.
+  const done: Partial<Record<EntryId, string>> = {
+    ...(p.payment === "both" || p.payment === "insurance" ? { insurance: "it takes insurance already" } : {}),
+    ...(p.delivery === "hybrid" || p.delivery === "telehealth" ? { telehealth: "it sees clients online already" } : {}),
+  };
+  const exampleOnly = !project.economics?.entered?.length && !(project.economics?.confirmed.length) && !current.length;
+  const role = ROLE_CHOICES.find((r) => r.id === p.roles[0])?.label;
+
   return (
     <div className="bg-canvas" data-decision-print>
       <div className="mx-auto max-w-[1320px] px-5 pb-28 pt-8 sm:px-8 sm:pt-10">
         <WorkspaceHeader
-          eyebrow={entry.id === "start" && p.stage === "established" ? "Your practice" : entry.heading}
+          eyebrow={exampleOnly ? "An example practice: change anything to make it yours" : entry.id === "start" && p.stage === "established" ? "Your practice" : entry.heading}
           title={intentionId === "choose-tool" && job ? `A tool for ${workName(job, p)}` : identity.title}
-          facets={facets}
+          facets={[...facets, ...(role ? [role] : [])]}
           saveStatus={saveStatus}
           onDetails={() => setSheet("details")}
           onAssumptions={() => setSheet("numbers")}
@@ -957,27 +1049,34 @@ export function PlanStudio({ live }: { live: ArchitectLive }) {
         />
 
         <div className="mt-8">
-          <AnswerBand
-            entry={entry}
-            answers={shownAnswers}
-            ghost={previewing && !shownPreview?.change.isEmpty ? answers : null}
-            slower={slowerAnswers}
-            opening={opening}
-            previewing={previewing && !shownPreview?.change.isEmpty}
-            aside={placingNote || aside ? <>{placingNote}{aside}</> : null}
-            note={note}
-            onSalary={setSalary}
-            onOpenNumbers={() => setSheet("numbers")}
-          />
+          <DecisionRow active={entry.id} done={done} onDecide={decide} />
         </div>
 
-        {/* The practice, stage by stage ------------------------------------------------ */}
+        {/* The answer to the decision in front of the clinician, small: the practice is the subject. */}
+        {!previewing && (
+          <div className="mt-6">
+            <AnswerBand
+              entry={entry}
+              answers={answers}
+              ghost={null}
+              slower={slowerAnswers}
+              opening={opening}
+              previewing={false}
+              compact
+              aside={placingNote || aside ? <>{placingNote}{aside}</> : null}
+              onSalary={setSalary}
+              onOpenNumbers={() => setSheet("numbers")}
+            />
+          </div>
+        )}
+
+        {/* The practice: its stages, the tools that carry them, the people and the money. */}
         <section aria-labelledby="practice-title" className="mt-12">
           <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
             <h2 id="practice-title" className="hp-heading">
               {previewing ? <>The practice, with this change</> : <>The practice, stage by stage</>}
             </h2>
-            {previewing && consequences && <p className="text-[14px] font-medium text-sky-800">{consequences.stages.filter((s) => s.affected).length ? "The stages it reaches are lit." : "No stage changes."}</p>}
+            {previewing && consequences && <p className="text-[14px] font-medium text-sky-800">{consequences.stages.filter((s) => s.affected).length ? "What the change reaches is lit." : "No stage changes."}</p>}
           </div>
           <div className="mt-5">
             <PracticeStrip
@@ -988,18 +1087,32 @@ export function PlanStudio({ live }: { live: ArchitectLive }) {
               onSelect={(id) => setStageSel(id)}
             />
           </div>
-          <div className="mt-6">
+          <PracticeRelations
+            map={shown.map}
+            before={previewing ? before.map : null}
+            cost={shown.model.cost}
+            figures={shown.model.economics.status === "complete" ? shown.model.economics.figures : null}
+            ghost={previewing ? fBefore : null}
+            assumptions={shown.model.assumptions}
+            withheld={!!answers.withheld}
+            onTool={(slug) => setSheet(`tool:${slug}`)}
+            onStage={(id) => setStageSel(id)}
+            onMoney={() => setSheet("numbers")}
+          />
+          <div className="mt-8">
             <StagePanel
               stage={stage}
               names={names}
               changes={consequences?.stations ?? null}
-              numbers={stageNumbers(stage.id, shown.model.assumptions)}
+              numbers={previewing ? [] : stageNumbers(stage.id, before.model.assumptions)}
               previewing={previewing}
               options={stageOptions}
               selectedOption={preview && (preview.from === "stage" || stageOptions?.options.some((o) => o.id === preview.id)) ? preview.id : null}
               onSelectOption={(id) => choose(id, "stage")}
               onChangeFunction={(id) => setStation(id)}
               onEditNumber={editStageNumber}
+              details={videoDetails}
+              stateText={videoState}
               aside={
                 <div>
                   <h3 className="hp-subheading">Choosing tools here</h3>
@@ -1029,6 +1142,13 @@ export function PlanStudio({ live }: { live: ArchitectLive }) {
           />
           {preview?.from === "tools" && <div className="mt-6">{stageCons}</div>}
         </div>
+
+        {/* The money in full, one dimension of the practice: over time, and a year from billed to operating profit. */}
+        {!previewing && !answers.withheld && (
+          <div className="mt-12">
+            <AnswerBand entry={entry} answers={answers} ghost={null} slower={slowerAnswers} opening={opening} previewing={false} note={note} showFigures={false} onSalary={setSalary} onOpenNumbers={() => setSheet("numbers")} />
+          </div>
+        )}
 
         <p className="mt-12 max-w-[52rem] text-[12.5px] leading-relaxed text-label-tertiary">
           A model, not a forecast: estimates from your assumptions, not income you will receive. Not modeled: income and self-employment tax, benefits you would pay yourself, how fast demand fills, and the wait to be credentialed with insurers. No vendor pays to appear or rank in Practice Architect.

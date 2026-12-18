@@ -19,7 +19,6 @@
 import { useState, type CSSProperties } from "react";
 import type { MapDiff, MapLane, MapStation, PracticeMap as PracticeMapModel, StationChange } from "@/domains/architect/world/practice-map";
 import type { ArchitectProductDisplay } from "@/domains/architect/services/architect-product-service";
-import { monogram } from "@/components/tools/ToolMark";
 
 export interface PracticeMapProps {
   map: PracticeMapModel;
@@ -401,14 +400,10 @@ function StageState({ stations }: { stations: MapStation[] }) {
   );
 }
 
-export function LaneMark({ name, color, large = false }: { name: string; color: string; large?: boolean }) {
-  return (
-    <span
-      aria-hidden
-      className={`inline-flex shrink-0 items-center justify-center rounded-lg font-semibold tracking-tight text-white ${large ? "h-10 w-10 text-[14px]" : "h-8 w-8 text-[12px]"}`}
-      style={{ background: color }}
-    >
-      {monogram(name)}
-    </span>
-  );
+/**
+ * The colour that keys a product's band on the map. No initials: products
+ * carry no stand-in logos; the name beside it, in type, says which it is.
+ */
+export function LaneMark({ color, large = false }: { name?: string; color: string; large?: boolean }) {
+  return <span aria-hidden className={`inline-block shrink-0 rounded-full ${large ? "h-3.5 w-3.5" : "h-3 w-3"}`} style={{ background: color }} />;
 }

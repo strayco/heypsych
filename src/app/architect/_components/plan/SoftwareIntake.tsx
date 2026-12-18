@@ -9,7 +9,6 @@
 import { useMemo, useState } from "react";
 import { Search, X } from "lucide-react";
 import type { ArchitectProductDisplay } from "@/domains/architect/services/architect-product-service";
-import { ProductMonogram } from "@/components/catalog/ProductChip";
 
 export function SoftwareIntake({
   displayMap,
@@ -51,7 +50,6 @@ export function SoftwareIntake({
         <ul className="mt-3 flex flex-wrap gap-2">
           {current.map((c) => (
             <li key={c.slug} className="inline-flex items-center gap-1.5 rounded-full border border-separator bg-canvas py-1 pl-1.5 pr-1.5 text-[14px] text-label-primary">
-              <ProductMonogram slug={c.slug} name={c.name} size={20} />
               {c.name}
               <button type="button" onClick={() => onRemove(c.slug)} aria-label={`Remove ${c.name}`} className="rounded-full p-1 text-label-tertiary hover:bg-fill-quaternary hover:text-label-primary">
                 <X className="h-3 w-3" />
