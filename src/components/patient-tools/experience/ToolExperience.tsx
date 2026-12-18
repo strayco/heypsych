@@ -14,7 +14,6 @@
 import Link from "next/link";
 import { ArrowRight, Check, Minus, Phone } from "lucide-react";
 import { Breadcrumbs } from "@/components/directory/DirectoryIntro";
-import { ProductMonogram } from "@/components/catalog/ProductChip";
 import { GuideChapters, type GuideChapter } from "@/components/guide/GuideChapters";
 import type { ToolAvailability, ToolExperience as Model } from "@/domains/patient-tools/experience/model";
 import { SaveButton } from "@/components/patient-tools/shelves/SaveButton";
@@ -124,7 +123,6 @@ export function ToolExperience({ tool: x, reviewed, outbound, related, compare, 
         <div className="mt-6">
           <div className="min-w-0">
             <div className="flex items-center gap-3.5">
-              <ProductMonogram slug={x.slug} name={x.name} size={52} />
               {x.kind && <p className="text-[14.5px] font-medium text-label-secondary">{x.kind}</p>}
             </div>
             <h1 itemProp="name headline" className="hp-title mt-4">
@@ -412,7 +410,6 @@ export function ToolExperience({ tool: x, reviewed, outbound, related, compare, 
                 {related.map((r) => (
                   <li key={r.slug} className="border-t border-separator first:border-t-0">
                     <Link href={`/tools/${r.slug}`} className="group flex min-h-[64px] items-center gap-4 px-4 py-3.5 sm:px-5">
-                      <ProductMonogram slug={r.slug} name={r.name} size={38} />
                       <span className="min-w-0 flex-1">
                         <span className="block text-[16px] font-semibold text-label-primary group-hover:text-evergreen-800">{r.name}</span>
                         {r.oneLiner && <span className="mt-0.5 block text-[14.5px] leading-snug text-label-secondary">{r.oneLiner}</span>}

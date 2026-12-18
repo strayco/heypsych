@@ -65,7 +65,7 @@ export const DESTINATIONS: Destination[] = [
 export const HELP_NOW = "/resources/support-community/immediate-crisis";
 
 /** Pages for vendors and partners belong to HeyPsych itself, not to a destination. */
-const NO_DESTINATION = ["/tools/claim", "/tools/list-your-tool", "/tools/become-a-partner"];
+const NO_DESTINATION = ["/tools/claim"];
 
 /** The destination a path belongs to: the longest matching prefix wins, so /tools/for-clinicians is Practice, not Find care. */
 export function destinationFor(pathname: string | null): string | null {

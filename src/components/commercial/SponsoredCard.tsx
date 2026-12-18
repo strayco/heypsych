@@ -9,7 +9,6 @@
 import Link from "next/link";
 import type { SponsoredPlacement } from "@/lib/commercial/placements";
 import { trackToolsFeaturedPartnerCTA } from "@/lib/analytics/product-events";
-import { ProductMonogram } from "@/components/catalog/ProductChip";
 
 export function SponsoredCard({ placement, source }: { placement: SponsoredPlacement; source: string }) {
   return (
@@ -25,7 +24,6 @@ export function SponsoredCard({ placement, source }: { placement: SponsoredPlace
       </div>
       <div className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-center">
         <div className="flex min-w-0 flex-1 items-center gap-3">
-          <ProductMonogram slug={placement.slug} name={placement.name} size={40} />
           <div className="min-w-0">
             <p className="text-[16.5px] font-semibold leading-tight text-label-primary">{placement.name}</p>
             {(placement.offer || placement.summary) && <p className="mt-0.5 text-[14px] leading-snug text-label-secondary">{placement.offer ?? placement.summary}</p>}

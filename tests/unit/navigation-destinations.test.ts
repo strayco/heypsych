@@ -28,7 +28,7 @@ describe("the four destinations", () => {
     expect(destinationFor("/")).toBeNull();
     expect(destinationFor("/about")).toBeNull();
     expect(destinationFor("/tools/claim")).toBeNull();
-    expect(destinationFor("/tools/become-a-partner")).toBeNull();
+    expect(destinationFor("/tools/claim/")).toBeNull();
     expect(destinationFor("/practiceX")).toBeNull();
   });
 });

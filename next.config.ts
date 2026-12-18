@@ -315,6 +315,13 @@ const nextConfig: NextConfig = {
       { source: "/resources/articles-guides", destination: "/learn", permanent: true },
       // "Clinician resources" only linked to the Practice pages and the reference.
       { source: "/for-clinicians", destination: "/practice", permanent: true },
+      // The provider-platform pages repeated the catalog's provider networks (the same five records) with
+      // unsourced figures and "best for" verdicts; each now points at its catalog page.
+      { source: "/for-clinicians/platforms", destination: "/tools/for-clinicians/provider-networks", permanent: true },
+      { source: "/for-clinicians/platforms/:slug", destination: "/tools/for-clinicians/provider-networks/:slug", permanent: true },
+      // One page for vendors: listing a product and sponsorship were two more pages saying what /tools/claim says.
+      { source: "/tools/list-your-tool", destination: "/tools/claim", permanent: true },
+      { source: "/tools/become-a-partner", destination: "/tools/claim#sponsorship", permanent: true },
       // The universal comparison is the comparison page itself now.
       { source: "/treatments/compare/universal", destination: "/treatments/compare", permanent: true },
       // Nine guides duplicated another guide on the same subject; each now

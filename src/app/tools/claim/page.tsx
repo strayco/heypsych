@@ -117,19 +117,16 @@ export default function VendorClaimPage() {
           </div>
         </section>
 
-        <section aria-labelledby="sponsor-title" className="mt-6 rounded-[28px] bg-ivory p-6 ring-1 ring-ivory-deep sm:p-8">
+        <section id="sponsorship" aria-labelledby="sponsor-title" className="mt-6 scroll-mt-24 rounded-[28px] bg-ivory p-6 ring-1 ring-ivory-deep sm:p-8">
           <h2 id="sponsor-title" className="hp-heading text-[24px]">
             Sponsorship is separate
           </h2>
           <p className="mt-2 max-w-[52rem] text-[15.5px] leading-relaxed text-label-secondary">
-            HeyPsych accepts sponsorship only in spaces marked “Sponsored”, kept apart from our lists, comparisons, search results and Practice Architect. Sponsorship never changes the order of listings, a fit, a review or a recommendation. Reviewers do not know who sponsors, and sponsorship cannot remove a negative review.
+            HeyPsych accepts sponsorship only in spaces marked “Sponsored”, kept apart from our lists, comparisons, search results and Practice Architect. Sponsorship never changes the order of listings, a fit, a review or a recommendation. Reviewers do not know who sponsors, and sponsorship cannot remove a negative review. To ask about a sponsored space, write to hello@heypsych.com.
           </p>
           <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-[15px] font-medium">
             <Link href="/about/sponsorship-policy" className="inline-flex items-center gap-1.5 text-evergreen-800 underline decoration-evergreen-200 underline-offset-4 hover:decoration-evergreen-700">
               Sponsorship and editorial independence policy <ArrowRight aria-hidden className="h-4 w-4" />
-            </Link>
-            <Link href="/tools/list-your-tool" className="inline-flex items-center gap-1.5 text-evergreen-800 underline decoration-evergreen-200 underline-offset-4 hover:decoration-evergreen-700">
-              Listing a new product <ArrowRight aria-hidden className="h-4 w-4" />
             </Link>
           </div>
         </section>

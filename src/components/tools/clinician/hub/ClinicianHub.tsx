@@ -42,7 +42,7 @@ export function ClinicianHub({
           <div>
             <h1 className="hp-title">All practice software</h1>
             <p className="hp-lede mt-3 max-w-[44rem]">
-              Every product in HeyPsych’s catalog, with its published price and our reviewers’ note on who it suits. Narrow it by the work you need done, your kind of practice or how it is priced.
+              Every product in HeyPsych’s catalog, with its published price and HeyPsych’s note on who it suits. Narrow it by the work you need done, your kind of practice or how it is priced.
             </p>
           </div>
           <div className="flex flex-wrap gap-x-5 gap-y-1">
@@ -76,7 +76,7 @@ export function ClinicianHub({
         </div>
 
         <p className="mt-10 max-w-3xl text-[13.5px] leading-relaxed text-label-tertiary">
-          Within each kind, products our reviewers positioned for more kinds of practice come first, then A–Z; the first few show until you open the rest or narrow the list. Who each product suits comes from our reviewers’ notes on its record; prices and compliance are what the vendor states, priced by the same engine as Practice Architect.{reviewed ? ` Most recent review ${reviewed}.` : ""} Commercial relationships don’t affect what is listed or in what order.{" "}
+          Within each kind, products HeyPsych has placed for more kinds of practice come first, then A–Z; the first few show until you open the rest or narrow the list. Who each product suits comes from HeyPsych’s notes on its record; prices and compliance are what the vendor states, priced by the same engine as Practice Architect.{reviewed ? ` Most recent review ${reviewed}.` : ""} Commercial relationships don’t affect what is listed or in what order.{" "}
           <Link href="/about/review-methodology" className="underline decoration-separator-opaque underline-offset-4 hover:text-label-secondary">
             How we review
           </Link>

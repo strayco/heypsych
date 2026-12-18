@@ -129,7 +129,7 @@ export function JobPage({
             </li>
           </ul>
           <p className="mt-6 max-w-3xl text-[13.5px] leading-relaxed text-label-tertiary">
-            Products our reviewers positioned for more kinds of practice come first, then A–Z. Who each product suits comes from our reviewers’ notes; prices are what each vendor publishes, priced by the same engine as Practice Architect.{reviewed ? ` Most recent review ${reviewed}.` : ""} Commercial relationships don’t affect what is listed or in what order.
+            Products HeyPsych has placed for more kinds of practice come first, then A–Z. Who each product suits comes from HeyPsych’s notes; prices are what each vendor publishes, priced by the same engine as Practice Architect.{reviewed ? ` Most recent review ${reviewed}.` : ""} Commercial relationships don’t affect what is listed or in what order.
           </p>
         </nav>
       </div>

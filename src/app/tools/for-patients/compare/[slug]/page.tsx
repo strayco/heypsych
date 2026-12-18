@@ -15,7 +15,6 @@ import type { DigitalToolV3 } from "@/lib/schemas/digital-tool-v3";
 import { KEY_COMPARISONS, REGULATORY_WARNINGS } from "@/lib/seo/patient-programmatic-seo-engine";
 import { compareRows } from "@/domains/patient-tools/compare/model";
 import { resolveOutbound } from "@/lib/commercial/outbound";
-import { ProductMonogram } from "@/components/catalog/ProductChip";
 import { GetItLinks } from "@/components/commercial/GetItLinks";
 import { ComparisonTracker } from "./ComparisonTracker";
 
@@ -143,11 +142,6 @@ export default async function PatientVsPage({ params }: PageProps) {
             <Link href="/tools#compare" className="inline-flex min-h-[32px] items-center gap-1.5 text-[14px] font-medium text-evergreen-700 hover:underline">
               <span aria-hidden="true">←</span> Apps and online care
             </Link>
-            <div className="mt-6 flex items-center gap-3" aria-hidden="true">
-              <ProductMonogram slug={a.slug} name={a.name} size={52} />
-              <span className="text-[15px] text-label-tertiary">vs</span>
-              <ProductMonogram slug={b.slug} name={b.name} size={52} />
-            </div>
             <h1 className="hp-title mt-5 text-[40px] sm:text-[54px] lg:text-[62px]">
               {a.name} vs {b.name}
             </h1>
@@ -193,7 +187,6 @@ export default async function PatientVsPage({ params }: PageProps) {
             {[a, b].map((t) => (
               <section key={t.slug} aria-labelledby={`card-${t.slug}`} className="flex flex-col rounded-[24px] bg-white p-6 ring-1 ring-separator">
                 <div className="flex items-center gap-3">
-                  <ProductMonogram slug={t.slug} name={t.name} size={44} />
                   <h2 id={`card-${t.slug}`} className="text-label-primary text-[20px] font-semibold">
                     {t.name}
                   </h2>

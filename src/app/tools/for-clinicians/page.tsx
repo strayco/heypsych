@@ -14,7 +14,7 @@ import { formatReviewDate } from "@/domains/tools/clinician-hub/model";
 const canonicalUrl = `${siteConfig.url}/tools/for-clinicians`;
 const title = "All practice software for mental health practices";
 const description =
-  "Every EHR, AI note tool, billing service, insurance network, directory, telehealth and outcome-measurement product HeyPsych covers, with published prices, BAA status and our reviewers' notes on who each suits.";
+  "Every EHR, AI note tool, billing service, insurance network, directory, telehealth and outcome-measurement product HeyPsych covers, with published prices, BAA status and HeyPsych's notes on who each suits.";
 
 export const metadata: Metadata = {
   title,

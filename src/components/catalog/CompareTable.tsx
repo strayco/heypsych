@@ -185,7 +185,7 @@ export function CompareTable({
   };
   const suitsRow: Row = {
     id: "suits",
-    label: "Our reviewers suggest it for",
+    label: "HeyPsych’s notes suggest it for",
     cells: products.map((p) =>
       p.suits ? (
         <span key={p.slug}>

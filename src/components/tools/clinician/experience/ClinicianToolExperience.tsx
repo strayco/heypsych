@@ -13,7 +13,6 @@
 
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { ProductMonogram } from "@/components/catalog/ProductChip";
 import { CoverageBadge } from "@/components/catalog/CoverageStatus";
 import { Breadcrumbs } from "@/components/directory/DirectoryIntro";
 import { GuideChapters, type GuideChapter } from "@/components/guide/GuideChapters";
@@ -148,7 +147,6 @@ export function ClinicianToolExperience({
       <header className={`${CONTAINER} pb-10 pt-8 sm:pb-12 sm:pt-12`}>
         <Breadcrumbs trail={[{ label: "Practice", href: "/practice" }, { label: "All practice software", href: "/tools/for-clinicians" }, { label: category.label, href: category.href }]} />
         <div className="mt-7 flex items-center gap-3">
-          <ProductMonogram slug={slug} name={x.name} size={44} />
           {x.company && x.company !== x.name && <p className="text-[15px] font-medium text-label-secondary">{x.company}</p>}
         </div>
         <h1 className="hp-title mt-4">{x.name}</h1>
@@ -216,8 +214,8 @@ export function ClinicianToolExperience({
                 ))}
               </ul>
             )}
-            {x.fit.length > 0 && <p className="mt-4 text-[13.5px] text-label-tertiary">Our reviewers’ notes on the record.</p>}
-            {x.fit.length === 0 && x.bestFor.length > 0 && <p className="text-[16px] text-label-secondary">Our reviewers haven’t positioned it by kind of practice yet; its record names who it is for under strengths below.</p>}
+            {x.fit.length > 0 && <p className="mt-4 text-[13.5px] text-label-tertiary">HeyPsych’s notes, from the record.</p>}
+            {x.fit.length === 0 && x.bestFor.length > 0 && <p className="text-[16px] text-label-secondary">HeyPsych hasn’t placed it by kind of practice yet; its record names who it is for under strengths below.</p>}
             {consensus && (
               <div className="mt-8">
                 <ConsensusScore consensus={consensus} name={x.name} />
@@ -537,7 +535,7 @@ export function ClinicianToolExperience({
                   ).
                 </li>
               ))}
-            <li>Who it suits: our reviewers’ notes. Capabilities and integrations: as the vendor states them.</li>
+            <li>Who it suits: HeyPsych’s notes. Capabilities and integrations: as the vendor states them.</li>
             <li>
               Something wrong or out of date?{" "}
               <Link href="/tools/claim" className="hp-link">

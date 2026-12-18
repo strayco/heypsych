@@ -70,7 +70,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const vsTitle = toolNames.join(" vs ");
   // Plain titles: the stored SEO titles ("… | Winner?") were written as bait.
   const title = `${vsTitle}: how they compare`;
-  const description = comparison.description;
+  // The stored descriptions promised "which platform is best"; the page compares records, so it says that.
+  const description = `${vsTitle} side by side: what each costs for your practice size, who each suits and where their records differ. No vendor pays to appear.`;
   const pageUrl = `${SITE_CONFIG.url}/tools/compare/${slug}`;
 
   return {
@@ -100,7 +101,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 /**
  * Structured data for a head-to-head comparison, limited to what the record
- * states: breadcrumbs, its own FAQs, and the products compared. No review,
+ * states: breadcrumbs and the products compared. No review, FAQ (the page
+ * shows none),
  * rating, HowTo or guessed third-party profile links, and a date only when
  * the comparison carries one.
  */
@@ -125,25 +127,12 @@ function generateComparisonStructuredData(
     ],
   });
 
-  if (comparison.faqs && comparison.faqs.length > 0) {
-    schemas.push({
-      "@context": "https://schema.org",
-      "@type": "FAQPage",
-      "@id": `${pageUrl}#faq`,
-      mainEntity: comparison.faqs.map((faq) => ({
-        "@type": "Question",
-        name: faq.q,
-        acceptedAnswer: { "@type": "Answer", text: faq.a },
-      })),
-    });
-  }
-
   schemas.push({
     "@context": "https://schema.org",
     "@type": "WebPage",
     "@id": `${pageUrl}#webpage`,
     name: `${vsTitle}: how they compare`,
-    description: comparison.description,
+    description: `${vsTitle} side by side, from each product's record.`,
     url: pageUrl,
     ...(comparison.metadata.last_updated ? { dateModified: comparison.metadata.last_updated } : {}),
     mainEntity: {
@@ -193,7 +182,6 @@ export default async function CuratedComparisonPage({ params }: PageProps) {
       slug: t.slug,
       name: t.name,
       profileHref: clinicianToolPath(t),
-      price: hp.price,
       baa: hp.baa,
       suits: hp.fit[0] ? { label: hp.fit[0].label, note: hp.fit[0].note } : null,
       visit: resolveOutbound({
@@ -234,7 +222,6 @@ export default async function CuratedComparisonPage({ params }: PageProps) {
       ))}
       <TrackComparisonView kind="clinician-tool" count={products.length} />
       <ClinicianCompare
-        comparison={comparison}
         products={products}
         back={back}
         related={related}

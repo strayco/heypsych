@@ -33,7 +33,7 @@ export async function generateMetadata({ params }: CategoryPageProps): Promise<M
   const { job } = data;
   const canonicalUrl = `${siteConfig.url}/tools/for-clinicians/${job.slug}`;
   const title = `${job.kind} for mental health practices`;
-  const description = `${job.line} ${job.products.length} products, with published prices and our reviewers' notes on which practices each suits.`;
+  const description = `${job.line} Published prices and HeyPsych's notes on which practices each suits.`;
 
   return {
     title,

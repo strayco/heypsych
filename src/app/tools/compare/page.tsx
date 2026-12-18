@@ -52,7 +52,7 @@ export default async function ComparePage() {
             <h2 id="heads-title" className="hp-heading">
               Written head-to-heads
             </h2>
-            <p className="mt-2 max-w-[44rem] text-[15.5px] leading-relaxed text-label-secondary">Our reviewers’ bottom line on products that do the same job, with the details that decide it.</p>
+            <p className="mt-2 max-w-[44rem] text-[15.5px] leading-relaxed text-label-secondary">HeyPsych’s summary of products that do the same job, with the details that decide it.</p>
             <div className="mt-6 space-y-7">
               {CLINICIAN_JOBS.map((j) => ({ j, items: heads.filter((h) => h.job === j.slug) }))
                 .filter((g) => g.items.length > 0)

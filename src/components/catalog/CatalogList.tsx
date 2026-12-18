@@ -221,7 +221,7 @@ export function CatalogList({
           </Link>
         )}
       </div>
-      {practice && <p className="mt-1 text-[13.5px] text-label-tertiary">Products our reviewers haven’t positioned for this kind of practice are hidden, not ruled out.</p>}
+      {practice && <p className="mt-1 text-[13.5px] text-label-tertiary">Products HeyPsych hasn’t placed for this kind of practice are hidden, not ruled out.</p>}
 
       <div className="mt-6 space-y-10">
         {groups.map((g) => (
