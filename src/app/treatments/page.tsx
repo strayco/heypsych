@@ -1,17 +1,11 @@
 import { Metadata } from "next";
-import Link from "next/link";
-import { loadTreatmentHub } from "@/domains/hubs/treatment-hub";
-import { ArrowLeftRight } from "lucide-react";
 import { DirectoryIntro } from "@/components/directory/DirectoryIntro";
-import { TREATMENT_KINDS, treatmentKindTone } from "@/components/directory/topics";
-import { HubBrowser } from "@/components/hubs/HubBrowser";
-import { buildGroups, topFacets } from "@/domains/hubs/model";
+import { TREATMENT_KINDS } from "@/components/directory/topics";
 import { SITE_CONFIG } from "@/lib/seo/config";
-
-/**
- * Server Component - Pre-fetches all treatments on the server for instant page load
- * Includes complete SEO metadata for treatments hub page
- */
+import { HubSearch } from "@/components/treatments/hub/HubSearch";
+import { AllAZ, CompareBand, KindTiles, type KindTile } from "@/components/treatments/hub/HubParts";
+import { examples, hubItems, kindGroups } from "@/domains/visual/treatment-groups";
+import { curatedComparisons } from "@/domains/visual/treatment-relations";
 
 // Generate SEO metadata for treatments hub page
 export const metadata: Metadata = {
@@ -42,48 +36,34 @@ export const metadata: Metadata = {
 };
 
 /**
- * Treatments hub. Built from the same local files as the treatment pages, so
- * every one of them is listed (the old database query stopped at 500).
- * Static: the files only change on deploy.
+ * The Treatment destination: search, the kinds of treatment as one composed
+ * view (medications by family, therapies, procedures, complementary
+ * approaches, research), the way into comparing two, and every treatment
+ * A–Z last. Built from the local records; static.
  */
 export default async function TreatmentsPage() {
-  const { items, conditionNames } = await loadTreatmentHub();
-  const groups = buildGroups(items, TREATMENT_KINDS);
-  const facets = topFacets(items, conditionNames, 14);
+  const items = await hubItems();
+  const medication = await kindGroups("medication");
+  const counts = Object.fromEntries(TREATMENT_KINDS.map((k) => [k.id, items.filter((i) => i.groups.includes(k.id)).length]));
+  const kind = (id: string) => TREATMENT_KINDS.find((k) => k.id === id)!;
+  const tiles: KindTile[] = [
+    { id: "medication", title: "Medications", href: kind("medication").href, count: counts.medication, noun: "medications", description: "Prescription medicines for mental health: antidepressants, antipsychotics, mood stabilizers, ADHD medicines and more.", art: "treatment-medication", families: medication.filter((g) => g.id !== "other").map((g) => ({ id: g.id, label: g.label, count: g.members.length })) },
+    { id: "therapy", title: "Psychotherapies", href: kind("therapy").href, count: counts.therapy, noun: "therapies", description: "Talking and skills-based treatments.", art: "treatment-therapy", examples: await examples(["cognitive-behavioral-therapy", "dialectical-behavior-therapy", "emdr", "interpersonal-therapy", "acceptance-commitment-therapy", "exposure-response-prevention"]) },
+    { id: "interventional", title: "Procedures and devices", href: kind("interventional").href, count: counts.interventional, noun: "procedures", description: "Brain stimulation, ketamine treatment, neurofeedback and light therapy.", art: "treatment-procedures", examples: await examples(["transcranial-magnetic-stimulation", "electroconvulsive-therapy", "iv-ketamine-infusion", "bright-light-therapy", "vagus-nerve-stimulation"]) },
+    { id: "complementary", title: "Complementary approaches", href: kind("supplement").href, count: counts.supplement + counts.alternative, noun: "approaches", description: "Supplements, and practices such as meditation, breathwork and yoga, with what the evidence says.", art: "treatment-complementary", links: [{ label: "Supplements", href: kind("supplement").href, count: counts.supplement }, { label: "Lifestyle and alternative", href: kind("alternative").href, count: counts.alternative }] },
+    { id: "investigational", title: "In research", href: kind("investigational").href, count: counts.investigational, noun: "treatments", description: "Treatments still being studied in clinical trials; most are not approved.", art: null, examples: await examples(["psilocybin-therapy", "mdma-assisted-psychotherapy", "glp1", "focused-ultrasound"]) },
+  ];
+  const starts = curatedComparisons().map((c) => ({ href: `/treatments/compare/${c.slug}`, label: c.name }));
+  starts.push({ href: "/treatments/compare?items=sertraline-zoloft,cognitive-behavioral-therapy", label: "Sertraline and CBT" }, { href: "/treatments/compare?items=cognitive-behavioral-therapy,dialectical-behavior-therapy", label: "CBT and DBT" });
 
   return (
     <div className="bg-canvas">
-      <DirectoryIntro
-        title="Treatments"
-        tone="sage"
-        seed="treatments"
-        trail={[]}
-        description="Therapy, medication, and other approaches, with what the evidence says about each and how they compare."
-        compact
-      />
-      <HubBrowser
-        items={items}
-        groups={groups}
-        groupTones={Object.fromEntries(groups.map((g) => [g.id, treatmentKindTone(g.id)]))}
-        groupMeta={Object.fromEntries(TREATMENT_KINDS.map((k) => [k.id, k.noun]))}
-        featured={2}
-        facets={facets}
-        groupsTitle="Kinds of treatment"
-        facetsTitle="Find treatments for a condition"
-        listTitle="Every treatment, A–Z"
-        searchLabel="Search treatments"
-        searchPlaceholder="Search by name or brand, e.g. Zoloft, CBT, TMS"
-        noun="treatments"
-        searchExtras={
-          <Link
-            href="/treatments/compare"
-            className="inline-flex h-14 shrink-0 items-center justify-center gap-2 rounded-full bg-evergreen-800 px-6 text-[15px] font-semibold text-white transition-colors hover:bg-evergreen-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
-          >
-            <ArrowLeftRight aria-hidden className="h-4 w-4" /> Compare two
-          </Link>
-        }
-        footnote={`${items.length} treatments documented. Compare any two side by side, for example Lexapro and Zoloft, or CBT and DBT. Talk with a clinician before starting or changing any treatment.`}
-      />
+      <DirectoryIntro title="Treatments" tone="sky" seed="treatments" trail={[]} description="Medicines, therapies, procedures and complementary approaches: what each is for, what to expect, and how they compare." compact />
+      <HubSearch items={items} label="Search treatments" placeholder="Search by name or brand, e.g. Zoloft, CBT, TMS" noun="treatments">
+        <KindTiles tiles={tiles} />
+        <CompareBand starts={starts} />
+        <AllAZ title="Every treatment, A–Z" items={items.map((i) => ({ href: i.href, title: i.title }))} />
+      </HubSearch>
     </div>
   );
 }

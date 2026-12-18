@@ -12,6 +12,9 @@ best, and that medium is built from structured records, not drawn by hand:
 | Getting assessed, getting care | a journey (ordered steps) | condition "Getting assessed", `/tools/claim`: `Pathway` |
 | Kinds of help | a side-by-side comparison (who provides it, diagnose, prescribe, format, pay) | `/find-support` "Who does what": `src/components/care/WhoDoesWhat.tsx` from `src/domains/patient-support/kinds-of-help.ts` (also adapted to `Matrix` by `kindsOfHelpMatrix`) |
 | Treatment options | a structured comparison | condition "Treatment options", treatment "How it compares": `ComparisonMatrix` |
+| What a treatment does over time | a timeline of the record's own dated points, evenly spaced (sequence, not duration) | treatment "What to expect", therapy outcomes: `Timeline` |
+| How common each side effect is | rates on one shared scale; no bar where the record gives no clean figure | treatment "Side effects and risks": `RateList` |
+| Choosing between treatments | a decision-first comparison: what differs, then what they share, evidence, method | `/treatments/compare`: `TreatmentComparisonView` |
 | How common something is | a natural-frequency figure | condition references: `DotFigure` |
 | Technology | a workflow atlas | `/explore` (`src/domains/landscape/atlas.ts`) |
 | Practice decisions | an interactive system model | Practice Architect stages, choices and consequences |
@@ -25,7 +28,8 @@ substitute for one of the above.
 - **Shapes:** `src/domains/visual/schema.ts` (`PathwayStep`, `Cluster`, `Stage`, `MatrixRow`/`MatrixCell`, `Matrix`).
 - **Adapters** turn records into shapes:
   - `src/domains/visual/condition-visuals.ts` (signs, ages, assessment steps, first-choice comparison);
-  - `treatment-facts.ts` (server: onset, delivery, side-effect rates from treatment records).
+  - `treatment-facts.ts` (server: onset, delivery, side-effect rates from treatment records);
+  - `treatment-visuals.ts` (title block, time to work, timeline, course of therapy, risks, evidence, sources), `treatment-comparison.ts` (two to four records compared), `treatment-relations.ts` and `treatment-groups.ts` (families, related approaches, hub groups). `__tests__/treatment-visuals.test.ts` checks every shown clause against its record.
   - A page never hand-draws a diagram; it asks an adapter, so a new condition or treatment gets its visuals from its record alone.
 - **Primitives:** `src/components/visual/`. Each is server-rendered, has an accessible structure underneath (ordered list, list of lists, a real table) and is responsive at 390px. Brand colours only, no gradients.
 

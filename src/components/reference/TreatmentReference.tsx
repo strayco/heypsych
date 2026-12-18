@@ -191,10 +191,16 @@ export async function TreatmentReference({
     <div className="bg-canvas" itemScope itemType="https://schema.org/MedicalWebPage">
       <TitleBlock treatment={t} kind={kind} title={title} aka={aka} definition={definitionOf(t)} facts={scan} boxed={boxedPlain} status={researchStatus(t)} />
 
-      {tabs.length > 0 && (
+      {/* One pathway needs no tabs: it is simply the page's next section. */}
+      {tabs.length > 1 && (
         <div className="mx-auto max-w-[1320px] px-5 pb-6 sm:px-8">
           <Pathways tabs={tabs} label={`${title}: pathways`} />
         </div>
+      )}
+      {tabs.length === 1 && (
+        <section id={tabs[0].id} className="mx-auto max-w-[1320px] scroll-mt-24 border-t border-separator px-5 pb-6 pt-10 sm:px-8">
+          {tabs[0].panel}
+        </section>
       )}
 
       <p className="mx-auto max-w-[1320px] px-5 pb-12 pt-8 text-[14px] text-label-tertiary sm:px-8">

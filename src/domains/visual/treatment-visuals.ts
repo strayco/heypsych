@@ -545,8 +545,11 @@ export function courseOf(t: TreatmentV3): CourseModel | null {
     .filter((s, i, all) => all.findIndex((o) => o.title === s.title) === i);
 
   const frequency = firstClause(str(protocol?.frequency));
-  // The protocol's own length ("12–20 sessions on average") reads better than a display label ("12–20 sessions standard").
-  const length = firstClause(str(protocol?.duration)) ?? firstClause(str(obj(duration?.typical_course)?.display));
+  // The protocol's own length ("12–20 sessions on average") reads better than a display label ("12–20 sessions standard"),
+  // unless it opens with how long one session lasts ("20–40 minutes per session; 3–6 weeks in all").
+  const fromProtocol = firstClause(str(protocol?.duration));
+  const perSession = fromProtocol !== null && /per session|\bminutes?\b|\bhours?\b/i.test(fromProtocol);
+  const length = (perSession ? null : fromProtocol) ?? firstClause(str(obj(duration?.typical_course)?.display)) ?? fromProtocol;
   const sessionLength = firstClause(str(obj(delivery.session_duration)?.display), 60);
   const total = firstClause(str(protocol?.total_treatment_time));
   const formats = strings(delivery.format).map((f) => f.replace(/\s*\([^()]*\)/g, "").trim());
