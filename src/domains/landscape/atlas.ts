@@ -336,9 +336,18 @@ export function buildAtlas(landscape: Landscape): Atlas {
         const partsDone: Record<string, number> = {};
         for (const a of found) for (const slug of [...a.specialists, ...a.platforms]) partsDone[slug] = (partsDone[slug] ?? 0) + 1;
         const byFit = (a: string, b: string) => (partsDone[b] ?? 0) - (partsDone[a] ?? 0) || byName(a, b);
-        const specialists = [...new Set(found.flatMap((a) => a.specialists))].sort(byFit);
-        const platforms = [...new Set(found.flatMap((a) => a.platforms))].sort(byFit);
-        const partly = [...new Set(found.flatMap((a) => a.partly))].filter((s) => !specialists.includes(s) && !platforms.includes(s)).sort(byName);
+        // A product is listed for a need only when it does the need's defining work (its first capability)
+        // or most of its parts. One minor part (an AI scribe that suggests billing codes, under insurance
+        // billing) puts it under "in part", never beside the products whose job this is.
+        const lead = found.find((a) => a.capabilityId === def.capabilities[0]);
+        const qualifies = (slug: string) =>
+          !!lead && (lead.specialists.includes(slug) || lead.platforms.includes(slug)) ? true : (partsDone[slug] ?? 0) * 2 > found.length;
+        const allFull = [...new Set(found.flatMap((a) => [...a.specialists, ...a.platforms]))];
+        const specialists = [...new Set(found.flatMap((a) => a.specialists))].filter(qualifies).sort(byFit);
+        const platforms = [...new Set(found.flatMap((a) => a.platforms))].filter(qualifies).sort(byFit);
+        const partly = [...new Set([...found.flatMap((a) => a.partly), ...allFull.filter((s) => !qualifies(s))])]
+          .filter((s) => !specialists.includes(s) && !platforms.includes(s))
+          .sort(byName);
         const prices = specialists.map((s) => landscape.products[s].monthlyCents);
         const known = prices.filter((p): p is number => p !== null);
         return {
