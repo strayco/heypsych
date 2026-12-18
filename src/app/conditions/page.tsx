@@ -81,7 +81,7 @@ export default async function ConditionsPage() {
       <section className="relative z-20 mx-auto max-w-[1320px] px-5 pb-10 pt-8 sm:px-8 sm:pb-14 sm:pt-12">
         <h1 className="hp-title">Understand</h1>
         <p className="hp-lede mt-4 max-w-[44rem]">
-          Plain-language guides to {listed.length} mental health conditions: what they can look like, how they are assessed and treated, and where to find care.
+          Plain-language guides to mental health conditions: what they can look like, how they are assessed and treated, and where to find care.
         </p>
         <div className="mt-7 max-w-[46rem]">
           <SearchBox variant="hero" placeholder="Try “can’t sleep”" label="Search conditions and symptoms" />
