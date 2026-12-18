@@ -206,7 +206,9 @@ export default async function ToolDetailPage({ params }: PageProps) {
   // Practice Architect, choosing a tool for this product's job (the atlas's link for that job when it has one).
   const object = getJob(canonicalCategorySlug)?.object;
   const jobArea = areas.find((a) => a.job && a.job === object);
-  const architectHref = (jobArea && chooseToolHref(jobArea)) ?? (object ? `/architect?plan=choose-tool&job=${object}` : "/architect?plan=choose-tool");
+  const jobHref = (jobArea && chooseToolHref(jobArea)) ?? (object ? `/architect?plan=choose-tool&job=${object}` : "/architect?plan=choose-tool");
+  // Practice Architect opens with this product placed in the practice, as a preview of what would change.
+  const architectHref = `${jobHref}${jobHref.includes("?") ? "&" : "?"}product=${encodeURIComponent(slug)}`;
 
   // This product beside its two closest alternatives, in the order the alternatives are listed.
   const nearest = [...recommendations.map((r) => r.tool.slug), ...alternatives.map((a) => a.slug)].filter((s, i, all) => s !== slug && all.indexOf(s) === i).slice(0, 2);

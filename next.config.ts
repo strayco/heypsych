@@ -315,6 +315,8 @@ const nextConfig: NextConfig = {
       { source: "/resources/articles-guides", destination: "/learn", permanent: true },
       // "Clinician resources" only linked to the Practice pages and the reference.
       { source: "/for-clinicians", destination: "/practice", permanent: true },
+      // The universal comparison is the comparison page itself now.
+      { source: "/treatments/compare/universal", destination: "/treatments/compare", permanent: true },
       // Nine guides duplicated another guide on the same subject; each now
       // points at the fuller of the pair.
       ...([

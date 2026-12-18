@@ -111,14 +111,14 @@ export function GuideChapters({
   return (
     <div>
       <p className="text-label-tertiary text-[14px]">
-        {chapters.length} chapters · about {totalMinutes} min to read it all. Open any one.
+        About {totalMinutes} minutes to read in full.
       </p>
 
       {/* Index ---------------------------------------------------------------- */}
       <div className="mt-6 grid gap-8 lg:grid-cols-2 lg:gap-x-10">
         {groups.map((group) => (
           <div key={group}>
-            <h3 data-heading="sans" className="text-label-tertiary text-[12px] font-semibold tracking-[0.06em] uppercase">
+            <h3 data-heading="sans" className="text-label-tertiary text-[13.5px] font-semibold">
               {group}
             </h3>
             <ul className="border-separator mt-2 divide-y divide-[var(--color-separator)] border-y">
