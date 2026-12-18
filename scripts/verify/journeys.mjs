@@ -27,7 +27,8 @@ const JOURNEYS = [
   {
     id: "patient-adhd",
     who: "A person searches for ADHD, understands it, explores assessment, compares treatments and finds care",
-    steps: [{ goto: "/" }, { search: "ADHD" }, { follow: /^ADHD/ }, { follow: /assess/i, optional: true }, { follow: /^Treatment/i, optional: true }, { goto: "/find-support" }],
+    // A clear name goes straight to its page, so the search lands on ADHD itself.
+    steps: [{ goto: "/" }, { search: "ADHD" }, { follow: /^Getting assessed/i, optional: true }, { follow: /^Treatment$/i, optional: true }, { goto: "/find-support" }],
   },
   {
     id: "parent-teen-anxiety",
@@ -37,7 +38,7 @@ const JOURNEYS = [
   {
     id: "medication-user",
     who: "Someone prescribed sertraline wants side effects, risks and questions for their clinician",
-    steps: [{ goto: "/" }, { search: "zoloft" }, { follow: /^Sertraline/ }, { follow: /side effects/i, optional: true }],
+    steps: [{ goto: "/" }, { search: "zoloft" }, { follow: /side effects/i, optional: true }],
   },
   {
     id: "affordable-care",
