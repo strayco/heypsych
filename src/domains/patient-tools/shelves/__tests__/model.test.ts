@@ -1,11 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { glance, matchesIntent, parsePrice, shelf, whatYouGet, yearCost, INTENTS } from "../model";
+import { matchesIntent, parsePrice, whatYouGet, yearCost, INTENTS } from "../model";
 import type { FinderApp } from "../../finder/model";
 
 const app = (slug: string, patch: Partial<FinderApp> = {}): FinderApp => ({
   slug,
   name: slug,
   href: `/tools/${slug}`,
+  line: `${slug} in one line.`,
+  kind: "self-guided",
+  ai: false,
+  pricePublished: true,
   summary: null,
   goodFor: null,
   cost: "",
@@ -18,9 +22,6 @@ const app = (slug: string, patch: Partial<FinderApp> = {}): FinderApp => ({
   open: true,
   limited: null,
   notFirstStop: false,
-  approaches: [],
-  costTier: null,
-  storeRating: null,
   rank: 0,
   ...patch,
 });
@@ -45,7 +46,7 @@ describe("prices", () => {
   });
 });
 
-describe("intents and shelves", () => {
+describe("intents", () => {
   const apps = [
     app("t1", { help: ["therapist"], pay: ["insurance"] }),
     app("t2", { help: ["therapist", "prescriber"], pay: ["self-pay"] }),
@@ -61,21 +62,5 @@ describe("intents and shelves", () => {
   it("labels what you get, strongest first", () => {
     expect(whatYouGet(apps[1])).toBe("Therapy and medication");
     expect(whatYouGet(apps[2])).toBe("On your own");
-  });
-
-  it("drops shelves with fewer than two options", () => {
-    const def = { id: "x", title: "x", line: "x", href: null };
-    expect(shelf(apps, def, (a) => a.help.includes("self-guided"))?.total).toBe(2);
-    expect(shelf(apps, def, (a) => a.help.includes("prescriber"))).toBeNull();
-  });
-
-  it("summarises a set honestly", () => {
-    const prices: Record<string, string> = { t1: "$100/month", t2: "$200/month", s2: "$10/month" };
-    const g = glance(apps, (s) => prices[s] ?? null);
-    // Too few listed prices to call anything "typical".
-    expect(g).toMatchObject({ total: 4, insurance: 1, freeToStart: 2, withPeople: 2, onYourOwn: 2, typicalMonthly: null, priced: 3 });
-    const many = ["a", "b", "c", "d", "e"].map((s) => app(s, { pay: ["self-pay"] }));
-    const monthly: Record<string, string> = { a: "$10/month", b: "$20/month", c: "$30/month", d: "$40/month", e: "$65/week" };
-    expect(glance(many, (s) => monthly[s]).typicalMonthly).toBe(30);
   });
 });

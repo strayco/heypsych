@@ -318,6 +318,12 @@ export default async function ToolPage({
   );
 }
 
+/** A teaser only when it is a whole sentence: never cut with an ellipsis. */
+function wholeTeaser(fields: unknown[]): string | null {
+  const t = teaserFrom(fields, 400);
+  return t && t.length <= 140 && !t.endsWith("…") ? t : null;
+}
+
 /** The full guide for the interactive page: long text, FAQs, and the rest. */
 function buildToolGuide(tool: any): GuideChapter[] {
   const chapters: GuideChapter[] = [];
@@ -325,7 +331,7 @@ function buildToolGuide(tool: any): GuideChapter[] {
     chapters.push({
       id: "about",
       title: `About ${tool.name}`,
-      teaser: teaserFrom([tool.long_description]),
+      teaser: wholeTeaser([tool.long_description]),
       group: "About it",
       minutes: readingMinutes(tool.long_description),
       content: (

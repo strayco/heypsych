@@ -63,37 +63,19 @@ const ITEMS_PER_PAGE = 30;
 /** Lines shown on a phone before "Show all". */
 const PHONE_FIRST = 6;
 
-// Category labels mapping
-const CATEGORY_LABELS: Record<string, string> = {
-  'lgbtq+': 'LGBTQ+',
-  'veterans': 'Veterans',
-  'military': 'Military',
-  'domestic-violence': 'Domestic Violence',
-  'sexual-assault': 'Sexual Assault',
-  'safety': 'Safety & Assault',
-  'youth': 'Youth',
-  'indigenous': 'Indigenous',
-  'bipoc': 'BIPOC',
-  'transgender': 'Transgender',
-  'accessibility': 'Accessibility',
-  'deaf': 'Deaf/HoH',
-  'substance-use': 'Substance Use',
-  'addiction': 'Addiction',
-  'mental-health': 'Mental Health',
-  'eating-disorders': 'Eating Disorders',
-  'postpartum': 'Postpartum',
-  'maternal': 'Maternal',
-  'pregnancy': 'Pregnancy',
-  'disaster': 'Disaster',
-  'trauma': 'Trauma',
-  'peer-support': 'Peer Support',
-  'family': 'Family',
-  'child-abuse': 'Child Abuse',
-  'dating-violence': 'Dating Violence',
-  'suicide-prevention': 'Suicide Prevention',
-  'emotional-support': 'Emotional Support',
-  'international': 'International',
-};
+/** The few audiences the filter offers, each a set of record categories. */
+const AUDIENCE_GROUPS: { id: string; label: string; cats: string[] }[] = [
+  { id: "young", label: "Young people", cats: ["youth"] },
+  { id: "lgbtq", label: "LGBTQ+", cats: ["lgbtq+", "transgender"] },
+  { id: "veterans", label: "Veterans and military", cats: ["veterans", "military"] },
+  { id: "violence", label: "Violence and abuse", cats: ["domestic-violence", "sexual-assault", "dating-violence", "child-abuse", "safety"] },
+  { id: "postpartum", label: "Pregnancy and postpartum", cats: ["postpartum", "maternal", "pregnancy"] },
+  { id: "eating", label: "Eating disorders", cats: ["eating-disorders"] },
+  { id: "substance", label: "Alcohol and drugs", cats: ["substance-use", "addiction"] },
+  { id: "deaf", label: "Deaf and hard of hearing", cats: ["deaf", "accessibility"] },
+  { id: "indigenous", label: "Native and Indigenous", cats: ["indigenous"] },
+  { id: "international", label: "Outside the US", cats: [] },
+];
 
 /**
  * Generate JSON-LD structured data for SEO
@@ -102,7 +84,7 @@ function generateJsonLd(hotlines: Hotline[]) {
   const usHotlines = hotlines.filter((h) => !h.coverage.some((c) => c.region === "INTL"));
 
   const itemListElement = usHotlines.map((hotline, index) => {
-    const orgSchema: any = {
+    const orgSchema: Record<string, unknown> = {
       "@type": "Organization",
       "@id": `https://heypsych.com/crisis/${hotline.id}`,
       name: hotline.name,
@@ -168,30 +150,15 @@ export function CrisisAtoZSection({ hotlines, page = 1 }: Props) {
     return { usHotlines: us, internationalHotlines: intl };
   }, [hotlines]);
 
-  // Get available categories with counts
+  // Who a line is for, in a few groups people look for (not every record tag
+  // as a chip). A group appears only when at least one line is in it.
   const categories = useMemo(() => {
-    const categoryCounts = new Map<string, number>();
-
-    usHotlines.forEach((hotline) => {
-      (hotline.categories || []).forEach((cat) => {
-        if (cat !== 'international') {
-          categoryCounts.set(cat, (categoryCounts.get(cat) || 0) + 1);
-        }
-      });
-    });
-
-    // Add International category with count
-    if (internationalHotlines.length > 0) {
-      categoryCounts.set('international', internationalHotlines.length);
-    }
-
-    return Array.from(categoryCounts.entries())
-      .map(([id, count]) => ({
-        id,
-        label: CATEGORY_LABELS[id] || id,
-        count,
-      }))
-      .sort((a, b) => b.count - a.count);
+    const groups = AUDIENCE_GROUPS.map((g) => ({
+      id: g.id,
+      label: g.label,
+      count: g.id === "international" ? internationalHotlines.length : usHotlines.filter((h) => (h.categories || []).some((c) => g.cats.includes(c))).length,
+    }));
+    return groups.filter((g) => g.count > 0);
   }, [usHotlines, internationalHotlines]);
 
   // Apply fuzzy search to US hotlines
@@ -213,8 +180,9 @@ export function CrisisAtoZSection({ hotlines, page = 1 }: Props) {
     }
 
     // Apply specialized category filter (if selected) to US hotlines
-    const filtered = selectedCategory
-      ? searchFilteredUS.filter((h) => h.categories?.includes(selectedCategory))
+    const group = AUDIENCE_GROUPS.find((g) => g.id === selectedCategory);
+    const filtered = group
+      ? searchFilteredUS.filter((h) => (h.categories || []).some((c) => group.cats.includes(c)))
       : searchFilteredUS;
 
     // Show international section only when "All" is selected (no category filter)

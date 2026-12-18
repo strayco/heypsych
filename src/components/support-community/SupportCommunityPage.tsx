@@ -1,7 +1,8 @@
 "use client";
 
-import React, { Suspense, useState } from "react";
-import { useSearchParams, useRouter } from "next/navigation";
+import React, { Suspense } from "react";
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { HeartHandshake, LifeBuoy, Stethoscope } from "lucide-react";
 import type { Resource } from "@/lib/types/support-community";
 import type { Hotline } from "@/lib/loaders/support-community-loader";
@@ -44,10 +45,11 @@ function SupportCommunityWithParams(props: Props) {
   return <SupportCommunityView {...props} searchParams={searchParams} />;
 }
 
-const TABS: { id: TabType; label: string; short: string; icon: React.ComponentType<{ className?: string; "aria-hidden"?: boolean }> }[] = [
-  { id: "crisis", label: "Immediate & crisis help", short: "Crisis help", icon: LifeBuoy },
-  { id: "organizations", label: "Organizations & communities", short: "Communities", icon: HeartHandshake },
-  { id: "treatment", label: "Treatment & professional care", short: "Professional care", icon: Stethoscope },
+/** Each kind of support has its own address, so these are links, not tabs: they work without JavaScript. */
+const TABS: { id: TabType; label: string; short: string; href: string; icon: React.ComponentType<{ className?: string; "aria-hidden"?: boolean }> }[] = [
+  { id: "crisis", label: "Immediate & crisis help", short: "Crisis help", href: "/resources/support-community/immediate-crisis", icon: LifeBuoy },
+  { id: "organizations", label: "Organizations & communities", short: "Communities", href: "/resources/support-community/organizations-communities", icon: HeartHandshake },
+  { id: "treatment", label: "Treatment & professional care", short: "Professional care", href: "/resources/support-community?tab=treatment", icon: Stethoscope },
 ];
 
 function SupportCommunityView({
@@ -60,37 +62,10 @@ function SupportCommunityView({
   description = "Help right now, people who understand, and ways to find professional care, for you or someone you care about.",
   searchParams,
 }: Props & { searchParams: URLSearchParams | ReturnType<typeof useSearchParams> | null }) {
-  const router = useRouter();
-  const initialTab = defaultTab || (searchParams?.get("tab") as TabType) || "crisis";
-  const [activeTab, setActiveTab] = useState<TabType>(TABS.some((t) => t.id === initialTab) ? initialTab : "crisis");
+  const fromUrl = searchParams?.get("tab") as TabType | null;
+  const requested = defaultTab || fromUrl || "crisis";
+  const activeTab: TabType = TABS.some((t) => t.id === requested) ? requested : "crisis";
   const currentPage = parseInt(searchParams?.get("page") || "1", 10);
-
-  const handleTabChange = (tab: TabType) => {
-    setActiveTab(tab);
-    // Update URL query param
-    const params = new URLSearchParams(searchParams?.toString() ?? window.location.search);
-    params.set("tab", tab);
-    params.delete("page"); // Reset to page 1 when switching tabs
-    router.push(`?${params.toString()}`, { scroll: false });
-
-    // Analytics
-    if (typeof window !== "undefined" && (window as any).gtag) {
-      (window as any).gtag("event", "tab_change", {
-        event_category: "support_community",
-        event_label: tab,
-      });
-    }
-  };
-
-  const onKey = (e: React.KeyboardEvent, i: number) => {
-    const n = TABS.length;
-    const to = e.key === "ArrowRight" ? (i + 1) % n : e.key === "ArrowLeft" ? (i - 1 + n) % n : e.key === "Home" ? 0 : e.key === "End" ? n - 1 : -1;
-    if (to >= 0) {
-      e.preventDefault();
-      handleTabChange(TABS[to].id);
-      document.getElementById(`${TABS[to].id}-tab`)?.focus();
-    }
-  };
 
   return (
     <div className="bg-canvas">
@@ -99,7 +74,7 @@ function SupportCommunityView({
         tone="terracotta"
         seed="support-community"
         trail={[{ label: "Find care", href: "/find-support" }]}
-        current="Support & community"
+        current={title}
         description={description}
         footnote={
           activeTab !== "crisis" ? (
@@ -116,22 +91,16 @@ function SupportCommunityView({
       />
 
       <div className="mx-auto max-w-[1320px] px-5 pb-20 sm:px-8">
-        {/* Tabs */}
-        <div role="tablist" aria-label="Kinds of support" className="grid grid-cols-3 gap-2 sm:gap-2.5">
-          {TABS.map((tab, i) => {
+        {/* Kinds of support: links to each page */}
+        <nav aria-label="Kinds of support" className="grid grid-cols-3 gap-2 sm:gap-2.5">
+          {TABS.map((tab) => {
             const Icon = tab.icon;
             const on = activeTab === tab.id;
             return (
-              <button
+              <Link
                 key={tab.id}
-                id={`${tab.id}-tab`}
-                type="button"
-                role="tab"
-                aria-selected={on}
-                aria-controls={`${tab.id}-panel`}
-                tabIndex={on ? 0 : -1}
-                onClick={() => handleTabChange(tab.id)}
-                onKeyDown={(e) => onKey(e, i)}
+                href={tab.href}
+                aria-current={on ? "page" : undefined}
                 className={`relative flex min-h-[56px] flex-col items-start justify-center gap-1.5 rounded-[18px] px-3 py-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 sm:flex-row sm:items-center sm:gap-3 sm:rounded-[20px] sm:px-5 sm:py-4 ${
                   on ? "bg-evergreen-800 text-white shadow-elevated" : "bg-surface text-label-primary ring-1 ring-separator hover:ring-evergreen-300"
                 }`}
@@ -141,23 +110,22 @@ function SupportCommunityView({
                   <span className="sm:hidden">{tab.short}</span>
                   <span className="hidden sm:inline">{tab.label}</span>
                 </span>
-                {on && <span aria-hidden className="absolute -bottom-[7px] left-8 hidden h-3.5 w-3.5 rotate-45 rounded-[2px] bg-evergreen-800 sm:block" />}
-              </button>
+              </Link>
             );
           })}
-        </div>
+        </nav>
 
         {/* Tab Content */}
         <div className="mt-8 sm:mt-10">
-          <div id="crisis-panel" role="tabpanel" aria-labelledby="crisis-tab" hidden={activeTab !== "crisis"}>
+          <div id="crisis-panel" hidden={activeTab !== "crisis"}>
             {activeTab === "crisis" && <ImmediateCrisisTab resources={crisisResources} hotlines={crisisHotlines} page={currentPage} />}
           </div>
 
-          <div id="organizations-panel" role="tabpanel" aria-labelledby="organizations-tab" hidden={activeTab !== "organizations"}>
+          <div id="organizations-panel" hidden={activeTab !== "organizations"}>
             {activeTab === "organizations" && <OrganizationsAtoZSection organizations={organizationsResources} page={currentPage} />}
           </div>
 
-          <div id="treatment-panel" role="tabpanel" aria-labelledby="treatment-tab" hidden={activeTab !== "treatment"}>
+          <div id="treatment-panel" hidden={activeTab !== "treatment"}>
             {activeTab === "treatment" && <TreatmentTab resources={treatmentResources} page={currentPage} />}
           </div>
         </div>

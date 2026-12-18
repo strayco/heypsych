@@ -1,14 +1,19 @@
 /**
- * Shared body of the patient need pages (/tools/anxiety-stress, …,
- * /tools/find-support). Each route file is a two-line wrapper.
+ * Shared body of the need pages (/tools/anxiety-stress, …,
+ * /tools/find-support): the catalog pattern, a few options from each kind of
+ * help first, everything on request. Each route file is a two-line wrapper.
  */
 
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { siteConfig } from "@/lib/config/site";
 import { getNeed, type NeedId } from "@/domains/patient-tools/finder/model";
+import { careNeed } from "@/domains/patient-tools/needs";
+import { formatReviewDate } from "@/domains/tools/clinician-hub/model";
 import { loadPatientFinder } from "@/lib/tools/patient-finder-data";
-import { PatientHub } from "@/components/patient-tools/finder/PatientHub";
+import { loadUrgentLines } from "@/components/care/urgent";
+import { CatalogPage } from "@/components/patient-tools/CatalogPage";
+import { catalogBody } from "./catalog";
 
 export async function needMetadata(id: NeedId): Promise<Metadata> {
   const need = getNeed(id);
@@ -28,8 +33,9 @@ export async function needMetadata(id: NeedId): Promise<Metadata> {
 export async function NeedPage({ id }: { id: NeedId }) {
   const need = getNeed(id);
   if (!need) notFound();
-  const data = await loadPatientFinder(id);
-  const inScope = data.apps.filter((a) => a.needs.includes(id));
+  const [data, urgent] = await Promise.all([loadPatientFinder(id), loadUrgentLines()]);
+  const { apps, groups, comparisons, others } = catalogBody(data, (a) => a.needs.includes(id), need.href, id);
+  const label = careNeed(id)?.label ?? need.label;
   const structuredData = {
     "@context": "https://schema.org",
     "@type": "CollectionPage",
@@ -45,8 +51,8 @@ export async function NeedPage({ id }: { id: NeedId }) {
     },
     mainEntity: {
       "@type": "ItemList",
-      numberOfItems: inScope.length,
-      itemListElement: inScope.slice(0, 30).map((a, i) => ({
+      numberOfItems: apps.length,
+      itemListElement: apps.slice(0, 30).map((a, i) => ({
         "@type": "ListItem",
         position: i + 1,
         name: a.name,
@@ -57,7 +63,20 @@ export async function NeedPage({ id }: { id: NeedId }) {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }} />
-      <PatientHub data={data} need={need} />
+      <CatalogPage
+        title={need.title}
+        line={need.line}
+        crumb={label}
+        apps={apps}
+        groups={groups}
+        comparisons={comparisons}
+        others={others}
+        urgent={urgent}
+        placement={data.placement}
+        showNeeds={false}
+        forNeed
+        reviewed={formatReviewDate(data.lastReviewed)}
+      />
     </>
   );
 }
