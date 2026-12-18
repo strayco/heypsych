@@ -1,4 +1,5 @@
 // src/lib/assessments/engines.ts
+import { compute as computeSumWithBands } from "./engines/sum-with-bands";
 
 /**
  * Alert severity levels for assessment results.
@@ -234,7 +235,11 @@ function getItems(resource: { scoring?: { rules?: ScoringRules } }, key?: "all_s
 
 export const engines: Record<string, Engine> = {
   sum: (r, a) => genericEngine(r, a),
-  sum_with_bands: (r, a) => genericEngine(r, a),
+  // PHQ-9 and GAD-7 state their bands and item alerts as `rules.total`,
+  // `rules.severity` and `rules.alerts`, which only this engine reads. Routed
+  // to the generic engine (which reads `rules.types`), they scored the same
+  // total but never named a band or raised PHQ-9 item 9's crisis alert.
+  sum_with_bands: (r, a) => computeSumWithBands(r, a),
   phq9: (r, a) => genericEngine(r, a),
   gad7: (r, a) => genericEngine(r, a),
   vanderbilt: (r, a) => genericEngine(r, a),
