@@ -81,7 +81,7 @@ describe("what /practice shows for a need", () => {
     const quoted = Object.values(landscape.products).filter((p) => p.priceNote === "quote").map((p) => p.slug);
     const priced = Object.values(landscape.products).filter((p) => p.monthlyCents !== null && p.monthlyCents > 0).map((p) => p.slug);
     expect(quoted.length).toBeGreaterThan(0);
-    expect(rangeText([priced[0], quoted[0]], landscape.products)).toMatch(/1 by quote$/);
+    expect(rangeText([priced[0], quoted[0]], landscape.products)).toMatch(/; some by quote$/);
     expect(rangeText([quoted[0]], landscape.products)).toBe("By quote");
   });
 

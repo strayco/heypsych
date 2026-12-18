@@ -87,18 +87,19 @@ const COMPARE_MAX = 4;
 /**
  * A group's published monthly range, one clinician, lowest published plans:
  * "$20–$79 a month", "Free–$79 a month", "$30 a month", "Free". Products
- * without a published figure are counted after it ("2 by quote"), never as $0.
+ * without a published figure are named after it ("some by quote"), never as $0.
  */
 export function rangeText(slugs: string[], products: Atlas["products"]): string | null {
   if (slugs.length === 0) return null;
   const known = slugs.map((s) => products[s]?.monthlyCents).filter((c): c is number => c !== null && c !== undefined);
   const quoted = slugs.filter((s) => products[s] && products[s].monthlyCents === null && products[s].priceNote === "quote").length;
   const unpublished = slugs.length - known.length - quoted;
-  const tail = [quoted ? `${quoted} by quote` : null, unpublished ? `${unpublished} not published` : null].filter(Boolean).join(", ");
+  // Unknown prices are named, never counted as $0; how many is not the point.
+  const tail = [quoted ? "some by quote" : null, unpublished ? "some not published" : null].filter(Boolean).join(", ");
   if (known.length === 0) {
     if (quoted && !unpublished) return "By quote";
     if (unpublished && !quoted) return "Prices not published";
-    return `Prices ${tail}`;
+    return "By quote or not published";
   }
   const lo = Math.min(...known);
   const hi = Math.max(...known);

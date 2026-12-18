@@ -212,7 +212,7 @@ function Chips({ products, chipClass, label }: { products: ProductLink[]; chipCl
             onClick={() => setAll(true)}
             className="inline-flex min-h-[44px] items-center rounded-full px-3 text-[14.5px] font-medium text-evergreen-700 underline decoration-evergreen-200 underline-offset-4 hover:decoration-evergreen-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
           >
-            Show all {products.length}
+            Show all
           </button>
         </li>
       )}
@@ -220,16 +220,14 @@ function Chips({ products, chipClass, label }: { products: ProductLink[]; chipCl
   );
 }
 
-function Approach({ title, line, products, price, chipClass }: { title: string; line: string; products: ProductLink[]; price: string | null; chipClass: string }) {
+function Approach({ title, products, price, chipClass }: { title: string; products: ProductLink[]; price: string | null; chipClass: string }) {
   return (
     <div>
       <h3 className="hp-subheading">{title}</h3>
-      <p className="mt-1 max-w-[38rem] text-[15px] leading-relaxed text-label-secondary">{line}</p>
       <Chips products={products} chipClass={chipClass} label={title} />
       {price && (
         <p className="mt-2.5 text-[14px] text-label-secondary">
           <span className="font-medium text-label-primary">Published prices</span> <span className="hp-figures">{price}</span>
-          <span className="text-label-tertiary"> · lowest plan, one clinician</span>
         </p>
       )}
     </div>
@@ -255,29 +253,16 @@ function QuietLinks({ products, label }: { products: ProductLink[]; label: strin
   );
 }
 
-function NeedDetail({ need, domain }: { need: NeedView; domain: DomainView }) {
-  const Icon = NEED_ICON[need.icon];
+function NeedDetail({ need }: { need: NeedView }) {
   const tone = TONE[need.domain];
   const nothing = need.platforms.length === 0 && need.specialists.length === 0 && need.partly.length === 0;
   return (
     <div key={need.id} className="hp-panel-in grid gap-10 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-14">
       <div>
-        <div className="flex items-center gap-3">
-          <span className={`flex h-12 w-12 items-center justify-center rounded-[14px] ${tone.well}`}>
-            <Icon aria-hidden className="h-6 w-6" />
-          </span>
-          <p className={`text-[14.5px] font-semibold ${tone.ink}`}>{domain.title}</p>
-        </div>
-        <h2 id="need-title" className="hp-title mt-4">
+        <h2 id="need-title" className="hp-title">
           {need.title}
         </h2>
         <p className="hp-lede mt-4 max-w-[34rem]">{need.accomplishes}</p>
-        {need.parts.length > 1 && (
-          <p className="mt-5 max-w-[34rem] text-[15px] leading-relaxed text-label-secondary">
-            <span className="font-medium text-label-primary">The parts of this work: </span>
-            {need.parts.map((p, i) => (i === 0 ? p : p.length > 1 && p[1] === p[1].toLowerCase() ? p[0].toLowerCase() + p.slice(1) : p)).join(", ")}.
-          </p>
-        )}
         {need.checks.length > 0 && (
           <div className="mt-8 max-w-[34rem] rounded-[20px] bg-ivory px-5 py-4">
             <h3 className="hp-subheading">Check first</h3>
@@ -297,7 +282,6 @@ function NeedDetail({ need, domain }: { need: NeedView; domain: DomainView }) {
         {need.platforms.length > 0 && (
           <Approach
             title="Included in platforms you may already use"
-            line="Practice platforms run most of a practice in one system. If you use one of these, this work may already be covered."
             products={need.platforms}
             price={need.platformsPrice}
             chipClass="bg-botanical-50 ring-botanical-100 hover:ring-botanical-300"
@@ -306,7 +290,6 @@ function NeedDetail({ need, domain }: { need: NeedView; domain: DomainView }) {
         {need.specialists.length > 0 && (
           <Approach
             title={need.platforms.length > 0 ? "Or a specialist product" : "Specialist products"}
-            line="Built for this job, and usually used beside whatever runs the rest of the practice."
             products={need.specialists}
             price={need.specialistsPrice}
             chipClass={tone.chip}
@@ -318,7 +301,6 @@ function NeedDetail({ need, domain }: { need: NeedView; domain: DomainView }) {
         {need.partly.length > 0 && (
           <div>
             <h3 className="hp-subheading">In part, or as a paid add-on</h3>
-            <p className="mt-1 text-[15px] leading-relaxed text-label-secondary">Their records list a limited version, or one sold separately.</p>
             <QuietLinks products={need.partly} label="In part, or as a paid add-on" />
           </div>
         )}
@@ -358,7 +340,10 @@ function NeedDetail({ need, domain }: { need: NeedView; domain: DomainView }) {
         </div>
         {!nothing && (
           <p className="-mt-4 text-[13.5px] leading-relaxed text-label-tertiary">
-            Listed by how much of this work each product’s record covers, then A–Z. No vendor pays to appear here.
+            Products appear by how much of this work each record covers, then A–Z; prices are each one’s lowest published plan for one clinician. No vendor pays to appear here.{" "}
+            <Link href="/about/review-methodology" className="underline decoration-separator-opaque underline-offset-4 hover:text-label-secondary">
+              How we review
+            </Link>
           </p>
         )}
       </div>
@@ -483,7 +468,7 @@ export function AtlasExplorer({ model }: { model: AtlasPageModel }) {
           style={{ ["--pointer" as string]: `calc(${((domainIndex + 0.5) / model.domains.length) * 100}% - 10px)` }}
         />
         <div className="rounded-[30px] border border-separator bg-white px-5 py-7 shadow-elevated sm:px-8 sm:py-9 xl:px-12 xl:py-11">
-          <NeedDetail need={need} domain={domain} />
+          <NeedDetail need={need} />
         </div>
       </section>
     </div>
