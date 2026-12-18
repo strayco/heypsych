@@ -143,7 +143,6 @@ export function GuideChapters({
                             <span className="text-label-secondary mt-0.5 line-clamp-1 text-[14px]">{chapter.teaser}</span>
                           )}
                         </span>
-                        <span className="text-label-tertiary mt-0.5 shrink-0 text-[13px] tabular-nums">{chapter.minutes} min</span>
                         <span aria-hidden="true" className={`mt-0.5 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:transition-none ${isOpen ? "text-accent" : "text-label-tertiary"}`}>
                           ›
                         </span>
@@ -181,7 +180,7 @@ export function GuideChapters({
       >
         <div className="bg-canvas/95 border-separator sticky top-0 z-10 flex items-center justify-between gap-4 border-b px-6 py-3 backdrop-blur sm:px-10">
           <p className="text-label-tertiary truncate text-[13px]">
-            {current ? `${current.group} · ${index + 1} of ${ordered.length} · ${current.minutes} min` : ""}
+            {current ? `${current.group} · ${index + 1} of ${ordered.length}` : ""}
           </p>
           <button
             type="button"

@@ -55,7 +55,7 @@ export function DirectoryIntro({
   footnote,
   aside,
   compact = false,
-  quiet = false,
+  quiet = true,
 }: {
   title: ReactNode;
   description?: ReactNode;
@@ -74,7 +74,8 @@ export function DirectoryIntro({
   aside?: ReactNode;
   /** Less space below, when the page's first section follows closely. */
   compact?: boolean;
-  /** No banner: a typographic opening, for pages whose content carries the colour. */
+  /** No banner (the default): a typographic opening. The wave banner is decorative and repeats across
+   * unrelated subjects (docs/active/PRODUCT.md §5), so it is opt-in with quiet={false}. */
   quiet?: boolean;
 }) {
   const label = typeof title === "string" ? title : undefined;

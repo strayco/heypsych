@@ -8,8 +8,7 @@
 import Link from "next/link";
 import { Check, FlaskConical, ShieldAlert } from "lucide-react";
 import { Breadcrumbs } from "@/components/directory/DirectoryIntro";
-import { Illustration } from "@/components/illustrations/Illustration";
-import { ILLUSTRATIONS, type IllustrationId } from "@/lib/illustrations/registry";
+import type { IllustrationId } from "@/lib/illustrations/registry";
 import { EditorialService } from "@/lib/data/editorial-service";
 import type { TreatmentV3 } from "@/lib/schemas/treatment-v3";
 import type { ConditionUse } from "@/domains/treatments/experience/model";
@@ -93,28 +92,22 @@ export function TitleBlock({
   status: { label: string; text: string } | null;
 }) {
   const hub = KIND_HUB[kind];
-  const art = ILLUSTRATIONS[hub.art];
   const review = reviewLine(treatment);
   return (
     <header className="mx-auto max-w-[1320px] px-5 pb-10 pt-6 sm:px-8 sm:pt-8">
       <Breadcrumbs trail={[{ label: "Treatment", href: "/treatments" }, { label: hub.label, href: hub.href }]} current={title} />
-      <div className="mt-6 grid items-center gap-10 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-14 xl:grid-cols-[minmax(0,1fr)_420px]">
-        <div className="min-w-0">
-          <h1 itemProp="name headline" className={`hp-display ${title.length > 26 ? "max-w-[18ch]" : ""}`} style={title.length > 26 ? { fontSize: "clamp(2.5rem, 1.6rem + 3vw, 4.25rem)" } : undefined}>
-            {title}
-          </h1>
-          {aka && <p className="mt-3 text-[19px] leading-snug text-label-secondary sm:text-[22px]">{aka}</p>}
-          {definition && (
-            <p itemProp="abstract" className="hp-lede mt-5 max-w-[44rem] text-label-primary">
-              {definition}
-            </p>
-          )}
-        </div>
-
-        {/* The kind's picture, cropped around its subject (the registry's focus point). */}
-        <div aria-hidden className="relative hidden overflow-hidden rounded-[28px] lg:block" style={{ backgroundColor: art.ground, ["--focus" as string]: art.focus }}>
-          <Illustration id={hub.art} priority className="aspect-[4/3] h-full w-full object-cover [object-position:var(--focus)]" sizes="420px" />
-        </div>
+      {/* No picture on a single treatment: the kind's scene would repeat on hundreds of pages and could
+          read as a claim about what the treatment does. The facts lead instead (docs/active/PRODUCT.md §4). */}
+      <div className="mt-6 min-w-0">
+        <h1 itemProp="name headline" className={`hp-display ${title.length > 26 ? "max-w-[18ch]" : ""}`} style={title.length > 26 ? { fontSize: "clamp(2.5rem, 1.6rem + 3vw, 4.25rem)" } : undefined}>
+          {title}
+        </h1>
+        {aka && <p className="mt-3 text-[19px] leading-snug text-label-secondary sm:text-[22px]">{aka}</p>}
+        {definition && (
+          <p itemProp="abstract" className="hp-lede mt-5 max-w-[44rem] text-label-primary">
+            {definition}
+          </p>
+        )}
       </div>
 
       {facts.length > 0 && (

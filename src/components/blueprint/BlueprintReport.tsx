@@ -123,7 +123,7 @@ function CashflowChart({ block }: { block: Extract<Block, { type: "cashflow" }> 
   );
 }
 
-function BlockView({ block }: { block: Block }) {
+function BlockView({ block, sample = false }: { block: Block; sample?: boolean }) {
   switch (block.type) {
     case "paragraph":
       return <p className="max-w-[46rem] text-[15px] leading-relaxed text-label-secondary">{block.text}</p>;
@@ -146,7 +146,11 @@ function BlockView({ block }: { block: Block }) {
             <div key={`${f.label}-${i}`} className="grid gap-1 py-2.5 sm:grid-cols-[minmax(0,15rem)_1fr_auto] sm:items-baseline sm:gap-4">
               <dt className="text-[14px] text-label-secondary">{f.label}</dt>
               <dd className="text-[15px] text-label-primary">{f.value}</dd>
-              {f.provenance && <dd className={`text-[12.5px] font-medium ${PROVENANCE[f.provenance].className}`}>{PROVENANCE[f.provenance].label}</dd>}
+              {f.provenance && (() => {
+                // A sample practice is fictional: nothing in it is anyone's own figure.
+                const p = PROVENANCE[sample && f.provenance === "yours" ? "example" : f.provenance];
+                return <dd className={`text-[12.5px] font-medium ${p.className}`}>{p.label}</dd>;
+              })()}
             </div>
           ))}
         </dl>
@@ -335,7 +339,7 @@ export function BlueprintReport({
           </div>
           <div className="space-y-5 sm:pl-11">
             {s.blocks.map((b, j) => (
-              <BlockView key={j} block={b} />
+              <BlockView key={j} block={b} sample={Boolean(doc.sample)} />
             ))}
           </div>
         </section>

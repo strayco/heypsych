@@ -208,6 +208,15 @@ const CAPABILITY_GROUPS: { id: string; label: string; members: string[] }[] = [
 
 const ADD_ON_LABELS: Record<string, string> = {
   e_prescribing: "E-prescribing",
+  eprescribe: "E-prescribing",
+  epcs_controlled: "E-prescribing of controlled substances (EPCS)",
+  therapyfuel_ai: "TherapyFuel AI notes",
+  ai_session_assistant: "AI session assistant",
+  telehealth_addon: "Telehealth",
+  premium_telehealth: "Premium telehealth",
+  group_telehealth: "Group telehealth",
+  insurance_billing: "Insurance billing",
+  mips_reporting: "MIPS reporting",
   care_aide_ai: "AI notes",
   wiley_treatment_planners: "Wiley treatment planners",
   ai_scribe: "AI notes",
@@ -218,6 +227,14 @@ const ADD_ON_LABELS: Record<string, string> = {
 
 const FEE_LABELS: Record<string, string> = {
   payment_processing: "Card payments",
+  sms_overage: "Text messages beyond the plan",
+  sms_reminders: "Text-message reminders",
+  appointment_reminders_sms: "Text-message reminders",
+  form_conversion: "Converting your forms",
+  era_processing: "Electronic remittance (ERA)",
+  ama_cpt_license: "AMA CPT license",
+  eligibility_check: "Eligibility checks",
+  claims_submission: "Insurance claims",
   credit_card: "Card payments",
   electronic_claims: "Insurance claims",
   paper_claims: "Paper claims",
@@ -230,8 +247,27 @@ const FEE_LABELS: Record<string, string> = {
   cancellation_fee: "Cancellation",
 };
 
+/** Acronyms and coined words records spell in lower case, as people write them. */
+const WORDS: Record<string, string> = {
+  sms: "text-message",
+  ai: "AI",
+  epcs: "EPCS",
+  era: "ERA",
+  ama: "AMA",
+  cpt: "CPT",
+  mips: "MIPS",
+  eprescribe: "e-prescribing",
+  eprescribing: "e-prescribing",
+  therapyfuel: "TherapyFuel",
+};
+
 function plain(key: string): string {
-  const words = key.replace(/[_-]+/g, " ").trim();
+  const words = key
+    .replace(/[_-]+/g, " ")
+    .trim()
+    .split(/\s+/)
+    .map((w) => WORDS[w.toLowerCase()] ?? w)
+    .join(" ");
   return words.charAt(0).toUpperCase() + words.slice(1);
 }
 

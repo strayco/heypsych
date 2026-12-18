@@ -45,7 +45,7 @@ export function TitleBlock({
     <header className="relative">
       {/* Phone: the picture as a band across the top. */}
       <div className="relative md:hidden">
-        <SubjectArt id={subject.illustration} ground={subject.palette.ground} priority className="h-[124px]" sizes="100vw" />
+        <SubjectArt id={subject.illustration} ground={subject.palette.ground} priority className="h-[168px]" sizes="100vw" />
         <span aria-hidden className="absolute inset-x-0 bottom-0 h-10 bg-gradient-to-b from-transparent to-canvas" />
       </div>
 

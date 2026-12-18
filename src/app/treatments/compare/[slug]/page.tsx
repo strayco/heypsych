@@ -269,7 +269,6 @@ function generateSchemas(data: ComparisonData): Record<string, unknown>[] {
 }
 
 /** Editorial sections shown as notes. The verdict picks a winner per situation and the cost section quotes unsourced prices, so neither is shown. */
-const NOTE_SECTIONS = new Set(["overview", "effectiveness", "side_effects", "drug_interactions", "special_populations", "switching"]);
 
 function month(iso: string | undefined): string | null {
   if (!iso) return null;
@@ -312,7 +311,6 @@ export default async function ComparisonPage({
   const schemas = generateSchemas(data);
   const records = (await Promise.all([data.entities.entity_a.slug, data.entities.entity_b.slug].map((s) => loadTreatment(s)))).filter((r): r is TreatmentV3 => r !== null);
   const model = records.length === 2 ? compareTreatments(records) : null;
-  const notes = data.sections.filter((s) => NOTE_SECTIONS.has(s.type));
   const related = (data.related_comparisons ?? []).map(relatedLink).filter((r): r is { href: string; label: string } => r !== null);
   const updated = month(data.editorial?.lastUpdated);
 
@@ -348,48 +346,8 @@ export default async function ComparisonPage({
         <div className="mx-auto max-w-[1320px] px-5 pb-16 sm:px-8">
           {model && <TreatmentComparisonView model={model} />}
 
-          {notes.length > 0 && (
-            <section aria-labelledby="notes" className="mt-16 border-t border-separator pt-10">
-              <h2 id="notes" className="hp-heading">
-                Notes from the written comparison
-              </h2>
-              <div className="mt-6 grid gap-x-14 gap-y-10 lg:grid-cols-2">
-                {notes.map((section) => (
-                  <div key={section.type}>
-                    <h3 data-heading="sans" className="hp-subheading">
-                      {section.heading.startsWith(`${data.name}:`) ? section.heading.slice(data.name.length + 1).trim() : section.heading}
-                    </h3>
-                    {section.content && <p className="hp-reading mt-2 text-label-secondary">{section.content}</p>}
-                    {section.items && (
-                      <ul className="mt-2 space-y-1.5">
-                        {section.items.map((item) => (
-                          <li key={item} className="text-[16px] leading-relaxed text-label-secondary">
-                            {item}
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                    {section.subsections?.map((sub) => (
-                      <div key={sub.heading} className="mt-4">
-                        <p className="text-[15px] font-semibold text-label-primary">{sub.heading}</p>
-                        {sub.content && <p className="mt-1 text-[16px] leading-relaxed text-label-secondary">{sub.content}</p>}
-                        {sub.items && (
-                          <ul className="mt-1 space-y-1">
-                            {sub.items.map((item) => (
-                              <li key={item} className="text-[15.5px] leading-relaxed text-label-secondary">
-                                {item}
-                              </li>
-                            ))}
-                          </ul>
-                        )}
-                      </div>
-                    ))}
-                  </div>
-                ))}
-              </div>
-            </section>
-          )}
-
+          {/* The written comparison's prose repeated the table and carried verdicts ("a slight edge"); the
+              records' table above is the comparison. Its questions and answers stay below. */}
           {data.faqs?.length > 0 && (
             <section aria-labelledby="faqs" className="mt-16 border-t border-separator pt-10">
               <h2 id="faqs" className="hp-heading">
