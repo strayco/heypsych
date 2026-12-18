@@ -12,3 +12,4 @@ export * from "./telehealth";
 export * from "./answers";
 export * from "./compare";
 export * from "./tool-options";
+export * from "./studio";

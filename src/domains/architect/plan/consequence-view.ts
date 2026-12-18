@@ -14,6 +14,7 @@
 import { isCapabilityApplicable } from "../adapters/profile-to-fingerprint";
 import { WORLD_OBJECTS, type WorldObjectId } from "../world/object-registry";
 import type { ProductArchitectureMetadata } from "../schemas/product-metadata";
+import { getCapability, type CapabilityId, type LifecycleStageId } from "../schemas/lifecycle";
 import { videoStart } from "./telehealth";
 import { JOURNEY, type JourneyStageId, type PracticeMap } from "../world/practice-map";
 import { formatDollars, formatPercent, formatSessions, type EconomicsFigures, type Payer } from "@/domains/practice-economics";
@@ -60,9 +61,39 @@ export interface ConsequenceView {
   groups: ConsequenceGroup[];
 }
 
-const STAGE_TITLES: Record<JourneyStageId, string> = { found: "Access", welcome: "Intake", care: "Care", paid: "Payment", run: "Operations" };
+const STAGE_TITLES: Record<JourneyStageId, string> = { found: "Access", welcome: "Intake", care: "Care", paid: "Billing", run: "Operations" };
 
 const stageOf = (id: WorldObjectId): JourneyStageId | null => JOURNEY.find((s) => s.objectIds.includes(id))?.id ?? null;
+
+/**
+ * Where in a client's path a kind of work is done, from the capability's
+ * lifecycle stage (`schemas/lifecycle.ts`). It can differ from the function
+ * whose tool does it: the billing system checks a client's insurance
+ * benefits, but the check happens at intake, before the first session
+ * (eligibility verification is an access-stage capability).
+ */
+const LIFECYCLE_STAGE: Record<LifecycleStageId, JourneyStageId> = { grow: "found", access: "welcome", engage: "welcome", care: "care", revenue: "paid", operate: "run" };
+
+const PATH_ORDER = JOURNEY.map((s) => s.id);
+
+/**
+ * A function's work, split by the stage of the client's path where each
+ * part is done, the function's own stage first. Only a part done earlier in
+ * the path than its function moves (a benefits check, before the first
+ * session); everything else stays with the function that does it.
+ */
+function byWhereDone(id: WorldObjectId, capabilities: CapabilityId[]): [JourneyStageId, CapabilityId[]][] {
+  const home = stageOf(id);
+  if (!home) return [];
+  const out = new Map<JourneyStageId, CapabilityId[]>([[home, []]]);
+  for (const c of capabilities) {
+    const lifecycle = getCapability(c)?.stageId;
+    const done = lifecycle ? LIFECYCLE_STAGE[lifecycle] : undefined;
+    const at = done && PATH_ORDER.indexOf(done) < PATH_ORDER.indexOf(home) ? done : home;
+    out.set(at, [...(out.get(at) ?? []), c]);
+  }
+  return [...out].filter(([, caps]) => caps.length > 0);
+}
 
 const figuresOf = (s: PracticeSnapshot): EconomicsFigures | null => (s.model.economics.status === "complete" ? s.model.economics.figures : null);
 
@@ -176,17 +207,27 @@ export function consequenceView(
   };
   const some = (caps: string[]) => (caps.length <= 2 ? list(caps) : `${caps[0]} and ${caps.length - 1} more`);
   const w = change.work;
-  for (const id of w.added) note(stageOf(id), `Adds ${shortWorkName(id, pa)}`, id, `New to the practice: ${list(WORLD_OBJECTS[id].capabilityIds.filter((c) => isCapabilityApplicable(c, pa)).map(capabilityPhrase))}`);
+  // Work a function gains or loses is noted where in the client's path it is done (`byWhereDone`); the
+  // function itself is marked once, with all of it.
+  for (const id of w.added) {
+    const caps = WORLD_OBJECTS[id].capabilityIds.filter((c) => isCapabilityApplicable(c, pa));
+    const full = `New to the practice: ${list(caps.map(capabilityPhrase))}`;
+    for (const [at, part] of byWhereDone(id, caps)) note(at, at === stageOf(id) ? `Adds ${shortWorkName(id, pa)}` : `Adds ${some(part.map(capabilityPhrase))}`, at === stageOf(id) ? id : undefined, full);
+    if (!caps.length) note(stageOf(id), `Adds ${shortWorkName(id, pa)}`, id, full);
+    stations[id] ??= full;
+  }
   for (const id of w.removed) note(stageOf(id), `No ${shortWorkName(id, pb)} needed`, id, "No longer needed");
   for (const d of w.deepened) {
     if (d.capabilities.length < 2) continue;
-    const caps = d.capabilities.map(capabilityPhrase);
-    note(stageOf(d.id), `Adds ${some(caps)}`, d.id, `Now includes ${list(caps)}`);
+    const full = `Now includes ${list(d.capabilities.map(capabilityPhrase))}`;
+    for (const [at, part] of byWhereDone(d.id, d.capabilities)) note(at, `Adds ${some(part.map(capabilityPhrase))}`, at === stageOf(d.id) ? d.id : undefined, full);
+    stations[d.id] ??= full;
   }
   for (const t of w.thinned) {
     if (t.capabilities.length < 2 || w.removed.includes(t.id)) continue;
-    const caps = t.capabilities.map(capabilityPhrase);
-    note(stageOf(t.id), `Drops ${some(caps)}`, t.id, `No longer needs ${list(caps, "or")}`);
+    const full = `No longer needs ${list(t.capabilities.map(capabilityPhrase), "or")}`;
+    for (const [at, part] of byWhereDone(t.id, t.capabilities)) note(at, `Drops ${some(part.map(capabilityPhrase))}`, at === stageOf(t.id) ? t.id : undefined, full);
+    stations[t.id] ??= full;
   }
   for (const id of w.nowOpen) note(stageOf(id), `${capitalize(shortWorkName(id, pa))} not covered`, id, "Not covered by these tools");
   for (const id of w.nowCovered) note(stageOf(id), `${capitalize(shortWorkName(id, pa))} now covered`, id, "Now covered");
