@@ -10,7 +10,6 @@
 import Image from "next/image";
 import type { MapStation, PracticeMap } from "@/domains/architect/world/practice-map";
 import type { WorldObjectId } from "@/domains/architect/world/object-registry";
-import { ProductMonogram } from "@/components/catalog/ProductChip";
 import { ILLUSTRATIONS } from "@/lib/illustrations/registry";
 import { STAGE_PANEL_ID, stageTabId } from "./PracticeStrip";
 import { STAGE_UI, STATE_WORDS, stageStatus, type IconType } from "./stage-ui";
@@ -46,7 +45,6 @@ function FunctionRow({ station, names, change, detail, stateText, onChange, lock
           {station.carriers.map((slug) => (
             <span key={slug} className="inline-flex items-center gap-1.5 text-label-secondary">
               <span aria-hidden className="text-label-quaternary">·</span>
-              <ProductMonogram slug={slug} name={names.get(slug) ?? slug} size={18} />
               {names.get(slug) ?? slug}
             </span>
           ))}

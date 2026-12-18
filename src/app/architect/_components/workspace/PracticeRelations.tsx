@@ -18,7 +18,6 @@
 import { formatDollars, formatSessions, type EconomicsAssumptions, type EconomicsFigures } from "@/domains/practice-economics";
 import type { JourneyStageId, PracticeMap } from "@/domains/architect/world/practice-map";
 import type { ProjectCostSummary } from "@/domains/architect/services/project-summary-service";
-import { ProductMonogram } from "@/components/catalog/ProductChip";
 
 /** Where each of the engine's expense lines arises. Software is on the tools. */
 function stageOfExpense(id: string): JourneyStageId | null {
@@ -129,7 +128,6 @@ export function PracticeRelations({
                 }`}
               >
                 <span className="flex min-w-0 items-center gap-2">
-                  <ProductMonogram slug={lane.slug} name={lane.name} size={22} />
                   <span className={`truncate text-[13.5px] font-semibold ${gone ? "text-label-tertiary line-through" : "text-label-primary"}`}>{lane.name}</span>
                   {!gone && <span className="shrink-0 text-[12.5px] tabular-nums text-label-secondary">{price(lane.slug)}</span>}
                   {joining && <span className="shrink-0 rounded-full bg-sky-600 px-1.5 py-0.5 text-[11px] font-semibold text-white">New</span>}
