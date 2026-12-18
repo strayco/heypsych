@@ -151,7 +151,7 @@ for (const [tag, viewport] of [["d", { width: 1440, height: 900 }], ["m", { widt
   // Compare side by side: the whole practice worked out again for each version.
   await page.getByRole("button", { name: "Compare side by side" }).click();
   // A table on a desktop; on a phone the versions stack, so wait for whichever renders.
-  await page.getByRole("columnheader", { name: /Take insurance too/ }).or(page.getByText(/Take insurance too/)).first().waitFor();
+  await page.getByRole("columnheader", { name: /Take insurance too/ }).or(page.getByText(/Take insurance too/)).filter({ visible: true }).first().waitFor();
   await settle(page);
   await shot(page, `${tag}11-compare`);
   await audit(page, `${tag} compare`);
