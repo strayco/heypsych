@@ -66,7 +66,7 @@ const NEAR = /\b(near me|nearby|in my area|local|close to me)\b/;
 /** "therapist without insurance", "free counseling", "psychiatrist near me", "find a therapist". */
 function careIntent(q: string): SearchIntent | null {
   if (AFFORDABLE.test(q) && CARE_WORDS.test(q)) {
-    return { kind: "affordable", title: "Free and lower-cost care", note: "Sliding-scale fees, community clinics, training clinics, insurance and free support lines.", href: "/find-support#affordable" };
+    return { kind: "affordable", title: "Free and lower-cost care", note: "Sliding-scale fees, community clinics, training clinics, insurance and free support lines.", href: "/find-support/affordable" };
   }
   if (/\bpsychiatr/.test(q) && (NEAR.test(q) || /^(find|finding|a|my)?\s*(a )?psychiatrists?\b/.test(q))) {
     return { kind: "directory", title: "Find a psychiatrist", note: "Search the directory by location. Availability and insurance are confirmed with the practice.", href: "/psychiatrists" };

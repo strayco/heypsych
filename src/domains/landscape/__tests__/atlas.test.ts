@@ -138,7 +138,7 @@ describe("links into /practice", () => {
 
   it("the area ids other pages link to are kept", async () => {
     const { page } = await build();
-    // PlanStudio, CoverageMap and the catalog's job pages link these.
+    // PlanStudio and the catalog's job pages link these.
     for (const id of ["being-found", "scheduling", "records", "ai-notes", "insurance", "credentialing", "telehealth", "measurement", "compliance", "licensure"]) {
       expect(page.hashes[id], id).toBe(id);
     }
