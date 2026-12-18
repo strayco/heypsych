@@ -3015,12 +3015,12 @@ Architect ran as one parallel workstream (`0ba97df5`, `619befae`,
   Review Board, <month>"), a person only when on the roster; 146 treatment
   records lost the non-existent "board-certified-psychiatrists" id and 12
   more lost other non-roster ids. A test fails on any non-roster reviewer.
-- 47 secondary indications that were cautions, boxed-warning populations or
+- 45 secondary indications that were cautions, boxed-warning populations or
   side effects (eszopiclone "depressive disorders", vigabatrin "psychosis",
-  four antipsychotics "dementia-related psychosis") moved to
+  five antipsychotics "dementia-related psychosis") moved to
   `indications.cautions`: they no longer read "Also used for" on treatment
-  pages or list the medicine on that condition's page. Baclofen's alcohol
-  uses moved to off-label, as its record says.
+  pages or list the medicine on that condition's page. Baclofen's two
+  alcohol uses moved to off-label, as its record says.
 - Plain boxed warnings keep every warning a record carries (dementia and
   suicidality for antipsychotics used in depression; neutropenia and
   dementia for clozapine; heart rhythm and dementia for thioridazine; liver,
