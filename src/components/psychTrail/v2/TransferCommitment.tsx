@@ -191,7 +191,7 @@ export function TransferCommitment(props: TransferCommitmentProps) {
             <div className="mb-5 p-3 rounded-lg border border-accent-700/30 bg-accent-tint">
               <p className="text-xs text-accent-700">
                 Staff will see: the scenario you practiced, your next step, and how to reach you.
-                They won't see your specific choices or score.
+                They won&rsquo;t see your specific choices or score.
               </p>
             </div>
           )}
@@ -283,13 +283,13 @@ export function TransferCommitment(props: TransferCommitmentProps) {
               </p>
 
               <div className="p-3 rounded-lg border border-separator bg-surface-grouped/50 text-xs text-label-tertiary">
-                <p className="font-medium text-label-secondary mb-1">What they'll see:</p>
+                <p className="font-medium text-label-secondary mb-1">What they&rsquo;ll see:</p>
                 <ul className="list-disc list-inside space-y-0.5 mb-2">
                   <li>Which scenario you practiced</li>
-                  <li>The next step you're considering</li>
+                  <li>The next step you&rsquo;re considering</li>
                   <li>How to contact you</li>
                 </ul>
-                <p className="font-medium text-label-secondary">What they won't see:</p>
+                <p className="font-medium text-label-secondary">What they won&rsquo;t see:</p>
                 <ul className="list-disc list-inside space-y-0.5">
                   <li>Your specific choices in the scenario</li>
                   <li>Your score or grade</li>
