@@ -3,7 +3,7 @@ import { DirectoryIntro } from "@/components/directory/DirectoryIntro";
 import { TREATMENT_KINDS } from "@/components/directory/topics";
 import { SITE_CONFIG } from "@/lib/seo/config";
 import { HubSearch } from "@/components/treatments/hub/HubSearch";
-import { AllAZ, CompareBand, KindTiles, type KindTile } from "@/components/treatments/hub/HubParts";
+import { CompareBand, KindTiles, type KindTile } from "@/components/treatments/hub/HubParts";
 import { examples, hubItems, kindGroups } from "@/domains/visual/treatment-groups";
 import { curatedComparisons } from "@/domains/visual/treatment-relations";
 
@@ -39,7 +39,7 @@ export const metadata: Metadata = {
  * The Treatment destination: search, the kinds of treatment as one composed
  * view (medications by family, therapies, procedures, complementary
  * approaches, research), the way into comparing two, and every treatment
- * A–Z last. Built from the local records; static.
+ * Complete browsing lives on the kind hubs, which list every treatment. Built from the local records; static.
  */
 export default async function TreatmentsPage() {
   const items = await hubItems();
@@ -62,7 +62,6 @@ export default async function TreatmentsPage() {
       <HubSearch items={items} label="Search treatments" placeholder="Search by name or brand, e.g. Zoloft, CBT, TMS" noun="treatments">
         <KindTiles tiles={tiles} />
         <CompareBand starts={starts} />
-        <AllAZ title="Every treatment, A–Z" items={items.map((i) => ({ href: i.href, title: i.title }))} />
       </HubSearch>
     </div>
   );
