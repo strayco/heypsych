@@ -35,7 +35,7 @@ export function UrgentHelp({ lines, headingLevel = 2 }: { lines: UrgentLines; he
             Help right now
           </H>
           <p className="mt-2 text-[16px] leading-relaxed text-label-primary">
-            If you&rsquo;re thinking about suicide, or worried you might hurt yourself or someone else, a trained crisis counselor can talk with you now. Free and confidential, 24/7 in the US.
+            If you&rsquo;re thinking about suicide, or worried you might hurt yourself or someone else, a trained crisis counselor can talk with you now. Free and confidential, 24/7 in&nbsp;the&nbsp;US.
           </p>
         </div>
         <div className="mt-5 flex flex-wrap gap-2.5 lg:mt-0 lg:shrink-0 lg:flex-nowrap">

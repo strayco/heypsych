@@ -9,7 +9,8 @@ best, and that medium is built from structured records, not drawn by hand:
 | Information | Medium | Where it lives now |
 | --- | --- | --- |
 | A clinical concept | an explanatory diagram (how its signs group, how it shows across ages) | condition references: `ClusterMap`, `StageRail` |
-| Getting assessed, getting care | a journey (ordered steps) | condition "Getting assessed", `/find-support`, `/tools/claim`: `Pathway` |
+| Getting assessed, getting care | a journey (ordered steps) | condition "Getting assessed", `/tools/claim`: `Pathway` |
+| Kinds of help | a side-by-side comparison (who provides it, diagnose, prescribe, format, pay) | `/find-support` "Who does what": `src/components/care/WhoDoesWhat.tsx` from `src/domains/patient-support/kinds-of-help.ts` (also adapted to `Matrix` by `kindsOfHelpMatrix`) |
 | Treatment options | a structured comparison | condition "Treatment options", treatment "How it compares": `ComparisonMatrix` |
 | How common something is | a natural-frequency figure | condition references: `DotFigure` |
 | Technology | a workflow atlas | `/explore` (`src/domains/landscape/atlas.ts`) |
