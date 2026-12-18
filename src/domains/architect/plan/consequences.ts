@@ -35,8 +35,17 @@ export function snapshotOf(project: PracticeProject, metadataMap: Map<string, Pr
 
 export type ChangeTopic = "work" | "tools" | "money" | "unknowns" | "steps";
 
+/**
+ * What a line says about the practice, for reading a change as a whole:
+ * what changes, what stays, what costs more or less, what is no longer
+ * needed, what it takes, what is not known, and the outcomes (profit,
+ * break-even, payback) the figures show.
+ */
+export type ChangeKind = "change" | "same" | "cost" | "gone" | "takes" | "unknown" | "outcome";
+
 export interface ChangeLine {
   topic: ChangeTopic;
+  kind: ChangeKind;
   text: string;
 }
 
@@ -120,19 +129,20 @@ export function explainChange(before: PracticeSnapshot, after: PracticeSnapshot,
     const caps = neededCapabilities(id, after.project);
     lines.push({
       topic: "work",
+      kind: "change",
       text: caps.length <= 1 ? `Adds ${caps[0] ? capabilityPhrase(caps[0]) : workName(id, pa)}.` : `Adds ${workName(id, pa)}: ${list(caps.map(capabilityPhrase))}.`,
     });
   }
-  if (removed.length) lines.push({ topic: "work", text: `No longer needs ${list(removed.map((id) => workName(id, before.project.profile)))}.` });
+  if (removed.length) lines.push({ topic: "work", kind: "gone", text: `No longer needs ${list(removed.map((id) => workName(id, before.project.profile)))}.` });
   // A single nicety coming or going (reviews, payment plans) is not a change
   // in what the practice does; a function gaining or losing a body of work is.
   for (const d of deepened) {
     if (d.capabilities.length < 2) continue;
-    lines.push({ topic: "work", text: `${workTitle(d.id)} now includes ${list(d.capabilities.map(capabilityPhrase))}.` });
+    lines.push({ topic: "work", kind: "change", text: `${workTitle(d.id)} now includes ${list(d.capabilities.map(capabilityPhrase))}.` });
   }
   for (const t of thinned) {
     if (removed.includes(t.id) || t.capabilities.length < 2) continue;
-    lines.push({ topic: "work", text: `${workTitle(t.id)} no longer needs ${list(t.capabilities.map(capabilityPhrase), "or")}.` });
+    lines.push({ topic: "work", kind: "gone", text: `${workTitle(t.id)} no longer needs ${list(t.capabilities.map(capabilityPhrase), "or")}.` });
   }
 
   // ---- Tools: what does the work -----------------------------------------
@@ -159,21 +169,21 @@ export function explainChange(before: PracticeSnapshot, after: PracticeSnapshot,
   const replacedFrom = new Set(replaced.map((r) => r.from));
   const nameAfter = (slug: string) => lanesAfter.get(slug)?.name ?? slug;
   const nameBefore = (slug: string) => lanesBefore.get(slug)?.name ?? slug;
-  for (const r of replaced) lines.push({ topic: "tools", text: `${nameAfter(r.to)} replaces ${nameBefore(r.from)}.` });
+  for (const r of replaced) lines.push({ topic: "tools", kind: "change", text: `${nameAfter(r.to)} replaces ${nameBefore(r.from)}.` });
   for (const l of toolsAdded.filter((x) => free.has(x.slug))) {
-    lines.push({ topic: "tools", text: `Adds ${l.name} for ${list(l.carries.map((c) => shortWorkName(c, pa)))}.` });
+    lines.push({ topic: "tools", kind: "change", text: `Adds ${l.name} for ${list(l.carries.map((c) => shortWorkName(c, pa)))}.` });
   }
   const dropped = toolsRemoved.filter((l) => !replacedFrom.has(l.slug));
   const existingGone = before.project.assignments.filter((a) => a.source === "existing" && toolsRemoved.some((l) => l.slug === a.productSlug)).map((a) => a.productName);
-  if (dropped.length) lines.push({ topic: "tools", text: `Drops ${list(dropped.map((l) => l.name))}.` });
+  if (dropped.length) lines.push({ topic: "tools", kind: "change", text: `Drops ${list(dropped.map((l) => l.name))}.` });
   const toolsChanged = toolsAdded.length > 0 || toolsRemoved.length > 0;
-  if (toolsChanged && kept.length) lines.push({ topic: "tools", text: `Keeps ${list(kept.map(nameAfter))}.` });
-  else if (!toolsChanged && kept.length && kind !== "tools" && kind !== "assumption") lines.push({ topic: "tools", text: "Keeps the same tools." });
+  if (toolsChanged && kept.length) lines.push({ topic: "tools", kind: "same", text: `Keeps ${list(kept.map(nameAfter))}.` });
+  else if (!toolsChanged && kept.length && kind !== "tools" && kind !== "assumption") lines.push({ topic: "tools", kind: "same", text: "Keeps the same tools." });
   for (const id of nowOpen) {
     if (removed.includes(id)) continue;
-    lines.push({ topic: "tools", text: `${capitalize(workName(id, pa))} ${workVerb(id)} not covered by these tools; what covering it costs is not included.` });
+    lines.push({ topic: "tools", kind: "takes", text: `${capitalize(workName(id, pa))} ${workVerb(id)} not covered by these tools; what covering it costs is not included.` });
   }
-  if (nowCovered.length) lines.push({ topic: "tools", text: `${capitalize(list(nowCovered.map((id) => workName(id, pa))))} ${nowCovered.length === 1 ? workVerb(nowCovered[0]) : "are"} now covered.` });
+  if (nowCovered.length) lines.push({ topic: "tools", kind: "change", text: `${capitalize(list(nowCovered.map((id) => workName(id, pa))))} ${nowCovered.length === 1 ? workVerb(nowCovered[0]) : "are"} now covered.` });
   // Work the change brings in that no tool in the new version carries.
   const carriedAfter = new Set(after.project.assignments.flatMap((a) => a.capabilityIds));
   const broughtIn = [
@@ -182,11 +192,11 @@ export function explainChange(before: PracticeSnapshot, after: PracticeSnapshot,
   ];
   const uncovered = [...new Set(broughtIn)].filter((c) => !carriedAfter.has(c));
   if (uncovered.length && after.project.assignments.length) {
-    lines.push({ topic: "tools", text: `These tools do not cover ${list(uncovered.map(capabilityPhrase), "or")}; what covering ${uncovered.length === 1 ? "it" : "them"} costs (a service, or your time) is not included.` });
+    lines.push({ topic: "tools", kind: "takes", text: `These tools do not cover ${list(uncovered.map(capabilityPhrase), "or")}; what covering ${uncovered.length === 1 ? "it" : "them"} costs (a service, or your time) is not included.` });
   }
 
   if (existingGone.length) {
-    lines.push({ topic: "unknowns", text: `Moving off ${list([...new Set(existingGone)])} has costs this does not include: exporting records, setting up again and the time it takes.` });
+    lines.push({ topic: "unknowns", kind: "takes", text: `Moving off ${list([...new Set(existingGone)])} has costs this does not include: exporting records, setting up again and the time it takes.` });
   }
 
   // ---- Money: from the economics and cost engines -------------------------
@@ -200,22 +210,22 @@ export function explainChange(before: PracticeSnapshot, after: PracticeSnapshot,
     // line already says so.
     const onlySoftware = kind === "tools" && Math.abs(profitDelta + softwareDelta * 12) < 100;
     if (Math.abs(profitDelta) >= 100 && !onlySoftware) {
-      lines.push({ topic: "money", text: `Earns ${money(profitDelta)} ${profitDelta > 0 ? "more" : "less"} a year at a full caseload${profitCause(before, after, kind)}.` });
+      lines.push({ topic: "money", kind: "outcome", text: `Earns ${money(profitDelta)} ${profitDelta > 0 ? "more" : "less"} a year at a full caseload${profitCause(before, after, kind)}.` });
     }
     const beB = fb.breakEven.sessionsPerWeek;
     const beA = fa.breakEven.sessionsPerWeek;
     const beyond = (be: number) => (be > fa.volume.deliveredPerWeek ? `, more than a full caseload (${formatSessions(fa.volume.deliveredPerWeek)})` : "");
     if (beB !== null && beA !== null && Math.abs(beA - beB) >= 0.05) {
-      lines.push({ topic: "money", text: `Breaks even at ${formatSessions(beA)} sessions a week instead of ${formatSessions(beB)}${beyond(beA)}.` });
+      lines.push({ topic: "money", kind: "outcome", text: `Breaks even at ${formatSessions(beA)} sessions a week instead of ${formatSessions(beB)}${beyond(beA)}.` });
     } else if (beB !== null && beA === null) {
-      lines.push({ topic: "money", text: "Never breaks even at these numbers." });
+      lines.push({ topic: "money", kind: "outcome", text: "Never breaks even at these numbers." });
     } else if (beB === null && beA !== null) {
-      lines.push({ topic: "money", text: `Now breaks even, at ${formatSessions(beA)} sessions a week${beyond(beA)}.` });
+      lines.push({ topic: "money", kind: "outcome", text: `Now breaks even, at ${formatSessions(beA)} sessions a week${beyond(beA)}.` });
     }
     const capB = fb.volume.deliveredPerWeek;
     const capA = fa.volume.deliveredPerWeek;
     if (Math.abs(capA - capB) >= 0.5) {
-      lines.push({ topic: "money", text: `A full caseload is ${formatSessions(capA)} sessions a week instead of ${formatSessions(capB)}.` });
+      lines.push({ topic: "money", kind: "change", text: `A full caseload is ${formatSessions(capA)} sessions a week instead of ${formatSessions(capB)}.` });
     }
     const startDelta = fa.startup.totalCents - fb.startup.totalCents;
     const opening = pa.stage === "new" || pa.stage === undefined;
@@ -224,6 +234,7 @@ export function explainChange(before: PracticeSnapshot, after: PracticeSnapshot,
     if (Math.abs(startDelta) >= material && (fa.startup.totalCents > 0 || fb.startup.totalCents > 0)) {
       lines.push({
         topic: "money",
+        kind: "cost",
         text: opening
           ? `Needs ${formatDollars(fa.startup.totalCents)} to open instead of ${formatDollars(fb.startup.totalCents)}${startupCause(before, after)}.`
           : `Needs ${formatDollars(fa.startup.totalCents)} in cash to carry the change instead of ${formatDollars(fb.startup.totalCents)}${startupCause(before, after)}.`,
@@ -235,6 +246,7 @@ export function explainChange(before: PracticeSnapshot, after: PracticeSnapshot,
     if (salaryA && salaryB && salaryA.levelMonth !== salaryB.levelMonth) {
       lines.push({
         topic: "money",
+        kind: "outcome",
         text:
           salaryA.levelMonth === null
             ? "No longer draws level with your job within two years."
@@ -248,6 +260,7 @@ export function explainChange(before: PracticeSnapshot, after: PracticeSnapshot,
     if (kind === "pace" && Math.abs(firstYearDelta) >= 100) {
       lines.push({
         topic: "money",
+        kind: "outcome",
         text: `Brings in ${money(firstYearDelta)} ${firstYearDelta > 0 ? "more" : "less"} operating cash in the first 12 months${Math.abs(profitDelta) < 100 ? "; a year at a full caseload is the same" : ""}.`,
       });
     }
@@ -256,6 +269,7 @@ export function explainChange(before: PracticeSnapshot, after: PracticeSnapshot,
     if (pbB !== pbA && fa.startup.oneTimeCents > 0) {
       lines.push({
         topic: "money",
+        kind: "outcome",
         text: pbA === null ? "Setup costs are not repaid within two years." : pbB === null ? `Setup costs repaid by month ${pbA}.` : `Setup costs repaid by month ${pbA} instead of ${pbB}.`,
       });
     }
@@ -265,6 +279,7 @@ export function explainChange(before: PracticeSnapshot, after: PracticeSnapshot,
   if (softwareDelta !== 0) {
     lines.push({
       topic: "money",
+      kind: "cost",
       text: `Software ${formatDollars(before.model.cost.knownMonthlyCents)} → ${formatDollars(after.model.cost.knownMonthlyCents)} a month${softwareCause(before, after)}${unpricedNow ? `, plus ${plural(unpricedNow, "tool")} without a published price` : ""}.`,
     });
   }
@@ -278,21 +293,21 @@ export function explainChange(before: PracticeSnapshot, after: PracticeSnapshot,
     const insuranceBefore = before.model.assumptions.payers.some((p) => p.kind === "insurance");
     if (insuranceIn && !insuranceBefore) {
       if (after.model.economics.examples.includes("payers")) {
-        lines.push({ topic: "unknowns", text: `The insurance rate (${formatDollars(insuranceIn.ratePerSessionCents)} a session) is an example until you set yours; real rates differ by plan and by session length.` });
+        lines.push({ topic: "unknowns", kind: "unknown", text: `The insurance rate (${formatDollars(insuranceIn.ratePerSessionCents)} a session) is an example until you set yours; real rates differ by plan and by session length.` });
       }
-      lines.push({ topic: "unknowns", text: "Not modeled: how fast an insurance caseload fills, and the wait to be credentialed with each plan before its payments start. The caseload here fills as it did before." });
+      lines.push({ topic: "unknowns", kind: "unknown", text: "Not modeled: how fast an insurance caseload fills, and the wait to be credentialed with each plan before its payments start. The caseload here fills as it did before." });
     } else if (newExamples.length) {
       const words = newExamples.map((k) => EXAMPLE_WORDS[k]).filter((w): w is string => !!w);
-      if (words.length) lines.push({ topic: "unknowns", text: `${capitalize(list(words))} ${isOrAre(words.length)} ${words.length === 1 ? "an example" : "examples"} until you set ${words.length === 1 ? "it" : "them"}.` });
+      if (words.length) lines.push({ topic: "unknowns", kind: "unknown", text: `${capitalize(list(words))} ${isOrAre(words.length)} ${words.length === 1 ? "an example" : "examples"} until you set ${words.length === 1 ? "it" : "them"}.` });
     }
   }
   const unpricedB = before.model.cost.unknownCount + before.model.cost.quoteCount;
   const unpricedA = after.model.cost.unknownCount + after.model.cost.quoteCount;
   if (unpricedA > unpricedB) {
     const n = unpricedA - unpricedB;
-    lines.push({ topic: "unknowns", text: `${plural(n, "more tool")} ${n === 1 ? "has" : "have"} no published price, so software is a floor.` });
+    lines.push({ topic: "unknowns", kind: "unknown", text: `${plural(n, "more tool")} ${n === 1 ? "has" : "have"} no published price, so software is a floor.` });
   } else if (unpricedA < unpricedB) {
-    lines.push({ topic: "unknowns", text: unpricedA === 0 ? "Every tool now has a published price." : `${plural(unpricedB - unpricedA, "tool")} fewer without a published price.` });
+    lines.push({ topic: "unknowns", kind: "change", text: unpricedA === 0 ? "Every tool now has a published price." : `${plural(unpricedB - unpricedA, "tool")} fewer without a published price.` });
   }
 
   // ---- What has to happen -------------------------------------------------
@@ -305,11 +320,12 @@ export function explainChange(before: PracticeSnapshot, after: PracticeSnapshot,
     const lead = after.project.profile.stage === "new" || after.project.profile.stage === undefined ? "Before you open" : "To make the change";
     lines.push({
       topic: "steps",
+      kind: "takes",
       text: `${lead}: sign up with ${list(signUps)}${agreements.length ? `, and sign a HIPAA business associate agreement with ${list(agreements)}, which will handle client information` : ""}.`,
     });
   }
   const decisions = newTasks.filter((t) => t.category === "decide").map((t) => t.taskId.replace(/^decide:/, "") as WorldObjectId);
-  if (decisions.length) lines.push({ topic: "steps", text: `Still to decide: how you will handle ${list(decisions.map((id) => workName(id, pa)))}.` });
+  if (decisions.length) lines.push({ topic: "steps", kind: "takes", text: `Still to decide: how you will handle ${list(decisions.map((id) => workName(id, pa)))}.` });
 
   return {
     lines,

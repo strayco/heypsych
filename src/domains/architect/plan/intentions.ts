@@ -77,6 +77,198 @@ export function intention(id: PlanIntention): IntentionContract {
   return INTENTIONS.find((i) => i.id === id) ?? INTENTIONS[0];
 }
 
+// ============================================================================
+// ENTRIES: the questions a clinician can start from
+// ============================================================================
+
+/**
+ * Where a plan can begin, in the clinician's words. Each entry is stored as
+ * one of the five intentions plus an optional `focus`, so builds that know
+ * only the intentions still open the practice. An entry decides the
+ * practice it opens on, the stage it opens, and the change it previews on
+ * arrival; never what the engines compute.
+ */
+export type EntryId =
+  | "start"
+  | "leave-job"
+  | "group"
+  | "costs"
+  | "insurance"
+  | "telehealth"
+  | "add-clinician"
+  | "choose-tool"
+  | "admin"
+  | "improve";
+
+/** Where an entry opens: a stage of the practice, or the tools that run all of it. */
+export type EntryPlace = "found" | "welcome" | "care" | "paid" | "run" | "tools";
+
+export interface EntryContract {
+  id: EntryId;
+  group: "starting" | "running";
+  title: string;
+  promise: string;
+  /** The workspace's eyebrow once open. */
+  heading: string;
+  intention: PlanIntention;
+  focus?: string;
+  stage: PracticeStage;
+  /** The practice it opens on, over `startingProfile`. */
+  shape?: Partial<PracticeProfile>;
+  /** Changes previewed on arrival, the first one that exists for the practice. */
+  lead: string[];
+  /** Where it opens; null opens the first stage with a decision still to make. */
+  place: EntryPlace | null;
+}
+
+export const ENTRIES: EntryContract[] = [
+  {
+    id: "start",
+    group: "starting",
+    title: "Start my own practice",
+    promise: "What it takes to open, and when it covers its costs.",
+    heading: "Your own practice",
+    intention: "start",
+    stage: "new",
+    lead: [],
+    place: null,
+  },
+  {
+    id: "leave-job",
+    group: "starting",
+    title: "Leave my job for private practice",
+    promise: "The month your own practice would draw level with your job.",
+    heading: "Leaving your job",
+    intention: "leave-job",
+    stage: "new",
+    lead: [],
+    place: null,
+  },
+  {
+    id: "group",
+    group: "starting",
+    title: "Plan a group practice",
+    promise: "What three clinicians earn together, after paying the two you hire.",
+    heading: "A group practice",
+    intention: "start",
+    focus: "group",
+    stage: "new",
+    shape: { size: "2-5", providerCount: 3 },
+    lead: [],
+    place: "run",
+  },
+  {
+    id: "costs",
+    group: "starting",
+    title: "See what a practice costs to run",
+    promise: "Where the money goes each month, and what it takes to cover it.",
+    heading: "What a practice costs",
+    intention: "start",
+    focus: "costs",
+    stage: "new",
+    lead: [],
+    place: "run",
+  },
+  {
+    id: "insurance",
+    group: "running",
+    title: "Accept insurance",
+    promise: "The claims, the waiting for payment, and what it does to the money.",
+    heading: "Taking insurance",
+    intention: "software",
+    focus: "insurance",
+    stage: "established",
+    shape: { payment: "cash" },
+    lead: ["payment:both"],
+    place: "paid",
+  },
+  {
+    id: "telehealth",
+    group: "running",
+    title: "Offer telehealth",
+    promise: "What seeing clients online changes, and what it leaves as it is.",
+    heading: "Seeing clients online",
+    intention: "software",
+    focus: "telehealth",
+    stage: "established",
+    shape: { delivery: "in-person" },
+    lead: ["delivery:hybrid", "delivery:telehealth"],
+    place: "care",
+  },
+  {
+    id: "add-clinician",
+    group: "running",
+    title: "Add a clinician",
+    promise: "What one more clinician adds after their pay, and what it takes.",
+    heading: "Adding a clinician",
+    intention: "add-clinician",
+    stage: "expanding",
+    lead: ["team:+1"],
+    place: "run",
+  },
+  {
+    id: "choose-tool",
+    group: "running",
+    title: "Replace software",
+    promise: "Options for notes, scheduling, billing or another part of the work.",
+    heading: "Replacing software",
+    intention: "choose-tool",
+    stage: "established",
+    lead: ["option:1"],
+    place: null,
+  },
+  {
+    id: "admin",
+    group: "running",
+    title: "Reduce admin work",
+    promise: "The work your tools leave to you, and setups that cover more of it.",
+    heading: "Less admin work",
+    intention: "software",
+    focus: "admin",
+    stage: "established",
+    lead: ["tools:fill-open", "tools:deepest-coverage"],
+    place: "tools",
+  },
+  {
+    id: "improve",
+    group: "running",
+    title: "Improve my practice",
+    promise: "Gaps, double spending and better setups for the practice you run.",
+    heading: "Your practice",
+    intention: "software",
+    focus: "improve",
+    stage: "updating",
+    lead: ["tools:best", "tools:fill-open"],
+    place: "tools",
+  },
+];
+
+/** The entry a saved plan was opened from (older plans have no focus). */
+export function entryOf(plan: { intention: PlanIntention; focus?: string } | undefined): EntryContract {
+  if (!plan) return ENTRIES[0];
+  const byFocus = plan.focus ? ENTRIES.find((e) => e.focus === plan.focus && e.intention === plan.intention) : undefined;
+  if (byFocus) return byFocus;
+  // "Rethink my software" became "Improve my practice".
+  if (plan.intention === "software") return ENTRIES.find((e) => e.id === "improve")!;
+  return ENTRIES.find((e) => e.intention === plan.intention && !e.focus) ?? ENTRIES[0];
+}
+
+export function entry(id: EntryId): EntryContract {
+  return ENTRIES.find((e) => e.id === id) ?? ENTRIES[0];
+}
+
+/** Every value `?plan=` accepts: the entries, and the intentions older links name. */
+export function entryFromParam(value: string | null): EntryContract | null {
+  if (!value) return null;
+  if (value === "software") return entry("improve");
+  return ENTRIES.find((e) => e.id === value) ?? null;
+}
+
+/** The practice an entry opens on: the role's starting profile shaped by the entry. */
+export function entryProfile(e: EntryContract, role: ClinicalRole = "therapist"): PracticeProfile {
+  return { ...startingProfile(e.intention, role), stage: e.stage, ...(e.shape ?? {}) };
+}
+
 export const ROLE_CHOICES: { id: ClinicalRole; label: string }[] = [
   { id: "therapist", label: "Therapist" },
   { id: "counselor", label: "Counselor" },

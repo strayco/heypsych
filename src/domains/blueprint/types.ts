@@ -12,7 +12,8 @@
  * claim.
  */
 
-export const BLUEPRINT_METHODOLOGY_VERSION = "1.0.0";
+/** 1.1.0: functions grouped by stage, tools already in use, partly covered work, and what to know before choosing. */
+export const BLUEPRINT_METHODOLOGY_VERSION = "1.1.0";
 
 export type Tone = "neutral" | "positive" | "caution" | "negative";
 

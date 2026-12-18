@@ -98,9 +98,10 @@ export function useWhatIfs({
           const whatIf = plans[i].build();
           const after = snapshotOf(whatIf.project, ctx.metadataMap);
           const change = explainChange(before, after, whatIf.kind);
-          // A change that leaves the practice as it is (seeing clients only in
-          // person when nothing in the model depends on it) is not offered.
-          rows = change.isEmpty ? rows.filter((r) => r.id !== whatIf.id) : rows.map((r) => (r.id === whatIf.id ? { ...r, computed: { whatIf, after, change } } : r));
+          // A change that leaves the model as it is (seeing clients online too
+          // when the tools already do video) is kept: saying that nothing
+          // changes, and why, is an answer. Lists that rank changes skip it.
+          rows = rows.map((r) => (r.id === whatIf.id ? { ...r, computed: { whatIf, after, change } } : r));
           setState((prev) => ({ key, decision, rows, previous: prev.previous, pending: i < plans.length - 1 }));
           step(i + 1);
         });

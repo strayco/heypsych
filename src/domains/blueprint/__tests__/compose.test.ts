@@ -50,6 +50,7 @@ describe("composeBlueprint", () => {
       "scenarios",
       "procurement",
       "implementation",
+      "learning",
       "sources",
       "assumptions",
     ]);
@@ -99,6 +100,27 @@ describe("composeBlueprint", () => {
     expect(doc.headline).toHaveLength(0);
     expect(text(doc)).toContain("could not run");
     expect(doc.sections.find((s) => s.id === "economics")).toBeUndefined();
+  });
+
+  it("lays the functions out stage by stage, marks tools already in use, and links only to recorded requirements and HeyPsych pages", async () => {
+    const { metadataMap, displayMap } = await catalog();
+    const sample = buildSampleProject(metadataMap, displayMap);
+    const project = { ...sample, assignments: sample.assignments.map((a, i) => (i === 0 ? { ...a, source: "existing" as const, suggested: false } : a)) };
+    const doc = composeBlueprint({ project, metadataMap, displayMap, catalogVersion: "t", id: "x", generatedAt: SAMPLE_GENERATED_AT });
+    const architecture = doc.sections.find((s) => s.id === "architecture")!;
+    const table = architecture.blocks.find((b) => b.type === "table");
+    if (!table || table.type !== "table") throw new Error("no architecture table");
+    const stages = table.rows.map((r) => (typeof r[0] === "string" ? r[0] : r[0].text)).filter(Boolean);
+    expect(stages[0]).toBe("Access");
+    expect(stages).toEqual([...new Set(stages)]);
+    expect(JSON.stringify(table.rows)).toContain("You use it now");
+    const learning = doc.sections.find((s) => s.id === "learning")!;
+    const sources = learning.blocks.find((b) => b.type === "sources");
+    if (!sources || sources.type !== "sources") throw new Error("no links");
+    for (const item of sources.items) expect(item.url).toMatch(/^\/(tools\/for-clinicians\/[a-z-]+|practice)$/);
+    // Requirements are the atlas's own sentences.
+    const list = learning.blocks.find((b) => b.type === "list");
+    if (list && list.type === "list") for (const item of list.items) expect(item.text).toMatch(/business associate agreement|credentialed|EPCS/);
   });
 
   it("the sample snapshot is a valid purchase input", async () => {

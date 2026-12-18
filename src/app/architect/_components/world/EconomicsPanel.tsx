@@ -18,6 +18,8 @@ import {
   ASSUMPTION_LABELS,
   computeEconomics,
   confirmAssumption,
+  isEntered,
+  markEntered,
   formatDollars,
   formatPercent,
   formatSessions,
@@ -71,6 +73,7 @@ function NumberField({
   integer = false,
   hint,
   id,
+  entered,
 }: {
   label: string;
   value: number | null;
@@ -81,6 +84,8 @@ function NumberField({
   integer?: boolean;
   hint?: string;
   id: string;
+  /** Whether the clinician set this value; undefined shows no mark. */
+  entered?: boolean;
 }) {
   const [text, setText] = useState(toText(value, unit));
   const [invalid, setInvalid] = useState(false);
@@ -93,6 +98,7 @@ function NumberField({
     <div>
       <label htmlFor={id} className="block text-[13px] text-label-secondary">
         {label}
+        {entered === false && value !== null && <span className="sr-only"> (an example value)</span>}
       </label>
       <div className={`hp-field mt-1 flex items-center rounded-lg border bg-surface px-2.5 focus-within:ring-2 focus-within:ring-accent ${invalid ? "border-negative" : "border-separator"}`}>
         {unit === "dollars" && <span aria-hidden className="text-[14px] text-label-tertiary">$</span>}
@@ -128,6 +134,12 @@ function NumberField({
         />
         {unit === "percent" && <span aria-hidden className="text-[14px] text-label-tertiary">%</span>}
       </div>
+      {entered === false && value !== null && (
+        <p aria-hidden className="mt-1 inline-flex items-center gap-1 text-[11.5px] font-medium text-caution-800">
+          <span className="h-1.5 w-1.5 rounded-full bg-caution-500" />
+          Example
+        </p>
+      )}
       {hint && (
         <p id={`${id}-hint`} className="mt-1 text-[12px] text-label-tertiary">
           {hint}
@@ -151,7 +163,8 @@ function Group({
   children: React.ReactNode;
 }) {
   const keys = Array.isArray(assumption) ? assumption : [assumption];
-  const isExample = keys.some((k) => !economics.confirmed.includes(k));
+  // One value at a time: the group reads as the clinician's only when every value in it is (a cost not entered is not an example).
+  const isExample = keys.some((k) => groupPaths(economics, k).some((path) => !(path.startsWith("fixedMonthly.") && economics.fixedMonthly[path.slice(13) as keyof typeof economics.fixedMonthly] === null) && !(path === "billingServiceRate" && economics.billingServiceRate === null) && !(path === "cardProcessingRate" && economics.cardProcessingRate === null) && !isEntered(economics, path, k)));
   return (
     <fieldset className="rounded-2xl border border-separator bg-surface p-4">
       <legend className="sr-only">{title}</legend>
@@ -166,7 +179,7 @@ function Group({
             className="rounded-full bg-caution-tint px-2.5 py-1 text-[12px] font-medium text-caution-900 hover:bg-caution-100"
             title="These are example values. Confirm them if they match your practice."
           >
-            Example values · These are right
+            Some are examples · These are right
           </button>
         ) : (
           <span className="rounded-full bg-fill-quaternary px-2.5 py-1 text-[12px] font-medium text-label-secondary">Your values</span>
@@ -194,6 +207,30 @@ function defaultPay(kind: ClinicianPay["kind"]): ClinicianPay {
       return { kind, cents: 7_000 };
     case "salary":
       return { kind, annualCents: 7_500_000, burdenRate: 0.12 };
+  }
+}
+
+/** Every value a group holds, by path (see `entered` in the economics schema). */
+function groupPaths(a: EconomicsAssumptions, key: AssumptionKey): string[] {
+  switch (key) {
+    case "clinicians":
+      return a.clinicians.flatMap((g) => ["sessionsPerWeek", "weeksPerYear", "pay"].map((f) => `clinicians.${g.id}.${f}`));
+    case "payers":
+      return a.payers.flatMap((p) => ["share", "ratePerSessionCents", "collectionRate", "paymentLagMonths"].map((f) => `payers.${p.id}.${f}`));
+    case "attendance":
+      return ["noShowRate", "lateFee", "lateFee.collectedShare"];
+    case "billing":
+      return ["billingServiceRate", "cardProcessingRate"];
+    case "startup":
+      return a.startupCosts.map((s) => `startup.${s.id}`);
+    case "ramp":
+      return ["rampMonths", "startingCaseloadShare"];
+    case "reserve":
+      return ["reserveMonths"];
+    case "ownerIncome":
+      return ["ownerTargetAnnualCents"];
+    default:
+      return [`fixedMonthly.${key}`];
   }
 }
 
@@ -276,20 +313,23 @@ export function EconomicsPanel({
   }, [project.economics]);
 
   const edits = useRef(0);
-  const update = (next: EconomicsAssumptions, key: AssumptionKey) => {
+  /** An edit: the group becomes the clinician's for the engine, and this one value is marked as theirs. */
+  const update = (next: EconomicsAssumptions, key: AssumptionKey, path?: string) => {
     editPending.current = true;
     edits.current += 1;
     if (edits.current === 1) trackArchitectEvent("architect_economics_edit", { source: key });
-    onChange(confirmAssumption(next, key));
+    onChange(markEntered(confirmAssumption(next, key), path ? [path] : []));
   };
+  /** "These are right": every value in the group is the clinician's. */
   const confirm = (keys: AssumptionKey[]) => {
-    onChange(keys.reduce((acc, k) => confirmAssumption(acc, k), economics));
+    onChange(markEntered(keys.reduce((acc, k) => confirmAssumption(acc, k), economics), keys.flatMap((k) => groupPaths(economics, k))));
   };
+  const mine = (path: string, key: AssumptionKey) => isEntered(economics, path, key);
 
-  const setGroup = (i: number, patch: Partial<ClinicianGroup>) =>
-    update({ ...economics, clinicians: economics.clinicians.map((g, j) => (j === i ? { ...g, ...patch } : g)) }, "clinicians");
-  const setPayer = (i: number, patch: Partial<Payer>) =>
-    update({ ...economics, payers: economics.payers.map((p, j) => (j === i ? { ...p, ...patch } : p)) }, "payers");
+  const setGroup = (i: number, patch: Partial<ClinicianGroup>, field?: string) =>
+    update({ ...economics, clinicians: economics.clinicians.map((g, j) => (j === i ? { ...g, ...patch } : g)) }, "clinicians", field ? `clinicians.${economics.clinicians[i].id}.${field}` : undefined);
+  const setPayer = (i: number, patch: Partial<Payer>, field?: string) =>
+    update({ ...economics, payers: economics.payers.map((p, j) => (j === i ? { ...p, ...patch } : p)) }, "payers", field ? `payers.${economics.payers[i].id}.${field}` : undefined);
   const shareSum = economics.payers.reduce((t, p) => t + p.share, 0);
 
   const profileHeadcount = headcountFromProfile(project.profile);
@@ -298,10 +338,9 @@ export function EconomicsPanel({
     <div className="mx-auto grid w-full max-w-[1600px] gap-5 px-2 py-4 sm:px-5 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start">
       <div className="space-y-4">
         <div>
-          <h2 className="font-display text-[28px] leading-tight tracking-[-0.01em] text-label-primary">Your numbers</h2>
-          <p className="mt-1 max-w-2xl text-[15px] text-label-secondary">
-            Change any value and every result updates. Software cost comes from the tools you chose, priced for the clinicians below.
-            Values marked <span className="rounded bg-caution-tint px-1 text-caution-900">example</span> are placeholders, not benchmarks.
+          <h2 className="hp-heading">Your numbers</h2>
+          <p className="mt-1 max-w-2xl text-[15px] leading-relaxed text-label-secondary">
+            Change any value and every result updates. A value marked <span className="font-medium text-caution-800">Example</span> is HeyPsych’s placeholder, not a benchmark, until you set it. Software comes from the tools in your practice, priced for the clinicians below.
           </p>
         </div>
 
@@ -331,8 +370,8 @@ export function EconomicsPanel({
                     </button>
                   </div>
                 </div>
-                <NumberField id={`cg-${g.id}-spw`} label="Sessions a week, each" unit="count" max={60} value={g.sessionsPerWeek} onChange={(v) => setGroup(i, { sessionsPerWeek: v ?? 0 })} />
-                <NumberField id={`cg-${g.id}-wpy`} label="Working weeks a year" unit="count" integer max={52} value={g.weeksPerYear} onChange={(v) => v && v >= 1 && setGroup(i, { weeksPerYear: v })} />
+                <NumberField id={`cg-${g.id}-spw`} label="Sessions a week, each" unit="count" max={60} value={g.sessionsPerWeek} entered={mine(`clinicians.${g.id}.sessionsPerWeek`, "clinicians")} onChange={(v) => setGroup(i, { sessionsPerWeek: v ?? 0 }, "sessionsPerWeek")} />
+                <NumberField id={`cg-${g.id}-wpy`} label="Working weeks a year" unit="count" integer max={52} value={g.weeksPerYear} entered={mine(`clinicians.${g.id}.weeksPerYear`, "clinicians")} onChange={(v) => v && v >= 1 && setGroup(i, { weeksPerYear: v }, "weeksPerYear")} />
               </div>
               <div className="mt-3 grid gap-3 sm:grid-cols-[1.4fr_1fr_1fr_auto] sm:items-end">
                 <div>
@@ -340,7 +379,7 @@ export function EconomicsPanel({
                   <select
                     id={`cg-${g.id}-pay`}
                     value={g.pay.kind}
-                    onChange={(e) => setGroup(i, { pay: defaultPay(e.target.value as ClinicianPay["kind"]) })}
+                    onChange={(e) => setGroup(i, { pay: defaultPay(e.target.value as ClinicianPay["kind"]) }, "pay")}
                     className="mt-1 w-full rounded-lg border border-separator bg-surface px-2 py-1.5 text-[15px] text-label-primary"
                   >
                     {PAY_KINDS.map((k) => (
@@ -349,15 +388,15 @@ export function EconomicsPanel({
                   </select>
                 </div>
                 {g.pay.kind === "percent-of-collections" && (
-                  <NumberField id={`cg-${g.id}-rate`} label="Their share" unit="percent" max={1} value={g.pay.rate} onChange={(v) => setGroup(i, { pay: { kind: "percent-of-collections", rate: v ?? 0 } })} />
+                  <NumberField id={`cg-${g.id}-rate`} label="Their share" unit="percent" max={1} value={g.pay.rate} entered={mine(`clinicians.${g.id}.pay`, "clinicians")} onChange={(v) => setGroup(i, { pay: { kind: "percent-of-collections", rate: v ?? 0 } }, "pay")} />
                 )}
                 {g.pay.kind === "per-session" && (
-                  <NumberField id={`cg-${g.id}-ps`} label="Per session" unit="dollars" value={g.pay.cents} onChange={(v) => setGroup(i, { pay: { kind: "per-session", cents: v ?? 0 } })} />
+                  <NumberField id={`cg-${g.id}-ps`} label="Per session" unit="dollars" value={g.pay.cents} entered={mine(`clinicians.${g.id}.pay`, "clinicians")} onChange={(v) => setGroup(i, { pay: { kind: "per-session", cents: v ?? 0 } }, "pay")} />
                 )}
                 {g.pay.kind === "salary" && (
                   <>
-                    <NumberField id={`cg-${g.id}-sal`} label="Salary each, a year" unit="dollars" value={g.pay.annualCents} onChange={(v) => g.pay.kind === "salary" && setGroup(i, { pay: { ...g.pay, annualCents: v ?? 0 } })} />
-                    <NumberField id={`cg-${g.id}-burden`} label="Taxes and benefits" unit="percent" max={1} value={g.pay.burdenRate} onChange={(v) => g.pay.kind === "salary" && setGroup(i, { pay: { ...g.pay, burdenRate: v ?? 0 } })} />
+                    <NumberField id={`cg-${g.id}-sal`} label="Salary each, a year" unit="dollars" value={g.pay.annualCents} entered={mine(`clinicians.${g.id}.pay`, "clinicians")} onChange={(v) => g.pay.kind === "salary" && setGroup(i, { pay: { ...g.pay, annualCents: v ?? 0 } }, "pay")} />
+                    <NumberField id={`cg-${g.id}-burden`} label="Taxes and benefits" unit="percent" max={1} value={g.pay.burdenRate} entered={mine(`clinicians.${g.id}.pay`, "clinicians")} onChange={(v) => g.pay.kind === "salary" && setGroup(i, { pay: { ...g.pay, burdenRate: v ?? 0 } }, "pay")} />
                   </>
                 )}
                 {economics.clinicians.length > 1 && (
@@ -410,10 +449,10 @@ export function EconomicsPanel({
                   </button>
                 )}
               </div>
-              <NumberField id={`p-${p.id}-share`} label="Share of sessions" unit="percent" max={1} value={p.share} onChange={(v) => setPayer(i, { share: v ?? 0 })} />
-              <NumberField id={`p-${p.id}-rate`} label={p.kind === "insurance" ? "Allowed amount" : "Fee per session"} unit="dollars" value={p.ratePerSessionCents} onChange={(v) => setPayer(i, { ratePerSessionCents: v ?? 0 })} />
-              <NumberField id={`p-${p.id}-coll`} label="Collected" unit="percent" max={1} value={p.collectionRate} onChange={(v) => setPayer(i, { collectionRate: v ?? 0 })} />
-              <NumberField id={`p-${p.id}-lag`} label="Paid after (months)" unit="count" integer max={6} value={p.paymentLagMonths} onChange={(v) => setPayer(i, { paymentLagMonths: v ?? 0 })} />
+              <NumberField id={`p-${p.id}-share`} label="Share of sessions" unit="percent" max={1} value={p.share} entered={mine(`payers.${p.id}.share`, "payers")} onChange={(v) => setPayer(i, { share: v ?? 0 }, "share")} />
+              <NumberField id={`p-${p.id}-rate`} label={p.kind === "insurance" ? "Allowed amount" : "Fee per session"} unit="dollars" value={p.ratePerSessionCents} entered={mine(`payers.${p.id}.ratePerSessionCents`, "payers")} onChange={(v) => setPayer(i, { ratePerSessionCents: v ?? 0 }, "ratePerSessionCents")} />
+              <NumberField id={`p-${p.id}-coll`} label="Collected" unit="percent" max={1} value={p.collectionRate} entered={mine(`payers.${p.id}.collectionRate`, "payers")} onChange={(v) => setPayer(i, { collectionRate: v ?? 0 }, "collectionRate")} />
+              <NumberField id={`p-${p.id}-lag`} label="Paid after (months)" unit="count" integer max={6} value={p.paymentLagMonths} entered={mine(`payers.${p.id}.paymentLagMonths`, "payers")} onChange={(v) => setPayer(i, { paymentLagMonths: v ?? 0 }, "paymentLagMonths")} />
             </div>
           ))}
           {Math.abs(shareSum - 1) > 0.001 && (
@@ -448,7 +487,7 @@ export function EconomicsPanel({
 
         <Group title="No-shows and late fees" assumption="attendance" economics={economics} onConfirm={confirm}>
           <div className="grid gap-3 sm:grid-cols-3">
-            <NumberField id="noshow" label="Booked sessions missed" unit="percent" max={1} value={economics.noShowRate} onChange={(v) => update({ ...economics, noShowRate: v ?? 0 }, "attendance")} />
+            <NumberField id="noshow" label="Booked sessions missed" unit="percent" max={1} value={economics.noShowRate} entered={mine("noShowRate", "attendance")} onChange={(v) => update({ ...economics, noShowRate: v ?? 0 }, "attendance", "noShowRate")} />
             <NumberField
               id="latefee"
               label="Late-cancellation fee"
@@ -456,10 +495,11 @@ export function EconomicsPanel({
               nullable
               hint="Leave empty if you don't charge one"
               value={economics.lateFee?.cents ?? null}
-              onChange={(v) => update({ ...economics, lateFee: v === null ? null : { cents: v, collectedShare: economics.lateFee?.collectedShare ?? 0.5 } }, "attendance")}
+              entered={mine("lateFee", "attendance")}
+              onChange={(v) => update({ ...economics, lateFee: v === null ? null : { cents: v, collectedShare: economics.lateFee?.collectedShare ?? 0.5 } }, "attendance", "lateFee")}
             />
             {economics.lateFee && (
-              <NumberField id="latefee-coll" label="Fee actually collected" unit="percent" max={1} value={economics.lateFee.collectedShare} onChange={(v) => economics.lateFee && update({ ...economics, lateFee: { ...economics.lateFee, collectedShare: v ?? 0 } }, "attendance")} />
+              <NumberField id="latefee-coll" label="Fee actually collected" unit="percent" max={1} value={economics.lateFee.collectedShare} entered={mine("lateFee.collectedShare", "attendance")} onChange={(v) => economics.lateFee && update({ ...economics, lateFee: { ...economics.lateFee, collectedShare: v ?? 0 } }, "attendance", "lateFee.collectedShare")} />
             )}
           </div>
         </Group>
@@ -482,11 +522,12 @@ export function EconomicsPanel({
                 unit="dollars"
                 nullable
                 value={economics.fixedMonthly[key]}
-                onChange={(v) => update({ ...economics, fixedMonthly: { ...economics.fixedMonthly, [key]: v } }, key)}
+                entered={mine(`fixedMonthly.${key}`, key)}
+                onChange={(v) => update({ ...economics, fixedMonthly: { ...economics.fixedMonthly, [key]: v } }, key, `fixedMonthly.${key}`)}
               />
             ))}
-            <NumberField id="billing-rate" label="Billing service (% of insurance)" unit="percent" nullable max={1} value={economics.billingServiceRate} onChange={(v) => update({ ...economics, billingServiceRate: v }, "billing")} />
-            <NumberField id="card-rate" label="Card processing (% of private pay)" unit="percent" nullable max={1} value={economics.cardProcessingRate} onChange={(v) => update({ ...economics, cardProcessingRate: v }, "billing")} />
+            <NumberField id="billing-rate" label="Billing service (% of insurance)" unit="percent" nullable max={1} value={economics.billingServiceRate} entered={mine("billingServiceRate", "billing")} onChange={(v) => update({ ...economics, billingServiceRate: v }, "billing", "billingServiceRate")} />
+            <NumberField id="card-rate" label="Card processing (% of private pay)" unit="percent" nullable max={1} value={economics.cardProcessingRate} entered={mine("cardProcessingRate", "billing")} onChange={(v) => update({ ...economics, cardProcessingRate: v }, "billing", "cardProcessingRate")} />
           </div>
           <p className="text-[13px] text-label-tertiary">
             Practice software: {formatDollars(tech.technology.knownMonthlyCents)}/month from your Architect choices
@@ -509,7 +550,7 @@ export function EconomicsPanel({
                     className="mt-1 w-full rounded-lg border border-separator bg-surface px-2.5 py-1.5 text-[15px] text-label-primary"
                   />
                 </div>
-                <NumberField id={`su-${item.id}-c`} label="Amount" unit="dollars" value={item.cents} onChange={(v) => update({ ...economics, startupCosts: economics.startupCosts.map((x, j) => (j === i ? { ...x, cents: v ?? 0 } : x)) }, "startup")} />
+                <NumberField id={`su-${item.id}-c`} label="Amount" unit="dollars" value={item.cents} entered={mine(`startup.${item.id}`, "startup")} onChange={(v) => update({ ...economics, startupCosts: economics.startupCosts.map((x, j) => (j === i ? { ...x, cents: v ?? 0 } : x)) }, "startup", `startup.${item.id}`)} />
                 <button type="button" aria-label={`Remove ${item.label}`} onClick={() => update({ ...economics, startupCosts: economics.startupCosts.filter((_, j) => j !== i) }, "startup")} className="mb-1 rounded-lg p-1.5 text-label-secondary hover:text-negative">
                   <Trash2 className="h-4 w-4" />
                 </button>
@@ -526,10 +567,10 @@ export function EconomicsPanel({
             )}
           </div>
           <div className="grid gap-3 sm:grid-cols-4">
-            <NumberField id="ramp" label="Months to a full caseload" unit="count" integer max={24} value={economics.rampMonths} onChange={(v) => update({ ...economics, rampMonths: v ?? 0 }, "ramp")} />
-            <NumberField id="ramp-start" label="Caseload in month 1" unit="percent" max={1} value={economics.startingCaseloadShare} onChange={(v) => update({ ...economics, startingCaseloadShare: v ?? 0 }, "ramp")} />
-            <NumberField id="reserve" label="Reserve (months of fixed costs)" unit="count" integer max={12} value={economics.reserveMonths} onChange={(v) => update({ ...economics, reserveMonths: v ?? 0 }, "reserve")} />
-            <NumberField id="owner-target" label="Your income target / year" unit="dollars" nullable value={economics.ownerTargetAnnualCents} onChange={(v) => update({ ...economics, ownerTargetAnnualCents: v }, "ownerIncome")} />
+            <NumberField id="ramp" label="Months to a full caseload" unit="count" integer max={24} value={economics.rampMonths} entered={mine("rampMonths", "ramp")} onChange={(v) => update({ ...economics, rampMonths: v ?? 0 }, "ramp", "rampMonths")} />
+            <NumberField id="ramp-start" label="Caseload in month 1" unit="percent" max={1} value={economics.startingCaseloadShare} entered={mine("startingCaseloadShare", "ramp")} onChange={(v) => update({ ...economics, startingCaseloadShare: v ?? 0 }, "ramp", "startingCaseloadShare")} />
+            <NumberField id="reserve" label="Reserve (months of fixed costs)" unit="count" integer max={12} value={economics.reserveMonths} entered={mine("reserveMonths", "reserve")} onChange={(v) => update({ ...economics, reserveMonths: v ?? 0 }, "reserve", "reserveMonths")} />
+            <NumberField id="owner-target" label="Your income target / year" unit="dollars" nullable value={economics.ownerTargetAnnualCents} entered={mine("ownerTargetAnnualCents", "ownerIncome")} onChange={(v) => update({ ...economics, ownerTargetAnnualCents: v }, "ownerIncome", "ownerTargetAnnualCents")} />
           </div>
         </Group>
       </div>
@@ -595,53 +636,53 @@ function ResultCard({
   }
   const f = result.figures;
   const capacity = f.breakEven.shareOfCapacity;
+  const row = (label: string, value: string, opts: { strong?: boolean; note?: string; tone?: string } = {}) => (
+    <div className="flex items-baseline justify-between gap-3 py-1.5">
+      <dt className={`text-[13.5px] ${opts.strong ? "font-semibold text-label-primary" : "text-label-secondary"}`}>
+        {label}
+        {opts.note && <span className="block text-[12px] font-normal text-label-tertiary">{opts.note}</span>}
+      </dt>
+      <dd className={`shrink-0 text-right tabular-nums ${opts.strong ? "text-[17px] font-semibold" : "text-[14px]"} ${opts.tone ?? "text-label-primary"}`}>{value}</dd>
+    </div>
+  );
   return (
     <section className="rounded-2xl border border-separator bg-surface p-5 shadow-card-1" aria-labelledby="economics-result-title">
       <h2 id="economics-result-title" data-heading="sans" className="text-[12px] font-semibold uppercase tracking-[0.08em] text-label-tertiary">
         What these numbers give
       </h2>
-      {/* Four results of equal weight: what opening takes, what covers the costs, and the year at a full caseload with what it leaves out. */}
       <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-4">
         <div>
           <dt className="text-[13px] text-label-tertiary">To open</dt>
           <dd className="mt-0.5 text-[22px] font-semibold leading-tight tabular-nums text-label-primary">{formatDollars(f.startup.totalCents)}</dd>
-          <dd className="mt-0.5 text-[12.5px] leading-snug text-label-tertiary">Setup, the months the caseload fills, a reserve</dd>
+          <dd className="mt-0.5 text-[12.5px] leading-snug text-label-tertiary">
+            {formatDollars(f.startup.oneTimeCents)} setup{f.startup.rampShortfallCents ? `, ${formatDollars(f.startup.rampShortfallCents)} while the caseload fills` : ""}
+            {f.startup.reserveCents ? `, ${formatDollars(f.startup.reserveCents)} reserve` : ""}
+          </dd>
         </div>
         <div>
           <dt className="text-[13px] text-label-tertiary">Break-even</dt>
           <dd className="mt-0.5 text-[22px] font-semibold leading-tight tabular-nums text-label-primary">{f.breakEven.sessionsPerWeek === null ? "Not reached" : `${formatSessions(f.breakEven.sessionsPerWeek)} a week`}</dd>
-          <dd className="mt-0.5 text-[12.5px] leading-snug text-label-tertiary">Held sessions that cover every cost</dd>
-        </div>
-        <div>
-          <dt className="text-[13px] text-label-tertiary">A year at full caseload</dt>
-          <dd className={`mt-0.5 text-[22px] font-semibold leading-tight tabular-nums ${f.annual.operatingProfitCents < 0 ? "text-negative-700" : "text-label-primary"}`}>{formatDollars(f.annual.operatingProfitCents)}</dd>
-          <dd className="mt-0.5 text-[12.5px] leading-snug text-label-tertiary">
-            Operating profit, before you pay yourself and before tax{f.annual.operatingMargin !== null && ` · ${formatPercent(f.annual.operatingMargin)} margin`}
-          </dd>
-        </div>
-        <div>
-          <dt className="text-[13px] text-label-tertiary">Revenue and expenses</dt>
-          <dd className="mt-0.5 text-[22px] font-semibold leading-tight tabular-nums text-label-primary">{formatDollars(f.annual.revenueCents)}</dd>
-          <dd className="mt-0.5 text-[12.5px] leading-snug text-label-tertiary">{formatDollars(f.annual.totalExpensesCents)} in expenses, at a full caseload</dd>
+          <dd className="mt-0.5 text-[12.5px] leading-snug text-label-tertiary">Held sessions that cover every cost{capacity !== null ? `, ${formatPercent(Math.min(capacity, 9.99))} of a full caseload` : ""}</dd>
         </div>
       </dl>
 
-      {capacity !== null && (
-        <div className="mt-4">
-          <div className="flex justify-between text-[12px] text-label-tertiary">
-            <span>Break-even needs {formatPercent(Math.min(capacity, 9.99))} of your full caseload</span>
-          </div>
-          <div className="mt-1 h-2 overflow-hidden rounded-full bg-fill-quaternary" role="img" aria-label={`Break-even at ${formatPercent(capacity)} of full caseload`}>
-            <div className={`h-full rounded-full ${capacity > 0.8 ? "bg-caution-500" : "bg-positive-500"}`} style={{ width: `${Math.min(100, capacity * 100)}%` }} />
-          </div>
-        </div>
-      )}
-
+      <h3 className="mt-5 border-t border-separator pt-4 text-[14px] font-semibold text-label-primary">A year at full caseload</h3>
+      <dl className="mt-1 divide-y divide-separator">
+        {row("Billed", formatDollars(f.annual.billedCents), { note: "Every held session at its fee or allowed rate: not income" })}
+        {f.annual.uncollectedCents > 0 && row("Never collected", `−${formatDollars(f.annual.uncollectedCents)}`)}
+        {row("Collected", formatDollars(f.annual.collectedCents))}
+        {f.annual.lateFeeCents > 0 && row("Late-cancellation fees", `+${formatDollars(f.annual.lateFeeCents)}`)}
+        {row("Operating expenses", `−${formatDollars(f.annual.totalExpensesCents)}`, { note: f.annual.expenses.map((e) => e.label.toLowerCase()).join(", ") })}
+        {row(f.annual.operatingProfitCents < 0 ? "Operating loss" : "Operating profit", formatDollars(f.annual.operatingProfitCents), { strong: true, tone: f.annual.operatingProfitCents < 0 ? "text-negative-700" : "text-label-primary", note: f.annual.operatingMargin !== null ? `${formatPercent(f.annual.operatingMargin)} of revenue` : undefined })}
+      </dl>
+      <p className="mt-2 text-[12.5px] leading-snug text-label-tertiary">
+        Your own pay comes out of operating profit. Income tax, self-employment tax and any benefits you buy yourself are not computed here, so this is not take-home pay.
+      </p>
       {f.annual.ownerTarget && (
-        <p className={`mt-3 text-[14px] ${f.annual.ownerTarget.gapCents >= 0 ? "text-positive-700" : "text-caution-800"}`}>
+        <p className={`mt-2 text-[14px] ${f.annual.ownerTarget.gapCents >= 0 ? "text-positive-700" : "text-caution-800"}`}>
           {f.annual.ownerTarget.gapCents >= 0
-            ? `${formatDollars(f.annual.ownerTarget.gapCents)} above your income target`
-            : `${formatDollars(-f.annual.ownerTarget.gapCents)} short of your income target`}
+            ? `${formatDollars(f.annual.ownerTarget.gapCents)} above your income target, before tax`
+            : `${formatDollars(-f.annual.ownerTarget.gapCents)} short of your income target, before tax`}
         </p>
       )}
 

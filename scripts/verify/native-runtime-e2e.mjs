@@ -43,10 +43,11 @@ const errors = [];
 page.on("pageerror", (e) => errors.push(e.message));
 
 await step("home", async () => { await page.goto(`${BASE}/`, { waitUntil: "networkidle" }); });
-await step("blueprint page + demo", async () => {
+await step("blueprint page: the sample, composed on the server from the live catalog, and the way in", async () => {
   await page.goto(`${BASE}/blueprint`, { waitUntil: "networkidle" });
-  await page.getByRole("button", { name: "Add an associate" }).click();
-  await page.waitForSelector("text=One more associate");
+  await page.getByRole("heading", { name: "Maple Street Counseling" }).waitFor();
+  await page.getByRole("heading", { name: "The practice, stage by stage" }).first().waitFor();
+  await page.getByRole("link", { name: /Design your practice/ }).first().waitFor();
 });
 await step("clinician tool profile", async () => { await page.goto(`${BASE}/tools/for-clinicians`, { waitUntil: "networkidle" }); });
 await step("explore: the work of a practice and what does it", async () => {
@@ -60,18 +61,29 @@ await step("architect: an intention → the practice, stage by stage", async () 
   await page.getByRole("button", { name: /Start my own practice/ }).click();
   await page.getByRole("heading", { name: /A solo therapy practice/ }).waitFor();
   await page.getByRole("heading", { name: "The practice, stage by stage" }).waitFor({ timeout: 30000 });
+  await page.getByRole("tab", { name: /^Care/ }).click();
+  await page.getByRole("tabpanel").getByRole("heading", { name: "Care" }).waitFor();
 });
-await step("architect: taking insurance → its consequences → compare → make it the plan → undo", async () => {
-  await page.getByRole("tab", { name: /Payment/ }).click();
-  await page.getByRole("radio", { name: /Both/ }).first().click();
+await step("architect: taking insurance → its consequences → compare → apply → undo", async () => {
+  await page.getByRole("tab", { name: /^Payment/ }).click();
+  await page.getByRole("radio", { name: /Private pay and insurance/ }).click({ timeout: 30000 });
+  // The consequences across the practice: the stage it reaches, the money, and what it takes.
+  const preview = page.getByRole("region", { name: /What would change if you took insurance as well/ });
+  await preview.waitFor();
+  await preview.getByText(/Billing now includes insurance claims/).waitFor();
+  await preview.getByText(/credentialed with that insurer first/).waitFor();
+  await page.getByRole("tab", { name: /^Payment: changes/ }).waitFor();
   await page.getByRole("button", { name: "Compare side by side" }).click();
   const column = page.getByRole("columnheader", { name: /Take insurance too/ });
   await column.waitFor();
   await page.waitForFunction(() => !document.body.innerText.includes("Working it out again"), null, { timeout: 30000 });
-  await column.getByRole("button", { name: "Make it my plan" }).click();
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Apply to my practice" }).click();
   await page.getByRole("button", { name: "Undo" }).first().click();
+  await page.getByRole("radio", { name: /Private pay only/ }).waitFor();
 });
 await step("architect: every setup", async () => {
+  await page.getByRole("button", { name: /Other ways to run it/ }).click();
   await page.getByRole("button", { name: "Every complete setup" }).click();
   await page.waitForSelector("text=not beaten on every count");
   await page.keyboard.press("Escape");
@@ -84,8 +96,8 @@ await step("architect: choosing one tool → the full model", async () => {
   page.once("dialog", (d) => d.accept());
   await page.getByRole("button", { name: "New decision" }).click();
   await page.getByRole("button", { name: "Psychiatrist", exact: true }).click();
-  await page.getByRole("button", { name: /Choose or replace one tool/ }).click();
-  await page.getByRole("heading", { name: /A tool for/ }).waitFor({ timeout: 30000 });
+  await page.getByRole("button", { name: /Replace software/ }).click();
+  await page.getByRole("heading", { name: /A tool for/ }).first().waitFor({ timeout: 30000 });
   // A prescribing practice's money waits for its own visits and fees: that is where the model opens.
   await page.getByRole("button", { name: "Set visits and fees" }).first().click();
   await page.waitForSelector("text=A year at full caseload");

@@ -206,6 +206,15 @@ export const EconomicsAssumptionsZ = z.object({
 
   /** Groups the clinician has set or confirmed. Everything else is an example. */
   confirmed: z.array(AssumptionKeyZ).default([]),
+
+  /**
+   * The individual values the clinician typed or confirmed, by path
+   * ("payers.private-pay.ratePerSessionCents", "fixedMonthly.rent"), so a
+   * value is shown as theirs or as an example one field at a time. Display
+   * provenance only: the engine and `followProfile` read `confirmed`.
+   * Optional and additive; older builds strip it.
+   */
+  entered: z.array(z.string().max(80)).max(300).optional(),
 });
 
 export type EconomicsAssumptions = z.infer<typeof EconomicsAssumptionsZ>;
@@ -218,6 +227,21 @@ export function confirmAssumption(
 ): EconomicsAssumptions {
   if (assumptions.confirmed.includes(key)) return assumptions;
   return { ...assumptions, confirmed: [...assumptions.confirmed, key] };
+}
+
+/** Record values the clinician typed or confirmed (see `entered`). Returns a new object. */
+export function markEntered(assumptions: EconomicsAssumptions, paths: string[]): EconomicsAssumptions {
+  const have = new Set(assumptions.entered ?? []);
+  const add = paths.filter((p) => !have.has(p));
+  if (add.length === 0) return assumptions;
+  return { ...assumptions, entered: [...(assumptions.entered ?? []), ...add].slice(-300) };
+}
+
+/** Whether one value is the clinician's own: typed by them, or confirmed with its group before values were tracked one by one. */
+export function isEntered(assumptions: EconomicsAssumptions, path: string, key: AssumptionKey): boolean {
+  if (assumptions.entered?.includes(path)) return true;
+  // Saved before values were tracked one by one: the group's confirmation is all there is.
+  return assumptions.entered === undefined && assumptions.confirmed.includes(key);
 }
 
 /** Groups still at example values, in a stable order. */
