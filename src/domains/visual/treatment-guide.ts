@@ -255,12 +255,14 @@ export function useLabel(u: { name: string; fdaApproved?: boolean }): string {
 
 /** "Major depressive disorder, generalized anxiety disorder and 11 more": short names, so the answer stays an answer. */
 function named(uses: { name: string; fdaApproved?: boolean }[], more = 0): string {
-  // A use written as a description ("Long-term weight management, alongside a reduced-calorie diet…") answers by its first phrase.
+  // A qualifier stays ("Major depressive disorder (treatment-resistant)") unless the name is long; a use written as a
+  // description ("Long-term weight management, alongside a reduced-calorie diet…") answers by its first phrase.
   const short = uses
-    .map((u) => useLabel(u).split(/\s*\(/)[0].trim())
+    .map((u) => useLabel(u))
+    .map((name) => (name.length > 50 ? name.replace(/\s*\([^()]*\)\s*$/, "").split(/\s*\(/)[0].trim() : name))
     .map((name) => (name.length > 60 ? name.split(/,\s/)[0] : name))
     .filter((name) => name.length >= 3);
-  const take = short[0] && short[0].length > 45 ? 1 : 2;
+  const take = short[0] && short[0].length > 40 ? 1 : 2;
   const shown = short.slice(0, take).map((name, i) => (i === 0 ? name : lowerFirst(name)));
   const rest = uses.length - shown.length + more;
   return rest > 0 ? `${shown.join(", ")} and ${rest} more` : joinWords(shown);
@@ -304,6 +306,17 @@ export function happensAnswer(mechanism: string | null, course: CourseModel | nu
   if (first && first.length <= 120) return first;
   const step = course?.steps.find((s) => s.id !== "prep") ?? course?.steps[0];
   return step && step.title.length <= 110 ? step.title : null;
+}
+
+/** Up to three short items as one answer ("Psychiatrists, neurologists and trained TMS technicians"), else the first item whole. */
+export function listAnswer(items: string[], max = 80): string | null {
+  const clean = items.map((i) => i.replace(/\.$/, "").trim()).filter(Boolean);
+  for (const n of [3, 2]) {
+    if (clean.length < n) continue;
+    const joined = joinWords(clean.slice(0, n).map((c, i) => (i === 0 ? upperFirst(c) : lowerFirst(c))));
+    if (joined.length <= max) return clean.length > n ? `${joined.replace(/ and ([^,]+)$/, ", $1")} and others` : joined;
+  }
+  return firstOf(clean);
 }
 
 /** The first item of a list, whole, when it is short enough to answer at a glance. */
