@@ -1,17 +1,17 @@
 /**
  * A need page in Apps and online care (/tools/sleep, /tools/online-therapy,
- * …), the catalog pattern (docs/active/PRODUCT.md §3): a few options that fit
- * the need first, a few from each kind of help, in an order the page states;
- * then everything on request; then what to check, side-by-side comparisons
- * and other needs. Urgent help sits above the options, because no app is the
- * answer to a crisis. A sponsored unit, if one ever runs, stays apart from
- * the options and is labelled.
+ * …), the catalog pattern (docs/active/PRODUCT.md §3): straight from the
+ * title to a few options that fit the need, a few from each kind of help, in
+ * an order the page states; then everything on request (filtered in place);
+ * then what to check, side-by-side comparisons and other needs. Urgent help
+ * sits above the options, because no app is the answer to a crisis. A
+ * sponsored unit, if one ever runs, stays apart from the options and is
+ * labelled. Finding one by name is the hub's search and the site search.
  */
 
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { Breadcrumbs } from "@/components/directory/DirectoryIntro";
-import { Waves } from "@/components/illustrations/Waves";
 import { SponsoredCard } from "@/components/commercial/SponsoredCard";
 import { PairList } from "@/components/care/Pairs";
 import { UrgentLine } from "@/components/care/UrgentHelp";
@@ -19,7 +19,6 @@ import { CONTAINER } from "@/components/care/tones";
 import type { UrgentLines } from "@/domains/patient-support/urgent-lines";
 import { pickOrderNote, type FinderApp, type PayId } from "@/domains/patient-tools/finder/model";
 import type { SponsoredPlacement } from "@/lib/commercial/placements";
-import { AppSearch } from "./shelves/AppSearch";
 import { SavedTray } from "./shelves/SavedTray";
 import { OptionGroups, type OptionGroup } from "./OptionGroups";
 import { AllOptions } from "./AllOptions";
@@ -67,9 +66,8 @@ export function CatalogPage({
 }) {
   return (
     <div className="min-h-screen bg-canvas">
-      <section className="relative isolate z-20">
-        <Waves tone="mist" seed={title} className="absolute right-0 top-0 -z-10 h-[112px] w-full opacity-60 sm:h-[220px] sm:w-[52%] sm:opacity-90 [mask-image:linear-gradient(to_right,transparent,black_45%)]" />
-        <div className={`${CONTAINER} pb-8 pt-6 sm:pb-10 sm:pt-8`}>
+      <section className="relative z-20">
+        <div className={`${CONTAINER} pb-7 pt-6 sm:pb-9 sm:pt-8`}>
           <Breadcrumbs
             trail={[
               { label: "Find care", href: "/find-support" },
@@ -79,9 +77,6 @@ export function CatalogPage({
           />
           <h1 className="hp-title mt-5 max-w-[22ch] sm:mt-6">{title}</h1>
           <p className="hp-lede mt-4 max-w-[44rem]">{line}</p>
-          <div className="mt-7 max-w-[44rem]">
-            <AppSearch apps={apps} placeholder={`Search ${apps.length} options by name or word`} />
-          </div>
         </div>
       </section>
 

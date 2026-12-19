@@ -2,12 +2,14 @@
  * Article experience
  *
  * The editorial reading page for /learn articles and Knowledge Hub
- * resources: the reference header (breadcrumb, a banner in the Learn
- * palette), a serif title and
- * standfirst, reading time and byline, key takeaways when the record has
- * them, in-article contents beside a ~68ch measure, pull quotes from the
- * record, related pages that exist, and where to go next.
- * Same family as the condition and symptom pages (art bible §13).
+ * resources: the reference header (breadcrumb, the subject's picture), a
+ * serif title and standfirst, reading time and byline, key takeaways when
+ * the record has them, in-article contents beside a ~68ch measure, pull
+ * quotes and sources from the record. It ends the way every patient page
+ * does: one line naming what the guide mentions (each a link to its page)
+ * and one journey band with the natural next stages (the condition, its
+ * screener, finding care, or another guide), never a menu of everything and
+ * never a second copy of the same links.
  */
 
 import Link from "next/link";
@@ -15,6 +17,7 @@ import { Illustration } from "@/components/illustrations/Illustration";
 import { flagshipIllustration } from "@/lib/illustrations/subjects";
 import { Breadcrumbs } from "@/components/directory/DirectoryIntro";
 import type { ArticleBlock, ArticleLink, ArticleView } from "@/domains/articles/experience/model";
+import { JourneyNext, type JourneyStep } from "@/components/care/JourneyNext";
 import { ArticleContents } from "./ArticleContents";
 
 export interface ArticleReviewer {
@@ -96,25 +99,26 @@ function Block({ block }: { block: ArticleBlock }) {
   }
 }
 
-function Chips({ title, links }: { title: string; links: ArticleLink[] }) {
-  if (links.length === 0) return null;
-  return (
-    <div>
-      <h3 className="text-label-tertiary mb-3 text-[12px] font-semibold tracking-[0.06em] uppercase">{title}</h3>
-      <ul className="flex flex-wrap gap-2">
-        {links.map((l) => (
-          <li key={l.href}>
-            <Link
-              href={l.href}
-              className="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-surface px-4 text-[15px] font-medium text-label-primary ring-1 ring-separator transition-colors hover:text-evergreen-800 hover:ring-evergreen-300"
-            >
-              {l.label} <span aria-hidden="true">→</span>
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
+/** A screener or rating scale among a guide's resources (PHQ-9, GAD-7, ASRS…), as opposed to an app or a line. */
+const SCREENER = /screener|scale|questionnaire|inventory|\b(PHQ|GAD|PCL|MADRS|Y-?BOCS|MDQ|DAST|AUDIT|ASRS|ASSIST)\b/i;
+
+/**
+ * The natural next stages after a guide, from what it links to: the condition
+ * it is about, its screener, finding care; another guide or a treatment when
+ * the guide has no condition or screener. At most three, finding care always.
+ */
+function journeyFrom(related: ArticleView["related"]): JourneyStep[] {
+  const condition = related.conditions[0];
+  const screener = related.resources.find((r) => SCREENER.test(`${r.label} ${r.href}`));
+  const treatment = related.treatments[0];
+  const article = related.articles[0];
+  const steps: JourneyStep[] = [];
+  if (condition) steps.push({ stage: "understand", title: condition.label, line: "Signs, how it is assessed, treatment and finding care.", href: condition.href });
+  if (screener) steps.push({ stage: "assess", title: screener.label, line: "A short questionnaire to bring to an appointment. It does not diagnose.", href: screener.href });
+  if (steps.length < 2 && treatment) steps.push({ stage: "treatment", title: treatment.label, line: "What it is, how it works and what to expect.", href: treatment.href });
+  steps.push({ stage: "care", title: "Who can help", line: "What each kind of help does, and where to start.", href: "/find-support" });
+  if (steps.length < 3 && article) steps.push({ stage: "learning", title: article.label, line: "Another HeyPsych guide.", href: article.href });
+  return steps.slice(0, 3);
 }
 
 export function ArticleExperience({
@@ -130,15 +134,13 @@ export function ArticleExperience({
 }) {
   const date = formatDate(x.updated ?? x.published);
   const reviewed = formatDate(x.reviewed);
-  const hasRelated = x.related.conditions.length + x.related.treatments.length + x.related.resources.length > 0;
   // The picture of the first condition the guide is about, when it has one of its own; otherwise the guides' scene.
   const art = x.related.conditions.map((c) => flagshipIllustration(c.href.split("/").pop())).find((id) => id !== null) ?? "learn";
 
-  const next: { href: string; title: string; note: string }[] = [
-    ...x.related.articles.slice(0, 2).map((a) => ({ href: a.href, title: a.label, note: "Keep reading" })),
-    ...x.related.conditions.slice(0, 1).map((c) => ({ href: c.href, title: c.label, note: "The full condition guide" })),
-    { href: "/psychiatrists", title: "Find a psychiatrist", note: "When you want to talk it through with someone" },
-  ].slice(0, 3);
+  const steps = journeyFrom(x.related);
+  // Everything the guide mentions, once, as plain links; whatever the journey band already offers is not repeated.
+  const offered = new Set(steps.map((st) => st.href));
+  const mentioned: ArticleLink[] = [...x.related.conditions, ...x.related.treatments, ...x.related.resources].filter((l) => !offered.has(l.href));
 
   return (
     <div className="bg-canvas">
@@ -230,48 +232,36 @@ export function ArticleExperience({
           </article>
         </div>
 
-        {/* Related and next --------------------------------------------- */}
+        {/* Mentioned, then where to go from here ----------------------------- */}
         <div className="lg:ml-[256px] lg:max-w-[68ch]">
-          {(hasRelated || x.topics.length > 0) && (
-            <section aria-label="Related" className="border-separator space-y-6 border-t py-10">
-              <Chips title="Conditions in this article" links={x.related.conditions} />
-              <Chips title="Treatments" links={x.related.treatments} />
-              <Chips title="Tools and support" links={x.related.resources} />
-              {x.topics.length > 0 && (
-                <p className="text-label-tertiary text-[14px]">Topics: {x.topics.join(" · ")}</p>
-              )}
+          {mentioned.length > 0 && (
+            <section aria-labelledby="mentioned-title" className="border-t border-separator py-8">
+              <h2 id="mentioned-title" data-heading="sans" className="text-[15px] font-semibold text-label-secondary">
+                Mentioned in this guide
+              </h2>
+              <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-[16px] leading-relaxed">
+                {mentioned.map((l) => (
+                  <li key={l.href}>
+                    <Link href={l.href} className="hp-link font-medium">
+                      {l.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
             </section>
           )}
 
-          <section aria-labelledby="next-title" className="border-separator border-t py-10">
-            <h2 id="next-title" className="hp-heading text-[28px]">
-              Where to go next
-            </h2>
-            <div className="mt-6 grid gap-3 sm:grid-cols-3">
-              {next.map((n) => (
-                <Link
-                  key={n.href}
-                  href={n.href}
-                  className="group rounded-[22px] bg-surface p-5 ring-1 ring-separator transition-[transform,box-shadow] duration-300 hover:-translate-y-0.5 hover:shadow-elevated motion-reduce:transition-none motion-reduce:hover:translate-y-0"
-                >
-                  <p className="text-label-tertiary text-[12px] font-semibold tracking-[0.06em] uppercase">{n.note}</p>
-                  <p className="mt-2 text-[16px] font-medium leading-snug text-label-primary group-hover:text-evergreen-800">
-                    {n.title} <span aria-hidden="true">→</span>
-                  </p>
-                </Link>
-              ))}
-            </div>
-            <p className="text-label-secondary mt-6 text-[15px]">
+          <JourneyNext id="guide-next" title="Next steps" steps={steps} layout="list" />
+
+          <footer className="mb-16 mt-4 border-t border-separator pt-6">
+            <p className="text-[14.5px] text-label-secondary">
               In crisis or thinking about suicide?{" "}
               <a href="tel:988" className="font-semibold text-terracotta-800 underline decoration-terracotta-200 underline-offset-4 hover:decoration-terracotta-700">
                 Call or text 988
               </a>{" "}
               (US), any time.
             </p>
-          </section>
-
-          <footer className="border-separator mb-16 border-t pt-6">
-            <p className="text-label-tertiary text-[13px] leading-relaxed">
+            <p className="mt-3 text-[13px] leading-relaxed text-label-tertiary">
               Educational information, not medical advice. Talk with a qualified clinician before starting, stopping or changing any treatment.
             </p>
           </footer>

@@ -191,7 +191,7 @@ export function MasteryDashboard(props: MasteryDashboardProps) {
         <div className="pt-4">
           <button
             onClick={onPlayAgain}
-            className="w-full py-3.5 rounded-xl bg-canvas-elevated text-label-primary font-semibold transition-all hover:bg-white shadow-medium hover:shadow-large"
+            className="inline-flex min-h-12 w-full items-center justify-center gap-2.5 rounded-full bg-evergreen-800 px-7 text-[16px] font-semibold text-white transition-colors hover:bg-evergreen-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
           >
             Play Again
           </button>

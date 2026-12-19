@@ -39,14 +39,14 @@ export function UsefulnessSignal({
 
   if (submitted) {
     return (
-      <div className="rounded-xl bg-surface/50 border border-separator/30 p-4 text-center">
+      <div className="rounded-[22px] bg-white/70 ring-1 ring-separator p-4 text-center">
         <p className="text-sm text-label-tertiary">Thanks for the feedback</p>
       </div>
     );
   }
 
   return (
-    <div className="rounded-xl bg-surface-grouped border border-separator p-5">
+    <div className="rounded-[22px] bg-white ring-1 ring-separator p-5">
       <p className="text-sm text-label-secondary mb-4 text-center">
         Did this feel useful for something real?
       </p>

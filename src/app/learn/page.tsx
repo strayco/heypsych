@@ -80,7 +80,7 @@ export default async function LearnHub({ searchParams }: PageProps) {
 
   const kinds = Object.entries(LEARN_KINDS);
   const pill = (on: boolean) =>
-    `inline-flex min-h-10 shrink-0 items-center gap-2 rounded-full px-4 text-[14px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 ${
+    `inline-flex min-h-10 shrink-0 items-center gap-2 rounded-full px-3.5 text-[14px] font-medium transition-colors sm:px-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 ${
       on ? "bg-evergreen-800 text-white" : "bg-surface text-label-primary ring-1 ring-separator hover:ring-evergreen-300"
     }`;
 
@@ -95,7 +95,8 @@ export default async function LearnHub({ searchParams }: PageProps) {
         compact
       >
         <nav aria-label="Kinds of article">
-          <ul className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 [&::-webkit-scrollbar]:hidden">
+          {/* Every kind in view at every width: the row wraps, so no half-hidden pill is the only sign that more exist. */}
+          <ul className="flex flex-wrap gap-2">
             <li>
               <Link href="/learn" aria-current={!active ? "page" : undefined} className={pill(!active)}>
                 All

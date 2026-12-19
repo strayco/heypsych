@@ -1,12 +1,21 @@
 import { Metadata } from "next";
 import { getResourcesServer } from "@/lib/data/server-queries";
-import { ResourcesOverviewClient } from "@/components/pages/resources-overview-client";
+import { Breadcrumbs } from "@/components/directory/DirectoryIntro";
+import { ResourceSearch } from "@/components/resources/ResourceSearch";
 import { ResourcesAlphabeticalDirectory } from "@/components/resources/ResourcesAlphabeticalDirectory";
+import { ResourceKinds } from "@/components/care/ResourceKinds";
+import { UrgentLine } from "@/components/care/UrgentHelp";
+import { loadUrgentLines } from "@/components/care/urgent";
 import { SITE_CONFIG } from "@/lib/seo/config";
 
 /**
- * Server Component - Pre-fetches resources on the server for instant page load
- * Includes complete SEO metadata for resources hub page
+ * Resources (/resources), the hub pattern (docs/active/PRODUCT.md §3): what
+ * the resources are for in one line; the four kinds, each with the places
+ * most people go first (screeners, support lines and groups, apps and online
+ * care, guides); a search for anyone who knows the name; then every
+ * resource A–Z, last, for completeness and crawling. Urgent help sits under
+ * the routes. Server-rendered; the search and the A–Z pages are the only
+ * interactive parts.
  */
 
 interface PageProps {
@@ -48,14 +57,34 @@ export async function generateMetadata({ searchParams }: PageProps): Promise<Met
 export default async function ResourcesPage({ searchParams }: PageProps) {
   const params = await searchParams;
   const page = parseInt(params.page || "1", 10);
-  const resources = await getResourcesServer();
+  const [resources, urgent] = await Promise.all([getResourcesServer(), loadUrgentLines()]);
 
   return (
-    <>
-      <ResourcesOverviewClient resources={resources} />
-      <div className="mx-auto max-w-[1320px] px-5 pb-20 sm:px-8">
+    <div className="bg-canvas">
+      <div className="mx-auto max-w-[1320px] px-5 pb-20 pt-6 sm:px-8 sm:pt-8">
+        <Breadcrumbs trail={[{ label: "Understand", href: "/conditions" }]} current="Resources" />
+        <h1 className="hp-title mt-5 sm:mt-6">Resources</h1>
+        <p className="hp-lede mt-4 max-w-[44rem]">Screeners to bring to an appointment, support lines and groups, apps and online care for the days in between, and guides to keep learning.</p>
+
+        <div className="mt-9 sm:mt-11">
+          <ResourceKinds />
+        </div>
+
+        <div className="mt-8">
+          <UrgentLine lines={urgent} lead="" />
+        </div>
+
+        <section aria-labelledby="find-title" className="mt-14 grid gap-4 lg:grid-cols-[minmax(0,0.34fr)_minmax(0,1fr)] lg:gap-12">
+          <h2 id="find-title" className="hp-heading">
+            Looking for one by name?
+          </h2>
+          <div className="max-w-[46rem]">
+            <ResourceSearch resources={resources} />
+          </div>
+        </section>
+
         <ResourcesAlphabeticalDirectory resources={resources} page={page} />
       </div>
-    </>
+    </div>
   );
 }

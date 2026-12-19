@@ -10,6 +10,7 @@ import { DirectoryIntro } from "@/components/directory/DirectoryIntro";
 import { ImmediateCrisisTab } from "./ImmediateCrisisTab";
 import { OrganizationsAtoZSection } from "./OrganizationsAtoZSection";
 import { TreatmentTab } from "./TreatmentTab";
+import { JourneyNext } from "@/components/care/JourneyNext";
 
 interface Props {
   crisisResources: Resource[];
@@ -128,6 +129,19 @@ function SupportCommunityView({
           <div id="treatment-panel" hidden={activeTab !== "treatment"}>
             {activeTab === "treatment" && <TreatmentTab resources={treatmentResources} page={currentPage} />}
           </div>
+        </div>
+
+        {/* The next stage after support: finding care, and guides to keep learning. */}
+        <div className="mt-20">
+          <JourneyNext
+            id="support-next"
+            title="Next steps"
+            steps={[
+              { stage: "care", title: "Who can help", line: "What each kind of help does, side by side, and where to start.", href: "/find-support" },
+              { stage: "learning", title: "Finding a therapist", line: "Where to look, what to ask, and how to know it fits.", href: "/learn/how-to-find-therapist" },
+              { stage: "learning", title: "All guides", line: "Plain-language guides to conditions, treatments and getting care.", href: "/learn" },
+            ]}
+          />
         </div>
       </div>
     </div>
