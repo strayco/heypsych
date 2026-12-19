@@ -6,7 +6,7 @@
  * never shown.
  */
 import { describe, expect, it } from "vitest";
-import { loadTreatment } from "@/lib/comparison/treatment-loader";
+import { getAllTreatmentSlugs, loadTreatment } from "@/lib/comparison/treatment-loader";
 import { buildTreatmentExperience } from "@/domains/treatments/experience/model";
 
 async function experience(slug: string) {
@@ -112,6 +112,29 @@ describe("approved uses carry their approval, and only approved uses do", () => 
     expect(t.clinical_profile?.access?.regulatory_status).toBe("discontinued");
     expect(x.facts).toContain("No longer marketed in the US");
     expect(x.facts.some((f) => /FDA approved/.test(f))).toBe(false);
+  });
+
+  it("lists no note as a use", async () => {
+    const NOTE = /^\s*(none\b|no fda|not applicable|n\/a\b)/i;
+    for (const slug of getAllTreatmentSlugs()) {
+      const t = await loadTreatment(slug);
+      if (!t) continue;
+      for (const u of buildTreatmentExperience(t).uses) expect(u.name, `${slug}: "${u.name}"`).not.toMatch(NOTE);
+    }
+  });
+
+  it("devices carry the FDA status their database entries show (RNS System PMA; TMS 510(k) and De Novo)", async () => {
+    const closedLoop = (await experience("closed-loop-neurostimulation")).x.uses;
+    expect(closedLoop.find((u) => u.name === "Drug-resistant epilepsy")?.fdaApproved).toBe(true);
+    expect(closedLoop.some((u) => /\(FDA-approved\)/.test(u.name))).toBe(false);
+    const { t, x } = await experience("transcranial-magnetic-stimulation");
+    for (const name of ["Major depressive disorder (treatment-resistant)", "Obsessive-compulsive disorder", "Migraine", "Smoking cessation"]) {
+      expect(x.uses.find((u) => u.name === name)?.fdaApproved, name).toBe(true);
+    }
+    // Prevention was not quotable from FDA's database pages.
+    expect(x.uses.find((u) => u.name === "Migraine prevention")?.fdaApproved).toBe(false);
+    expect(t.summary).not.toMatch(/FDA-approved/);
+    expect(t.summary).toMatch(/FDA-cleared/);
   });
 
   it("keeps zuranolone's 'not approved for MDD' out of its uses", async () => {
