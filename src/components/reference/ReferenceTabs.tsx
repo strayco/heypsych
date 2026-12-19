@@ -58,29 +58,40 @@ export function ReferenceTabs({ tabs, label }: { tabs: ReferenceTab[]; label: st
    * come into view together. Nothing moves when the part is already in view.
    */
   const reveal = useCallback((id: string, smooth: boolean) => {
+    const check = () => {
+      const phone = window.matchMedia(PHONE).matches;
+      const target = phone ? panelRefs.current[id] : listRef.current;
+      if (!target) return;
+      const top = target.getBoundingClientRect().top;
+      if (top >= 56 && top < window.innerHeight * (phone ? 0.4 : 0.55)) return;
+      const behavior = smooth && !window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "smooth" : "auto";
+      target.scrollIntoView({ block: "start", behavior });
+    };
     // Two frames: the panel is shown first, then measured.
-    requestAnimationFrame(() =>
-      requestAnimationFrame(() => {
-        const phone = window.matchMedia(PHONE).matches;
-        const target = phone ? panelRefs.current[id] : listRef.current;
-        if (!target) return;
-        const top = target.getBoundingClientRect().top;
-        if (top >= 56 && top < window.innerHeight * (phone ? 0.4 : 0.55)) return;
-        const behavior = smooth && !window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "smooth" : "auto";
-        target.scrollIntoView({ block: "start", behavior });
-      }),
-    );
+    requestAnimationFrame(() => requestAnimationFrame(check));
+    return check;
   }, []);
 
   // Arriving at, or following a link to, #<part> or #<something inside a part>.
   useEffect(() => {
     setEnhanced(true);
+    // Arriving from another page, the router scrolls to the address on its own, sometimes after
+    // the other parts have folded away under it; look again once it has, unless the visitor has
+    // already started reading (scrolled, touched or used a key).
+    let interacted = false;
+    const stop = () => {
+      interacted = true;
+    };
+    const settle = (check: () => void) => {
+      for (const ms of [350, 900]) setTimeout(() => !interacted && check(), ms);
+    };
     const fromHash = (arriving: boolean) => {
       const h = decodeURIComponent(window.location.hash.slice(1));
       if (!h) return;
       if (tabs.some((t) => t.id === h)) {
         setActive(h);
-        reveal(h, !arriving);
+        const check = reveal(h, !arriving);
+        if (arriving) settle(check);
         return;
       }
       const target = document.getElementById(h);
@@ -88,13 +99,26 @@ export function ReferenceTabs({ tabs, label }: { tabs: ReferenceTab[]; label: st
       if (target && owner && tabs.some((t) => t.id === owner)) {
         setActive(owner);
         const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-        requestAnimationFrame(() => requestAnimationFrame(() => target.scrollIntoView({ block: "start", behavior: arriving || reduce ? "auto" : "smooth" })));
+        const go = () => {
+          const top = target.getBoundingClientRect().top;
+          if (top < 56 || top > window.innerHeight * 0.5) target.scrollIntoView({ block: "start", behavior: arriving || reduce ? "auto" : "smooth" });
+        };
+        requestAnimationFrame(() => requestAnimationFrame(go));
+        if (arriving) settle(go);
       }
     };
+    window.addEventListener("wheel", stop, { passive: true, once: true });
+    window.addEventListener("touchstart", stop, { passive: true, once: true });
+    window.addEventListener("keydown", stop, { once: true });
     fromHash(true);
     const onHash = () => fromHash(false);
     window.addEventListener("hashchange", onHash);
-    return () => window.removeEventListener("hashchange", onHash);
+    return () => {
+      window.removeEventListener("hashchange", onHash);
+      window.removeEventListener("wheel", stop);
+      window.removeEventListener("touchstart", stop);
+      window.removeEventListener("keydown", stop);
+    };
   }, [tabs, reveal]);
 
   const select = useCallback(
