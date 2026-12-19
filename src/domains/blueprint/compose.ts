@@ -327,9 +327,10 @@ function alternativesSection(
         if (alt.cost.requiresQuote) delta = "Quote required";
         else if (alt.cost.minMonthlyCents !== null && current && current.monthlyCents !== null && !current.requiresQuote) {
           const d = alt.cost.minMonthlyCents - current.monthlyCents;
-          delta = d === 0 ? "Same listed price" : `${signedDollars(d)}/mo`;
+          // Says what moves: the alternative's cost ("Costs $120 more a month"), never a bare "+$120/mo".
+          delta = d === 0 ? "Same listed price" : `Costs ${formatDollars(Math.abs(d))} ${d > 0 ? "more" : "less"} a month`;
         } else if (alt.cost.minMonthlyCents !== null) {
-          delta = `${dollars(alt.cost.minMonthlyCents)}/mo`;
+          delta = `${dollars(alt.cost.minMonthlyCents)} a month`;
         }
         rows.push([
           ctx.homeName,

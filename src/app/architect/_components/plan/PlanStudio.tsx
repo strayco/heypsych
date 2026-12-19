@@ -1034,9 +1034,14 @@ export function PlanStudio({ live }: { live: ArchitectLive }) {
     }
     const unpricedUp = sc.after.model.cost.unknownCount + sc.after.model.cost.quoteCount > before.model.cost.unknownCount + before.model.cost.quoteCount;
     if (unpricedUp) return "A price is not published";
+    // Say what moves: a tool change is a cost ("Costs $79 more a month"); any other change, the practice's profit.
+    if (sc.kind === "tools" || sc.kind === "option") {
+      const dc = sc.after.model.cost.knownMonthlyCents - before.model.cost.knownMonthlyCents;
+      if (dc !== 0) return `Costs ${formatDollars(Math.abs(dc))} ${dc > 0 ? "more" : "less"} a month`;
+    }
     const a = monthly(sc.after);
     const b = monthly(before);
-    if (a !== null && b !== null && a !== b) return `${formatDollars(Math.abs(a - b))} ${a > b ? "more" : "less"} a month`;
+    if (a !== null && b !== null && a !== b) return `Profit ${a > b ? "+" : "−"}${formatDollars(Math.abs(a - b))} a month`;
     if (sc.kind === "delivery") {
       const view = consequenceView(before, sc.after, sc.change, sc.kind, { metadataMap });
       const finding = view.groups.find((g) => g.id === "costs")?.lines.find((l) => /subscription/.test(l));
@@ -1597,8 +1602,8 @@ function choiceAnswer(tools: ToolChoice, hasCurrent: boolean, before: PracticeSn
       if (!after) return null;
       const unpriced = (snap: PracticeSnapshot) => snap.model.cost.unknownCount + snap.model.cost.quoteCount;
       if (unpriced(after) > unpriced(before)) return `${o.name}’s price is not published`;
-      const d = (after.model.cost.knownMonthlyCents - before.model.cost.knownMonthlyCents) * 12;
-      return Math.abs(d) < 100 ? `${o.name} costs about the same` : `${o.name} ${d > 0 ? `costs ${formatDollars(d)} more` : `saves ${formatDollars(-d)}`} a year`;
+      const d = after.model.cost.knownMonthlyCents - before.model.cost.knownMonthlyCents;
+      return Math.abs(d) < 100 ? `${o.name} costs about the same` : `${o.name} costs ${formatDollars(Math.abs(d))} ${d > 0 ? "more" : "less"} a month`;
     })
     .filter((x): x is string => !!x);
   const ranged = [...new Set([...tools.current, ...compared.map((o) => o.slug)])]

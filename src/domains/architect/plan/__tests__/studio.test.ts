@@ -62,7 +62,8 @@ describe("taking insurance, previewed", () => {
     const now = monthlyOperatingProfitCents(figures(before));
     const next = monthlyOperatingProfitCents(figures(after));
     expect(s.figure).toMatchObject({ label: "Monthly operating profit", now: formatDollars(now), next: formatDollars(next), tone: "worse" });
-    expect(s.figure!.delta).toBe(`${formatDollars(now - next)} less per month`);
+    // Says what moves: profit, signed (never "$… less", which reads as a saving).
+    expect(s.figure!.delta).toBe(`Profit −${formatDollars(now - next)} a month`);
     expect(s.figure!.basis).toMatch(/before your own pay and tax/);
     // Never "net income": the figure is operating profit before the owner's pay and tax.
     expect(JSON.stringify(s)).not.toMatch(/net income/i);
@@ -81,7 +82,7 @@ describe("offering telehealth, previewed", () => {
     const { summary } = await example();
     const { s } = summary("delivery:hybrid");
     expect(s.title).toBe("Offer telehealth");
-    expect(s.figure!.delta).toBe("No change per month");
+    expect(s.figure!.delta).toBe("Profit unchanged");
     expect(s.finding).toMatch(/^No new subscription cost: |^Video is a paid add-on/);
     expect(s.work).toEqual(expect.arrayContaining(["equipment", "booking", "notes"]));
     expect(s.rows.map((r) => r.stageId)).toEqual(["care"]);
@@ -108,7 +109,7 @@ describe("a slower start, previewed", () => {
     const { summary } = await example();
     const { s } = summary("pace:slower");
     expect(s.figure!.label).toBe("Operating cash, first 12 months");
-    expect(s.figure!.delta).toMatch(/less in the first year$/);
+    expect(s.figure!.delta).toMatch(/^Operating cash −\$[\d,]+ in the first year$/);
     expect(s.assumption).toMatch(/^The caseload takes \d+ months to fill instead of \d+\.$/);
   });
 });

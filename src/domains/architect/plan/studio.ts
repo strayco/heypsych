@@ -44,7 +44,7 @@ export interface PreviewFigure {
   now: string;
   /** "Not known" when the change brings a price that is not published. */
   next: string;
-  /** "$3,768 less per month"; null when the difference is not a number. */
+  /** What moves, signed: "Profit −$3,768 a month"; null when the difference is not a number. */
   delta: string | null;
   tone: "better" | "worse" | "neutral";
 }
@@ -154,7 +154,7 @@ function figureFor(id: string, before: PracticeSnapshot, after: PracticeSnapshot
       basis: "while the caseload fills, before your own pay and tax",
       now: formatDollars(now),
       next: formatDollars(next),
-      delta: d === 0 ? "No change" : `${formatDollars(Math.abs(d))} ${d > 0 ? "more" : "less"} in the first year`,
+      delta: d === 0 ? "Operating cash unchanged" : `Operating cash ${d > 0 ? "+" : "−"}${formatDollars(Math.abs(d))} in the first year`,
       tone: tone(d),
     };
   }
@@ -168,7 +168,8 @@ function figureFor(id: string, before: PracticeSnapshot, after: PracticeSnapshot
     basis: "before your own pay and tax",
     now: formatDollars(now),
     next: unknown ? "Not known" : formatDollars(next),
-    delta: unknown ? "A price is not published" : d === 0 ? "No change per month" : `${formatDollars(Math.abs(d))} ${d > 0 ? "more" : "less"} per month`,
+    // Always says what moves: the figure is profit, so "Profit −$3,768 a month", never "$3,768 less".
+    delta: unknown ? "A price is not published" : d === 0 ? "Profit unchanged" : `Profit ${d > 0 ? "+" : "−"}${formatDollars(Math.abs(d))} a month`,
     tone: unknown ? "neutral" : tone(d),
   };
 }
