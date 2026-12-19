@@ -9,8 +9,9 @@ import { createProject, PracticeProjectZ, type PracticeProfile, type PracticePro
 import { composeMove } from "../../services/architecture-moves";
 import { buildArchitectureDecision } from "@/domains/decision/architecture-decision";
 import { EQUAL_PRIORITIES } from "../../engines/architecture-optimizer";
-import { ENTRIES, consequenceView, entryFromParam, entryOf, entryProfile, explainChange, planWhatIfs, snapshotOf, startingProfile, type ChangeKind } from "..";
-import { confirmAssumption, exampleAssumptions, isEntered, markEntered } from "@/domains/practice-economics";
+import { ENTRIES, consequenceView, entryFromParam, entryOf, entryProfile, explainChange, planWhatIfs, snapshotOf, startingProfile, videoStart, videoStatus, videoStatusText, type ChangeKind } from "..";
+import { planIncludes } from "../../engines/cost-engine";
+import { confirmAssumption, exampleAssumptions, formatDollars, isEntered, markEntered } from "@/domains/practice-economics";
 
 const NOW = "2026-12-15T00:00:00.000Z";
 const KINDS: ChangeKind[] = ["change", "same", "cost", "gone", "takes", "unknown", "outcome"];
@@ -102,7 +103,8 @@ describe("seeing clients online", () => {
     expect(v.figures).toEqual([]);
     expect(group(v, "same")[0]).toBe("The money in the model stays as it is: the same caseload, fees and software.");
     const subscription = group(v, "costs")[0];
-    expect(subscription).toMatch(/^No new subscription cost: .+ already includes? video sessions in the plan HeyPsych prices\.$|^Video is a paid add-on in /);
+    // Grounded in the plan the setup is priced on (the cost engine's), named when cheaper plans were ruled out.
+    expect(subscription).toMatch(/^No new subscription cost: .+ already includes? video sessions (in the plans? HeyPsych prices|on its .+ plan, the one HeyPsych prices)\.$|^Video is a paid add-on in /);
     const takes = group(v, "takes").join(" ");
     expect(takes).toMatch(/Equipment:/);
     expect(takes).toMatch(/Booking:/);
@@ -111,6 +113,34 @@ describe("seeing clients online", () => {
     expect(takes).toMatch(/business associate agreement/);
     expect(v.stations.telehealth_display).toMatch(/Starts being used/);
     expect(v.stages.find((s) => s.stageId === "care")!.affected).toBe(true);
+  });
+});
+
+describe("a plan that video moves", () => {
+  it("is the finding, read from the cost engine's priced plan before and after, never “no new subscription cost”", async () => {
+    const c = await loadArchitectCatalog();
+    // Luminello records a plan that leaves video out; it does the practice's work except video, then the
+    // same with video and the practice seeing clients online.
+    const sp = c.metadataMap.get("luminello")!;
+    const caps = sp.capabilities.filter((x) => x.capabilityId !== "telehealth" && !x.requiresAddon).map((x) => x.capabilityId);
+    const assign = (ids: typeof caps) => [{ productSlug: "luminello", productName: "Luminello", capabilityIds: ids, source: "selected" as const, assignedAt: NOW, needsReview: false }];
+    const base = practice({ payment: "cash", delivery: "in-person", stage: "established" });
+    const before = snapshotOf({ ...base, assignments: assign(caps) }, c.metadataMap);
+    const after = snapshotOf({ ...base, profile: { ...base.profile, delivery: "hybrid" }, assignments: assign([...caps, "telehealth"]) }, c.metadataMap);
+    const was = before.model.cost.lines.find((l) => l.productSlug === "luminello")!;
+    const now = after.model.cost.lines.find((l) => l.productSlug === "luminello")!;
+    // The record's own plan limits rule out a plan without video once the setup gives it video.
+    expect(now.plan).toBeDefined();
+    expect(planIncludes(sp, now.plan!, "telehealth")).toBe(true);
+    expect(was.plan === now.plan && was.monthlyCents === now.monthlyCents).toBe(false);
+    const start = videoStart(before, after, c.metadataMap)!;
+    expect(start.subscription).not.toMatch(/No new subscription cost/);
+    expect(start.subscription).toMatch(/^Video sessions (move|put|change what) Luminello/);
+    expect(start.subscription).toContain(now.plan!);
+    if (now.monthlyCents !== null) expect(start.subscription).toContain(formatDollars(now.monthlyCents));
+    if (was.monthlyCents !== null && now.monthlyCents !== null) expect(start.subscription).toContain(formatDollars(was.monthlyCents));
+    // The function's own status names the plan it is priced on.
+    expect(videoStatusText(videoStatus(after, c.metadataMap))).toContain(`on its ${now.plan} plan, the one HeyPsych prices`);
   });
 });
 
