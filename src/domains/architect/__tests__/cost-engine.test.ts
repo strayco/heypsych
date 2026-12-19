@@ -8,7 +8,7 @@ import fs from "fs";
 import path from "path";
 import { describe, expect, it } from "vitest";
 import { ClinicianToolV4Z, type ClinicianToolV4 } from "@/lib/schemas/clinician-tool-v4";
-import { calculateProductCost } from "../engines/cost-engine";
+import { calculateProductCost, planIncludes, practiceVolume } from "../engines/cost-engine";
 import { deriveArchitectMetadata, derivePlans } from "../adapters/v4-product-adapter";
 import {
   ProductArchitectureMetadataZ,
@@ -143,8 +143,8 @@ describe("plans from the V4 catalog", () => {
   it("reads an additional-practitioner price written into a plan's price (IntakeQ)", () => {
     const { plans } = derivePlans(record("intakeq-practiceq"));
     expect(plans).toEqual([
-      { name: "PracticeQ Starter", pricePerUnitCents: 5_990, additionalUnitCents: 2_500 },
-      { name: "PracticeQ Pro", pricePerUnitCents: 8_490, additionalUnitCents: 3_000 },
+      { name: "PracticeQ Starter", pricePerUnitCents: 5_990, additionalUnitCents: 2_500, limits: { caseload: "low-volume", maxSessionsPerMonth: 25 } },
+      { name: "PracticeQ Pro", pricePerUnitCents: 8_490, additionalUnitCents: 3_000, limits: { maxSessionsPerMonth: 500 } },
     ]);
   });
 
@@ -158,7 +158,7 @@ describe("plans from the V4 catalog", () => {
     expect(derivePlans(record("upheal")).plans).toEqual([]);
     const doxy = derivePlans(record("doxy-me"));
     expect(doxy.plans).toEqual([
-      { name: "Professional", flatPriceCents: 2_900 },
+      { name: "Professional", flatPriceCents: 2_900, limits: { maxPractitioners: 1 } },
       { name: "Clinic", flatPriceCents: 5_000 },
     ]);
     expect(doxy.tierPlans).toEqual([null, "Professional", "Clinic", null]);
@@ -178,5 +178,53 @@ describe("plans from the V4 catalog", () => {
       expect(new Set(plans.map((p) => p.name)).size, t.slug).toBe(plans.length);
       for (const p of plans) expect((p.pricePerUnitCents ?? p.flatPriceCents ?? 0) > 0, `${t.slug}:${p.name}`).toBe(true);
     }
+  });
+});
+
+describe("a setup is priced on the plan that can do its work", () => {
+  const meta = (slug: string) => deriveArchitectMetadata(record(slug));
+  const one = fingerprintForProviders(1);
+  // The example solo practice: 25 sessions a week, 46 weeks a year.
+  const working = practiceVolume([{ count: 1, sessionsPerWeek: 25, weeksPerYear: 46 }]);
+  const ehrJobs = ["ehr-clinical-record", "clinical-documentation", "scheduling", "appointment-reminders", "intake", "telehealth", "patient-portal", "patient-payments"] as const;
+
+  it("never prices a full caseload's whole EHR on a part-time, documentation-only plan (ICANotes)", () => {
+    const cost = calculateProductCost("icanotes", meta("icanotes"), one, { jobs: [...ehrJobs], practice: working });
+    expect(cost.minMonthlyCents).toBe(7_500);
+    expect(cost.plan).toBe("Full-Time Non-Prescribing");
+    expect(cost.notes).toMatch(/Part-Time Notes Only covers documentation only/);
+    // A product page, with no practice and no work, still shows the published range.
+    expect(calculateProductCost("icanotes", meta("icanotes"), one).minMonthlyCents).toBe(3_500);
+  });
+
+  it("prices telehealth and reminders on SimplePractice Essential, and Starter when the work fits it", () => {
+    expect(calculateProductCost("simplepractice", meta("simplepractice"), one, { jobs: [...ehrJobs], practice: working })).toMatchObject({ minMonthlyCents: 7_900, plan: "Essential" });
+    const light = calculateProductCost("simplepractice", meta("simplepractice"), one, { jobs: ["ehr-clinical-record", "scheduling", "patient-portal"], practice: working });
+    expect(light.minMonthlyCents).toBe(4_900);
+    expect(light.plan).toBeUndefined();
+  });
+
+  it("compares a plan's stated cap with the practice's volume (IntakeQ Starter: 25 appointments a month)", () => {
+    expect(calculateProductCost("intakeq-practiceq", meta("intakeq-practiceq"), one, { jobs: [...ehrJobs], practice: working }).plan).toBe("PracticeQ Pro");
+    const small = practiceVolume([{ count: 1, sessionsPerWeek: 5, weeksPerYear: 46 }]);
+    expect(calculateProductCost("intakeq-practiceq", meta("intakeq-practiceq"), one, { jobs: [...ehrJobs], practice: small }).minMonthlyCents).toBe(5_990);
+  });
+
+  it("does not price a working practice on a free plan limited to three clients (Sessions Health)", () => {
+    expect(calculateProductCost("sessions-health", meta("sessions-health"), one, { jobs: [...ehrJobs], practice: working }).minMonthlyCents).toBe(3_900);
+  });
+
+  it("prices work a plan's own description leaves out on the plan that adds it (GoodTherapy CE credits start on Premium)", () => {
+    expect(calculateProductCost("goodtherapy", meta("goodtherapy"), one, { jobs: ["patient-acquisition"], practice: working }).minMonthlyCents).toBe(3_095);
+    expect(calculateProductCost("goodtherapy", meta("goodtherapy"), one, { jobs: ["patient-acquisition", "clinical-supervision"], practice: working })).toMatchObject({ minMonthlyCents: 4_095, plan: "Premium" });
+  });
+
+  it("says whether a plan includes a capability, from its own limits", () => {
+    expect(planIncludes(meta("simplepractice"), "Starter", "telehealth")).toBe(false);
+    expect(planIncludes(meta("simplepractice"), "Essential", "telehealth")).toBe(true);
+    expect(planIncludes(meta("icanotes"), "Full-Time Notes Only", "scheduling")).toBe(false);
+    expect(planIncludes(meta("icanotes"), "No Such Plan", "scheduling")).toBeNull();
+    expect(planIncludes(meta("therapyden"), "Free", "patient-acquisition")).toBe(false); // "not shown in directory search"
+    expect(planIncludes(meta("blueprint"), "Core (Free EHR)", "ai-documentation-scribe")).toBe(false);
   });
 });

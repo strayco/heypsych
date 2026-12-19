@@ -5,12 +5,12 @@
   "slug": "ivypay",
   "name": "IvyPay",
   "company_name": "I V Y Labs, Inc.",
-  "one_liner": "HIPAA-compliant payment processing built specifically for therapists with 2.75% flat rate and no monthly fees.",
-  "short_description": "IvyPay is a HIPAA-compliant payment processor designed specifically for therapists and mental health providers, offering simple flat-rate pricing with no monthly fees.",
-  "long_description": "IvyPay is a payment processing platform built exclusively for therapists and mental health professionals. Unlike generic payment processors, IvyPay is fully HIPAA-compliant and provides a BAA, making it safe to collect payments that may include session details or client names. The platform charges a simple 2.75% flat rate per transaction with no monthly fees, setup fees, or hidden costs. IvyPay integrates with popular EHR systems like SimplePractice, TherapyNotes, and Jane, and connects with bookkeeping services like Heard. Features include recurring billing, card-on-file storage, text-to-pay invoicing, and automatic payment reminders. The mobile app allows clinicians to accept payments anywhere. IvyPay was designed by therapists who understood the unique compliance and workflow needs of mental health practices.",
+  "one_liner": "Payment processing built specifically for therapists, at a flat rate per transaction.",
+  "short_description": "IvyPay is a payment processor designed specifically for therapists and mental health providers, charging a flat rate per transaction.",
+  "long_description": "IvyPay is a payment processing platform built exclusively for therapists and mental health professionals. IvyPay states that it signs a Business Associate Agreement (BAA) covering payments that may include session details or client names. It charges a flat rate per transaction rather than a monthly subscription. IvyPay integrates with popular EHR systems like SimplePractice, TherapyNotes, and Jane, and connects with bookkeeping services like Heard. Features include recurring billing, card-on-file storage, text-to-pay invoicing, and automatic payment reminders. The mobile app allows clinicians to accept payments anywhere.",
   "best_for": [
     "Solo therapists wanting simple payment processing",
-    "Clinicians needing HIPAA-compliant card processing",
+    "Clinicians who want card processing from a processor that signs a BAA",
     "Practices wanting to avoid monthly fees",
     "Therapists who want to text invoices to clients"
   ],
@@ -26,8 +26,8 @@
       "low-volume"
     ],
     "notes": {
-      "private-pay": "HIPAA-compliant card payments and text invoicing for self-pay clients.",
-      "low-volume": "2.75% per transaction with no monthly fee, so you pay only when you are paid."
+      "private-pay": "Card payments and text invoicing for self-pay clients, from a processor that states it signs a BAA.",
+      "low-volume": "Charged per transaction rather than monthly, so you pay only when you are paid."
     },
     "niche": false,
     "job": "payments"
@@ -92,7 +92,7 @@
       "setup_fee": "$0 (no setup fee)",
       "cancellation_fee": "$0 (no contract)"
     },
-    "notes": "HIPAA-compliant payment processing built for therapists. Simple flat-rate pricing compares favorably to Square (2.6% + 10¢) and Stripe (2.9% + 30¢) for typical therapy session costs. No long-term contracts required.",
+    "notes": "Flat rate per transaction. No long-term contracts required.",
     "last_verified": "2026-10-23"
   },
   "compliance": {
@@ -101,7 +101,7 @@
     "soc2": "unknown",
     "hitrust": "unknown",
     "gdpr_compliant": "unknown",
-    "notes": "HIPAA-compliant payment processing with BAA provided. Built specifically for healthcare providers handling sensitive patient payment information.",
+    "notes": "IvyPay states that it signs a BAA. Built specifically for healthcare providers handling sensitive patient payment information.",
     "baa_provenance": {
       "value": "yes",
       "status": "vendor_provided",
@@ -174,16 +174,12 @@
     }
   },
   "seo": {
-    "title": "IvyPay: HIPAA-Compliant Payments for Therapists | HeyPsych",
-    "meta_description": "IvyPay is HIPAA-compliant payment processing for therapists. 2.75% flat rate, no monthly fees. Text-to-pay, recurring billing, and EHR integrations.",
+    "title": "IvyPay: Payment Processing for Therapists | HeyPsych",
+    "meta_description": "IvyPay is payment processing for therapists at a flat rate per transaction, with text-to-pay, recurring billing and EHR integrations.",
     "faqs": [
       {
-        "q": "How much does IvyPay cost?",
-        "a": "IvyPay charges a flat 2.75% per transaction with no monthly fees, setup fees, or hidden costs. There are no long-term contracts required."
-      },
-      {
-        "q": "Is IvyPay HIPAA compliant?",
-        "a": "Yes, IvyPay is fully HIPAA-compliant and provides a Business Associate Agreement (BAA). It was built specifically for therapists and mental health providers."
+        "q": "Does IvyPay sign a BAA?",
+        "a": "IvyPay states that it signs a Business Associate Agreement (BAA). It was built specifically for therapists and mental health providers."
       },
       {
         "q": "What EHRs does IvyPay integrate with?",

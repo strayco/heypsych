@@ -62,11 +62,11 @@
     "is_mental_health_specific": true,
     "is_specialty_agnostic": false
   },
-  "short_description": "Affordable, therapist-designed mental health EHR with simple pricing, unlimited features, and no hidden costs.",
-  "long_description": "Sessions Health is a therapist-designed, HIPAA-compliant EHR built specifically for mental health care. Founded in 2018 in Minneapolis, Minnesota by a team including psychotherapist Ian Felton, Sessions Health focuses on providing simple, affordable, and accessible practice management tools for behavioral health professionals. The platform offers scheduling, documentation, online payments, client portal, billing tools, unlimited clients, unlimited storage, secure messaging, assessments, and reporting. Unlike many competitors, Sessions Health doesn't charge extra for appointment reminders, client portal, or document storage. The company is proud to offer transparent pricing with no hidden fees or forced price increases. Sessions Health emphasizes the therapeutic alliance and client relationship as much as practice operations, positioning itself as 'the most philosophically-aligned EHR company mental health providers can trust.'",
-  "one_liner": "The affordable, ethical EHR designed by therapists who understand the therapeutic alliance.",
+  "short_description": "Therapist-designed mental health EHR with scheduling, documentation, payments, a client portal, secure messaging and assessments.",
+  "long_description": "Sessions Health is a therapist-designed EHR built specifically for mental health care. Founded in 2018 in Minneapolis, Minnesota by a team including psychotherapist Ian Felton, Sessions Health focuses on simple, accessible practice management tools for behavioral health professionals. The platform offers scheduling, documentation, online payments, client portal, billing tools, unlimited clients, unlimited storage, secure messaging, assessments, and reporting. Appointment reminders, the client portal and document storage are included in its plans rather than sold as extras. Sessions Health emphasizes the therapeutic alliance and client relationship as much as practice operations.",
+  "one_liner": "An EHR designed by therapists around the therapeutic alliance.",
   "best_for": [
-    "Solo therapists and counselors seeking affordable, transparent pricing",
+    "Solo therapists and counselors who want reminders, the portal and storage included rather than sold as extras",
     "Small group practices wanting unlimited features without per-feature fees",
     "Clinicians frustrated with price increases from other EHRs",
     "Therapists valuing ethical, client-relationship-focused technology"
@@ -84,8 +84,8 @@
       "solo-therapist"
     ],
     "notes": {
-      "budget": "Transparent pricing from free to $39/month, with reminders, portal and storage included rather than sold as extras.",
-      "low-volume": "A free plan covers a small caseload, so a part-time practice pays nothing until it grows.",
+      "budget": "Reminders, the client portal and document storage are included rather than sold as extras.",
+      "low-volume": "The Free plan covers up to three active clients; a larger caseload moves to Professional.",
       "solo-therapist": "Therapist-founded, simple EHR for solo counselors who do not need e-prescribing."
     },
     "niche": false
@@ -106,7 +106,11 @@
         "name": "Free",
         "price": "Free",
         "price_cents": 0,
-        "description": "Up to 3 active clients. Basic scheduling, documentation, client portal, invoicing. No time limit."
+        "description": "Up to 3 active clients. Basic scheduling, documentation, client portal, invoicing. No time limit.",
+        "limits": {
+          "caseload": "low-volume",
+          "max_active_clients": 3
+        }
       },
       {
         "name": "Professional (First Practitioner)",
@@ -125,7 +129,7 @@
       "telehealth": {
         "price_cents": 1000,
         "price_display": "$10/practitioner/month",
-        "description": "HIPAA-compliant video sessions, waiting room, screen sharing, multi-participant support."
+        "description": "Video sessions, waiting room, screen sharing, multi-participant support."
       },
       "ai_assist": {
         "price_display": "Included",
@@ -170,7 +174,7 @@
       "category": "telehealth",
       "integration_type": "native",
       "verified": true,
-      "notes": "$10/month add-on"
+      "notes": "Add-on"
     },
     {
       "name": "Google Calendar",
@@ -181,24 +185,16 @@
     }
   ],
   "seo": {
-    "title": "Sessions Health: Affordable Mental Health EHR | HeyPsych",
-    "meta_description": "Sessions Health is an affordable, therapist-designed EHR for mental health professionals. Transparent pricing from free to $39/month with no hidden fees.",
+    "title": "Sessions Health: Therapist-Designed Mental Health EHR",
+    "meta_description": "Sessions Health is a therapist-designed EHR for mental health professionals, with scheduling, notes, payments, a client portal and assessments.",
     "faqs": [
       {
-        "q": "How much does Sessions Health cost?",
-        "a": "Sessions Health offers a free plan for up to 3 clients. The Professional plan is $39/month for the first practitioner (unlimited clients) and $29/month for each additional practitioner. Admin staff are unlimited and free. Telehealth is $10/month optional add-on."
-      },
-      {
-        "q": "Does Sessions Health have hidden fees?",
-        "a": "No, Sessions Health emphasizes transparent pricing with no hidden fees. Unlike competitors, they don't charge extra for appointment reminders, client portal, or document storage. Electronic claims are $0.19-$0.25 each."
-      },
-      {
         "q": "Is Sessions Health good for solo therapists?",
-        "a": "Yes, Sessions Health is particularly well-suited for solo therapists and small group practices. The affordable pricing, freemium option, and therapist-designed workflows make it popular with independent clinicians."
+        "a": "It suits solo therapists and small group practices that want therapist-designed workflows. The Free plan stops at three active clients, so a full caseload is on Professional."
       },
       {
         "q": "Does Sessions Health include telehealth?",
-        "a": "Telehealth is available as an optional add-on at $10/month per practitioner. It includes HIPAA-compliant video sessions, waiting rooms, screen sharing, in-session chat, and multi-participant support."
+        "a": "Telehealth is an optional add-on for each practitioner. It includes video sessions, waiting rooms, screen sharing, in-session chat, and multi-participant support."
       }
     ],
     "keywords": [

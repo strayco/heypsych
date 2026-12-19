@@ -79,25 +79,38 @@
         "name": "Mini",
         "price": "$19.99/mo billed monthly · $14.99/mo billed annually",
         "price_cents": 1999,
-        "description": "40 notes & transcripts/month on either billing option. Basic progress notes for light caseloads."
+        "description": "40 notes & transcripts/month on either billing option. Basic progress notes for light caseloads.",
+        "limits": {
+          "caseload": "low-volume",
+          "max_notes_per_month": 40
+        }
       },
       {
         "name": "Basic",
         "price": "$39.99/mo billed monthly · $29.99/mo billed annually",
         "price_cents": 3999,
-        "description": "100 notes/month on either billing option. All note formats, mobile app access."
+        "description": "100 notes/month on either billing option. All note formats, mobile app access.",
+        "limits": {
+          "max_notes_per_month": 100
+        }
       },
       {
         "name": "Pro",
         "price": "$69.99/mo billed monthly · $59.99/mo billed annually",
         "price_cents": 6999,
-        "description": "160 notes/month on either billing option. Treatment plans, EHR integrations, priority support. Most popular."
+        "description": "160 notes/month on either billing option. Treatment plans, EHR integrations, priority support.",
+        "limits": {
+          "max_notes_per_month": 160
+        }
       },
       {
         "name": "Super",
         "price": "$119.99/mo billed monthly · $99.99/mo billed annually",
         "price_cents": 11999,
-        "description": "330 notes/month on either billing option. Highest volume for busy practitioners."
+        "description": "330 notes/month on either billing option. Highest volume for busy practitioners.",
+        "limits": {
+          "max_notes_per_month": 330
+        }
       },
       {
         "name": "Team",
@@ -115,7 +128,7 @@
     "soc2": "yes",
     "hitrust": "unknown",
     "gdpr_compliant": "yes",
-    "notes": "SOC 2 Type II certified. Zero recording storage—audio deleted after note generation.",
+    "notes": "The vendor states audio is deleted after the note is generated.",
     "compliance_urls": {
       "hipaa": "https://www.mentalyc.com/hipaa",
       "security": "https://www.mentalyc.com/security"
@@ -211,7 +224,7 @@
   "one_liner": "The therapy-specific AI scribe with modality awareness and Alliance Genie tracking.",
   "best_for": [
     "Therapists doing psychotherapy who need modality-aware documentation (CBT, DBT, EMDR)",
-    "Solo practitioners wanting affordable therapy-specific AI notes ($19.99-69.99/mo)",
+    "Solo practitioners wanting therapy-specific AI notes, with plans sized by monthly note count",
     "Clinicians using TherapyNotes, ICANotes, TheraNest, or Valant",
     "Therapists who want Alliance Genie therapeutic relationship insights",
     "Group practices needing unlimited notes per seat"
@@ -228,8 +241,8 @@
       "low-volume"
     ],
     "notes": {
-      "solo-therapist": "Therapy-specific AI notes that recognize the modality (CBT, DBT, EMDR), from $19.99/month.",
-      "low-volume": "The entry Mini plan covers 40 notes a month ($19.99 billed monthly, or $14.99/mo billed annually), enough to try it on part of a caseload."
+      "solo-therapist": "Therapy-specific AI notes that recognize the modality (CBT, DBT, EMDR), with plans sized by how many notes you write a month.",
+      "low-volume": "The entry Mini plan covers 40 notes a month, enough to try it on part of a caseload."
     },
     "niche": false
   },
@@ -257,12 +270,8 @@
   "status": "active",
   "seo": {
     "title": "Mentalyc: AI Therapy Notes 2026 | HeyPsych",
-    "meta_description": "Mentalyc AI therapy notes: $19.99-119.99/mo. Built for therapists, understands CBT/DBT/EMDR. Alliance Genie tracks therapeutic relationship. HIPAA + SOC 2.",
+    "meta_description": "Mentalyc writes therapy notes that recognize the modality (CBT, DBT, EMDR), and its Alliance Genie tracks the therapeutic relationship.",
     "faqs": [
-      {
-        "q": "How much does Mentalyc cost in 2026?",
-        "a": "Mentalyc offers five tiers. Billed monthly: Mini $19.99 (40 notes/month), Basic $39.99 (100 notes), Pro $69.99 (160 notes), Super $119.99 (330 notes). Billed annually, the same plans cost $14.99, $29.99, $59.99 and $99.99 per month, with the same note allowances. Team is $59.99 per seat billed monthly or $49.99 per seat billed annually, with unlimited notes. The 14-day free trial includes 15 notes."
-      },
       {
         "q": "Does Mentalyc understand therapy modalities like CBT and DBT?",
         "a": "Yes. Unlike medical scribes, Mentalyc was built for therapy and understands modalities including CBT, DBT, psychodynamic, EMDR, solution-focused, and motivational interviewing. Notes reflect the actual therapeutic approach used."

@@ -5,7 +5,10 @@
  * Used when explicit Architect metadata is not available.
  */
 
-import type { ClinicianToolV4 } from "@/lib/schemas/clinician-tool-v4";
+import type { ClinicianToolV4, PricingTierLimitsZ } from "@/lib/schemas/clinician-tool-v4";
+import type { z } from "zod";
+
+type TierLimits = z.infer<typeof PricingTierLimitsZ>;
 import {
   ProductArchitectureMetadataZ,
   type ProductArchitectureMetadata,
@@ -16,6 +19,7 @@ import {
   type PracticeFitEvidenceInput,
   type StructuredPricingInput,
   type PricingTier,
+  type PlanLimits,
   type CapabilityStrength,
   type PricingBasis,
   type PracticeType,
@@ -23,6 +27,7 @@ import {
   type ClinicalRole,
 } from "../schemas";
 import { mapV4ToArchitectCapabilities } from "./capability-mapping";
+import { CapabilityIdZ, type CapabilityId } from "../schemas/lifecycle";
 
 // ============================================================================
 // ADD-ON CAPABILITY MAPPINGS
@@ -470,6 +475,7 @@ function derivePricing(tool: ClinicianToolV4): StructuredPricingInput | undefine
     tiers: plans,
     priceDisplayText: orUndefined(tool.pricing.starting_price_display),
     freeTierAvailable: tool.pricing.free_tier ?? false,
+    ...freeTierOf(tool),
     freeTrialDays: orUndefined(tool.pricing.free_trial_days),
     requiresQuote: tool.pricing.quote_required ?? false,
     quoteFromProviders: quoteThreshold(tool.pricing.notes),
@@ -477,6 +483,14 @@ function derivePricing(tool: ClinicianToolV4): StructuredPricingInput | undefine
     provenance: tool.pricing.last_verified ? "verified" : "vendor_provided",
     lastVerified: orUndefined(tool.pricing.last_verified),
   };
+}
+
+/** The record's free plan (a $0 tier), with its limits, so a setup can tell whether it carries the work. */
+function freeTierOf(tool: ClinicianToolV4): { freeTier?: { name?: string; limits?: PlanLimits } } {
+  const free = (tool.pricing?.tiers ?? []).find((t) => t.price_cents === 0);
+  if (!free) return {};
+  const limits = planLimits(free.limits);
+  return { freeTier: { name: free.name, ...(limits ? { limits } : {}) } };
 }
 
 /**
@@ -530,6 +544,33 @@ function inlineAdditionalCents(text: string | undefined): number | undefined {
   return match ? Math.round(parseFloat(match[1]) * 100) : undefined;
 }
 
+/**
+ * A tier's limits as the cost engine reads them. Excluded capabilities may be
+ * written as Architect ids ("appointment-reminders") or V4 slugs
+ * ("video-sessions"); both become Architect ids.
+ */
+function planLimits(limits: TierLimits | undefined): PlanLimits | undefined {
+  if (!limits) return undefined;
+  const excludes = new Set<CapabilityId>();
+  for (const id of limits.excludes ?? []) {
+    const own = CapabilityIdZ.safeParse(id);
+    if (own.success) excludes.add(own.data);
+    else for (const mapped of mapV4ToArchitectCapabilities([id])) excludes.add(mapped);
+  }
+  const out: PlanLimits = {
+    ...(limits.caseload ? { caseload: limits.caseload } : {}),
+    ...(limits.scope ? { scope: limits.scope } : {}),
+    ...(excludes.size ? { excludes: [...excludes] } : {}),
+    ...(limits.max_sessions_per_month ? { maxSessionsPerMonth: limits.max_sessions_per_month } : {}),
+    ...(limits.max_notes_per_month ? { maxNotesPerMonth: limits.max_notes_per_month } : {}),
+    ...(limits.max_claims_per_month ? { maxClaimsPerMonth: limits.max_claims_per_month } : {}),
+    ...(limits.max_active_clients ? { maxActiveClients: limits.max_active_clients } : {}),
+    ...(limits.max_practitioners ? { maxPractitioners: limits.max_practitioners } : {}),
+    ...(limits.per ? { per: limits.per } : {}),
+  };
+  return Object.keys(out).length ? out : undefined;
+}
+
 export interface DerivedPlans {
   /** The plans the cost engine prices (`pricing.tiers`). */
   plans: PricingTier[];
@@ -567,10 +608,12 @@ export function derivePlans(tool: ClinicianToolV4): DerivedPlans {
     }
     if (plans.some((p) => p.name === tier.name)) return;
     const extra = inlineAdditionalCents(tier.price);
+    const limits = planLimits(tier.limits);
     plans.push({
       name: tier.name,
       ...(perProvider ? { pricePerUnitCents: cents } : { flatPriceCents: cents }),
       ...(extra !== undefined ? { additionalUnitCents: extra } : {}),
+      ...(limits ? { limits } : {}),
     });
     tierPlans[index] = tier.name;
   });

@@ -71,13 +71,13 @@
     "is_mental_health_specific": false,
     "is_specialty_agnostic": false
   },
-  "short_description": "Flexible practice management platform known for customizable intake forms, scheduling, and clinical documentation for health and wellness practitioners.",
-  "long_description": "IntakeQ is a cloud-based practice management platform that started as a digital intake form solution and evolved into a comprehensive EHR under the PracticeQ brand. Founded in 2014 in Ontario, Canada, the platform serves mental health therapists, counselors, nutritionists, chiropractors, and other health and wellness practitioners. IntakeQ is particularly known for its highly customizable intake forms, questionnaires, and assessments that can be branded and automated. PracticeQ extends the platform with full EHR capabilities including scheduling, clinical notes with templates, HIPAA-compliant telehealth, secure messaging, insurance billing, and a patient portal. The platform includes e-prescribing capabilities and supports outcome measurement with customizable questionnaires including PHQ-9 and GAD-7. IntakeQ/PracticeQ emphasizes ease of use, automation, and flexibility, making it popular with practices that have specific workflow requirements or want highly customized client intake experiences.",
+  "short_description": "Practice management platform with customizable intake forms, scheduling, and clinical documentation for health and wellness practitioners.",
+  "long_description": "IntakeQ is a cloud-based practice management platform that started as a digital intake form solution and evolved into a comprehensive EHR under the PracticeQ brand. Founded in 2014 in Ontario, Canada, the platform serves mental health therapists, counselors, nutritionists, chiropractors, and other health and wellness practitioners. Its intake forms, questionnaires and assessments can be customized, branded and automated. PracticeQ extends the platform with full EHR capabilities including scheduling, clinical notes with templates, telehealth, secure messaging, insurance billing, and a patient portal. The platform includes e-prescribing capabilities and supports outcome measurement with customizable questionnaires including PHQ-9 and GAD-7. It suits practices that have specific workflow requirements or want a highly customized client intake.",
   "one_liner": "The customizable intake forms platform that grew into a flexible mental health practice management solution.",
   "best_for": [
     "Practices wanting highly customizable intake forms and questionnaires",
     "Mental health clinicians needing flexible documentation templates",
-    "Solo and small practices seeking affordable all-in-one solution",
+    "Solo and small practices seeking an all-in-one system",
     "Practitioners wanting branded client-facing experience"
   ],
   "not_for": [
@@ -91,7 +91,7 @@
       "private-pay"
     ],
     "notes": {
-      "solo-therapist": "Unusually flexible intake forms and questionnaires; practice management from $59.90/month (Starter, up to 25 appointments a month per practitioner), $84.90 at regular volume.",
+      "solo-therapist": "Unusually flexible intake forms and questionnaires. Starter stops at 25 appointments a month per practitioner, so a full caseload is on Pro.",
       "private-pay": "Strong forms, payments and client portal for private-pay practices; it is not a full revenue-cycle service."
     },
     "niche": false
@@ -114,13 +114,20 @@
         "name": "PracticeQ Starter",
         "price": "$59.90/month + $25/additional practitioner (limit: 25 appointments and 25 client form submissions a month per practitioner)",
         "price_cents": 5990,
-        "description": "Practice management at low volume: scheduling and online booking, reminders, automated intake, client portal, payments and invoices, claims and superbills, charting, telehealth. Limited to 25 appointments, 25 client form submissions and 50 text messages a month per practitioner. IntakeQ sells it as Practice Management (Low Volume)."
+        "description": "Practice management at low volume: scheduling and online booking, reminders, automated intake, client portal, payments and invoices, claims and superbills, charting, telehealth. Limited to 25 appointments, 25 client form submissions and 50 text messages a month per practitioner. IntakeQ sells it as Practice Management (Low Volume).",
+        "limits": {
+          "caseload": "low-volume",
+          "max_sessions_per_month": 25
+        }
       },
       {
         "name": "PracticeQ Pro",
         "price": "$84.90/month + $30/additional practitioner (up to 500 appointments and 500 client form submissions a month per practitioner)",
         "price_cents": 8490,
-        "description": "The same practice management at regular volume: up to 500 appointments, 500 client form submissions and 300 text messages a month per practitioner. IntakeQ sells it as Practice Management."
+        "description": "The same practice management at regular volume: up to 500 appointments, 500 client form submissions and 300 text messages a month per practitioner. IntakeQ sells it as Practice Management.",
+        "limits": {
+          "max_sessions_per_month": 500
+        }
       }
     ],
     "add_ons": {
@@ -235,24 +242,20 @@
     "meta_description": "IntakeQ and PracticeQ offer flexible practice management with customizable intake forms, scheduling, notes, and telehealth for mental health practitioners.",
     "faqs": [
       {
-        "q": "How much does IntakeQ/PracticeQ cost?",
-        "a": "PracticeQ, the practice-management product, starts at $59.90/month (Starter: up to 25 appointments and 25 client form submissions a month per practitioner) and is $84.90/month at regular volume (Pro: up to 500 a month); each additional practitioner adds $25 (Starter) or $30 (Pro) a month. IntakeQ's forms-only plans, without scheduling, billing or telehealth, are $54.90/month, or $29.90/month for 10 form submissions a month. E-prescribing is a $65/month add-on per prescriber. There is a 14-day free trial, and sales tax is added where it applies."
-      },
-      {
         "q": "What is the difference between IntakeQ and PracticeQ?",
         "a": "IntakeQ is the intake forms and questionnaire product, while PracticeQ is the full EHR platform built on top of IntakeQ. PracticeQ includes all IntakeQ features plus scheduling, clinical notes, telehealth, billing, and a patient portal."
       },
       {
         "q": "Is IntakeQ/PracticeQ HIPAA compliant?",
-        "a": "Yes, both IntakeQ and PracticeQ are HIPAA compliant with BAA available. The platform uses encryption, secure data centers, and follows healthcare security best practices."
+        "a": "IntakeQ states on its security page that IntakeQ and PracticeQ are HIPAA compliant and that it signs a business associate agreement (BAA)."
       },
       {
         "q": "Can I customize intake forms in IntakeQ?",
-        "a": "Yes, IntakeQ is known for highly customizable intake forms. You can create branded questionnaires, consent forms, and assessments using a drag-and-drop builder. Templates can include conditional logic and scoring."
+        "a": "Yes. You can create branded questionnaires, consent forms, and assessments using a drag-and-drop builder. Templates can include conditional logic and scoring."
       },
       {
         "q": "Does IntakeQ support EPCS for controlled substances?",
-        "a": "Yes, IntakeQ/PracticeQ supports EPCS (Electronic Prescribing of Controlled Substances) via ScriptSure integration. The ePrescribing add-on costs $65/month per prescriber and includes ID.me identity verification. DEA two-user approval is required per federal regulations."
+        "a": "Yes, IntakeQ/PracticeQ supports EPCS (Electronic Prescribing of Controlled Substances) via ScriptSure integration. E-prescribing is an add-on for each prescriber and includes ID.me identity verification. DEA two-user approval is required per federal regulations."
       }
     ],
     "keywords": [
@@ -284,8 +287,7 @@
     "founded_year": 2014,
     "headquarters": "Ontario, Canada",
     "employee_count": "20-50",
-    "funding_status": "Bootstrapped",
-    "customer_count": "10,000+ practitioners"
+    "funding_status": "Bootstrapped"
   },
   "created_at": "2026-08-22T20:50:40.780Z",
   "updated_at": "2026-12-19T00:28:59.000Z",

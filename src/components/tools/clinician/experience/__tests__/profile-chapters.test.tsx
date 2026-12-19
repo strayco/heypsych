@@ -38,6 +38,18 @@ describe("a profile's chapters", () => {
         expect(["The product", "Judging it", "Background"], `${tool.slug} ${c.id}`).toContain(c.group);
         if (c.teaser) expect(c.teaser.length, `${tool.slug} ${c.id}: ${c.teaser}`).toBeLessThanOrEqual(42);
       }
+      // The security teaser says what the panel says: the yeses, else the noes, never SOC 2 or
+      // HITRUST the panel calls "Not stated".
+      const security = chapters.find((c) => c.id === "security")?.teaser ?? "";
+      const yes = new Set(x.compliance.filter((c) => c.state === "yes").map((c) => c.id));
+      const no = new Set(x.compliance.filter((c) => c.state === "no").map((c) => c.id));
+      const named = yes.size ? yes : no;
+      expect(security.includes("SOC 2"), `${tool.slug}: ${security}`).toBe(named.has("soc2"));
+      expect(security.includes("HITRUST"), `${tool.slug}: ${security}`).toBe(named.has("hitrust"));
+      expect(security.startsWith("No "), `${tool.slug}: ${security}`).toBe(yes.size === 0 && no.size > 0);
+      if (yes.size === 0 && no.size === 0) {
+        expect(security, tool.slug).toBe(x.compliance.every((c) => c.state === "na") ? "Does not apply" : "Nothing stated");
+      }
     }
   });
 });

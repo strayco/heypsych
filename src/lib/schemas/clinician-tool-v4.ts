@@ -372,6 +372,29 @@ export const ClinicianPricingModelZ = z.enum([
 ]);
 
 /**
+ * What a plan cannot do, as the record's own tier name and description say
+ * ("Documentation features only. For clinicians seeing few patients.",
+ * "No telehealth.", "limited to 20 appointments/month"). The cost engine
+ * prices a practice's setup on the cheapest plan these limits do not
+ * exclude. No limit is inferred: absent means the record does not say.
+ */
+export const PricingTierLimitsZ = z.object({
+  /** The plan is for part-time work or a light caseload. */
+  caseload: z.enum(["part-time", "low-volume"]).optional(),
+  /** "Documentation features only": no scheduling, billing, portal, telehealth or prescribing. */
+  scope: z.enum(["documentation-only"]).optional(),
+  /** Capabilities the plan lacks (Architect capability ids or V4 capability slugs). */
+  excludes: z.array(z.string()).optional(),
+  /** Monthly caps, per practitioner unless `per` is "practice". */
+  max_sessions_per_month: z.number().int().positive().optional(),
+  max_notes_per_month: z.number().int().positive().optional(),
+  max_claims_per_month: z.number().int().positive().optional(),
+  max_active_clients: z.number().int().positive().optional(),
+  max_practitioners: z.number().int().positive().optional(),
+  per: z.enum(["practitioner", "practice"]).optional(),
+});
+
+/**
  * Pricing tier information (e.g., Starter, Essential, Plus)
  */
 export const PricingTierZ = z.object({
@@ -379,6 +402,7 @@ export const PricingTierZ = z.object({
   price: z.string().optional(), // Display price like "$49/month"
   price_cents: z.number().int().nonnegative().optional(),
   description: z.string().optional(),
+  limits: PricingTierLimitsZ.optional(),
 });
 
 /**

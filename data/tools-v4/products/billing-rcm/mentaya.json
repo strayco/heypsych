@@ -5,11 +5,11 @@
   "slug": "mentaya",
   "name": "Mentaya",
   "company_name": "Mentaya",
-  "one_liner": "Free out-of-network claims submission for therapists with 5% client fee and 100% refund guarantee on failed claims.",
-  "short_description": "Mentaya is a free out-of-network claims submission platform for therapists that handles insurance claims with a 5% client fee and guarantees refunds on failed submissions.",
-  "long_description": "Mentaya is an out-of-network claims submission platform designed specifically for mental health providers. The service is completely free for therapists—no monthly fees, no per-session fees—with clients paying a 5% fee per claim (approximately $7.50-$10 per session). Mentaya handles claim submission, denial appeals, and resubmissions automatically with a 100% refund guarantee if they're unable to successfully submit a claim. Optional add-ons include a Benefits Calculator ($29-39/month) and Stripe-based payment processing (2.9% + 30¢ credit, 0.8% ACH). Therapists can optionally absorb the client fee to offer claims submission as a complimentary service. Mentaya integrates with existing EHRs and payment systems or can handle payments directly.",
+  "one_liner": "Out-of-network claims submission for therapists, paid for by a client fee on each claim, with the fee refunded when a claim cannot be submitted.",
+  "short_description": "Mentaya is an out-of-network claims submission platform for therapists that handles insurance claims for a client fee and refunds it on failed submissions.",
+  "long_description": "Mentaya is an out-of-network claims submission platform designed specifically for mental health providers. Clients pay a fee on each claim. Mentaya handles claim submission, denial appeals, and resubmissions automatically, and refunds its fee if it cannot submit a claim. Optional add-ons include a Benefits Calculator and Stripe-based payment processing. Therapists can optionally absorb the client fee to offer claims submission as a complimentary service. Mentaya integrates with existing EHRs and payment systems or can handle payments directly.",
   "best_for": [
-    "Out-of-network therapists wanting free claims submission",
+    "Out-of-network therapists who want claims filed for their clients, paid for by a client fee",
     "Practices seeking guaranteed claim success or refund",
     "Therapists wanting to offer OON benefits without superbills",
     "Solo practitioners preferring simple percentage-based client fees"
@@ -18,14 +18,14 @@
     "In-network providers",
     "Therapists wanting reimbursement fronting (use Thrizer)",
     "Practices needing enterprise billing features",
-    "Those wanting to avoid all client fees (must absorb 5%)"
+    "Those wanting to avoid all client fees (the practice must absorb the fee instead)"
   ],
   "positioning": {
     "segments": [
       "private-pay"
     ],
     "notes": {
-      "private-pay": "Files out-of-network claims for your clients at no cost to you; clients pay 5% per claim unless you absorb it."
+      "private-pay": "Files out-of-network claims for your clients, paid for by a fee on each claim that the client pays unless you absorb it."
     },
     "niche": false,
     "job": "out-of-network"
@@ -98,7 +98,7 @@
         "price": "2.9% + 30¢ credit card, 0.8% ACH"
       }
     ],
-    "notes": "100% free for therapists with no hidden fees. Client fee is 5% per claim (e.g., $200 session = $10 fee). Therapists can absorb the fee to offer free claim submission. 100% refund guarantee if claim cannot be successfully submitted.",
+    "notes": "No subscription for therapists. Clients pay 5% of each claim (a $200 session carries a $10 fee). Therapists can absorb the fee instead. The fee is refunded if a claim cannot be submitted.",
     "last_verified": "2026-09-15"
   },
   "compliance": {
@@ -106,8 +106,7 @@
     "baa_available": "yes",
     "soc2": "unknown",
     "hitrust": "unknown",
-    "gdpr_compliant": "unknown",
-    "notes": "HIPAA-compliant claims and payment platform."
+    "gdpr_compliant": "unknown"
   },
   "integrations": [
     {
@@ -159,24 +158,16 @@
     }
   },
   "seo": {
-    "title": "Mentaya: Free OON Claims Submission for Therapists",
-    "meta_description": "Mentaya is free out-of-network claims submission for therapists. 5% client fee with 100% refund guarantee on failed claims. No monthly fees or superbills.",
+    "title": "Mentaya: OON Claims Submission for Therapists",
+    "meta_description": "Mentaya files out-of-network claims for therapy clients, paid for by a client fee on each claim, and refunds the fee when a claim cannot be submitted.",
     "faqs": [
       {
-        "q": "Is Mentaya free for therapists?",
-        "a": "Yes, Mentaya is completely free for therapists with no monthly fees and no per-session charges. Clients pay a 5% fee per claim upon receiving reimbursement."
-      },
-      {
-        "q": "What does Mentaya charge clients?",
-        "a": "Mentaya charges clients 5% of each claim. For example, a $200 session costs $10 in fees. Therapists can optionally absorb this fee to offer free claim submission."
-      },
-      {
         "q": "What is Mentaya's refund guarantee?",
-        "a": "Mentaya guarantees a 100% refund of fees if they're unable to successfully submit a claim. They handle denials and resubmissions at no additional cost."
+        "a": "Mentaya refunds its fees if it cannot successfully submit a claim, and it handles denials and resubmissions itself."
       },
       {
         "q": "How does Mentaya compare to Thrizer?",
-        "a": "Both are free for therapists. Mentaya charges clients 5% per claim; Thrizer charges $1.50 + 1%. Thrizer offers reimbursement fronting so clients pay copay-like amounts; Mentaya does not. Both eliminate superbills."
+        "a": "Thrizer fronts reimbursement so clients pay a copay-like amount; Mentaya does not. Both charge clients a fee per claim, and both eliminate superbills."
       }
     ],
     "keywords": [

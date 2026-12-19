@@ -52,7 +52,7 @@
     "is_specialty_agnostic": false
   },
   "short_description": "AI progress notes for therapists from recorded, dictated or uploaded sessions, with treatment plans and transfer into common EHRs.",
-  "long_description": "Supanote turns a recorded, dictated or uploaded therapy session into a progress note (SOAP, DAP, BIRP and custom formats) and can draft treatment plans. Starter is $19.99/month for 40 notes; Pro is $39.99/month for unlimited notes, EHR integration and automatic note deletion; XL ($69.99/month) adds group sessions. A group-practice plan with team permissions and a custom BAA is sold by demo. Every plan starts with a 14-day trial. The vendor states a BAA is available and that session audio is deleted after processing.",
+  "long_description": "Supanote turns a recorded, dictated or uploaded therapy session into a progress note (SOAP, DAP, BIRP and custom formats) and can draft treatment plans. Starter covers 40 notes a month; Pro adds unlimited notes, EHR integration and automatic note deletion; XL adds group sessions. A group-practice plan with team permissions and a custom BAA is sold by demo. Every plan starts with a 14-day trial. The vendor states a BAA is available and that session audio is deleted after processing.",
   "one_liner": "Therapy notes from a session recording.",
   "best_for": [
     "Solo therapists who want published pricing and a 14-day trial",
@@ -73,9 +73,9 @@
       "low-volume"
     ],
     "notes": {
-      "solo-therapist": "Unlimited notes with EHR transfer on Pro ($39.99/month), with SOAP, DAP and BIRP formats and treatment plans.",
+      "solo-therapist": "Unlimited notes with EHR transfer on Pro, with SOAP, DAP and BIRP formats and treatment plans.",
       "group-practice": "A group plan adds team permissions, shared templates and a custom BAA (by demo).",
-      "low-volume": "Starter is $19.99/month for 40 notes, enough for a part-time caseload."
+      "low-volume": "Starter covers 40 notes a month, enough for a part-time caseload."
     }
   },
   "website_url": "https://www.supanote.ai",
@@ -93,7 +93,10 @@
         "name": "Starter",
         "price": "$19.99/month",
         "price_cents": 1999,
-        "description": "40 notes a month, custom templates, treatment plans, BAA."
+        "description": "40 notes a month, custom templates, treatment plans, BAA.",
+        "limits": {
+          "max_notes_per_month": 40
+        }
       },
       {
         "name": "Pro",
@@ -134,27 +137,23 @@
   "integrations": [],
   "seo": {
     "title": "Supanote: Therapy AI with Super Fill | HeyPsych",
-    "meta_description": "Supanote: Therapy AI scribe with Super Fill EHR integration. Free (5/mo) to $89.99/mo unlimited. SimplePractice, TherapyNotes, Valant. 20+ modalities. HIPAA ...",
+    "meta_description": "Supanote turns a recorded, dictated or uploaded therapy session into a progress note in SOAP, DAP, BIRP or custom formats, and drafts treatment plans.",
     "faqs": [
-      {
-        "q": "How much does Supanote cost in 2026?",
-        "a": "Supanote offers Free (5 notes/mo), Starter $29.99/mo (40 notes), Professional $39.99/mo (100 notes), Premium $69.99/mo (unlimited), and XL $89.99/mo (unlimited + group sessions). Annual billing discounts available."
-      },
       {
         "q": "What is Supanote's Super Fill feature?",
         "a": "Super Fill is one-click integration that pushes completed notes directly into SimplePractice, TherapyNotes, Valant, Tebra, and ICANotes—eliminating copy-paste. This is Supanote's key differentiator vs competitors."
       },
       {
         "q": "Is Supanote good for psychiatrists?",
-        "a": "Supanote is therapy-focused. Psychiatrists needing medication management, prescribing documentation, and MSE should use Freed ($39-119/mo) or mdhub (contact for pricing). Supanote excels for therapy sessions, not psychiatric med checks."
+        "a": "Supanote is therapy-focused. Psychiatrists needing medication management, prescribing documentation and MSE are better served by a psychiatry-oriented scribe such as Freed or mdhub. Supanote is built for therapy sessions, not psychiatric medication checks."
       },
       {
         "q": "Supanote vs Mentalyc: which is better for therapists?",
-        "a": "Mentalyc Pro ($69.99/mo unlimited) is cheaper than Supanote XL ($89.99/mo). Supanote's advantage is Super Fill EHR integration with SimplePractice, TherapyNotes, and Valant. If you use those EHRs and want one-click export, Supanote. For pure note quality at lower cost, Mentalyc."
+        "a": "Supanote's advantage is Super Fill EHR integration with SimplePractice, TherapyNotes, and Valant: if you use those EHRs and want one-click export, Supanote fits. Mentalyc's notes recognize the therapy modality, and it tracks the therapeutic alliance."
       },
       {
         "q": "Does Supanote support group therapy sessions?",
-        "a": "Yes, on the XL plan ($89.99/mo). Lower tiers support individual sessions only. Group session documentation includes multi-participant notes and group therapy formats."
+        "a": "Yes, on the XL plan. Lower tiers support individual sessions only. Group session documentation includes multi-participant notes and group therapy formats."
       }
     ],
     "keywords": [

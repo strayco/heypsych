@@ -12,7 +12,8 @@
  * rather than quietly treating an unpriced product as free.
  */
 
-import { calculateProductCost } from "../engines/cost-engine";
+import { calculateProductCost, practiceVolume } from "../engines/cost-engine";
+import { exampleAssumptions } from "@/domains/practice-economics/examples";
 import type { PracticeFingerprint } from "../schemas/fingerprint";
 import type { ProductArchitectureMetadata } from "../schemas/product-metadata";
 import type { PracticeProject } from "../schemas/practice-project";
@@ -36,6 +37,8 @@ export interface ProjectCostLine {
   note?: string;
   /** Pricing basis from the cost engine (e.g. "per-provider-month"), for explanations. */
   basis: string;
+  /** The published plan the line is priced on, when the practice or its work ruled out cheaper plans. */
+  plan?: string;
 }
 
 export interface ProjectCostSummary {
@@ -89,17 +92,22 @@ export function calculateProjectCost(
 
   // Unique products, so shared coverage is never double-charged.
   const seen = new Set<string>();
+  // Each tool is priced on the cheapest plan that can do the work it carries
+  // for this practice's volume (from its economics, or the example shaped by
+  // its profile), not on the product's cheapest plan.
+  const practice = practiceVolume((project.economics ?? exampleAssumptions(project.profile)).clinicians);
 
   for (const assignment of project.assignments) {
     if (seen.has(assignment.productSlug)) continue;
     seen.add(assignment.productSlug);
 
     const metadata = metadataBySlug.get(assignment.productSlug);
-    const cost = calculateProductCost(
-      assignment.productSlug,
-      metadata,
-      fingerprint
-    );
+    const jobs = [
+      ...new Set(project.assignments.filter((a) => a.productSlug === assignment.productSlug).flatMap((a) => a.capabilityIds)),
+    ];
+    // A line with work to carry is priced on the plan that can carry it; a bare product (Explore's
+    // one-clinician price) keeps its published range.
+    const cost = calculateProductCost(assignment.productSlug, metadata, fingerprint, jobs.length > 0 ? { jobs, practice } : {});
 
     // Use the low end of the range: an estimate that overstates cost is as
     // misleading as one that understates it, and min is the figure vendors
@@ -156,6 +164,7 @@ export function calculateProjectCost(
       isEstimate: cost.isEstimate,
       note: [cost.notes, addonNote].filter((n) => !!n).join(". ") || undefined,
       basis: cost.basis,
+      ...(cost.plan ? { plan: cost.plan } : {}),
     });
   }
 

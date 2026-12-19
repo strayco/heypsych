@@ -56,17 +56,17 @@
     "is_specialty_agnostic": true
   },
   "short_description": "Medical claims clearinghouse with flat monthly plans for electronic claims, ERA remittances and eligibility checks; used behind TherapyNotes and Jane.",
-  "long_description": "Claim.MD is a web-based clearinghouse: you (or your EHR) send claims in 837P format, it validates and routes them to payers, and returns remittances (ERA/835) and eligibility responses. Plans are flat monthly: Basic $30/month pay-as-you-go for low volume, Small Volume $60/month including 100 claims, 100 ERAs and 100 eligibility checks, and Unlimited $120/month with unlimited claims and ERAs plus 1,000 eligibility checks. TherapyNotes, Jane and Healthie connect to it. It handles submission and responses; denial follow-up is still your work.",
+  "long_description": "Claim.MD is a web-based clearinghouse: you (or your EHR) send claims in 837P format, it validates and routes them to payers, and returns remittances (ERA/835) and eligibility responses. Plans are flat monthly: Basic is pay-as-you-go for low volume, Small Volume includes 100 claims, 100 ERAs and 100 eligibility checks, and Unlimited has unlimited claims and ERAs plus 1,000 eligibility checks. TherapyNotes, Jane and Healthie connect to it. It handles submission and responses; denial follow-up is still your work.",
   "one_liner": "Predictable flat-rate claim submission for practices that do their own billing.",
   "best_for": [
     "Self-billing practices that want a fixed monthly cost rather than per-claim fees",
     "Practices on Jane, Healthie or another EHR with a direct Claim.MD connection",
     "Prescribers and therapists who want ERA files for automatic payment posting",
-    "Growing practices: Unlimited ($120/month) covers any claim volume"
+    "Growing practices: the Unlimited plan covers any claim volume"
   ],
   "not_for": [
     "Clinicians who want someone else to chase denials and payers",
-    "Very-low-volume billers, for whom Office Ally's free participating-payer claims may cost less",
+    "Very-low-volume billers, who may pay less with Office Ally's participating-payer claims",
     "Clinicians who need credentialing help"
   ],
   "positioning": {
@@ -76,8 +76,8 @@
       "group-practice"
     ],
     "notes": {
-      "insurance-billing": "A flat-rate clearinghouse: $60/month covers 100 claims, ERAs and eligibility checks; $120 is unlimited claims and ERAs.",
-      "group-practice": "Unlimited claims and ERAs at $120/month keeps costs flat as a group's claim volume grows."
+      "insurance-billing": "A flat-rate clearinghouse: Small Volume covers 100 claims, ERAs and eligibility checks a month; Unlimited has unlimited claims and ERAs.",
+      "group-practice": "The Unlimited plan's flat monthly price keeps costs level as a group's claim volume grows."
     },
     "job": "claims"
   },
@@ -95,13 +95,20 @@
         "name": "Basic",
         "price": "$30/month",
         "price_cents": 3000,
-        "description": "Pay only for what you use; for a small number of claims per tax ID."
+        "description": "Pay only for what you use; for a small number of claims per tax ID.",
+        "limits": {
+          "caseload": "low-volume"
+        }
       },
       {
         "name": "Small Volume",
         "price": "$60/month",
         "price_cents": 6000,
-        "description": "100 claims, 100 ERAs and 100 eligibility checks a month."
+        "description": "100 claims, 100 ERAs and 100 eligibility checks a month.",
+        "limits": {
+          "max_claims_per_month": 100,
+          "per": "practice"
+        }
       },
       {
         "name": "Unlimited",
@@ -130,8 +137,8 @@
   },
   "integrations": [],
   "seo": {
-    "title": "Claim.MD: $120/Month Unlimited Claims Clearinghouse",
-    "meta_description": "Claim.MD offers unlimited claims at $120/month flat rate. Affordable clearinghouse for mental health practices with 4,000+ payer connections.",
+    "title": "Claim.MD: Flat-Rate Claims Clearinghouse",
+    "meta_description": "Claim.MD is a web-based clearinghouse with flat monthly plans: it validates and routes claims and returns remittances and eligibility responses.",
     "canonical_url": "https://heypsych.com/tools/for-clinicians/claim-md/",
     "keywords": [
       "Claim.MD",
@@ -143,20 +150,16 @@
     ],
     "faqs": [
       {
-        "q": "How much does Claim.MD cost?",
-        "a": "Claim.MD has three plans (checked October 2026): Basic at $30/month plus $0.30 per claim; Small Volume at $60/month including 100 claims, ERAs and eligibility checks, then $0.50 each; and Unlimited at $120/month for unlimited claims and ERAs with 1,000 eligibility checks. There is no setup fee. Paper claims and attachments cost extra. Confirm current rates on claim.md/pricing."
-      },
-      {
         "q": "Does Claim.MD work with my mental health EHR?",
         "a": "Claim.MD integrates with most practice management systems and EHRs through standard ANSI X12 EDI connections. Mental health EHRs like SimplePractice, TherapyNotes, and others can typically send claims through Claim.MD. Check with your EHR vendor for specific integration instructions."
       },
       {
         "q": "How many payers does Claim.MD connect to?",
-        "a": "Claim.MD connects to over 4,000 payers including all major commercial insurers, Medicare, and Medicaid programs. They handle professional (837P), institutional (837I), and dental (837D) claim types."
+        "a": "Claim.MD says it connects to more than 4,000 payers, including all major commercial insurers, Medicare, and Medicaid programs. They handle professional (837P), institutional (837I), and dental (837D) claim types."
       },
       {
         "q": "Is Claim.MD good for therapy practices?",
-        "a": "It suits therapy practices that bill insurance themselves and want a plain clearinghouse. Low-volume practices can start on the $30/month Basic plan; at roughly 300 or more claims a month the $120 Unlimited plan usually costs less than paying per claim."
+        "a": "It suits therapy practices that bill insurance themselves and want a plain clearinghouse. Low-volume practices can start on the Basic plan; at higher claim volumes the Unlimited plan usually costs less than paying per claim."
       }
     ]
   },

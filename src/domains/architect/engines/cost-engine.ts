@@ -18,6 +18,7 @@ import {
   type CostEstimate,
   getEffectiveProviderCount,
 } from "../schemas";
+import { getCapability, type CapabilityId } from "../schemas/lifecycle";
 
 export type ProductMetadataMap = Map<string, ProductArchitectureMetadata>;
 
@@ -34,6 +35,20 @@ export type ProductCostResult = {
   requiresQuote: boolean;
   notes?: string;
   priceDisplayText?: string; // Fallback display (e.g., "$49/provider/mo") when total can't be calculated
+  /**
+   * The plan the low end is priced on, when the practice or the work ruled
+   * out cheaper plans (see `ProductCostOptions.jobs`). Absent when every plan
+   * fits or the record cannot tell.
+   */
+  plan?: string;
+};
+
+/** How much a practice books, when it is known (from its economics or its example). */
+export type PracticeVolume = {
+  /** Sessions the busiest clinician books a month. */
+  sessionsPerProviderMonth?: number;
+  /** Sessions the whole practice books a month. */
+  sessionsPerPracticeMonth?: number;
 };
 
 export type ProductCostOptions = {
@@ -42,6 +57,18 @@ export type ProductCostOptions = {
    * the product's range. A plan with no monthly price is unknown.
    */
   plan?: string;
+  /**
+   * The work a setup gives this product (Architect capability ids). A plan
+   * whose own limits exclude any of it does not price the setup: a
+   * documentation-only plan cannot be the price of scheduling and claims.
+   */
+  jobs?: CapabilityId[];
+  /**
+   * Price a working practice. Plans the record limits to part-time or
+   * low-volume use are left out unless the practice's known volume fits their
+   * stated caps; numeric caps are compared with what the practice books.
+   */
+  practice?: PracticeVolume;
 };
 
 // ----------------------------------------------------------------------------
@@ -164,6 +191,109 @@ function quoted(productSlug: string, from: number, priceDisplayText: string | un
 }
 
 // ----------------------------------------------------------------------------
+// Plans that can do the work
+// ----------------------------------------------------------------------------
+
+/** What a "documentation features only" plan can carry. */
+const DOCUMENTATION_ONLY: ReadonlySet<CapabilityId> = new Set<CapabilityId>([
+  "ehr-clinical-record",
+  "clinical-documentation",
+  "treatment-planning",
+  "assessments-mbc",
+  "forms-e-signature",
+  "compliance-security",
+]);
+
+type FitContext = { jobs?: CapabilityId[]; practice?: PracticeVolume; providers?: number };
+
+/**
+ * Why a plan cannot price this practice's work, from the plan's own limits;
+ * null when nothing the record says rules it out. A cap the practice's volume
+ * is unknown against cannot rule a plan out (the record cannot tell), but a
+ * plan the record calls part-time or low-volume is not a working practice's
+ * plan unless its stated cap is known to fit.
+ */
+export function planMisfit(plan: PricingTier, ctx: FitContext): string | null {
+  const l = plan.limits;
+  if (!l) return null;
+  const name = plan.name ?? "This plan";
+  const jobs = ctx.jobs ?? [];
+  const missing = jobs.filter((j) => l.excludes?.includes(j));
+  if (missing.length) return `${name} does not include ${missing.map((j) => getCapability(j)?.name.toLowerCase() ?? j).join(", ")}`;
+  if (l.scope === "documentation-only" && jobs.some((j) => !DOCUMENTATION_ONLY.has(j))) return `${name} covers documentation only`;
+  if (l.maxPractitioners !== undefined && ctx.providers !== undefined && ctx.providers > l.maxPractitioners) {
+    return `${name} allows ${l.maxPractitioners} practitioner${l.maxPractitioners === 1 ? "" : "s"}`;
+  }
+  if (!ctx.practice) return null;
+  const volume = l.per === "practice" ? ctx.practice.sessionsPerPracticeMonth : ctx.practice.sessionsPerProviderMonth;
+  // Notes are written per session; claims are counted as sessions (an upper bound).
+  const caps: [number | undefined, string][] = [
+    [l.maxSessionsPerMonth, "sessions"],
+    [l.maxNotesPerMonth, "notes"],
+    [jobs.includes("claims-submission") ? l.maxClaimsPerMonth : undefined, "claims"],
+  ];
+  let knownToFit = false;
+  for (const [cap, unit] of caps) {
+    if (cap === undefined || volume === undefined) continue;
+    if (volume > cap) return `${name} allows ${cap} ${unit} a month${l.per === "practice" ? "" : " per practitioner"}`;
+    knownToFit = true;
+  }
+  if (l.caseload && !knownToFit) return `${name} is for ${l.caseload === "part-time" ? "part-time work" : "a low volume"}`;
+  return null;
+}
+
+/** The cheapest plan that fits, and the range across the plans that fit, at a headcount. */
+function fittingRange(
+  plans: PricingTier[],
+  ctx: FitContext,
+  /** Price the fitting plans even when none of these was ruled out (the free plan was). */
+  always = false
+): { min: number; max: number; plan: string | undefined; reasons: string[] } | null {
+  const reasons: string[] = [];
+  const fitting: { plan: PricingTier; cents: number }[] = [];
+  for (const plan of plans) {
+    const why = planMisfit(plan, ctx);
+    if (why) {
+      reasons.push(why);
+      continue;
+    }
+    const cents = planMonthlyCents(plan, ctx.providers);
+    if (cents === null) return null;
+    fitting.push({ plan, cents });
+  }
+  if (fitting.length === 0 || (reasons.length === 0 && !always)) return null;
+  fitting.sort((a, b) => a.cents - b.cents);
+  return { min: fitting[0].cents, max: fitting[fitting.length - 1].cents, plan: fitting[0].plan.name, reasons };
+}
+
+/**
+ * Whether a published plan includes a capability, from its own limits: false
+ * when the plan excludes it or is documentation-only and it is not
+ * documentation; true otherwise when the product carries it; null when the
+ * plan is not in the record. For sentences such as "video is in the plan
+ * HeyPsych prices".
+ */
+export function planIncludes(metadata: ProductArchitectureMetadata | undefined, planName: string, capabilityId: CapabilityId): boolean | null {
+  // A free plan is not among the priced tiers; it carries its own limits.
+  const free = metadata?.pricing?.freeTier?.name === planName ? metadata.pricing.freeTier : undefined;
+  const plan = metadata?.pricing?.tiers?.find((t) => t.name === planName) ?? free;
+  if (!plan) return null;
+  if (plan.limits?.excludes?.includes(capabilityId)) return false;
+  if (plan.limits?.scope === "documentation-only" && !DOCUMENTATION_ONLY.has(capabilityId)) return false;
+  return metadata!.capabilities.some((c) => c.capabilityId === capabilityId && !c.requiresAddon);
+}
+
+/** Sessions booked a month, from a practice's clinician groups (count, sessions a week, weeks a year). */
+export function practiceVolume(clinicians: { count: number; sessionsPerWeek: number; weeksPerYear: number }[]): PracticeVolume {
+  if (clinicians.length === 0) return {};
+  const perClinician = clinicians.map((g) => (g.sessionsPerWeek * g.weeksPerYear) / 12);
+  return {
+    sessionsPerProviderMonth: Math.round(Math.max(...perClinician)),
+    sessionsPerPracticeMonth: Math.round(clinicians.reduce((t, g, i) => t + g.count * perClinician[i], 0)),
+  };
+}
+
+// ----------------------------------------------------------------------------
 // Product
 // ----------------------------------------------------------------------------
 
@@ -239,6 +369,26 @@ export function calculateProductCost(
   // directory's free profile that never appears in search), so when a paid
   // plan is published the estimate uses its starting price and says a free
   // plan exists. Only a freemium product with no published paid price is $0.
+  const planAwareEarly = options.jobs !== undefined || options.practice !== undefined;
+  const freeMisfit =
+    planAwareEarly && pricing.freeTier?.limits
+      ? planMisfit({ name: pricing.freeTier.name ?? "The free plan", limits: pricing.freeTier.limits }, { jobs: options.jobs, practice: options.practice, providers: headcount })
+      : null;
+  if (pricing.basis === "freemium" && pricing.freeTierAvailable && freeMisfit) {
+    // The free plan cannot carry this practice's work: the cheapest paid plan that can, or unknown.
+    const fitted = fittingRange(pricedPlans(pricing), { jobs: options.jobs, practice: options.practice, providers: headcount }, true);
+    return {
+      slug: productSlug,
+      minMonthlyCents: fitted ? fitted.min : null,
+      maxMonthlyCents: fitted ? fitted.max : null,
+      basis: "freemium",
+      isEstimate: fitted !== null && fingerprint.exactProviderCount === undefined,
+      requiresQuote: false,
+      notes: fitted ? `Priced on ${fitted.plan}: ${[freeMisfit, ...fitted.reasons].join("; ")}` : `${freeMisfit}; no paid plan with a published monthly price fits`,
+      priceDisplayText,
+      ...(fitted?.plan ? { plan: fitted.plan } : {}),
+    };
+  }
   if (pricing.basis === "freemium" && pricing.freeTierAvailable) {
     const paid = pricing.minPriceCents && pricing.minPriceCents > 0 ? pricing.minPriceCents : null;
     return {
@@ -280,17 +430,27 @@ export function calculateProductCost(
   let basis: string = pricing.basis;
   let isEstimate = false;
   const notes: string[] = [];
+  // A setup prices the plan that can do its work for this practice.
+  const planAware = options.jobs !== undefined || options.practice !== undefined;
+  const fitContext: FitContext = { jobs: options.jobs, practice: options.practice };
+  let planName: string | undefined;
 
   switch (pricing.basis) {
     case "per-provider-month": {
       const minPerProvider = startingCents;
       const maxPerProvider = pricing.maxPriceCents ?? minPerProvider;
       if (providerCount !== undefined) {
-        const fromPlans = plans.length > 0 ? rangeFromPlans(plans, minPerProvider, providerCount, true) : null;
+        const fitted = planAware ? fittingRange(plans, { ...fitContext, providers: providerCount }, freeMisfit !== null) : null;
+        const fromPlans = fitted ?? (plans.length > 0 ? rangeFromPlans(plans, minPerProvider, providerCount, true) : null);
+        if (freeMisfit && fitted) fitted.reasons.unshift(freeMisfit);
         minMonthlyCents = fromPlans ? fromPlans.min : minPerProvider * providerCount;
         maxMonthlyCents = fromPlans ? fromPlans.max : maxPerProvider * providerCount;
         isEstimate = fingerprint.exactProviderCount === undefined;
         notes.push(scaledNote(providerCount, isEstimate));
+        if (fitted) {
+          planName = fitted.plan;
+          notes.push(planNote(fitted));
+        }
       } else {
         notes.push("Requires provider count");
         // Generate fallback display text for per-provider pricing
@@ -333,9 +493,15 @@ export function calculateProductCost(
     case "per-practice-month": {
       // A plan that charges per additional provider needs the headcount; without
       // one, the recorded prices stand.
-      const fromPlans = plans.length > 0 ? rangeFromPlans(plans, startingCents, providerCount, false) : null;
+      const fitted = planAware ? fittingRange(plans, { ...fitContext, providers: providerCount }, freeMisfit !== null) : null;
+      const fromPlans = fitted ?? (plans.length > 0 ? rangeFromPlans(plans, startingCents, providerCount, false) : null);
+      if (freeMisfit && fitted) fitted.reasons.unshift(freeMisfit);
       minMonthlyCents = fromPlans ? fromPlans.min : startingCents;
       maxMonthlyCents = fromPlans ? fromPlans.max : pricing.maxPriceCents ?? minMonthlyCents;
+      if (fitted) {
+        planName = fitted.plan;
+        notes.push(planNote(fitted));
+      }
       if (fromPlans && providerCount !== undefined && plans.some(planScales)) {
         isEstimate = fingerprint.exactProviderCount === undefined;
         notes.push(scaledNote(providerCount, isEstimate));
@@ -440,7 +606,13 @@ export function calculateProductCost(
     requiresQuote: false,
     notes: notes.length > 0 ? notes.join("; ") : pricing.notes,
     priceDisplayText,
+    ...(planName ? { plan: planName } : {}),
   };
+}
+
+/** "Priced on Essential: Starter does not include telehealth". */
+function planNote(fitted: { plan: string | undefined; reasons: string[] }): string {
+  return `Priced on ${fitted.plan ?? "the plan that fits"}: ${fitted.reasons.join("; ")}`;
 }
 
 // ============================================================================
