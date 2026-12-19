@@ -104,7 +104,7 @@ export function StudioHeader({
             {context.map((f, i) => (
               <span key={f} className="inline-flex items-center gap-3">
                 {i > 0 && <span aria-hidden className="text-label-tertiary">·</span>}
-                {f}
+                <span>{f}</span>
               </span>
             ))}
             <button type="button" onClick={onEdit} className="ml-1 min-h-[44px] font-semibold lg:min-h-[34px] text-evergreen-800 underline decoration-evergreen-700/60 decoration-[1.5px] underline-offset-[6px] hover:decoration-evergreen-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-evergreen-500/60 sm:ml-3">

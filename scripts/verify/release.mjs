@@ -57,8 +57,16 @@ async function shot(page, name, opts = {}) {
   results.shots.push(file);
 }
 async function settle(page) {
-  await page.waitForFunction(() => !document.body.innerText.includes("Working it out again"), null, { timeout: 30000 });
+  // Practice Architect works out each change a little at a time; wait until every one is.
+  await page.waitForFunction(() => !document.body.innerText.includes("Working it out"), null, { timeout: 30000 });
   await page.waitForTimeout(500);
+}
+/** Practice Architect's domains: a labelled group of buttons around the practice. */
+const domains = (page) => page.getByRole("group", { name: "Practice domains" });
+/** On a phone the panel is a sheet: open it before choosing something inside it. */
+async function openSheet(page) {
+  const handle = page.getByRole("button", { name: "Show more of the panel" });
+  if (await handle.isVisible().catch(() => false)) await handle.click();
 }
 async function to(page, text) {
   // The heading at the top of the screen, below the sticky site header.
@@ -73,16 +81,10 @@ async function fresh(page, url = "/architect") {
   await page.goto(`${BASE}${url}`, { waitUntil: "load" });
 }
 async function open(page, query) {
-  // Practice Architect has no entry screen: a link opens the practice its question implies.
+  // Practice Architect has no entry screen: a link opens the practice its question implies, its
+  // domains around it; a prescriber's asks for visits and fees before showing money.
   await fresh(page, `/architect?${query}`);
-  // Most decisions open on the practice stage by stage, then their preview renames it "with this change";
-  // a prescriber's opens on visits and fees first. Any of the three means the practice is there.
-  await page
-    .getByRole("heading", { name: "The practice, stage by stage" })
-    .or(page.getByRole("heading", { name: "The practice, with this change" }))
-    .or(page.getByRole("button", { name: "Set visits and fees" }))
-    .first()
-    .waitFor({ timeout: 30000 });
+  await domains(page).getByRole("button").first().waitFor({ timeout: 30000 });
   await settle(page);
 }
 
@@ -127,22 +129,32 @@ for (const [tag, viewport] of [["d", { width: 1440, height: 900 }], ["m", { widt
   await shot(page, `${tag}05-find-support`);
   await audit(page, `${tag} find support`);
 
-  // Architect: straight into the example practice, its decisions inside it.
+  // Architect: straight into the example practice, labelled as one: the model of the practice and one panel.
   await fresh(page);
-  await page.getByRole("heading", { name: "The practice, stage by stage" }).waitFor({ timeout: 60000 });
+  await domains(page).getByRole("button").first().waitFor({ timeout: 60000 });
+  await page.getByText(phone ? "Example" : "Example practice", { exact: true }).first().waitFor();
   await settle(page);
   await shot(page, `${tag}06-architect-workspace`);
   await audit(page, `${tag} architect workspace`);
-  await to(page, "The practice, stage by stage");
-  await shot(page, `${tag}08-stages`);
-  // Taking insurance: its consequences across the practice before anything changes.
-  await page.getByRole("button", { name: /Accept insurance/ }).click();
-  const preview = page.getByRole("region", { name: /What would change if you took insurance as well/ });
-  await preview.waitFor();
+  // A domain: what runs it, its numbers and the changes it involves. Arrow keys move to the next domain.
+  await domains(page).getByRole("button", { name: /^Billing/ }).click();
+  await page.getByRole("heading", { name: "Billing", exact: true }).waitFor();
+  await page.keyboard.press("ArrowRight");
+  await page.getByRole("heading", { name: "Operations", exact: true }).waitFor();
+  await domains(page).getByRole("button", { name: /^Billing/ }).click();
   await settle(page);
-  await preview.scrollIntoViewIfNeeded();
-  await shot(page, `${tag}09-consequences`);
-  await audit(page, `${tag} consequences`);
+  await shot(page, `${tag}08-domain`);
+  await audit(page, `${tag} domain`);
+  await page.keyboard.press("Escape");
+  // Taking insurance: previewed across the practice before anything changes, only where the records say it reaches.
+  await openSheet(page);
+  await page.getByRole("button", { name: /Accept insurance/ }).click();
+  await page.getByRole("heading", { name: "Accept insurance" }).waitFor();
+  await domains(page).getByRole("button", { name: /^Intake, changes with insurance/ }).waitFor({ state: "attached" });
+  await domains(page).getByRole("button", { name: /^Billing, changes with insurance/ }).waitFor({ state: "attached" });
+  await settle(page);
+  await shot(page, `${tag}09-preview`);
+  await audit(page, `${tag} preview`);
   if (!phone) {
     await page.emulateMedia({ media: "print" });
     await shot(page, `${tag}10-print-preview`, { fullPage: true });
@@ -150,8 +162,15 @@ for (const [tag, viewport] of [["d", { width: 1440, height: 900 }], ["m", { widt
     results.shots.push(path.join(OUT, "decision-sheet.pdf"));
     await page.emulateMedia({ media: "screen" });
   }
+  // The calculation behind the figure: the change's figures, its assumptions and the six plain answers.
+  if (phone) await page.getByRole("button", { name: /workflow changes?/ }).click();
+  await page.getByRole("button", { name: "See the calculation" }).click();
+  await page.getByRole("dialog").getByText(/Billing now includes insurance claims/).waitFor();
+  await shot(page, `${tag}10b-calculation`);
+  await audit(page, `${tag} calculation`);
+  await page.keyboard.press("Escape");
   // Compare side by side: the whole practice worked out again for each version.
-  await page.getByRole("button", { name: "Compare side by side" }).click();
+  await page.getByRole("button", { name: "Compare", exact: true }).click();
   // A table on a desktop; on a phone the versions stack, so wait for whichever renders.
   await page.getByRole("columnheader", { name: /Take insurance too/ }).or(page.getByText(/Take insurance too/)).filter({ visible: true }).first().waitFor();
   await settle(page);
@@ -159,24 +178,20 @@ for (const [tag, viewport] of [["d", { width: 1440, height: 900 }], ["m", { widt
   await audit(page, `${tag} compare`);
   await page.keyboard.press("Escape");
   // Apply, then undo: nothing is lost.
-  await page.getByRole("button", { name: "Apply to my practice" }).click();
+  await page.getByRole("button", { name: "Apply change" }).click();
+  await page.getByRole("button", { name: "Undo" }).first().waitFor();
   await settle(page);
   await shot(page, `${tag}12-applied`);
   await audit(page, `${tag} applied`);
   await page.getByRole("button", { name: "Undo" }).first().click();
-  await page.getByRole("radio", { name: /Private pay only/ }).waitFor();
+  await page.getByText("Private pay", { exact: true }).first().waitFor();
   await settle(page);
 
   // Offering telehealth: an operational change even when the software already does video.
-  const video = page.getByRole("region", { name: /What would change if you also saw clients online/ });
-  // The decision row re-renders as the undo settles; a click that lands mid-render is tried once more.
-  for (let attempt = 0; attempt < 2 && !(await video.isVisible()); attempt++) {
-    await page.getByRole("button", { name: /Offer telehealth/ }).click();
-    await video.waitFor({ timeout: 10000 }).catch(() => {});
-  }
-  await video.waitFor();
+  await openSheet(page);
+  await page.getByRole("button", { name: /Offer telehealth/ }).click();
+  await page.getByRole("heading", { name: "Offer telehealth" }).waitFor();
   await settle(page);
-  await video.scrollIntoViewIfNeeded();
   await shot(page, `${tag}12b-telehealth`);
   await audit(page, `${tag} telehealth`);
 

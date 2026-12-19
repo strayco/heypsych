@@ -102,9 +102,10 @@ export function ChangeCalculation({
           {view.outcomes.length > 0 && <p className="mt-3 max-w-[52rem] text-[14.5px] leading-relaxed text-label-primary">{view.outcomes.join(" ")}</p>}
         </Section>
       )}
+      {/* The version's own assumptions carry their own heading. */}
       {controls && (
-        <div ref={assumptions} className="scroll-mt-6">
-          <Section title="This version’s assumptions">{controls}</Section>
+        <div ref={assumptions} className="scroll-mt-6 border-t border-separator pt-2">
+          {controls}
         </div>
       )}
       <Section title="Across the practice">

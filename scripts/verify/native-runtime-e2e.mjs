@@ -56,33 +56,41 @@ await step("explore: the work of a practice and what does it", async () => {
   await page.getByRole("button", { name: /Insurance billing/ }).first().click();
   await page.getByRole("link", { name: /Plan it in Practice Architect/ }).first().waitFor();
 });
-await step("architect: opens straight into the practice, stage by stage", async () => {
+await step("architect: opens straight into the example practice, its domains around it", async () => {
   await page.goto(`${BASE}/architect`, { waitUntil: "networkidle" });
-  await page.getByRole("heading", { name: /A solo therapy practice/ }).waitFor({ timeout: 60000 });
-  await page.getByRole("heading", { name: "The practice, stage by stage" }).waitFor({ timeout: 30000 });
-  await page.getByRole("tab", { name: /^Care/ }).click();
-  await page.getByRole("tabpanel").getByRole("heading", { name: "Care" }).waitFor();
+  await page.getByRole("heading", { name: /Solo therapy practice/ }).waitFor({ timeout: 60000 });
+  const domains = page.getByRole("group", { name: "Practice domains" });
+  await domains.getByRole("button", { name: /^Care/ }).click();
+  await page.getByRole("heading", { name: "Care", exact: true }).waitFor();
+  await page.keyboard.press("Escape");
 });
-await step("architect: taking insurance → its consequences → compare → apply → undo", async () => {
-  // A decision taken inside the workspace previews its change.
+await step("architect: taking insurance → its consequences → the calculation → compare → apply → undo", async () => {
+  // A decision taken in the panel previews its change.
   await page.getByRole("button", { name: /Accept insurance/ }).click();
-  // The consequences across the practice: the stage it reaches, the money, and what it takes.
-  const preview = page.getByRole("region", { name: /What would change if you took insurance as well/ });
-  await preview.waitFor();
-  await preview.getByText(/Billing now includes insurance claims/).waitFor();
-  await preview.getByText(/credentialed with that insurer first/).waitFor();
-  await page.getByRole("tab", { name: /^Payment: changes/ }).waitFor();
-  await page.getByRole("button", { name: "Compare side by side" }).click();
+  await page.getByRole("heading", { name: "Accept insurance" }).waitFor();
+  // Where it reaches, from the records: eligibility checks at Intake, the claims work in Billing, nowhere else.
+  await page.getByText("Adds eligibility checks").waitFor();
+  const domains = page.getByRole("group", { name: "Practice domains" });
+  await domains.getByRole("button", { name: /^Intake, changes with insurance/ }).waitFor({ state: "attached" });
+  await domains.getByRole("button", { name: /^Billing, changes with insurance/ }).waitFor({ state: "attached" });
+  await domains.getByRole("button", { name: /^Operations, (covered|\d+ things? to decide)/ }).waitFor({ state: "attached" });
+  // The calculation: the money, what it takes, what is not known.
+  await page.getByRole("button", { name: "See the calculation" }).click();
+  const calculation = page.getByRole("dialog");
+  await calculation.getByText(/Billing now includes insurance claims/).waitFor();
+  await calculation.getByText(/credentialed with that insurer first/).waitFor();
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Compare", exact: true }).click();
   const column = page.getByRole("columnheader", { name: /Take insurance too/ });
   await column.waitFor();
-  await page.waitForFunction(() => !document.body.innerText.includes("Working it out again"), null, { timeout: 30000 });
+  await page.waitForFunction(() => !document.body.innerText.includes("Working it out"), null, { timeout: 30000 });
   await page.keyboard.press("Escape");
-  await page.getByRole("button", { name: "Apply to my practice" }).click();
+  await page.getByRole("button", { name: "Apply change" }).click();
   await page.getByRole("button", { name: "Undo" }).first().click();
-  await page.getByRole("radio", { name: /Private pay only/ }).waitFor();
+  await page.getByText("Private pay", { exact: true }).first().waitFor();
 });
 await step("architect: every setup", async () => {
-  await page.getByRole("button", { name: /Other ways to run it/ }).click();
+  await page.getByRole("button", { name: "See the calculation" }).first().click();
   await page.getByRole("button", { name: "Every complete setup" }).click();
   await page.waitForSelector("text=not beaten on every count");
   await page.keyboard.press("Escape");
@@ -98,6 +106,7 @@ await step("architect: choosing one tool → the full model", async () => {
   await page.evaluate(() => localStorage.clear());
   await page.goto(`${BASE}/architect?plan=choose-tool&services=meds`, { waitUntil: "networkidle" });
   await page.getByRole("heading", { name: /A tool for/ }).first().waitFor({ timeout: 30000 });
+  await page.getByRole("radiogroup", { name: "Part of the work" }).waitFor();
   // A prescribing practice's money waits for its own visits and fees: that is where the model opens.
   await page.getByRole("button", { name: "Set visits and fees" }).first().click();
   await page.waitForSelector("text=A year at full caseload");
