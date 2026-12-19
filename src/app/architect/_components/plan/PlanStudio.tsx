@@ -866,6 +866,20 @@ export function PlanStudio({ live }: { live: ArchitectLive }) {
     setSheetFit(room >= least ? { key: fitKey, max: room, sheetCap: null } : { key: fitKey, max: least, sheetCap: Math.max(200, Math.floor(window.innerHeight - top - least - 10)) });
   }, [fitKey, sheetFit]);
 
+  // Tablets and laptops: the model takes the room below the header (never less than 500px) and the page
+  // scrolls when the panel is longer, instead of the panel being locked into the screen.
+  const headerBox = useRef<HTMLDivElement>(null);
+  const [headerH, setHeaderH] = useState(150);
+  useLayoutEffect(() => {
+    const el = headerBox.current;
+    if (!el) return;
+    const read = () => setHeaderH((h) => (Math.abs(h - el.offsetHeight) < 1 ? h : el.offsetHeight));
+    read();
+    const ro = new ResizeObserver(read);
+    ro.observe(el);
+    return () => ro.disconnect();
+  });
+
   // Escape closes what is open in the workspace (a dialog and a field being edited handle their own).
   const closeRef = useRef(closeAll);
   closeRef.current = closeAll;
@@ -1449,13 +1463,13 @@ export function PlanStudio({ live }: { live: ArchitectLive }) {
   return (
     <div className="bg-canvas" data-decision-print>
       {wide ? (
-        <div className="mx-auto flex h-[calc(100dvh-68px)] min-h-[660px] max-w-[1320px] flex-col px-6 pb-5 pt-5 lg:px-8">
-          {header}
-          <div className="mt-3 grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)_minmax(320px,1fr)] gap-6 lg:grid-cols-[minmax(0,1.42fr)_minmax(380px,1fr)] lg:gap-8 xl:gap-12">
-            <section aria-label="The practice" className="relative min-h-0">
+        <div className="mx-auto flex min-h-[calc(100dvh-68px)] max-w-[1320px] flex-col px-6 pb-6 pt-5 lg:px-8">
+          <div ref={headerBox}>{header}</div>
+          <div className="mt-3 grid grid-cols-[minmax(0,1fr)_minmax(320px,1fr)] items-start gap-6 lg:grid-cols-[minmax(0,1.42fr)_minmax(380px,1fr)] lg:gap-8 xl:gap-12">
+            <section aria-label="The practice" className="relative" style={{ height: Math.max(500, Math.round(viewport.h - 68 - headerH - 12 - 24)) }}>
               {model}
             </section>
-            <aside aria-label="About the practice" className="min-h-0 max-h-full self-start overflow-y-auto overscroll-contain rounded-[16px] border border-separator bg-canvas-elevated px-7 py-6 shadow-[0_1px_2px_rgba(74,67,54,0.04)] xl:px-8">
+            <aside aria-label="About the practice" className="rounded-[16px] border border-separator bg-canvas-elevated px-7 py-6 shadow-[0_1px_2px_rgba(74,67,54,0.04)] xl:px-8">
               {panel}
             </aside>
           </div>

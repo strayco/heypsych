@@ -625,12 +625,14 @@ function Figure({ p, compact = false }: { p: PreviewModel; compact?: boolean }) 
         {f.label}
         <span className={compact ? "text-[12.5px] text-label-secondary" : "text-label-secondary"}> · {compact ? f.basis.replace("your own pay", "your pay") : f.basis}</span>
       </p>
-      <p className={`mt-1.5 flex flex-wrap items-baseline gap-x-3 font-display font-semibold leading-none tracking-[-0.02em] tabular-nums ${compact ? "text-[32px]" : "text-[30px] lg:text-[clamp(2.25rem,1.6rem+1.4vw,2.9rem)]"}`}>
+      <div className="@container">
+      <p className={`mt-1.5 flex flex-nowrap items-baseline gap-x-[0.3em] whitespace-nowrap font-display font-semibold leading-none tracking-[-0.02em] tabular-nums ${compact ? "text-[clamp(1.5rem,9.4cqw,2rem)]" : "text-[clamp(1.4rem,8.8cqw,2.9rem)]"}`}>
         <span className="text-label-primary">{f.now}</span>
         <span aria-hidden className="font-sans text-[0.7em] font-normal text-label-primary">→</span>
         <span className="sr-only"> to </span>
         <span className={f.next === "Not known" ? "text-label-secondary" : "text-evergreen-800"}>{f.next}</span>
       </p>
+      </div>
       {f.delta && <p className={`font-semibold ${tone} ${compact ? "mt-1 text-[15px]" : "mt-1.5 text-[17px]"}`}>{f.delta}</p>}
       {p.summary.opening && !compact && <p className="mt-1.5 text-[14.5px] text-label-secondary">{p.summary.opening}</p>}
     </div>
@@ -752,8 +754,8 @@ function Preview({ p, a, sheet, focus }: { p: PreviewModel; a: PanelActions; she
           <div className="mt-3">{rows}</div>
           {(s.finding || s.work.length > 0 || s.uncertain) && <div className="mt-3">{notes}</div>}
           <div className="mt-1.5">{links}</div>
-          {/* The decision stays in reach however long the change's story is. */}
-          <div className="sticky -bottom-6 -mx-1 mt-1 px-1 pb-1 pt-4" style={{ background: "linear-gradient(to bottom, rgba(253,252,250,0), var(--color-canvas-elevated) 18px)" }}>
+          {/* In the page's flow: on a short screen the page scrolls to it; nothing sits over the change's rows. */}
+          <div className="mt-4">
             {apply}
             <div className="mt-1 flex justify-center">{discard}</div>
           </div>
