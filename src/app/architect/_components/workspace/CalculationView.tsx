@@ -75,31 +75,43 @@ export function ChangeCalculation({
       </p>
       {!withheld && view.figures.length > 0 && (
         <Section title="The figures it moves">
-          {/* Narrow screens scroll the table sideways: the region takes keyboard focus so it can be scrolled. */}
-          <div role="region" aria-label="The figures it moves, now and with the change" tabIndex={0} className="overflow-x-auto rounded-lg focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-evergreen-500/50">
-            <table className="w-full min-w-[520px] border-collapse text-left text-[14.5px]">
-              <thead>
-                <tr className="border-b border-separator text-[13px] text-label-secondary">
-                  <th scope="col" className="py-2 pr-4 font-medium">
-                    <span className="sr-only">Figure</span>
-                  </th>
-                  <th scope="col" className="py-2 pr-4 font-medium">Now</th>
-                  <th scope="col" className="py-2 pr-4 font-medium">With the change</th>
-                  <th scope="col" className="py-2 font-medium">Difference</th>
+          {/* Phones: one figure per row, stacked, so nothing runs off the side; wider screens: the table. */}
+          <ul className="divide-y divide-separator sm:hidden">
+            {view.figures.map((f) => (
+              <li key={f.id} className="py-3">
+                <p className="text-[15px] font-semibold text-label-primary">{f.label}</p>
+                <p className="mt-1 flex flex-wrap items-baseline gap-x-2 text-[15px] tabular-nums">
+                  <span className="text-label-secondary">Now {f.now}</span>
+                  <span aria-hidden className="text-label-tertiary">→</span>
+                  <span className="sr-only">, with the change </span>
+                  <span className="font-semibold text-label-primary">{f.next}</span>
+                </p>
+                {f.delta && <p className={`mt-0.5 text-[14px] ${f.tone === "worse" ? "text-terracotta-700" : f.tone === "better" ? "text-evergreen-800" : "text-label-secondary"}`}>{f.delta}</p>}
+              </li>
+            ))}
+          </ul>
+          <table className="hidden w-full border-collapse text-left text-[14.5px] sm:table">
+            <thead>
+              <tr className="border-b border-separator text-[13px] text-label-secondary">
+                <th scope="col" className="py-2 pr-4 font-medium">
+                  <span className="sr-only">Figure</span>
+                </th>
+                <th scope="col" className="py-2 pr-4 font-medium">Now</th>
+                <th scope="col" className="py-2 pr-4 font-medium">With the change</th>
+                <th scope="col" className="py-2 font-medium">Difference</th>
+              </tr>
+            </thead>
+            <tbody>
+              {view.figures.map((f) => (
+                <tr key={f.id} className="border-b border-separator last:border-b-0">
+                  <th scope="row" className="py-2.5 pr-4 font-normal text-label-primary">{f.label}</th>
+                  <td className="py-2.5 pr-4 tabular-nums text-label-secondary">{f.now}</td>
+                  <td className="py-2.5 pr-4 font-semibold tabular-nums text-label-primary">{f.next}</td>
+                  <td className={`py-2.5 tabular-nums ${f.tone === "worse" ? "text-terracotta-700" : f.tone === "better" ? "text-evergreen-800" : "text-label-secondary"}`}>{f.delta ?? "—"}</td>
                 </tr>
-              </thead>
-              <tbody>
-                {view.figures.map((f) => (
-                  <tr key={f.id} className="border-b border-separator last:border-b-0">
-                    <th scope="row" className="py-2.5 pr-4 font-normal text-label-primary">{f.label}</th>
-                    <td className="py-2.5 pr-4 tabular-nums text-label-secondary">{f.now}</td>
-                    <td className="py-2.5 pr-4 font-semibold tabular-nums text-label-primary">{f.next}</td>
-                    <td className={`py-2.5 tabular-nums ${f.tone === "worse" ? "text-terracotta-700" : f.tone === "better" ? "text-evergreen-800" : "text-label-secondary"}`}>{f.delta ?? "—"}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+              ))}
+            </tbody>
+          </table>
           {view.outcomes.length > 0 && <p className="mt-3 max-w-[52rem] text-[14.5px] leading-relaxed text-label-primary">{view.outcomes.join(" ")}</p>}
         </Section>
       )}
