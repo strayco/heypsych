@@ -86,7 +86,11 @@ it before changing anything a visitor sees. In short:
   use whose own context says otherwise). A plain boxed warning keeps every
   warning the record carries (`plainBoxedWarning`).
 - Product prices on any page come from the cost engine (the landscape's
-  `monthlyCents`); written blurbs and comparisons carry none of their own.
+  `monthlyCents`); written blurbs, FAQs and comparisons carry none of their
+  own, nor unattributed superlatives, user counts or compliance claims
+  (`tests/unit/product-copy.test.ts`). A setup prices each product on the
+  cheapest plan whose own `limits` fit the work it is given and the
+  practice's volume (`calculateProductCost(..., { jobs, practice })`).
 - Releases (`docs/active/RELEASING.md`): every production deploy is checked
   by `.github/workflows/production-integrity.yml`. Documentation ships with
   code, never alone. Every indexable page sets its own canonical on the page,

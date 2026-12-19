@@ -3230,6 +3230,29 @@ lead:
   (`first-choices.ts`, `treatments-for-condition.ts`).
 - `/psychiatrists` ends with the Find care next-steps band.
 
+**Plan-aware pricing and product copy (D, after the critique, merged `bf9e120e`).**
+- A tier may carry `limits` (part-time or low-volume caseload, a
+  documentation-only scope, excluded capabilities, monthly caps on sessions,
+  notes, claims, active clients or practitioners, per practitioner or
+  practice), taken only from the tier's own name and description.
+  `calculateProductCost(..., { jobs, practice })` prices the cheapest plan
+  whose limits fit the work a setup gives the product and the practice's
+  volume, and names the plan; without jobs (profiles, Explore) the published
+  range is unchanged. The optimizer and the practice's software lines price
+  this way. Example: ICANotes $35 → $75 (Full-Time Non-Prescribing),
+  SimplePractice $49 → $79 when the work needs telehealth or claims, IntakeQ
+  $59.90 → $84.90, TheraNest $29 → $89; 16 products annotated.
+- 45 product records: prices out of descriptions, fit lists, positioning
+  notes, FAQs and SEO text; 48 unsourced FAQs removed; superlatives, user
+  counts and compliance claims kept only as "X states…" with a source; each
+  profile's answers agree with its coverage and cost data (SimplePractice's
+  telehealth and claims start on Essential). `tests/unit/product-copy.test.ts`
+  fails on a price or unattributed claim in product copy.
+- Left as data questions: GoodTherapy's supervision credit comes only from
+  its category; Heard is priced per provider though its plans read per
+  business; provider-network copy keeps unsourced specifics (credentialing
+  times, payout timing).
+
 **Checks.** `native-runtime-e2e.mjs` and `release.mjs` follow the new
 `/practice` and `/blueprint`; e2e specs follow the rebuilt `/tools` and
 homepage.
