@@ -273,6 +273,8 @@ export function effectsAnswer(effects: SideEffect[]): string | null {
   // A long entry ("Movement side effects: shaking, stiffness…") answers by its name.
   const names = effects
     .map((e) => e.effect.split(/[:(]/)[0].replace(/\s*[,;]\s*$/, "").trim())
+    // "Gastrointestinal Symptoms" reads "Gastrointestinal symptoms": records title-case some names; acronyms stay.
+    .map((name) => name.replace(/(?<=\s)([A-Z])([a-z]+)\b/g, (_, a: string, b: string) => a.toLowerCase() + b))
     .filter((name) => name.length >= 3 && name.length <= 40)
     .slice(0, 3)
     .map((name, i) => (i === 0 ? upperFirst(name) : lowerFirst(name)));

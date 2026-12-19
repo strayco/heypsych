@@ -61,9 +61,23 @@ export interface ComparisonCell {
   more?: { label: string; items: CellItem[] } | null;
 }
 
+/** Something every treatment compared shares on one dimension, said once across them. */
+export interface SharedLine {
+  /** "Both FDA-approved for", "Both carry a boxed warning", "Both". */
+  label: string;
+  items: CellItem[];
+  text?: string | null;
+  /** A shared boxed warning reads as one. */
+  tone?: "caution" | null;
+}
+
 export interface DifferenceRow {
   id: "uses" | "timing" | "effects" | "risks" | "taken";
   label: string;
+  /** What they share on this dimension, said once; the cells then hold only what differs. */
+  both: SharedLine[];
+  /** Every cell says the same thing, so the shared line says it for all of them. */
+  allSame?: boolean;
   cells: ComparisonCell[];
 }
 
@@ -76,9 +90,13 @@ export interface TreatmentComparisonModel {
   effectsNote: string | null;
   /** Statements true of every treatment compared that the table does not already show. */
   shared: string[];
+  /** "Both are SSRI antidepressants.": the shared kind, which a page's subtitle may already say. */
+  sharedClass: string | null;
   evidence: { slug: string; name: string; text: string | null; placeInCare: string | null; sources: number }[];
   /** Each record's last update, for the method note. */
   updated: { name: string; date: string | null }[];
+  /** Conditions every treatment compared is used for that have a page: where to go next. */
+  conditions: { slug: string; name: string }[];
 }
 
 const norm = (s: string) => s.toLowerCase().replace(/\([^)]*\)/g, " ").replace(/[^a-z0-9]+/g, " ").trim();
@@ -127,21 +145,38 @@ export function compareTreatments(records: TreatmentV3[]): TreatmentComparisonMo
   const useCount = new Map<string, number>();
   for (const list of listedUses) for (const key of new Set(list.map(conditionKey))) useCount.set(key, (useCount.get(key) ?? 0) + 1);
   const sharedUse = (u: ConditionUse) => (useCount.get(conditionKey(u)) ?? 0) === all;
-  const useItems = (list: ConditionUse[]) =>
-    [...list].sort((a, b) => Number(sharedUse(b)) - Number(sharedUse(a))).map((u) => ({ text: conditionLabel(u.name), shared: all > 1 && sharedUse(u) }));
+  const bothWord = all === 2 ? "Both" : "All";
+  // A use every treatment lists is said once, across them; each cell keeps the uses that differ.
+  const isShared = (u: ConditionUse) => all > 1 && sharedUse(u);
+  const useItems = (list: ConditionUse[]) => list.filter((u) => !isShared(u)).map((u) => ({ text: conditionLabel(u.name) }));
+  const approvedEverywhere = (u: ConditionUse) => approvedKeys.every((set) => set.has(conditionKey(u)));
+  const sharedUses = all > 1 ? (listedUses[0] ?? []).filter(isShared) : [];
+  const usesBoth: SharedLine[] = [];
+  const sharedApprovedUses = sharedUses.filter(approvedEverywhere);
+  const sharedOtherUses = sharedUses.filter((u) => !approvedEverywhere(u));
+  if (sharedApprovedUses.length) usesBoth.push({ label: `${bothWord} FDA-approved for`, items: sharedApprovedUses.map((u) => ({ text: conditionLabel(u.name), shared: true })) });
+  if (sharedOtherUses.length) usesBoth.push({ label: `${bothWord} used for`, items: sharedOtherUses.map((u) => ({ text: conditionLabel(u.name), shared: true })) });
+  const also = (label: string) => (usesBoth.length ? `Also ${/^[A-Z][a-z]/.test(label) ? label.charAt(0).toLowerCase() + label.slice(1) : label}` : label);
   const usesRow: DifferenceRow = {
     id: "uses",
     label: "What it is used for",
+    both: usesBoth,
     cells: items.map(({ kind, groups }, i) => {
       if (listedUses[i].length === 0) {
         return groups.extra.length
           ? { label: isDrugLike(kind) ? "Used off-label for" : "Also used for", items: groups.extra.map((u) => ({ text: conditionLabel(u.name) })) }
           : { items: [], empty: "unknown" as const, emptyText: "Not in HeyPsych’s records" };
       }
+      const rest = listedUses[i].filter((u) => !isShared(u));
+      if (rest.length === 0) return { items: [], text: "No other uses in its record" };
       if (isDrugLike(kind) && groups.approved) {
-        return { label: "FDA-approved for", items: useItems(groups.main), more: groups.other.length ? { label: "Also used for", items: useItems(groups.other) } : null };
+        const main = useItems(groups.main);
+        const other = useItems(groups.other);
+        return main.length
+          ? { label: also("FDA-approved for"), items: main, more: other.length ? { label: "Also used for", items: other } : null }
+          : { label: also("Used for"), items: other };
       }
-      return { label: kind === "therapy" || kind === "complementary" ? "Commonly used for" : "Used for", items: useItems(listedUses[i]) };
+      return { label: also(kind === "therapy" || kind === "complementary" ? "Commonly used for" : "Used for"), items: useItems(listedUses[i]) };
     }),
   };
 
@@ -177,6 +212,7 @@ export function compareTreatments(records: TreatmentV3[]): TreatmentComparisonMo
   const timingRow: DifferenceRow = {
     id: "timing",
     label: "How soon it tends to help",
+    both: [],
     cells: items.map(({ t, course }) => {
       // When people first notice a difference, so every cell in the row means the same thing.
       const when = onsetClause(t);
@@ -212,6 +248,7 @@ export function compareTreatments(records: TreatmentV3[]): TreatmentComparisonMo
   const effectsRow: DifferenceRow = {
     id: "effects",
     label: "Common side effects",
+    both: [],
     cells: effectLists.map((list) =>
       list.length
         ? { items: list.slice(0, 5).map((e) => ({ text: e.effect, note: showNotes ? e.note : null, shared: all > 1 && (effectCount.get(effectKey(e.effect)) ?? 0) === all })) }
@@ -223,19 +260,30 @@ export function compareTreatments(records: TreatmentV3[]): TreatmentComparisonMo
   // treatment carries word for word is marked in common here and not repeated below.
   const boxes = items.map(({ x }) => boxedPlainOf(x));
   const sameBox = all > 1 && boxes.every((b) => b && b === boxes[0]);
+  // The serious risks each record names first, and which of them every record names (by the risk's name).
+  const riskKey = (h: string) => norm(h.split(/[:(—–-]/)[0] ?? h);
+  const seriousShown = items.map(({ risks }, i) => {
+    const boxed = boxes[i];
+    // A serious risk the boxed warning already states is not repeated beside it.
+    const restates = (h: string) => Boolean(boxed) && ((/suicid/i.test(h) && /suicid/i.test(boxed!)) || (/dementia/i.test(h) && /dementia/i.test(boxed!)));
+    return risks.serious.filter((w) => !restates(w.headline)).slice(0, 3);
+  });
+  const riskCount = new Map<string, number>();
+  for (const list of seriousShown) for (const key of new Set(list.map((w) => riskKey(w.headline)))) riskCount.set(key, (riskCount.get(key) ?? 0) + 1);
   const risksRow: DifferenceRow = {
     id: "risks",
     label: "Notable risks",
+    // A boxed warning every treatment carries word for word is a shared safety fact: said once, across them.
+    both: sameBox ? [{ label: `${bothWord} carry the same boxed warning`, items: [], text: boxes[0], tone: "caution" }] : [],
     cells: items.map(({ t, risks }, i) => {
       const list: CellItem[] = [];
       const boxed = boxes[i];
-      if (boxed) list.push({ text: `Boxed warning: ${boxed}`, shared: sameBox });
-      // A serious risk the boxed warning already states is not repeated beside it.
-      const restates = (h: string) => Boolean(boxed) && ((/suicid/i.test(h) && /suicid/i.test(boxed!)) || (/dementia/i.test(h) && /dementia/i.test(boxed!)));
-      for (const w of risks.serious.filter((w) => !restates(w.headline)).slice(0, 3)) list.push({ text: sentences(w.headline, 1) ?? w.headline });
+      if (boxed && !sameBox) list.push({ text: `Boxed warning: ${boxed}` });
+      for (const w of seriousShown[i]) list.push({ text: sentences(w.headline, 1) ?? w.headline, shared: all > 1 && (riskCount.get(riskKey(w.headline)) ?? 0) === all });
       const never = doNotCombineOf(t);
       if (never.length) list.push({ text: `Not taken with ${joinNames(never.map(inSentence))}` });
       if (!list.length && risks.contraindications.absolute.length) list.push({ text: `Usually not used when: ${risks.contraindications.absolute.join("; ")}` });
+      if (!list.length && sameBox) return { items: [], text: "Nothing more in its record" };
       return list.length ? { items: list } : { items: [], empty: "unknown" as const, emptyText: "Not in HeyPsych’s records" };
     }),
   };
@@ -244,6 +292,7 @@ export function compareTreatments(records: TreatmentV3[]): TreatmentComparisonMo
   const takenRow: DifferenceRow = {
     id: "taken",
     label: "How it is taken",
+    both: [],
     cells: items.map(({ t, course }) => {
       const taken = howTaken(t);
       if (taken) return { items: [], text: taken };
@@ -256,12 +305,21 @@ export function compareTreatments(records: TreatmentV3[]): TreatmentComparisonMo
     }),
   };
 
+  // A dimension on which every record says exactly the same thing ("By mouth, once daily") is said once, for all of them.
+  for (const row of [timingRow, takenRow]) {
+    const texts = row.cells.map((c) => (c.empty ? null : c.text ?? null));
+    if (all > 1 && texts.every((x) => x && x === texts[0]) && row.cells.every((c) => !c.label)) {
+      row.both = [{ label: bothWord, items: [], text: texts[0] }];
+      row.allSame = true;
+    }
+  }
+
   // What they share, stated only when true of all, and only what the table does not already show: shared uses
   // are in the opening sentence, and shared side effects and boxed warnings are marked in common in the table.
   const shared: string[] = [];
   const both = all === 2 ? "Both" : "All";
   const classes = treatments.map((tr) => tr.classLine);
-  if (classes[0] && !classes[0].includes("·") && classes.every((c) => c === classes[0])) shared.push(`${both} are ${plural(classes[0])}.`);
+  const sharedClass = classes[0] && !classes[0].includes("·") && classes.every((c) => c === classes[0]) ? `${both} are ${plural(classes[0])}.` : null;
   const access = records.map((t) => t.clinical_profile?.access ?? {});
   if (access.every((a) => a.generic_available === true)) shared.push(`${both} are available as generics.`);
   if (items.every(({ kind }) => kind === "medication") && access.every((a) => a.prescription_required === true)) shared.push(`${both} need a prescription.`);
@@ -271,8 +329,9 @@ export function compareTreatments(records: TreatmentV3[]): TreatmentComparisonMo
     return {
       slug: t.identity.slug,
       name: treatments[i].name,
-      text: ev?.level ?? ev?.efficacy?.text ?? null,
-      placeInCare: ev?.placeInCare ? sentences(ev.placeInCare, 2) : null,
+      // Whole sentences, two at most, and one on where it fits: the treatment's own page has the rest.
+      text: sentences(ev?.level ?? ev?.efficacy?.text ?? null, 2),
+      placeInCare: ev?.placeInCare ? sentences(ev.placeInCare, 1) : null,
       sources: sourcesOf(t).length,
     };
   });
@@ -283,7 +342,9 @@ export function compareTreatments(records: TreatmentV3[]): TreatmentComparisonMo
     rows: [usesRow, timingRow, effectsRow, risksRow, takenRow],
     effectsNote,
     shared,
+    sharedClass,
     evidence,
     updated: records.map((t, i) => ({ name: treatments[i].name, date: month(t.editorial?.lastUpdated ?? t.editorial?.lastReviewed) })),
+    conditions: sharedUses.filter((u) => u.hasPage).map((u) => ({ slug: u.slug, name: conditionLabel(u.name) })),
   };
 }
