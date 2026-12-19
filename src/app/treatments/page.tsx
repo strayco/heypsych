@@ -3,7 +3,9 @@ import { DirectoryIntro } from "@/components/directory/DirectoryIntro";
 import { TREATMENT_KINDS } from "@/components/directory/topics";
 import { SITE_CONFIG } from "@/lib/seo/config";
 import { HubSearch } from "@/components/treatments/hub/HubSearch";
-import { CompareBand, KindTiles, type KindTile } from "@/components/treatments/hub/HubParts";
+import { CompareBand, KindRows, type KindTile } from "@/components/treatments/hub/HubParts";
+import { ConditionOptions } from "@/components/treatments/hub/ConditionOptions";
+import { conditionOptions } from "@/domains/hubs/condition-options";
 import { examples, hubItems, kindGroups } from "@/domains/visual/treatment-groups";
 import { curatedComparisons } from "@/domains/visual/treatment-relations";
 
@@ -36,13 +38,16 @@ export const metadata: Metadata = {
 };
 
 /**
- * The Treatment destination: search, the kinds of treatment as one composed
- * view (medications by family, therapies, procedures, complementary
- * approaches, research), the way into comparing two, and every treatment
- * Complete browsing lives on the kind hubs, which list every treatment. Built from the local records; static.
+ * The Treatment destination, built around the question people bring to it:
+ * what are the options for this condition? Search first; then a condition's
+ * usual first choices with their guideline basis (the composed view of the
+ * hub); then the kinds of treatment as a few rows; then the way into
+ * comparing two. Complete browsing lives on the kind hubs, which list every
+ * treatment. Built from the local records; static.
  */
 export default async function TreatmentsPage() {
   const items = await hubItems();
+  const options = await conditionOptions();
   const medication = await kindGroups("medication");
   const counts = Object.fromEntries(TREATMENT_KINDS.map((k) => [k.id, items.filter((i) => i.groups.includes(k.id)).length]));
   const kind = (id: string) => TREATMENT_KINDS.find((k) => k.id === id)!;
@@ -60,7 +65,8 @@ export default async function TreatmentsPage() {
     <div className="bg-canvas">
       <DirectoryIntro title="Treatments" tone="sky" seed="treatments" trail={[]} description="Medicines, therapies, procedures and complementary approaches: what each is for, what to expect, and how they compare." compact />
       <HubSearch items={items} label="Search treatments" placeholder="Search by name or brand, e.g. Zoloft, CBT, TMS" noun="treatments">
-        <KindTiles tiles={tiles} />
+        <ConditionOptions options={options} title="Treatment options for a condition" lede="The usual first choices, as the guidelines name them, and why." />
+        <KindRows tiles={tiles} />
         <CompareBand starts={starts} />
       </HubSearch>
     </div>

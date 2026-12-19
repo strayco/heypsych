@@ -131,6 +131,7 @@ export default async function TreatmentPage({ params }: { params: Promise<{ slug
   // left out; the rest of the page does not depend on it.
   let comparison: Matrix | null = null;
   let comparedFor: string | null = null;
+  let comparedSlug: string | null = null;
   try {
     const x = buildTreatmentExperience(treatment);
     const main = x.uses.find((u) => u.fdaApproved && u.hasPage) ?? x.uses.find((u) => u.hasPage && !u.offLabel);
@@ -142,6 +143,7 @@ export default async function TreatmentPage({ params }: { params: Promise<{ slug
       comparison = firstChoiceComparison(main.name, list, await loadTreatmentFacts(picks), self, therapyFirst);
       if (comparison && comparison.rows.length < 2) comparison = null;
       comparedFor = comparison ? main.name : null;
+      comparedSlug = comparison ? main.slug : null;
     }
   } catch (error) {
     console.error("[TreatmentPage] Comparison failed; leaving it out:", slug, error);
@@ -158,7 +160,7 @@ export default async function TreatmentPage({ params }: { params: Promise<{ slug
         />
       ))}
 
-      <TreatmentReference treatment={treatment} comparison={comparison} comparedFor={comparedFor} />
+      <TreatmentReference treatment={treatment} comparison={comparison} comparedFor={comparedFor} comparedSlug={comparedSlug} />
     </>
   );
 }

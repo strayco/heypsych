@@ -56,81 +56,67 @@ function Art({ id, className }: { id: IllustrationId; className: string }) {
   );
 }
 
-/** The kinds of treatment, composed: medications large with their families, the rest beside it. */
-export function KindTiles({ tiles }: { tiles: KindTile[] }) {
-  const [lead, ...rest] = tiles;
+/**
+ * The kinds of treatment as a few calm rows: what each kind is, in one line,
+ * and the way into it (a medicine's families, a few examples of the rest).
+ * Each kind keeps its own picture, small, for recognition; the complete list
+ * of every kind lives on its own hub.
+ */
+export function KindRows({ tiles }: { tiles: KindTile[] }) {
   return (
-    <section aria-labelledby="kinds" className="mx-auto max-w-[1320px] px-5 pt-12 sm:px-8 sm:pt-16">
+    <section aria-labelledby="kinds" className="mx-auto max-w-[1320px] px-5 pt-14 sm:px-8 sm:pt-16">
       <h2 id="kinds" className="hp-heading">
         Kinds of treatment
       </h2>
-      <div className="mt-6 grid gap-4 lg:grid-cols-12">
-        {lead && (
-          <article className="overflow-hidden rounded-[28px] bg-white ring-1 ring-separator lg:col-span-7 lg:row-span-2">
-            {lead.art && <Art id={lead.art} className="aspect-[16/7]" />}
-            <div className="p-6 sm:p-8">
-              <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                <h3 className="hp-heading">
-                  <Link href={lead.href} className="hover:text-evergreen-800">
-                    {lead.title}
+      <ul className="mt-6 border-t border-separator">
+        {tiles.map((k) => (
+          <li key={k.id} className="border-b border-separator">
+            <div className="grid gap-x-8 gap-y-3 py-6 sm:grid-cols-[7rem_minmax(0,1fr)] lg:grid-cols-[8.5rem_minmax(0,1fr)_minmax(0,1.35fr)] lg:items-start lg:gap-x-12">
+              {k.art ? <Art id={k.art} className="hidden aspect-[4/3] rounded-[16px] sm:block" /> : <div aria-hidden className="hidden sm:block" />}
+              <div className="min-w-0">
+                <h3 className="font-display text-[26px] font-semibold leading-tight text-label-primary">
+                  <Link href={k.href} className="hover:text-evergreen-800">
+                    {k.title}
                   </Link>
                 </h3>
+                <p className="mt-1.5 max-w-[34rem] text-[15.5px] leading-relaxed text-label-secondary">{k.description}</p>
               </div>
-              <p className="mt-2 max-w-[38rem] text-[16px] leading-relaxed text-label-secondary">{lead.description}</p>
-              {lead.families && (
-                <ul className="mt-6 grid gap-x-8 border-t border-separator sm:grid-cols-2">
-                  {lead.families.map((f) => (
-                    <li key={f.id} className="border-b border-separator">
-                      <Link href={`${lead.href}#family-${f.id}`} className="group flex min-h-12 items-center justify-between gap-3 py-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
-                        <span className="text-[16px] font-medium text-label-primary group-hover:text-evergreen-800">{f.label}</span>
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              )}
-              <Link href={lead.href} className="group mt-6 inline-flex min-h-11 items-center gap-1.5 text-[15.5px] font-semibold text-evergreen-700 hover:text-evergreen-900">
-                All {lead.noun} <ArrowRight aria-hidden className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
-              </Link>
-            </div>
-          </article>
-        )}
-        {rest.map((k, i) => (
-          <article key={k.id} className={`overflow-hidden rounded-[28px] ring-1 ring-separator ${i < 2 ? "lg:col-span-5" : "lg:col-span-6"} ${k.art ? "bg-white" : "bg-mist-50"}`}>
-            <div className={k.art ? "grid sm:grid-cols-[minmax(0,1fr)_9.5rem]" : ""}>
-              <div className="p-6">
-                <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                  <h3 className="hp-heading">
-                    <Link href={k.href} className="hover:text-evergreen-800">
-                      {k.title}
-                    </Link>
-                  </h3>
-                </div>
-                <p className="mt-1.5 text-[15.5px] leading-relaxed text-label-secondary">{k.description}</p>
+              <div className="min-w-0 sm:col-start-2 lg:col-start-3">
+                {/* The ways in (families, examples) from a tablet up; on a phone the kind's own hub lists them all. */}
+                <div className="hidden sm:block">
+                {k.families && (
+                  <ul className="flex flex-wrap gap-x-1.5 gap-y-1 text-[15px] leading-relaxed">
+                    {k.families.map((f, i, all) => (
+                      <li key={f.id}>
+                        <Link href={`${k.href}#family-${f.id}`} className="text-label-primary underline decoration-separator-opaque underline-offset-4 hover:text-evergreen-800 hover:decoration-evergreen-700">
+                          {f.label}
+                        </Link>
+                        {i < all.length - 1 && <span aria-hidden className="text-label-quaternary"> ·</span>}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                {k.examples && k.examples.length > 0 && <MemberLinks members={k.examples} />}
                 {k.links && (
-                  <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-1">
+                  <ul className="flex flex-wrap gap-x-5 gap-y-1">
                     {k.links.map((l) => (
                       <li key={l.href}>
-                        <Link href={l.href} className="inline-flex min-h-10 items-center gap-1.5 text-[15px] font-semibold text-evergreen-700 underline decoration-evergreen-200 underline-offset-4 hover:decoration-evergreen-700">
+                        <Link href={l.href} className="text-[15px] text-label-primary underline decoration-separator-opaque underline-offset-4 hover:text-evergreen-800 hover:decoration-evergreen-700">
                           {l.label}
                         </Link>
                       </li>
                     ))}
                   </ul>
                 )}
-                {k.examples && k.examples.length > 0 && (
-                  <div className="mt-3">
-                    <p className="text-[13px] font-semibold text-label-tertiary">For example</p>
-                    <div className="mt-1">
-                      <MemberLinks members={k.examples} />
-                    </div>
-                  </div>
-                )}
+                </div>
+                <Link href={k.href} className="group inline-flex min-h-11 items-center gap-1.5 text-[15px] font-semibold text-evergreen-700 hover:text-evergreen-900 sm:mt-2">
+                  {k.id === "investigational" ? "All treatments in research" : `All ${k.noun}`} <ArrowRight aria-hidden className="h-4 w-4 transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none" />
+                </Link>
               </div>
-              {k.art && <Art id={k.art} className="hidden h-full min-h-[10rem] sm:block" />}
             </div>
-          </article>
+          </li>
         ))}
-      </div>
+      </ul>
     </section>
   );
 }
