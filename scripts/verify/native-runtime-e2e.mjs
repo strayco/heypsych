@@ -59,7 +59,8 @@ await step("explore: the work of a practice and what does it", async () => {
   await page.getByRole("link", { name: /See how it fits my practice/ }).first().waitFor();
 });
 await step("architect: opens straight into the example practice, its domains around it", async () => {
-  await page.goto(`${BASE}/architect`, { waitUntil: "networkidle" });
+  // Architect holds a live-updates connection open: wait for the page and its own elements, not an idle network.
+  await page.goto(`${BASE}/architect`, { waitUntil: "load" });
   await page.getByRole("heading", { name: /Solo therapy practice/ }).waitFor({ timeout: 60000 });
   const domains = page.getByRole("group", { name: "Practice domains" });
   await domains.getByRole("button", { name: /^Care/ }).click();
@@ -104,9 +105,9 @@ await step("server paths with I/O (products API, gap counter)", async () => {
 await step("architect: choosing one tool → the full model", async () => {
   // A first visit from a link opens the practice its question implies (here a prescriber's).
   // Cleared from another page, so the workspace cannot save its practice back on the way out.
-  await page.goto(`${BASE}/blueprint`, { waitUntil: "networkidle" });
+  await page.goto(`${BASE}/blueprint`, { waitUntil: "load" });
   await page.evaluate(() => localStorage.clear());
-  await page.goto(`${BASE}/architect?plan=choose-tool&services=meds`, { waitUntil: "networkidle" });
+  await page.goto(`${BASE}/architect?plan=choose-tool&services=meds`, { waitUntil: "load" });
   // It opens on the first option for that part of the work, previewed in the practice (never applied).
   await page.getByText(/A tool for /).first().waitFor({ timeout: 30000 });
   // A prescribing practice's money waits for its own visits and fees: that is where the model opens.
