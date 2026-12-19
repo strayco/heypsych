@@ -107,7 +107,8 @@ export function StudioHeader({
                 <span>{f}</span>
               </span>
             ))}
-            <button type="button" onClick={onEdit} className="ml-1 min-h-[44px] font-semibold lg:min-h-[34px] text-evergreen-800 underline decoration-evergreen-700/60 decoration-[1.5px] underline-offset-[6px] hover:decoration-evergreen-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-evergreen-500/60 sm:ml-3">
+            {/* A 44px target at every width: the row keeps its height, the hit area reaches past the word. */}
+            <button type="button" onClick={onEdit} className="relative ml-1 min-h-[44px] font-semibold text-evergreen-800 underline decoration-evergreen-700/60 decoration-[1.5px] underline-offset-[6px] after:absolute after:inset-x-[-10px] after:inset-y-[-5px] after:content-[''] hover:decoration-evergreen-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-evergreen-500/60 sm:ml-3 lg:min-h-[34px]">
               Edit<span className="sr-only"> the assumptions</span>
             </button>
           </p>

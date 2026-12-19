@@ -59,6 +59,7 @@ import {
   previewSummary,
   priceRangeText,
   RING,
+  previewTitle,
   shortWhatIf,
   snapshotOf,
   toolOptions,
@@ -176,6 +177,9 @@ interface Preview {
   /** Opened for the question the clinician came with, not chosen on the page. */
   arrival?: boolean;
 }
+
+/** One name for a change wherever it appears: the decision, its preview and its column in Compare ("Accept insurance"). */
+const nameOfWhatIf = (id: string, phrase: string) => previewTitle(id, shortWhatIf(id, phrase));
 
 type PanelKind = "overview" | "domain" | "preview" | "function";
 
@@ -330,10 +334,10 @@ export function PlanStudio({ live }: { live: ArchitectLive }) {
         // Worked out again with the assumptions the clinician set in its preview.
         const project = { ...r.computed.whatIf.project, economics: edited };
         const after = snapshotOf(project, metadataMap);
-        out.set(r.id, { id: r.id, kind: r.kind, name: shortWhatIf(r.id, r.phrase), phrase: r.phrase, group: GROUP_OF[r.kind], project, after, change: explainChange(before, after, r.kind) });
+        out.set(r.id, { id: r.id, kind: r.kind, name: nameOfWhatIf(r.id, r.phrase), phrase: r.phrase, group: GROUP_OF[r.kind], project, after, change: explainChange(before, after, r.kind) });
         return;
       }
-      out.set(r.id, { id: r.id, stale, kind: r.kind, name: shortWhatIf(r.id, r.phrase), phrase: r.phrase, group: GROUP_OF[r.kind], project: r.computed.whatIf.project, after: r.computed.after, change: r.computed.change });
+      out.set(r.id, { id: r.id, stale, kind: r.kind, name: nameOfWhatIf(r.id, r.phrase), phrase: r.phrase, group: GROUP_OF[r.kind], project: r.computed.whatIf.project, after: r.computed.after, change: r.computed.change });
     };
     for (const r of whatIfs.rows) add(r, false);
     // While the practice is worked out again, a version on screen keeps its last figures, marked as such.
@@ -930,6 +934,7 @@ export function PlanStudio({ live }: { live: ArchitectLive }) {
   const names = new Map([...before.map.lanes, ...shown.map.lanes].map((l) => [l.slug, l.name]));
   const current = (project.plan?.current ?? []).map((a) => ({ slug: a.productSlug, name: a.productName }));
   const exampleOnly = !project.plan?.edited && !project.economics?.entered?.length && !project.economics?.confirmed.length && !current.length;
+  const ownNumbers = !!project.economics?.entered?.length || !!project.economics?.confirmed.length;
   const role = ROLE_CHOICES.find((r) => r.id === p.roles[0])?.label;
   const figures = answers.figures;
   const examples = answers.certainty.examples.length > 0;
@@ -1260,7 +1265,8 @@ export function PlanStudio({ live }: { live: ArchitectLive }) {
           }
         : null,
     lines: overviewLines,
-    provenance: examples ? (exampleOnly ? "Built on example figures." : "Built on your numbers and example figures where you have not set yours.") : "Built on the numbers you set.",
+    // Whose numbers: only figures the clinician entered or confirmed are theirs (an applied change is not a number they set).
+    provenance: examples ? (ownNumbers ? "Built on your numbers and example figures where you have not set yours." : "Built on example figures.") : "Built on the numbers you set.",
     withheld: answers.withheld,
     invalid: !figures && answers.issues ? answers.issues.map((i) => i.message).join(" ") : null,
     unresolved: unresolved.map((u) => ({ stageId: u.stageId, text: u.text })),

@@ -82,7 +82,7 @@ export function stageNumbers(stage: JourneyStageId, a: EconomicsAssumptions): St
           field(a, { path: `payers.${p.id}.collectionRate`, key: "payers", label: p.kind === "insurance" ? "Collected from insurers" : "Collected from clients", unit: "percent", max: 1, value: p.collectionRate, write: (x, v) => set({ collectionRate: v ?? 0 })(x) })
         );
         if (p.kind === "insurance") {
-          out.push(field(a, { path: `payers.${p.id}.paymentLagMonths`, key: "payers", label: "Insurers pay after", unit: "count", per: "months", integer: true, max: 6, value: p.paymentLagMonths, write: (x, v) => set({ paymentLagMonths: v ?? 0 })(x) }));
+          out.push(field(a, { path: `payers.${p.id}.paymentLagMonths`, key: "payers", label: "Insurers pay after", unit: "count", per: p.paymentLagMonths === 1 ? "month" : "months", integer: true, max: 6, value: p.paymentLagMonths, write: (x, v) => set({ paymentLagMonths: v ?? 0 })(x) }));
         }
       }
       if (a.payers.some((p) => p.kind === "private-pay")) {

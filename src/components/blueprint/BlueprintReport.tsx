@@ -10,6 +10,7 @@
  */
 
 import Link from "next/link";
+import { LocalDate } from "./LocalDate";
 import type { Block, BlueprintDocument, Cell, Provenance, Tone } from "@/domains/blueprint/types";
 
 const TONE_TEXT: Record<Tone, string> = {
@@ -44,10 +45,6 @@ const PRINT_CSS = `
   [data-blueprint] a { color: inherit; text-decoration: none; }
 }
 `;
-
-function formatDate(iso: string) {
-  return new Date(iso).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" });
-}
 
 function CellView({ cell }: { cell: Cell }) {
   if (typeof cell === "string") return <>{cell}</>;
@@ -286,7 +283,7 @@ export function BlueprintReport({
         </Title>
         {subtitle && <p className="mt-2.5 text-[16px] text-label-secondary">{subtitle}</p>}
         <p className="mt-2 text-[14px] text-label-tertiary">
-          Worked out {formatDate(doc.generatedAt)} · {doc.sample ? "Sample report" : `Report ${doc.id.slice(0, 8).toUpperCase()}`}
+          Worked out <LocalDate iso={doc.generatedAt} /> · {doc.sample ? "Sample report" : `Report ${doc.id.slice(0, 8).toUpperCase()}`}
         </p>
         {actions && <div className="mt-5 flex flex-wrap gap-2 print:hidden">{actions}</div>}
         {doc.headline.length > 0 && (

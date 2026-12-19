@@ -62,11 +62,12 @@ export function DepthSheet({ title, onClose, children, wide = false }: { title: 
           <h2 id="depth-sheet-title" className="font-display text-[22px] leading-tight text-label-primary">
             {title}
           </h2>
-          <button type="button" onClick={onClose} aria-label="Close" className="-mr-2 rounded-full p-2 text-label-secondary hover:bg-fill-quaternary hover:text-label-primary">
+          <button type="button" onClick={onClose} aria-label="Close" className="-my-2 -mr-2.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-label-secondary hover:bg-fill-quaternary hover:text-label-primary focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-evergreen-500/50">
             <X className="h-4.5 w-4.5" />
           </button>
         </header>
-        <div className="flex-1 overflow-y-auto px-5 py-6 sm:px-7">{children}</div>
+        {/* Scroll padding keeps a focused field clear of a sheet's own sticky footer (the numbers' result bar). */}
+        <div className="flex-1 scroll-pb-28 overflow-y-auto px-5 py-6 sm:px-7">{children}</div>
       </div>
     </div>
   );

@@ -23,6 +23,7 @@ import {
   formatDollars,
   formatPercent,
   formatSessions,
+  monthlyOperatingProfitCents,
   type AssumptionKey,
   type ClinicianGroup,
   type ClinicianPay,
@@ -173,14 +174,18 @@ function Group({
           {title}
         </h3>
         {isExample ? (
-          <button
-            type="button"
-            onClick={() => onConfirm(keys)}
-            className="rounded-full bg-caution-tint px-2.5 py-1 text-[12px] font-medium text-caution-900 hover:bg-caution-100"
-            title="These are example values. Confirm them if they match your practice."
-          >
-            Some are examples · These are right
-          </button>
+          // What the group is (examples), and the one thing to do about it (confirm them), kept apart.
+          <span className="flex items-center gap-1">
+            <span className="rounded-full bg-caution-tint px-2.5 py-1 text-[12px] font-medium text-caution-900">Examples</span>
+            <button
+              type="button"
+              onClick={() => onConfirm(keys)}
+              aria-label={`Confirm the example values for ${title.toLowerCase()} as yours`}
+              className="-mr-2 min-h-[44px] rounded-full px-3 text-[13px] font-semibold text-evergreen-800 underline decoration-evergreen-700/50 underline-offset-4 hover:bg-fill-quaternary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-evergreen-500/60"
+            >
+              Confirm
+            </button>
+          </span>
         ) : (
           <span className="rounded-full bg-fill-quaternary px-2.5 py-1 text-[12px] font-medium text-label-secondary">Your values</span>
         )}
@@ -576,26 +581,29 @@ export function EconomicsPanel({
       </div>
 
       {result.status === "complete" && (
-        // Phones: the full result sits below the form, so keep what opening
-        // takes and what covers the costs in view while editing. right-20
-        // keeps it clear of the site-wide back-to-top button (right-6, 48px).
+        // Phones: what these numbers give stays in view while they are edited: the month's operating
+        // profit (Practice Architect's figure), what opening takes and what covers the costs. It is in the
+        // flow and as wide as the fields, so any field can be scrolled clear of it; it leads to the full result.
         <a
           href="#economics-result-title"
-          className="fixed left-3 right-20 bottom-3 z-30 flex items-center justify-between gap-3 rounded-2xl bg-evergreen-900 px-4 py-3 text-white shadow-card-1 lg:hidden"
+          className="sticky bottom-0 z-20 block rounded-2xl bg-evergreen-900 px-4 py-3 text-white shadow-card-1 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-evergreen-500/60 lg:hidden"
         >
-          <span className="min-w-0">
-            <span className="block text-[12px] text-white/70">To open</span>
-            <span className="block text-[17px] font-semibold tabular-nums">{formatDollars(result.figures.startup.totalCents)}</span>
+          <span className="flex items-baseline justify-between gap-3">
+            <span className="text-[13px] text-white/80">Monthly operating profit</span>
+            <span className="text-[19px] font-semibold tabular-nums">{formatDollars(monthlyOperatingProfitCents(result.figures))}</span>
           </span>
-          <span className="text-right">
-            <span className="block text-[12px] text-white/70">Break-even</span>
-            <span className="block text-[15px] font-semibold tabular-nums">
-              {result.figures.breakEven.sessionsPerWeek === null ? "Not reached" : `${formatSessions(result.figures.breakEven.sessionsPerWeek)}/wk`}
+          <span className="mt-1 flex items-baseline justify-between gap-3 text-[13px] text-white/80">
+            <span>
+              To open <span className="font-semibold tabular-nums text-white">{formatDollars(result.figures.startup.totalCents)}</span>
+            </span>
+            <span>
+              Break-even{" "}
+              <span className="font-semibold tabular-nums text-white">{result.figures.breakEven.sessionsPerWeek === null ? "not reached" : `${formatSessions(result.figures.breakEven.sessionsPerWeek)} a week`}</span>
             </span>
           </span>
         </a>
       )}
-      <aside className="space-y-4 pb-20 lg:sticky lg:top-36 lg:pb-0" aria-label="Results">
+      <aside className="space-y-4 lg:sticky lg:top-36" aria-label="Results">
         <ResultCard result={result} changes={changes} softwareWhy={softwareWhy} />
         {COMMERCE_UI_ENABLED ? (
           <BlueprintOffer project={{ ...project, economics }} surface="architect-economics" />
