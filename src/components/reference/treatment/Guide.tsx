@@ -197,10 +197,11 @@ export function Guide({ items, label, aliases = {} }: { items: GuideItem[]; labe
             id={item.id}
             role="region"
             aria-labelledby={rowId}
-            hidden={!isOpen}
+            // A closed panel is hidden by a utility class, not the hidden attribute: Tailwind's base layer
+            // hides [hidden] with !important, which neither the no-script style above nor print:!block can undo.
             className={`hp-guide-panel scroll-mt-24 border-b border-separator pb-10 pt-3 focus-visible:outline-none print:!block lg:col-start-2 lg:row-start-1 lg:[grid-row-end:-1] lg:rounded-[26px] lg:border-b-0 lg:bg-white lg:p-9 lg:ring-1 lg:ring-separator lg:shadow-[0_1px_2px_rgba(74,67,54,0.05),0_12px_32px_rgba(74,67,54,0.06)] xl:p-11 ${
-              i === 0 ? "max-lg:group-data-[chosen=false]/guide:hidden" : ""
-            } ${chosen ? "hp-panel-in" : ""}`}
+              isOpen ? "" : "hidden"
+            } ${i === 0 ? "max-lg:group-data-[chosen=false]/guide:hidden" : ""} ${chosen ? "hp-panel-in" : ""}`}
           >
             {item.panel}
           </section>,
