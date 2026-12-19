@@ -84,10 +84,10 @@ export function StudioHeader({
       <div className="flex items-start justify-between gap-6">
         <div className="min-w-0">
           <div className="flex items-center justify-between gap-4">
-            <p className="text-[12px] font-semibold uppercase leading-none tracking-[0.3em] text-evergreen-800 sm:text-[13px]">Practice Architect</p>
+            <p className={`font-semibold uppercase leading-none text-evergreen-800 ${compact ? "text-[11px] tracking-[0.28em]" : "text-[12px] tracking-[0.3em] sm:text-[13px]"}`}>Practice Architect</p>
           </div>
-          <div className="mt-1.5 flex items-center gap-1.5 sm:mt-2">
-            <h1 className="hp-title min-w-0 text-[clamp(1.9rem,1.35rem+2.4vw,3.5rem)]">{title}</h1>
+          <div className={`flex items-center gap-1.5 ${compact ? "mt-1" : "mt-1.5 sm:mt-2"}`}>
+            <h1 className={`hp-title min-w-0 ${compact ? "text-[27px]" : "text-[clamp(1.9rem,1.35rem+2.4vw,3.5rem)]"}`}>{title}</h1>
             <button
               ref={toggle}
               type="button"
@@ -95,12 +95,12 @@ export function StudioHeader({
               aria-controls={panelId}
               aria-label="Practice details"
               onClick={() => setOpen((o) => !o)}
-              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-label-primary transition-colors hover:bg-fill-quaternary focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-evergreen-500/50"
+              className="-my-1 flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-label-primary transition-colors hover:bg-fill-quaternary focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-evergreen-500/50"
             >
               <ChevronDown aria-hidden className={`h-6 w-6 transition-transform duration-200 sm:h-7 sm:w-7 ${open ? "rotate-180" : ""}`} strokeWidth={1.6} />
             </button>
           </div>
-          <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0 text-[15px] text-label-primary sm:text-[17px]">
+          <p className={`flex flex-wrap items-center gap-x-3 gap-y-0 text-label-primary ${compact ? "text-[15px]" : "mt-1 text-[15px] sm:text-[17px]"}`}>
             {context.map((f, i) => (
               <span key={f} className="inline-flex items-center gap-3">
                 {i > 0 && <span aria-hidden className="text-label-tertiary">·</span>}

@@ -410,21 +410,18 @@ function Figure({ p, compact = false }: { p: PreviewModel; compact?: boolean }) 
   const tone = f.tone === "worse" ? "text-terracotta-700" : f.tone === "better" ? "text-evergreen-800" : "text-label-secondary";
   return (
     <div>
-      <p className={compact ? "text-[15px] leading-tight text-label-primary" : "text-[15px] text-label-primary"}>
+      <p className={compact ? "flex flex-wrap items-baseline gap-x-1.5 text-[14px] leading-tight text-label-primary" : "text-[15px] text-label-primary"}>
         {f.label}
-        <span className={compact ? "block text-[13px] text-label-secondary" : "text-label-secondary"}>
-          {compact ? "" : " · "}
-          {compact ? f.basis.replace(/^./, (c) => c.toUpperCase()) : f.basis}
-        </span>
+        <span className={compact ? "text-[12.5px] text-label-secondary" : "text-label-secondary"}> · {compact ? f.basis.replace("your own pay", "your pay") : f.basis}</span>
       </p>
-      <p className={`mt-1.5 flex flex-wrap items-baseline gap-x-3 font-display font-semibold leading-none tracking-[-0.02em] tabular-nums ${compact ? "text-[38px]" : "text-[30px] lg:text-[clamp(2.25rem,1.6rem+1.4vw,2.9rem)]"}`}>
+      <p className={`mt-1.5 flex flex-wrap items-baseline gap-x-3 font-display font-semibold leading-none tracking-[-0.02em] tabular-nums ${compact ? "text-[32px]" : "text-[30px] lg:text-[clamp(2.25rem,1.6rem+1.4vw,2.9rem)]"}`}>
         <span className="text-label-primary">{f.now}</span>
         <span aria-hidden className="font-sans text-[0.7em] font-normal text-label-primary">→</span>
         <span className="sr-only"> to </span>
         <span className={f.next === "Not known" ? "text-label-secondary" : "text-evergreen-800"}>{f.next}</span>
       </p>
-      {f.delta && <p className={`mt-1.5 font-semibold ${tone} ${compact ? "text-[16px]" : "text-[17px]"}`}>{f.delta}</p>}
-      {p.summary.opening && <p className="mt-1.5 text-[14.5px] text-label-secondary">{p.summary.opening}</p>}
+      {f.delta && <p className={`font-semibold ${tone} ${compact ? "mt-1 text-[15px]" : "mt-1.5 text-[17px]"}`}>{f.delta}</p>}
+      {p.summary.opening && !compact && <p className="mt-1.5 text-[14.5px] text-label-secondary">{p.summary.opening}</p>}
     </div>
   );
 }
@@ -475,26 +472,26 @@ function Preview({ p, a, sheet, focus }: { p: PreviewModel; a: PanelActions; she
     </p>
   );
   const apply = (
-    <button type="button" onClick={a.onApply} disabled={p.stale} className="min-h-[54px] w-full rounded-[12px] bg-evergreen-900 px-6 font-display text-[21px] font-medium text-white shadow-[0_6px_16px_rgba(17,47,35,0.22)] transition-colors hover:bg-evergreen-950 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-evergreen-500/50 disabled:opacity-60">
+    <button type="button" onClick={a.onApply} disabled={p.stale} className={`w-full rounded-[12px] bg-evergreen-900 px-6 font-display font-medium ${sheet ? "min-h-[48px] text-[19px]" : "min-h-[54px] text-[21px]"} text-white shadow-[0_6px_16px_rgba(17,47,35,0.22)] transition-colors hover:bg-evergreen-950 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-evergreen-500/50 disabled:opacity-60`}>
       {p.stale ? "Working it out…" : "Apply change"}
     </button>
   );
   const discard = (
-    <button type="button" onClick={a.onDiscard} className="min-h-[46px] rounded-[12px] px-5 text-[17px] font-semibold text-evergreen-800 hover:bg-ivory focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-evergreen-500/50">
+    <button type="button" onClick={a.onDiscard} className="min-h-[44px] rounded-[12px] px-4 text-[17px] font-semibold text-evergreen-800 hover:bg-ivory focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-evergreen-500/50">
       Discard
     </button>
   );
 
-  const rule = sheet ? <hr className="my-3 border-separator" /> : <Rule />;
+  const rule = sheet ? <hr className="my-2 border-separator" /> : <Rule />;
   return (
     <div>
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0">
           <p className={`${eyebrow} text-terracotta-700`}>Preview</p>
-          <h2 ref={heading} tabIndex={-1} className={`mt-1.5 font-display font-semibold leading-[1.04] tracking-[-0.02em] text-label-primary focus:outline-none ${sheet ? "text-[30px]" : "text-[clamp(2rem,1.5rem+1.2vw,2.6rem)]"}`}>
+          <h2 ref={heading} tabIndex={-1} className={`font-display font-semibold leading-[1.04] tracking-[-0.02em] text-label-primary focus:outline-none ${sheet ? "mt-0.5 text-[26px]" : "mt-1.5 text-[clamp(2rem,1.5rem+1.2vw,2.6rem)]"}`}>
             {s.title}
           </h2>
-          {s.assumption && <p className={`mt-1.5 leading-snug text-label-secondary ${sheet ? "text-[16px]" : "text-[17px]"}`}>{s.assumption}</p>}
+          {s.assumption && <p className={`leading-snug text-label-secondary ${sheet ? "mt-1 text-[15px]" : "mt-1.5 text-[17px]"}`}>{s.assumption}</p>}
         </div>
         <button type="button" onClick={a.onDiscard} aria-label="Close the preview" className={closeButton}>
           <X aria-hidden className="h-5 w-5" strokeWidth={1.75} />
@@ -514,9 +511,9 @@ function Preview({ p, a, sheet, focus }: { p: PreviewModel; a: PanelActions; she
       {rule}
       {sheet ? (
         <>
-          <button type="button" aria-expanded={rowsOpen} aria-controls={rowsId} onClick={() => setRowsOpen((o) => !o)} className="-my-1.5 flex min-h-[48px] w-full items-center justify-between gap-3 text-left focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-evergreen-500/50 rounded">
+          <button type="button" aria-expanded={rowsOpen} aria-controls={rowsId} onClick={() => setRowsOpen((o) => !o)} className="-my-1.5 flex min-h-[44px] w-full items-center justify-between gap-3 text-left focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-evergreen-500/50 rounded">
             {/* The amber dot is the phone's legend: these are the domains lit on the model. */}
-            <span className="flex items-center gap-2.5 font-display text-[21px] font-semibold tracking-[-0.01em] text-label-primary">
+            <span className="flex items-center gap-2.5 font-display text-[19px] font-semibold tracking-[-0.01em] text-label-primary">
               {s.rows.length > 0 && <span aria-hidden className="inline-block h-2.5 w-2.5 shrink-0 rounded-full bg-[#C98A3D]" />}
               {s.rows.length === 1 ? "1 workflow change" : `${s.rows.length} workflow changes`}
               <span className="sr-only"> ({s.legend.toLowerCase()}, marked in amber on the practice)</span>
@@ -524,14 +521,18 @@ function Preview({ p, a, sheet, focus }: { p: PreviewModel; a: PanelActions; she
             <ChevronDown aria-hidden className={`h-6 w-6 text-label-primary transition-transform duration-200 ${rowsOpen ? "rotate-180" : ""}`} strokeWidth={1.6} />
           </button>
           <div id={rowsId} hidden={!rowsOpen} className="pt-3">
+            {s.opening && <p className="mb-3 text-[14px] text-label-secondary">{s.opening}</p>}
             {rows}
             <div className="mt-3">{notes}</div>
             <div className="mt-1">{links}</div>
           </div>
-          {rule}
-          <div className="grid grid-cols-[auto_1fr] items-center gap-3">
-            {discard}
-            {apply}
+          {/* The decision stays at the foot of the sheet while anything above it scrolls. */}
+          <div className="sticky -bottom-[calc(12px+env(safe-area-inset-bottom))] -mx-5 bg-paper px-5 pb-[calc(12px+env(safe-area-inset-bottom))] sm:-mx-7 sm:px-7">
+            {rule}
+            <div className="grid grid-cols-[auto_1fr] items-center gap-3">
+              {discard}
+              {apply}
+            </div>
           </div>
         </>
       ) : (

@@ -21,9 +21,21 @@ describe("the practice model's layout", () => {
         // Phones show the legend in the sheet (no legend row); a row of its own must hold too.
         const g = layoutModel({ width, maxHeight, items: ITEMS, compact: true, centreLabel: null, legendWidth });
         expect(checkModel(g), `phone ${width}×${maxHeight}`).toEqual([]);
-        expect(g.node, `node at ${width}`).toBeGreaterThanOrEqual(width >= 330 ? 64 : 60);
+        expect(g.node, `node at ${width}`).toBeGreaterThanOrEqual(width >= 340 ? 64 : 54);
         expect(g.node).toBeLessThanOrEqual(72);
         expect(g.labelSize).toBeGreaterThanOrEqual(15);
+      }
+    }
+  });
+
+  it("holds on a phone while a preview shares the screen: the ring shrinks, nodes stay above 44px", () => {
+    for (let width = 343; width <= 398; width += 1) {
+      for (let maxHeight = 320; maxHeight <= 420; maxHeight += 5) {
+        const g = layoutModel({ width, maxHeight, items: ITEMS, compact: true, centreLabel: null, legendWidth: 0 });
+        expect(checkModel(g), `phone ${width}×${maxHeight}`).toEqual([]);
+        expect(g.height, `fits ${width}×${maxHeight}`).toBeLessThanOrEqual(maxHeight + 1);
+        expect(g.node).toBeGreaterThanOrEqual(52);
+        expect(g.labelSize).toBeGreaterThanOrEqual(14);
       }
     }
   });

@@ -120,7 +120,9 @@ function assumptionFor(id: string, kind: WhatIfKind | "option", before: Practice
             : added.pay.kind === "salary"
               ? `, on a ${formatDollars(added.pay.annualCents)} salary`
               : "";
-      return `One more ${added.label.toLowerCase().replace(/s$/, "")} at ${formatSessions(added.sessionsPerWeek)} sessions a week${pay}.`;
+      // "Associate clinicians" → "associate": the noun the profession uses, short enough for one line on a phone.
+      const who = added.label.toLowerCase().replace(/s$/, "").replace(/^associate clinician$/, "associate");
+      return `One more ${who} at ${formatSessions(added.sessionsPerWeek)} sessions a week${pay}.`;
     }
     return `${after.model.headcount} ${after.model.headcount === 1 ? "clinician" : "clinicians"} instead of ${before.model.headcount}.`;
   }

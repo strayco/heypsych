@@ -117,12 +117,12 @@ export function BottomSheet({
             swipe.current = null;
             onExpandedChange(!open);
           }}
-          className="flex h-8 w-full touch-none items-center justify-center rounded-t-[26px] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-inset focus-visible:ring-evergreen-500/50"
+          className="flex h-7 w-full touch-none items-center justify-center rounded-t-[26px] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-inset focus-visible:ring-evergreen-500/50"
         >
           <span aria-hidden className="h-[5px] w-11 rounded-full bg-label-quaternary/80" />
         </button>
         <div
-          className={`px-5 pb-[calc(16px+env(safe-area-inset-bottom))] sm:px-7 ${open ? "overflow-y-auto overscroll-contain" : "max-h-[min(184px,25dvh)] overflow-hidden"}`}
+          className={`px-5 pb-[calc(12px+env(safe-area-inset-bottom))] sm:px-7 ${open ? "overflow-y-auto overscroll-contain" : "max-h-[min(184px,25dvh)] overflow-hidden"}`}
           style={open ? { maxHeight: maxOpen } : undefined}
           // A control reached by keyboard opens the sheet, so none is ever hidden while focused. Taps
           // never do: the sheet must not move under a finger before its click lands.

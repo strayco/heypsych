@@ -114,15 +114,17 @@ export function layoutModel(o: LayoutOptions): ModelGeometry {
   const measure = o.measure ?? estimateWidth;
   const W = Math.max(280, o.width);
   const compact = o.compact;
-  const labelSize = compact ? 15 : W >= 620 ? 20 : 18;
+  // Phones keep 15px labels; a ring shrunk to share a phone screen with the preview sheet takes 14px.
+  const labelSize = compact ? (o.maxHeight < 300 ? 14 : 15) : W >= 620 ? 20 : 18;
   const labelH = Math.round(labelSize * 1.3);
   const labelGap = compact ? 4 : 10;
   const stroke = compact ? 1.25 : 1.5;
   const rim = compact ? 3 : 5;
   const margin = compact ? 5 : 7;
   const pad = 4;
-  // Phones: 64 to 72 pixel nodes (60 on the narrowest screens), never below a comfortable touch target.
-  const nodeOf = (r: number) => (compact ? clamp(0.42 * r, W >= 330 ? 64 : 60, 72) : clamp(0.39 * r, 84, 112));
+  // Phones: 64 to 72 pixel nodes on a full-size ring; a ring shrunk to make room for the preview sheet
+  // takes them down to 52, still well above a 44px touch target.
+  const nodeOf = (r: number) => (compact ? clamp(0.44 * r, 52, 72) : clamp(0.39 * r, 84, 112));
   const centreSize = 26;
   const centreH = Math.round(centreSize * 1.2);
 
@@ -145,7 +147,7 @@ export function layoutModel(o: LayoutOptions): ModelGeometry {
     inlineLegend = o.legendWidth === 0 || (o.legendWidth + 16 < W / 2 - bottomW / 2 && !compact);
     const below = node / 2 + labelGap + labelH + (inlineLegend ? 0 : legendRow) + pad;
     const rH = (o.maxHeight - stroke - pad - below) / 2;
-    r = Math.max(compact ? 110 : 150, Math.min(rW, rH, compact ? 200 : 290));
+    r = Math.max(compact ? 104 : 150, Math.min(rW, rH, compact ? 200 : 290));
     node = nodeOf(r);
   }
   const cx = W / 2;

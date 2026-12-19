@@ -22,7 +22,7 @@
  * engines and the setup plan.
  */
 
-import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import type { JourneyStageId } from "@/domains/architect/world/practice-map";
 import { useArchitectProducts } from "@/domains/architect/hooks/useArchitectProducts";
 import type { ClinicalRole } from "@/domains/architect/schemas/fingerprint";
@@ -841,9 +841,11 @@ export function PlanStudio({ live }: { live: ArchitectLive }) {
     setSheetOpen(!!preview || !!stageSel);
   }, [preview?.id, stageSel]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Phones: the domain just chosen stays in view above the sheet it opened (a short scroll, the user's own doing).
+  // Phones: a domain the clinician chose on the model stays in view above the sheet it opened (a short
+  // scroll, their own doing). A decision's preview needs none: the model is fitted above its sheet.
+  const [keepInView, setKeepInView] = useState(0);
   useEffect(() => {
-    if (wide || !stageSel) return;
+    if (wide || !stageSel || preview || !keepInView) return;
     const frame = window.requestAnimationFrame(() => {
       const node = document.querySelector<HTMLElement>('[aria-label="Practice domains"] button[aria-pressed="true"]');
       const sheetEl = document.querySelector<HTMLElement>('section[aria-label="About the practice"]');
@@ -852,7 +854,36 @@ export function PlanStudio({ live }: { live: ArchitectLive }) {
       if (over > 0) window.scrollBy({ top: over, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
     });
     return () => window.cancelAnimationFrame(frame);
-  }, [stageSel, wide]);
+  }, [keepInView]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Phones: a change previewed shows the whole practice above its sheet, so the page returns to the top.
+  useEffect(() => {
+    if (wide || !preview?.id || window.scrollY === 0) return;
+    window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  }, [preview?.id, wide]);
+
+  // Phones: while a change is previewed, the whole model shares the first screen with the sheet. The
+  // space above the sheet is measured once per preview, before paint, and the model is sized to it
+  // (its nodes stay above a 44px touch target); the sheet's own content scrolls if it must.
+  const modelBox = useRef<HTMLElement>(null);
+  /** The model's height while a preview is open, and the sheet's cap when the two would not both fit. */
+  const [previewFit, setPreviewFit] = useState<{ id: string; max: number; sheetCap: number | null } | null>(null);
+  const fitId = !wide && preview ? preview.id : null;
+  useLayoutEffect(() => {
+    if (!fitId) {
+      if (previewFit) setPreviewFit(null);
+      return;
+    }
+    if (previewFit?.id === fitId) return;
+    const sheetEl = document.querySelector<HTMLElement>('section[aria-label="About the practice"]');
+    const box = modelBox.current;
+    if (!sheetEl || !box) return;
+    const top = box.getBoundingClientRect().top + window.scrollY;
+    const room = Math.floor(window.innerHeight - top - sheetEl.offsetHeight - 10);
+    // The model never goes below its smallest whole size; when the sheet would leave less, the sheet gives way and scrolls.
+    const least = 330;
+    setPreviewFit(room >= least ? { id: fitId, max: room, sheetCap: null } : { id: fitId, max: least, sheetCap: Math.max(240, Math.floor(window.innerHeight - top - least - 10)) });
+  }, [fitId, previewFit]);
 
   // Escape closes what is open in the workspace (a dialog and a field being edited handle their own).
   const closeRef = useRef(closeAll);
@@ -1234,7 +1265,10 @@ export function PlanStudio({ live }: { live: ArchitectLive }) {
       setStageSel(id);
       setDrill(!!id && previewing);
       setFocusPanel(id ? "domain" : "overview");
-      if (id) setAnnounce(`${STAGE_UI[id].title}.`);
+      if (id) {
+        setAnnounce(`${STAGE_UI[id].title}.`);
+        setKeepInView((n) => n + 1);
+      }
     },
     onOption: (id) => choose(id, "domain"),
     onChangeFunction: (id) => setStation(id),
@@ -1265,7 +1299,10 @@ export function PlanStudio({ live }: { live: ArchitectLive }) {
     const next = id as JourneyStageId | null;
     setStageSel(next);
     setDrill(!!next && previewing);
-    if (next) setSheetOpen(true);
+    if (next) {
+      setSheetOpen(true);
+      setKeepInView((n) => n + 1);
+    }
     setAnnounce(next ? `${STAGE_UI[next].title}${previewing && affected.includes(next) ? `: ${consequences?.stages.find((s) => s.stageId === next)?.notes[0] ?? "changes"}` : `, ${domainStatus(shown.map.stages.find((s) => s.id === next)!).toLowerCase()}`}.` : previewing ? `Preview: ${summary?.title ?? ""}.` : "The practice now.");
   };
 
@@ -1327,7 +1364,7 @@ export function PlanStudio({ live }: { live: ArchitectLive }) {
       centre={(size) => <PracticeEnvironment environment={environment} size={size} />}
       centreLabel={environment.art ? "Your practice" : null}
       fill={wide}
-      maxHeight={wide ? undefined : compact ? Math.round((viewport.w - 32) * 1.25) : Math.max(460, Math.min(viewport.w - 64, viewport.h - 68 - 150 - 230))}
+      maxHeight={wide ? undefined : previewFit && previewFit.id === preview?.id ? previewFit.max : compact ? Math.round((viewport.w - 32) * 1.25) : Math.max(460, Math.min(viewport.w - 64, viewport.h - 68 - 150 - 230))}
       onSelect={onNode}
     />
   );
@@ -1362,12 +1399,14 @@ export function PlanStudio({ live }: { live: ArchitectLive }) {
           </div>
         </div>
       ) : (
-        <div className="flex min-h-[calc(100dvh-68px)] flex-col">
-          <div className="px-4 pt-4 sm:px-8 sm:pt-6">{header}</div>
-          <section aria-label="The practice" className="mt-2 px-4 sm:mt-4 sm:px-8">
+        // No scroll anchoring: the model is resized on purpose to share the first screen with a preview's
+        // sheet, and the browser must not scroll the page to compensate.
+        <div className="flex min-h-[calc(100dvh-68px)] flex-col [overflow-anchor:none]">
+          <div className="px-4 pt-2.5 sm:px-8 sm:pt-6">{header}</div>
+          <section ref={modelBox} aria-label="The practice" className="mt-0.5 px-4 sm:mt-4 sm:px-8">
             {model}
           </section>
-          <BottomSheet resting={panelView.kind === "overview"} expanded={sheetOpen} onExpandedChange={setSheetOpen} onClose={closeAll} label="About the practice" maxOpen={panelView.kind === "overview" ? "min(76dvh,760px)" : panelView.kind === "domain" ? "min(52dvh,520px)" : "min(66dvh,620px)"}>
+          <BottomSheet resting={panelView.kind === "overview"} expanded={sheetOpen} onExpandedChange={setSheetOpen} onClose={closeAll} label="About the practice" maxOpen={panelView.kind === "overview" ? "min(76dvh,760px)" : panelView.kind === "domain" ? "min(52dvh,520px)" : previewFit?.sheetCap ? `${previewFit.sheetCap - 28}px` : "min(44dvh,400px)"}>
             {panel}
           </BottomSheet>
         </div>
