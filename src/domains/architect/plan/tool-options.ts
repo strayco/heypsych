@@ -33,6 +33,8 @@ export interface ToolOption {
   tradeoff?: string;
   /** Current tools this option would take the place of. */
   replaces: string[];
+  /** Current tools that stay for their other work but no longer do this one: the option replaces them here. */
+  takesFrom: string[];
   project: PracticeProject;
 }
 
@@ -97,15 +99,23 @@ export function toolOptions(project: PracticeProject, ctx: MoveContext, job: Wor
       replaces = current;
       swap = true;
     }
+    const doesJob = (slug: string) => next.assignments.some((a) => a.productSlug === slug && a.capabilityIds.some((c) => needed.includes(c)));
+    const takesFrom = current.filter((slug) => !replaces.includes(slug) && !doesJob(slug) && next.assignments.some((a) => a.productSlug === slug));
+    const work = workName(job, project.profile);
     (swap ? swaps : beside).push({
       id: "",
       slug: option.productSlug,
       name: option.productName,
-      phrase: replaces.length ? `used ${option.productName} instead of ${replaces.map(name).join(" and ")}` : `used ${option.productName} for ${workName(job, project.profile)}`,
+      phrase: replaces.length
+        ? `used ${option.productName} instead of ${replaces.map(name).join(" and ")}`
+        : takesFrom.length
+          ? `used ${option.productName} for ${work} instead of ${takesFrom.map(name).join(" and ")}`
+          : `used ${option.productName} for ${work}`,
       fitTier: option.fitTier,
       reasons: option.reasons,
       tradeoff: option.tradeoff,
       replaces,
+      takesFrom,
       project: next,
     });
   }
@@ -142,7 +152,11 @@ export function choiceRows(choice: ToolChoice, columnIds: (string | null)[], cos
         fit: FIT_WORDS[option.fitTier],
         why: option.reasons[0] ?? "None in HeyPsych’s records",
         tradeoff: option.tradeoff ?? "None in HeyPsych’s records",
-        replaces: option.replaces.length ? option.replaces.map((slug) => choice.currentFit.find((f) => f.slug === slug)?.name ?? slug).join(" and ") : "Nothing: added beside",
+        replaces: option.replaces.length
+          ? option.replaces.map((slug) => choice.currentFit.find((f) => f.slug === slug)?.name ?? slug).join(" and ")
+          : option.takesFrom.length
+            ? `${option.takesFrom.map((slug) => choice.currentFit.find((f) => f.slug === slug)?.name ?? slug).join(" and ")}, for this work only`
+            : "Nothing: added beside",
       };
     if (choice.currentFit.length === 0) return { name: "Nothing yet", fit: "", why: "", tradeoff: "", replaces: "" };
     const f = choice.currentFit;

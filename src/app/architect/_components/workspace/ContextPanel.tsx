@@ -41,7 +41,8 @@ export interface OverviewModel {
   provenance: string;
   withheld: string | null;
   invalid: string | null;
-  unresolved: { stageId: JourneyStageId; text: string } | null;
+  /** Everything still to decide, in the order a client meets it (the same list every domain counts). */
+  unresolved: { stageId: JourneyStageId; text: string }[];
   /** The answer a decision gives that is not a figure (a tool for one part of the work, the work left to you). */
   answer?: React.ReactNode;
   decisions: DecisionItem[];
@@ -240,19 +241,33 @@ function SheetOverview({ o, a, focus }: { o: OverviewModel; a: PanelActions; foc
           </button>
         </div>
       )}
-      <h3 className="mt-3 text-[12.5px] font-semibold uppercase tracking-[0.14em] text-label-secondary">Decisions for this practice</h3>
+      {/* The answer to the question the practice was opened for (a tool to replace, the work tools leave) comes first. */}
+      {o.answer && (
+        <>
+          <Rule />
+          {o.answer}
+          <Rule />
+        </>
+      )}
+      <h3 className={`${o.answer ? "" : "mt-3 "}text-[12.5px] font-semibold uppercase tracking-[0.14em] text-label-secondary`}>Decisions for this practice</h3>
       <DecisionList o={o} a={a} compact />
-      {o.unresolved && (
+      {o.unresolved.length > 0 && (
         <>
           <Rule />
           <h3 className="text-[12.5px] font-semibold uppercase tracking-[0.14em] text-label-secondary">Still to decide</h3>
-          <button type="button" onClick={() => a.onSelectDomain(o.unresolved!.stageId)} className="group -mx-3 mt-1 flex min-h-[48px] w-[calc(100%+1.5rem)] items-center gap-3 rounded-[12px] px-3 py-1.5 text-left hover:bg-ivory/70 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-evergreen-500/50">
-            <span className="min-w-0 flex-1 text-[15px] leading-snug">
-              <span className="font-semibold text-label-primary">{STAGE_UI[o.unresolved.stageId].title}</span>
-              <span className="text-label-secondary"> · {o.unresolved.text}</span>
-            </span>
-            <ArrowRight aria-hidden className="h-4 w-4 shrink-0 text-label-tertiary" />
-          </button>
+          <ul className="mt-1">
+            {o.unresolved.map((u) => (
+              <li key={`${u.stageId}:${u.text}`}>
+                <button type="button" onClick={() => a.onSelectDomain(u.stageId)} className="group -mx-3 flex min-h-[48px] w-[calc(100%+1.5rem)] items-center gap-3 rounded-[12px] px-3 py-1.5 text-left hover:bg-ivory/70 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-evergreen-500/50">
+                  <span className="min-w-0 flex-1 text-[15px] leading-snug">
+                    <span className="font-semibold text-label-primary">{STAGE_UI[u.stageId].title}</span>
+                    <span className="text-label-secondary"> · {u.text}</span>
+                  </span>
+                  <ArrowRight aria-hidden className="h-4 w-4 shrink-0 text-label-tertiary" />
+                </button>
+              </li>
+            ))}
+          </ul>
         </>
       )}
       {(o.lines.length > 0 || o.withheld || o.invalid) && (
@@ -273,12 +288,6 @@ function SheetOverview({ o, a, focus }: { o: OverviewModel; a: PanelActions; foc
           See the calculation
         </button>
       </p>
-      {o.answer && (
-        <>
-          <Rule />
-          {o.answer}
-        </>
-      )}
     </div>
   );
 }
@@ -339,21 +348,27 @@ function Overview({ o, a, sheet, focus }: { o: OverviewModel; a: PanelActions; s
         </>
       )}
 
-      {o.unresolved && (
+      {o.unresolved.length > 0 && (
         <>
           <Rule />
           <h3 className="text-[13px] font-semibold uppercase tracking-[0.14em] text-label-secondary">Still to decide</h3>
-          <button type="button" onClick={() => a.onSelectDomain(o.unresolved!.stageId)} className="group -mx-3 mt-1.5 flex min-h-[52px] w-[calc(100%+1.5rem)] items-center gap-3.5 rounded-[12px] px-3 py-2 text-left hover:bg-ivory/70 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-evergreen-500/50">
-            {(() => {
-              const Icon = STAGE_UI[o.unresolved!.stageId].icon;
-              return <Icon aria-hidden className="h-5 w-5 shrink-0 text-caution-800" strokeWidth={1.6} />;
-            })()}
-            <span className="min-w-0 flex-1 text-[15px] leading-snug">
-              <span className="font-semibold text-label-primary">{STAGE_UI[o.unresolved.stageId].title}</span>
-              <span className="text-label-secondary"> · {o.unresolved.text}</span>
-            </span>
-            <ArrowRight aria-hidden className="h-4 w-4 shrink-0 text-label-tertiary transition-transform group-hover:translate-x-0.5" />
-          </button>
+          <ul className="mt-1.5">
+            {o.unresolved.map((u) => {
+              const Icon = STAGE_UI[u.stageId].icon;
+              return (
+                <li key={`${u.stageId}:${u.text}`}>
+                  <button type="button" onClick={() => a.onSelectDomain(u.stageId)} className="group -mx-3 flex min-h-[52px] w-[calc(100%+1.5rem)] items-center gap-3.5 rounded-[12px] px-3 py-2 text-left hover:bg-ivory/70 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-evergreen-500/50">
+                    <Icon aria-hidden className="h-5 w-5 shrink-0 text-caution-800" strokeWidth={1.6} />
+                    <span className="min-w-0 flex-1 text-[15px] leading-snug">
+                      <span className="font-semibold text-label-primary">{STAGE_UI[u.stageId].title}</span>
+                      <span className="text-label-secondary"> · {u.text}</span>
+                    </span>
+                    <ArrowRight aria-hidden className="h-4 w-4 shrink-0 text-label-tertiary transition-transform group-hover:translate-x-0.5" />
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
         </>
       )}
 

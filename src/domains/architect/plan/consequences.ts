@@ -171,7 +171,18 @@ export function explainChange(before: PracticeSnapshot, after: PracticeSnapshot,
   const nameBefore = (slug: string) => lanesBefore.get(slug)?.name ?? slug;
   for (const r of replaced) lines.push({ topic: "tools", kind: "change", text: `${nameAfter(r.to)} replaces ${nameBefore(r.from)}.` });
   for (const l of toolsAdded.filter((x) => free.has(x.slug))) {
-    lines.push({ topic: "tools", kind: "change", text: `Adds ${l.name} for ${list(l.carries.map((c) => shortWorkName(c, pa)))}.` });
+    // Work it takes over from a tool that stays (a platform keeps the rest of its work) is a replacement there, said as one.
+    const takenFrom = new Map<string, WorldObjectId[]>();
+    const fresh: WorldObjectId[] = [];
+    for (const id of l.carries) {
+      const was = before.map.stations.find((s) => s.objectId === id)?.carriers ?? [];
+      const now = after.map.stations.find((s) => s.objectId === id)?.carriers ?? [];
+      const gone = was.filter((c) => !now.includes(c) && lanesAfter.has(c));
+      if (gone.length === 0) fresh.push(id);
+      for (const g of gone) takenFrom.set(g, [...(takenFrom.get(g) ?? []), id]);
+    }
+    for (const [g, ids] of takenFrom) lines.push({ topic: "tools", kind: "change", text: `${l.name} replaces ${nameBefore(g)} for ${list(ids.map((c) => shortWorkName(c, pa)))}.` });
+    if (fresh.length) lines.push({ topic: "tools", kind: "change", text: `Adds ${l.name} for ${list(fresh.map((c) => shortWorkName(c, pa)))}.` });
   }
   const dropped = toolsRemoved.filter((l) => !replacedFrom.has(l.slug));
   const existingGone = before.project.assignments.filter((a) => a.source === "existing" && toolsRemoved.some((l) => l.slug === a.productSlug)).map((a) => a.productName);

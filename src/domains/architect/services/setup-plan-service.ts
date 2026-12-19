@@ -89,8 +89,10 @@ export function buildSetupPlan(
   const statusOf = (taskId: string): SetupTask["status"] =>
     project.setupTasks.find((t) => t.taskId === taskId)?.status ?? "todo";
 
+  // The functions still open, as Practice Architect lists them. Malpractice cover is a policy with an
+  // insurer, not a decision about software: it is paperwork below, never a decision left open.
   const decide: SetupTask[] = world.objects
-    .filter((o) => o.state === "unconfigured")
+    .filter((o) => o.state === "unconfigured" && !o.definition.isExternal)
     .map((o) => ({
       taskId: `decide:${o.definition.objectId}`,
       category: "decide" as const,
@@ -173,6 +175,18 @@ export function buildSetupPlan(
       status: statusOf(`baa:${slug}`),
     }));
 
+  // In place before the first client; its cost is the operating cost the economics already counts.
+  const cover: SetupTask[] = world.objects
+    .filter((o) => o.definition.isExternal && o.state === "unconfigured")
+    .map((o) => ({
+      taskId: `cover:${o.definition.objectId}`,
+      category: "verify" as const,
+      title: `Arrange ${o.definition.name.toLowerCase()} with an insurer`,
+      detail: "Professional liability insurance, in place before the first client. Its cost is counted with the practice’s operating costs.",
+      dependsOn: [],
+      status: statusOf(`cover:${o.definition.objectId}`),
+    }));
+
   const migrate: SetupTask[] =
     project.profile.stage === "established" ||
     project.profile.stage === "updating"
@@ -213,8 +227,8 @@ export function buildSetupPlan(
       id: "compliance",
       title: "Paperwork",
       description:
-        "Agreements that must be in place before any client data is involved.",
-      tasks: baa,
+        "Cover and agreements that must be in place before the first client and any client data.",
+      tasks: [...cover, ...baa],
     },
     {
       id: "configure",

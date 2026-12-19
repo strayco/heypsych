@@ -8,10 +8,11 @@
 import { describe, expect, it } from "vitest";
 import { loadArchitectCatalog } from "../../services/architect-catalog";
 import { createProject, type PracticeProject } from "../../schemas/practice-project";
-import { composeMove } from "../../services/architecture-moves";
+import { composeMove, fillOpenMove } from "../../services/architecture-moves";
 import { buildArchitectureDecision } from "@/domains/decision/architecture-decision";
 import { EQUAL_PRIORITIES } from "../../engines/architecture-optimizer";
-import { consequenceView, domainStatus, entry, entryProfile, explainChange, firstUnresolved, planWhatIfs, previewSummary, RING, snapshotOf, type PracticeSnapshot } from "..";
+import { consequenceView, domainStatus, entry, entryProfile, explainChange, firstUnresolved, planWhatIfs, previewSummary, RING, snapshotOf, toolOptions, unresolvedIn, unresolvedItems, type PracticeSnapshot } from "..";
+import { isCapabilityExpected } from "../../adapters/profile-to-fingerprint";
 import { formatDollars, monthlyOperatingProfitCents, type EconomicsFigures } from "@/domains/practice-economics";
 import { environmentFor } from "@/lib/illustrations/practice-environments";
 
@@ -142,13 +143,81 @@ describe("a slower start, previewed", () => {
 });
 
 describe("the practice now", () => {
-  it("names the first function still open or partly covered, in a client's order", async () => {
+  it("keeps one list of what is still to decide, in a client's order, the list every domain counts", async () => {
+    const c = await loadArchitectCatalog();
     const { before } = await example();
-    const u = firstUnresolved(before.map);
-    expect(u).not.toBeNull();
-    const first = before.map.stages.flatMap((st) => st.stations.map((s) => ({ st: st.id, s }))).find(({ s }) => s.state === "open" || (s.state === "partial" && s.missingParts.length))!;
-    expect(u!.stageId).toBe(first.st);
-    expect(domainStatus(before.map.stages.find((x) => x.id === u!.stageId)!)).toMatch(/to decide$/);
+    // Without its bookkeeping tool, the practice has at least one function nothing does.
+    const accounting = before.map.stations.find((s) => s.objectId === "accounting_folder")!.carriers;
+    const project = { ...before.project, assignments: before.project.assignments.filter((a) => !accounting.includes(a.productSlug)) };
+    for (const map of [before.map, snapshotOf(project, c.metadataMap).map]) {
+      const items = unresolvedItems(map);
+      expect(items.map((u) => u.objectId)).toEqual(map.stages.flatMap((st) => unresolvedIn(st).map((s) => s.objectId)));
+      expect(firstUnresolved(map)).toEqual(items[0] ?? null);
+      for (const st of map.stages) {
+        const n = items.filter((u) => u.stageId === st.id).length;
+        expect(domainStatus(st)).toBe(n === 0 ? "Covered" : n === 1 ? "1 thing to decide" : `${n} things to decide`);
+      }
+    }
+    expect(unresolvedItems(snapshotOf(project, c.metadataMap).map).map((u) => u.objectId)).toContain("accounting_folder");
+  });
+
+  it("never leaves insurance coding or patient financing to decide in a private-pay practice", async () => {
+    const c = await loadArchitectCatalog();
+    const { before } = await example();
+    expect(before.project.profile.payment).toBe("cash");
+    const missing = before.map.stations.flatMap((s) => s.missingCapabilityIds);
+    expect(missing).not.toContain("coding");
+    expect(missing).not.toContain("patient-financing");
+    // Nor does covering what is open bring in a tool for either.
+    const ctx = { metadataMap: c.metadataMap, displayMap: c.displayMap };
+    const fill = fillOpenMove(before.project, ctx, NOW);
+    const added = fill ? fill.project.assignments.filter((a) => !before.project.assignments.includes(a)).flatMap((a) => a.capabilityIds) : [];
+    expect(added).not.toContain("coding");
+    expect(added).not.toContain("patient-financing");
+    // Taking insurance makes coding work that matters.
+    const insured = snapshotOf({ ...before.project, profile: { ...before.project.profile, payment: "insurance" } }, c.metadataMap);
+    const billing = insured.map.stations.find((s) => s.objectId === "billing_ledger");
+    if (billing && billing.carriers.length && billing.state === "partial") expect(billing.missingCapabilityIds.length).toBeGreaterThan(0);
+    expect(isCapabilityExpected("coding", insured.project.profile)).toBe(true);
+    expect(isCapabilityExpected("coding", before.project.profile)).toBe(false);
+  });
+});
+
+describe("the questions a plan starts from", () => {
+  it("never open the same preview for “Reduce admin work” and “Improve my practice”", () => {
+    const admin = entry("admin").lead;
+    expect(entry("improve").lead.filter((id) => admin.includes(id))).toEqual([]);
+  });
+
+  it("open “Replace software” on the choice, with nothing previewed for the clinician", () => {
+    expect(entry("choose-tool").lead).toEqual([]);
+  });
+});
+
+describe("replacing a tool", () => {
+  it("says a replacement when the new tool takes the work over from one that stays", async () => {
+    const c = await loadArchitectCatalog();
+    const ctx = { metadataMap: c.metadataMap, displayMap: c.displayMap };
+    const { before } = await example();
+    let checked = 0;
+    for (const job of ["ai_scribe", "reception_calendar", "clinical_computer"] as const) {
+      const choice = toolOptions(before.project, ctx, job, NOW);
+      for (const o of choice.options) {
+        for (const slug of o.takesFrom) {
+          // It stays in the practice for its other work, and no longer does this one.
+          expect(o.project.assignments.some((a) => a.productSlug === slug)).toBe(true);
+          expect(o.replaces).not.toContain(slug);
+          expect(o.phrase).toMatch(/ instead of /);
+          const after = snapshotOf(o.project, c.metadataMap);
+          const change = explainChange(before, after, "tools");
+          expect(change.lines.some((l) => l.topic === "tools" && / replaces /.test(l.text))).toBe(true);
+          const view = consequenceView(before, after, change, "option", { metadataMap: c.metadataMap });
+          expect(view.stages.flatMap((s) => s.notes).some((n) => / replaces /.test(n))).toBe(true);
+          checked++;
+        }
+      }
+    }
+    expect(checked).toBeGreaterThan(0);
   });
 });
 

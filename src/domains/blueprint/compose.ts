@@ -34,7 +34,7 @@ import { derivePracticeMap, JOURNEY, type PracticeMap } from "@/domains/architec
 import type { WorldObjectId } from "@/domains/architect/world/object-registry";
 import { isCapabilityApplicable } from "@/domains/architect/adapters/profile-to-fingerprint";
 import { ATLAS_STAGES } from "@/domains/landscape/atlas";
-import { consequenceView, explainChange, planWhatIfs, previewSummary, shortWhatIf, snapshotOf, withheldFor } from "@/domains/architect/plan";
+import { consequenceView, explainChange, planWhatIfs, previewSummary, shortWhatIf, snapshotOf, unresolvedItems, withheldFor } from "@/domains/architect/plan";
 import { CLINICIAN_JOBS } from "@/domains/tools/clinician-hub/model";
 import { SCHEMA_TO_TAXONOMY_CATEGORY } from "@/lib/schemas/clinician-tool-v4";
 import {
@@ -152,7 +152,9 @@ function architectureSection(
   objects: WorldObjectState[],
   map: PracticeMap,
   costBySlug: Map<string, { monthlyCents: number | null; requiresQuote: boolean }>,
-  displayMap: Map<string, ArchitectProductDisplay>
+  displayMap: Map<string, ArchitectProductDisplay>,
+  /** The economics' own malpractice line (monthly; null when not known), so the policy is costed where it is counted. */
+  malpractice: { monthlyCents: number | null; example: boolean }
 ): BlueprintSection {
   const rows: Cell[][] = [];
   const open: string[] = [];
@@ -190,6 +192,11 @@ function architectureSection(
         });
         cost = parts.join(" + ");
       }
+    } else if (o.definition.isExternal) {
+      // Malpractice cover is a policy with an insurer, not software: never an open function (as in
+      // Practice Architect), and its cost is the operating-cost line the economics already counts.
+      status = o.state === "handled-elsewhere" ? "Handled outside your software" : o.state === "not-needed" ? "Not needed" : "Arranged with an insurer";
+      if (o.state !== "not-needed") cost = malpractice.monthlyCents === null ? "Not known" : `${dollars(malpractice.monthlyCents)}/mo${malpractice.example ? ", example" : ""}`;
     } else if (o.state === "handled-elsewhere") {
       status = "Handled outside your software";
     } else if (o.state === "not-needed") {
@@ -209,7 +216,7 @@ function architectureSection(
       type: "table",
       columns: [{ label: "Stage" }, { label: "Function" }, { label: "Tool" }, { label: "Status" }, { label: "Monthly", align: "right" }],
       rows,
-      note: "A tool that covers several functions is listed once in the cost column and counted once in every total.",
+      note: "A tool that covers several functions is listed once in the cost column and counted once in every total. Malpractice cover is an insurance policy: its cost is counted with the operating costs, not the software.",
     },
   ];
   if (open.length > 0) {
@@ -801,8 +808,10 @@ export function composeBlueprint(params: ComposeBlueprintParams): BlueprintDocum
   } else {
     findings.push({ text: `The financial model could not run: ${result.issues.map((i) => i.message).join(" ")}`, tone: "negative" });
   }
-  const open = objects.filter((o) => o.state === "unconfigured");
-  if (open.length > 0) findings.push({ text: `${open.length} ${open.length === 1 ? "function has no tool or decision yet, so its cost is" : "functions have no tool or decision yet, so their cost is"} not included.`, tone: "caution" });
+  // The one list of what is still to decide: the same one Practice Architect shows (`unresolvedItems`).
+  const practiceMap = derivePracticeMap(project, metadataMap);
+  const stillOpen = unresolvedItems(practiceMap);
+  if (stillOpen.length > 0) findings.push({ text: `${stillOpen.length} ${stillOpen.length === 1 ? "thing is" : "things are"} still to decide, so what ${stillOpen.length === 1 ? "it costs is" : "they cost is"} not included.`, tone: "caution" });
   if (technology.unpricedCount > 0) findings.push({ text: `${technology.unpricedCount} chosen ${technology.unpricedCount === 1 ? "tool has" : "tools have"} no published price. Get quotes before you sign.`, tone: "caution" });
   if (result.status === "complete" && result.examples.length > 0) {
     findings.push({
@@ -817,8 +826,7 @@ export function composeBlueprint(params: ComposeBlueprintParams): BlueprintDocum
     blocks: [{ type: "list", style: "bullet", items: findings }],
   });
   sections.push(practiceSection(project, assumptions));
-  const practiceMap = derivePracticeMap(project, metadataMap);
-  sections.push(architectureSection(objects, practiceMap, costBySlug, displayMap));
+  sections.push(architectureSection(objects, practiceMap, costBySlug, displayMap, { monthlyCents: assumptions.fixedMonthly.malpractice, example: result.status === "complete" && result.examples.includes("malpractice") }));
   const setups = setupsSection(
     buildArchitectureDecision({
       project,

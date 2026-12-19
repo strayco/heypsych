@@ -217,7 +217,8 @@ export const ENTRIES: EntryContract[] = [
     heading: "Replacing software",
     intention: "choose-tool",
     stage: "established",
-    lead: ["option:1"],
+    // A replacement is the clinician's choice: the options open side by side, none previewed for them.
+    lead: [],
     place: null,
   },
   {
@@ -241,7 +242,8 @@ export const ENTRIES: EntryContract[] = [
     intention: "software",
     focus: "improve",
     stage: "updating",
-    lead: ["tools:best", "tools:fill-open"],
+    // The better setup only: covering what is open is "Reduce admin work"'s answer, never both entries' preview.
+    lead: ["tools:best"],
     place: "tools",
   },
 ];

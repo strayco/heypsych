@@ -249,22 +249,30 @@ export interface Unresolved {
   text: string;
 }
 
-/** The first function still open or partly covered, in the order a client meets them. */
-export function firstUnresolved(map: PracticeMap): Unresolved | null {
-  for (const stage of map.stages) {
-    for (const s of stage.stations) {
-      // The function is named only when it is not the domain itself ("Intake" in Intake).
-      const lead = s.name === stageTitle(stage.id) ? "" : `${s.name}: `;
-      if (s.state === "open") return { stageId: stage.id, objectId: s.objectId, text: capitalize(`${lead}no tool chosen yet.`) };
-      if (s.state === "partial" && s.missingCapabilityIds.length) return { stageId: stage.id, objectId: s.objectId, text: capitalize(`${lead}no tool here does ${list(s.missingCapabilityIds.map(capabilityPhrase))}.`) };
-    }
-  }
-  return null;
-}
-
-/** Functions still to decide in a domain (open or partly covered). */
+/** Functions still to decide in a domain: open, or missing a part that matters for this practice (the map's rule). */
 export function unresolvedIn(stage: PracticeMap["stages"][number]): MapStation[] {
   return stage.stations.filter((s) => s.state === "open" || (s.state === "partial" && s.missingCapabilityIds.length > 0));
+}
+
+/**
+ * Everything still to decide, in the order a client meets it: the one list
+ * the overview, each domain's count and the Blueprint all read, so they can
+ * never disagree.
+ */
+export function unresolvedItems(map: PracticeMap): Unresolved[] {
+  return map.stages.flatMap((stage) =>
+    unresolvedIn(stage).map((s) => {
+      // The function is named only when it is not the domain itself ("Intake" in Intake).
+      const lead = s.name === stageTitle(stage.id) ? "" : `${s.name}: `;
+      const text = s.state === "open" ? `${lead}no tool chosen yet.` : `${lead}no tool here does ${list(s.missingCapabilityIds.map(capabilityPhrase))}.`;
+      return { stageId: stage.id, objectId: s.objectId, text: capitalize(text) };
+    })
+  );
+}
+
+/** The first function still to decide, in the order a client meets them. */
+export function firstUnresolved(map: PracticeMap): Unresolved | null {
+  return unresolvedItems(map)[0] ?? null;
 }
 
 /** Where a domain stands, in a few words. */

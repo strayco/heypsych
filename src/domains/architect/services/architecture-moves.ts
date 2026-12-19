@@ -11,7 +11,7 @@
  * models money itself.
  */
 
-import { profileToFingerprint } from "../adapters/profile-to-fingerprint";
+import { isCapabilityApplicable, profileToFingerprint } from "../adapters/profile-to-fingerprint";
 import {
   assignmentsForSetup,
   EQUAL_PRIORITIES,
@@ -22,6 +22,7 @@ import {
   type ArchitectureCandidate,
   type OptimizerProduct,
 } from "../engines/architecture-optimizer";
+import type { CapabilityId } from "../schemas/lifecycle";
 import type { PracticeProject, ToolAssignment } from "../schemas/practice-project";
 import type { ProductArchitectureMetadata } from "../schemas/product-metadata";
 import type { DerivedPracticeModel } from "./practice-model";
@@ -29,6 +30,8 @@ import type { ArchitectProductDisplay } from "./architect-product-service";
 import { assumptionsFor, clinicianHeadcount } from "@/domains/practice-economics/bridge";
 import { compareFigures } from "@/domains/practice-economics";
 import type { ArchitectureDecision } from "@/domains/decision/architecture-decision";
+import { WORLD_OBJECTS } from "../world/object-registry";
+import { derivePracticeMap } from "../world/practice-map";
 
 export interface MoveContext {
   metadataMap: Map<string, ProductArchitectureMetadata>;
@@ -137,12 +140,30 @@ export function composeMove(project: PracticeProject, ctx: MoveContext, now: str
 }
 
 /**
+ * The parts of the work still open, by the practice map's one rule: every
+ * needed part of a function nothing does, and the parts that matter missing
+ * from one partly covered. Coding help in a private-pay practice is not
+ * among them, so no tool is ever added for it.
+ */
+function openParts(project: PracticeProject, ctx: MoveContext): Set<CapabilityId> {
+  const decided = new Set(project.decisions.map((d) => d.capabilityId as string));
+  return new Set(
+    derivePracticeMap(project, ctx.metadataMap).stations.flatMap((s) =>
+      s.state === "open" ? WORLD_OBJECTS[s.objectId].capabilityIds.filter((c) => isCapabilityApplicable(c, project.profile) && !decided.has(c)) : s.missingCapabilityIds
+    )
+  );
+}
+
+/**
  * Carry what is open while keeping every product already in the practice:
  * the optimizer with the current products as a hard constraint. `only`
  * limits it to some functions (those a change has just opened), leaving
- * anything open before as it was.
+ * anything open before as it was. A product brought in takes only open
+ * parts (`openParts`), never a part merely useful here.
  */
 export function fillOpenMove(project: PracticeProject, ctx: MoveContext, now: string, only?: string[]): ArchitectureMove | null {
+  const open = openParts(project, ctx);
+  if (open.size === 0) return null;
   const keep = currentSlugs(project);
   const result = optimizeArchitecture({
     project,
@@ -160,7 +181,7 @@ export function fillOpenMove(project: PracticeProject, ctx: MoveContext, now: st
   for (const c of ranked) {
     const additions = assignmentsForSetup(c, now)
       .filter((a) => !keep.includes(a.productSlug))
-      .map((a) => ({ ...a, capabilityIds: a.capabilityIds.filter((id) => !carried.has(id)) }))
+      .map((a) => ({ ...a, capabilityIds: a.capabilityIds.filter((id) => !carried.has(id) && open.has(id)) }))
       .filter((a) => a.capabilityIds.length > 0);
     if (additions.length === 0) continue;
     const name = (s: string) => ctx.displayMap.get(s)?.name ?? s;

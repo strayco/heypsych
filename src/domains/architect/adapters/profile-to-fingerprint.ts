@@ -256,3 +256,21 @@ export function isCapabilityApplicable(
   }
   return !NOT_NEEDED.has(getCapabilityRelevance(capabilityId, fingerprintOf(profile)).level);
 }
+
+/** Relevance levels at which a part of the work matters: nothing doing it leaves a gap to decide. */
+const EXPECTED: ReadonlySet<string> = new Set(["required", "strongly-recommended"]);
+
+/**
+ * Whether a part of the work is one this practice should have covered: it
+ * applies, and the relevance engine rates it required or strongly
+ * recommended for this practice's shape. A part rated only useful (coding
+ * help or patient financing in a private-pay practice) counts where a tool
+ * brings it and is never a gap left to decide. One rule for every list of
+ * what is still open: the map, the plan, the moves and the Blueprint.
+ */
+export function isCapabilityExpected(
+  capabilityId: CapabilityId,
+  profile: PracticeProfile
+): boolean {
+  return isCapabilityApplicable(capabilityId, profile) && EXPECTED.has(getCapabilityRelevance(capabilityId, fingerprintOf(profile)).level);
+}

@@ -108,8 +108,8 @@ await step("architect: choosing one tool → the full model", async () => {
   await page.goto(`${BASE}/blueprint`, { waitUntil: "load" });
   await page.evaluate(() => localStorage.clear());
   await page.goto(`${BASE}/architect?plan=choose-tool&services=meds`, { waitUntil: "load" });
-  // It opens on the first option for that part of the work, previewed in the practice (never applied).
-  await page.getByText(/A tool for /).first().waitFor({ timeout: 30000 });
+  // It opens on the choice for that part of the work: the options side by side, none previewed or applied for the clinician.
+  await page.getByRole("radiogroup", { name: "Part of the work" }).first().waitFor({ timeout: 30000 });
   // A prescribing practice's money waits for its own visits and fees: that is where the model opens.
   await page.getByRole("button", { name: "Set visits and fees" }).first().click();
   await page.waitForSelector("text=A year at full caseload");

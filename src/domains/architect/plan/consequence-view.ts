@@ -247,8 +247,13 @@ export function consequenceView(
     for (const id of carries) note(stageOf(id), `${nameOf(r.to)} replaces ${nameOf(r.from)}`, id);
   }
   const replacing = new Set(change.tools.replaced.flatMap((r) => [r.from, r.to]));
+  const carriersOf = (map: PracticeMap, id: WorldObjectId) => map.stations.find((s) => s.objectId === id)?.carriers ?? [];
   for (const slug of change.tools.added.filter((s) => !replacing.has(s))) {
-    for (const id of laneOf(after.map, slug)?.carries ?? []) note(stageOf(id), `Adds ${nameOf(slug)}`, id);
+    for (const id of laneOf(after.map, slug)?.carries ?? []) {
+      // Taking a function over from a tool that stays (a platform keeps its other work) is a replacement there.
+      const from = carriersOf(before.map, id).filter((c) => c !== slug && !carriersOf(after.map, id).includes(c));
+      note(stageOf(id), from.length ? `${nameOf(slug)} replaces ${list(from.map(nameOf))} for ${shortWorkName(id, pa)}` : `Adds ${nameOf(slug)}`, id);
+    }
   }
   for (const slug of change.tools.removed.filter((s) => !replacing.has(s))) {
     for (const id of laneOf(before.map, slug)?.carries ?? []) note(stageOf(id), `Drops ${nameOf(slug)}`, id);

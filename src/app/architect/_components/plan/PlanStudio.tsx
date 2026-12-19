@@ -53,7 +53,7 @@ import {
   entryOf,
   entryProfile,
   explainChange,
-  firstUnresolved,
+  unresolvedItems,
   intention as intentionOf,
   PAYMENT_WORDS,
   previewSummary,
@@ -428,6 +428,8 @@ export function PlanStudio({ live }: { live: ArchitectLive }) {
       const rid = resolve(id);
       if (!rid) continue;
       const s = scenarios.get(rid);
+      // A change that leaves the practice as it is (nothing open to cover) is no answer: the next one is.
+      if (s && !s.stale && s.change.isEmpty) continue;
       if (s && !s.stale) {
         ledFor.current = planKey;
         setDrill(false);
@@ -619,6 +621,8 @@ export function PlanStudio({ live }: { live: ArchitectLive }) {
     setFocusPanel(e.lead.length ? "preview" : "overview");
     ledFor.current = null;
     comparedFor.current = null;
+    // On a phone the sheet opens at its top, where the decision's answer is, not where it was tapped.
+    requestAnimationFrame(() => document.querySelector<HTMLElement>("[data-sheet-scroller]")?.scrollTo({ top: 0 }));
     trackArchitectEvent("architect_area_view", { source: `decision:${id}` });
   };
 
@@ -1065,7 +1069,12 @@ export function PlanStudio({ live }: { live: ArchitectLive }) {
     items: [
       { id: "current-tool", label: choice.currentFit.length ? choice.currentFit.map((f) => f.name).join(" and ") : "Nothing yet", note: current.length ? "What you use now" : "In the setup HeyPsych starts from", current: true, ready: true },
       ...choice.options.slice(0, 2).map((o, i) =>
-        optionItem(idOf(i), o.name, `${o.fitTier === "strong" ? "Strong" : o.fitTier === "good" ? "Good" : o.fitTier === "possible" ? "Possible" : "Weak"} fit${o.replaces.length ? `, in place of ${o.replaces.map((slug) => displayMap.get(slug)?.name ?? slug).join(" and ")}` : choice.current.length ? ", added beside" : ""}`, false)
+        optionItem(
+          idOf(i),
+          o.name,
+          `${o.fitTier === "strong" ? "Strong" : o.fitTier === "good" ? "Good" : o.fitTier === "possible" ? "Possible" : "Weak"} fit${o.replaces.length ? `, in place of ${o.replaces.map((slug) => displayMap.get(slug)?.name ?? slug).join(" and ")}` : o.takesFrom.length ? `, instead of ${o.takesFrom.map((slug) => displayMap.get(slug)?.name ?? slug).join(" and ")} for this work` : choice.current.length ? ", added beside" : ""}`,
+          false
+        )
       ),
     ],
   });
@@ -1142,14 +1151,17 @@ export function PlanStudio({ live }: { live: ArchitectLive }) {
   // --- The panel ------------------------------------------------------------------
   const made = decisionsMade(p);
   const lists = decisionLists(made, entry.id);
-  const leadOf = (id: EntryId) => entryById(id).lead.map((l) => resolve(l)).find((rid): rid is string => !!rid && (scenarios.has(rid) || whatIfs.pending)) ?? null;
+  const leadOf = (id: EntryId) =>
+    entryById(id)
+      .lead.map((l) => resolve(l))
+      .find((rid): rid is string => !!rid && ((!!scenarios.get(rid) && !scenarios.get(rid)!.change.isEmpty) || (whatIfs.pending && !scenarios.get(rid)))) ?? null;
   const decisionItem = (id: EntryId): DecisionItem => {
     const ui = DECISION_UI[id];
     const lead = leadOf(id);
     return { id, label: ui.label, icon: ui.icon, meta: made[id] ? null : lead ? (metaOf(lead) ?? ui.note) : ui.note, done: made[id] };
   };
 
-  const unresolved = firstUnresolved(before.map);
+  const unresolved = unresolvedItems(before.map);
   const fullAt = figures ? formatSessions(figures.volume.deliveredPerWeek) : null;
   const overviewLines: React.ReactNode[] = [];
   if (figures && !answers.withheld) {
@@ -1265,7 +1277,7 @@ export function PlanStudio({ live }: { live: ArchitectLive }) {
     provenance: examples ? (exampleOnly ? "Built on example figures." : "Built on your numbers and example figures where you have not set yours.") : "Built on the numbers you set.",
     withheld: answers.withheld,
     invalid: !figures && answers.issues ? answers.issues.map((i) => i.message).join(" ") : null,
-    unresolved: unresolved ? { stageId: unresolved.stageId, text: unresolved.text } : null,
+    unresolved: unresolved.map((u) => ({ stageId: u.stageId, text: u.text })),
     answer: answer ?? undefined,
     decisions: lists.first.map(decisionItem),
     more: lists.rest.map(decisionItem),
@@ -1629,7 +1641,9 @@ function choiceAnswer(tools: ToolChoice, hasCurrent: boolean, before: PracticeSn
   const moneyText = money.length
     ? ` At each tool’s lowest published plan, ${money.join("; ")}.${ranged.length ? ` Plans differ in what they include (${ranged.join(", ")} a month), and which plan this work needs is not in HeyPsych’s records, so the real difference can be larger or the other way.` : ""}`
     : "";
-  const how = (o: (typeof compared)[number]) => (o.replaces.length ? `in place of ${o.replaces.map((slug) => displayMap.get(slug)?.name ?? slug).join(" and ")}` : tools.current.length ? `beside ${tools.currentFit.map((f) => f.name).join(" and ")}` : "");
+  const nameOf = (slug: string) => displayMap.get(slug)?.name ?? slug;
+  const how = (o: (typeof compared)[number]) =>
+    o.replaces.length ? `in place of ${o.replaces.map(nameOf).join(" and ")}` : o.takesFrom.length ? `instead of ${o.takesFrom.map(nameOf).join(" and ")} for this work` : tools.current.length ? `beside ${tools.currentFit.map((f) => f.name).join(" and ")}` : "";
   const options = compared.map((o) => `${o.name} (${fitWord(o.fitTier)} fit${how(o) ? `, ${how(o)}` : ""})`).join(" and ");
   if (tools.current.length === 0) return `${lead}The closest options for your practice: ${options}.${moneyText}`;
   const top = [...tools.options].sort((a, b) => RANK[b.fitTier] - RANK[a.fitTier])[0];

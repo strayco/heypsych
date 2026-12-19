@@ -17,7 +17,7 @@
  * optimizer. Presentation components render this and compute nothing.
  */
 
-import { isCapabilityApplicable } from "../adapters/profile-to-fingerprint";
+import { isCapabilityApplicable, isCapabilityExpected } from "../adapters/profile-to-fingerprint";
 import type { CapabilityId } from "../schemas/lifecycle";
 import { getCapability } from "../schemas/lifecycle";
 import type { PracticeProject } from "../schemas/practice-project";
@@ -79,9 +79,9 @@ export const STATION_OUTCOMES: Record<WorldObjectId, string> = {
 
 /** How a station is held, across every product. */
 export type StationState =
-  /** Carried, every applicable part at full strength. */
+  /** Carried, every part it carries at full strength, and no part that matters missing. */
   | "supported"
-  /** Carried, but some part is missing or only partly supported. */
+  /** Carried, but a part that matters is missing or a part is only partly supported. */
   | "partial"
   /** Needed and nothing carries it. */
   | "open"
@@ -111,7 +111,7 @@ export interface MapStation {
   carriers: string[];
   /** More than one product carries it: likely paying twice. */
   overlap: boolean;
-  /** Applicable parts no product carries and no decision resolves. */
+  /** Parts that matter for this practice (`isCapabilityExpected`) that no product carries and no decision resolves. */
   missingParts: string[];
   /** The same parts, as capability ids (for wording them in a sentence). */
   missingCapabilityIds: CapabilityId[];
@@ -231,8 +231,13 @@ export function derivePracticeMap(
       }
 
       const carriers = carrierStrength.sort((a, b) => b.value - a.value || a.slug.localeCompare(b.slug)).map((c) => c.slug);
-      const missingIds = applicable.filter((c) => !bestByCapability.has(c) && !decided.has(c));
+      // A gap is a part that matters for this practice (`isCapabilityExpected`):
+      // a part rated only useful (coding help in a private-pay practice) never
+      // leaves a function partly covered.
+      const expected = new Set(applicable.filter((c) => isCapabilityExpected(c, project.profile)));
+      const missingIds = applicable.filter((c) => expected.has(c) && !bestByCapability.has(c) && !decided.has(c));
       const missingParts = missingIds.map((c) => getCapability(c).name);
+      // Support is another matter: any part carried without evidence of full strength is partly supported.
       const partialParts = applicable.filter((c) => bestByCapability.get(c) === "partial").map((c) => getCapability(c).name);
 
       let state: StationState;
