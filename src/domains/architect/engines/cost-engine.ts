@@ -274,7 +274,9 @@ function fittingRange(
  * HeyPsych prices".
  */
 export function planIncludes(metadata: ProductArchitectureMetadata | undefined, planName: string, capabilityId: CapabilityId): boolean | null {
-  const plan = metadata?.pricing?.tiers?.find((t) => t.name === planName);
+  // A free plan is not among the priced tiers; it carries its own limits.
+  const free = metadata?.pricing?.freeTier?.name === planName ? metadata.pricing.freeTier : undefined;
+  const plan = metadata?.pricing?.tiers?.find((t) => t.name === planName) ?? free;
   if (!plan) return null;
   if (plan.limits?.excludes?.includes(capabilityId)) return false;
   if (plan.limits?.scope === "documentation-only" && !DOCUMENTATION_ONLY.has(capabilityId)) return false;

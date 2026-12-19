@@ -102,7 +102,12 @@
         "name": "Core (Free EHR)",
         "price": "Free",
         "price_cents": 0,
-        "description": "Full EHR with scheduling, telehealth, notes, treatment plans, intake forms, payments, insurance billing"
+        "description": "Full EHR with scheduling, telehealth, notes, treatment plans, intake forms, payments, insurance billing",
+        "limits": {
+          "excludes": [
+            "ai-documentation-scribe"
+          ]
+        }
       },
       {
         "name": "Standard (AI alongside existing EHR)",

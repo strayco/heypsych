@@ -214,10 +214,17 @@ describe("a setup is priced on the plan that can do its work", () => {
     expect(calculateProductCost("sessions-health", meta("sessions-health"), one, { jobs: [...ehrJobs], practice: working }).minMonthlyCents).toBe(3_900);
   });
 
+  it("prices work a plan's own description leaves out on the plan that adds it (GoodTherapy CE credits start on Premium)", () => {
+    expect(calculateProductCost("goodtherapy", meta("goodtherapy"), one, { jobs: ["patient-acquisition"], practice: working }).minMonthlyCents).toBe(3_095);
+    expect(calculateProductCost("goodtherapy", meta("goodtherapy"), one, { jobs: ["patient-acquisition", "clinical-supervision"], practice: working })).toMatchObject({ minMonthlyCents: 4_095, plan: "Premium" });
+  });
+
   it("says whether a plan includes a capability, from its own limits", () => {
     expect(planIncludes(meta("simplepractice"), "Starter", "telehealth")).toBe(false);
     expect(planIncludes(meta("simplepractice"), "Essential", "telehealth")).toBe(true);
     expect(planIncludes(meta("icanotes"), "Full-Time Notes Only", "scheduling")).toBe(false);
     expect(planIncludes(meta("icanotes"), "No Such Plan", "scheduling")).toBeNull();
+    expect(planIncludes(meta("therapyden"), "Free", "patient-acquisition")).toBe(false); // "not shown in directory search"
+    expect(planIncludes(meta("blueprint"), "Core (Free EHR)", "ai-documentation-scribe")).toBe(false);
   });
 });

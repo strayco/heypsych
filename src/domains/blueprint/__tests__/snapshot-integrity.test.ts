@@ -54,7 +54,9 @@ describe("published price update vs purchased report", () => {
     const base = await ClinicianToolService.getBaseTool(main);
     expect(base?.pricing?.starting_price_cents).toBeGreaterThan(0);
     const raised = base!.pricing!.starting_price_cents! + 1_000;
-    live.rows = [{ kind: "tool", key: main, value: { pricing: { ...base!.pricing, starting_price_cents: raised } }, id: 1 }];
+    // Every paid plan rises by $10: a setup is priced on the plan that can do its work, not always the cheapest.
+    const tiers = base!.pricing!.tiers?.map((t) => (t.price_cents ? { ...t, price_cents: t.price_cents + 1_000 } : t));
+    live.rows = [{ kind: "tool", key: main, value: { pricing: { ...base!.pricing, starting_price_cents: raised, tiers } }, id: 1 }];
     live.version = "v2";
 
     // 3. Current calculations consume it.
