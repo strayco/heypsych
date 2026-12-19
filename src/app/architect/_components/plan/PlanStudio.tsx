@@ -841,6 +841,19 @@ export function PlanStudio({ live }: { live: ArchitectLive }) {
     setSheetOpen(!!preview || !!stageSel);
   }, [preview?.id, stageSel]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Phones: the domain just chosen stays in view above the sheet it opened (a short scroll, the user's own doing).
+  useEffect(() => {
+    if (wide || !stageSel) return;
+    const frame = window.requestAnimationFrame(() => {
+      const node = document.querySelector<HTMLElement>('[aria-label="Practice domains"] button[aria-pressed="true"]');
+      const sheetEl = document.querySelector<HTMLElement>('section[aria-label="About the practice"]');
+      if (!node || !sheetEl) return;
+      const over = node.getBoundingClientRect().bottom + 28 - sheetEl.getBoundingClientRect().top;
+      if (over > 0) window.scrollBy({ top: over, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [stageSel, wide]);
+
   // Escape closes what is open in the workspace (a dialog and a field being edited handle their own).
   const closeRef = useRef(closeAll);
   closeRef.current = closeAll;

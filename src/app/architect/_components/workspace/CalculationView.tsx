@@ -75,7 +75,8 @@ export function ChangeCalculation({
       </p>
       {!withheld && view.figures.length > 0 && (
         <Section title="The figures it moves">
-          <div className="overflow-x-auto">
+          {/* Narrow screens scroll the table sideways: the region takes keyboard focus so it can be scrolled. */}
+          <div role="region" aria-label="The figures it moves, now and with the change" tabIndex={0} className="overflow-x-auto rounded-lg focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-evergreen-500/50">
             <table className="w-full min-w-[520px] border-collapse text-left text-[14.5px]">
               <thead>
                 <tr className="border-b border-separator text-[13px] text-label-secondary">

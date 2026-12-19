@@ -142,7 +142,8 @@ for (const [tag, viewport] of [["d", { width: 1440, height: 900 }], ["m", { widt
   await page.getByRole("heading", { name: "Billing", exact: true }).waitFor();
   await page.keyboard.press("ArrowRight");
   await page.getByRole("heading", { name: "Operations", exact: true }).waitFor();
-  await domains(page).getByRole("button", { name: /^Billing/ }).click();
+  await page.keyboard.press("ArrowLeft");
+  await page.getByRole("heading", { name: "Billing", exact: true }).waitFor();
   await settle(page);
   await shot(page, `${tag}08-domain`);
   await audit(page, `${tag} domain`);
