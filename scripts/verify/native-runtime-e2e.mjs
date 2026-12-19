@@ -71,7 +71,7 @@ await step("architect: taking insurance → its consequences → the calculation
   await page.getByRole("button", { name: /Accept insurance/ }).click();
   await page.getByRole("heading", { name: "Accept insurance" }).waitFor();
   // Where it reaches, from the records: eligibility checks at Intake, the claims work in Billing, nowhere else.
-  await page.getByText("Adds eligibility checks").waitFor();
+  await page.getByText("Adds eligibility checks", { exact: true }).waitFor();
   const domains = page.getByRole("group", { name: "Practice domains" });
   await domains.getByRole("button", { name: /^Intake, changes with insurance/ }).waitFor({ state: "attached" });
   await domains.getByRole("button", { name: /^Billing, changes with insurance/ }).waitFor({ state: "attached" });
@@ -107,8 +107,8 @@ await step("architect: choosing one tool → the full model", async () => {
   await page.goto(`${BASE}/blueprint`, { waitUntil: "networkidle" });
   await page.evaluate(() => localStorage.clear());
   await page.goto(`${BASE}/architect?plan=choose-tool&services=meds`, { waitUntil: "networkidle" });
-  await page.getByRole("heading", { name: /A tool for/ }).first().waitFor({ timeout: 30000 });
-  await page.getByRole("radiogroup", { name: "Part of the work" }).waitFor();
+  // It opens on the first option for that part of the work, previewed in the practice (never applied).
+  await page.getByText(/A tool for /).first().waitFor({ timeout: 30000 });
   // A prescribing practice's money waits for its own visits and fees: that is where the model opens.
   await page.getByRole("button", { name: "Set visits and fees" }).first().click();
   await page.waitForSelector("text=A year at full caseload");

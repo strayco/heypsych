@@ -168,6 +168,8 @@ export function PracticeModel({
                   }}
                   type="button"
                   aria-pressed={on}
+                  // The visible label first (label in name), then the domain's state.
+                  aria-label={`${d.label}, ${d.state}`}
                   tabIndex={d.id === focusable ? 0 : -1}
                   onClick={() => onSelect(on ? null : d.id)}
                   onKeyDown={(e) => onKey(e, i)}
@@ -191,12 +193,12 @@ export function PracticeModel({
                     <Icon aria-hidden="true" strokeWidth={g.node > 80 ? 1.35 : 1.5} style={{ width: Math.round(g.node * 0.4), height: Math.round(g.node * 0.4) }} />
                   </span>
                   <span
+                    aria-hidden="true"
                     className="absolute whitespace-nowrap text-center font-semibold leading-none tracking-[-0.01em] text-label-primary"
                     style={{ left: n.label.x - (n.x - half), top: n.label.y - (n.y - half), width: n.label.w, height: n.label.h, lineHeight: `${n.label.h}px`, fontSize: g.labelSize }}
                   >
                     {d.label}
                   </span>
-                  <span className="sr-only">, {d.state}</span>
                 </button>
               );
             })}

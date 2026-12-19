@@ -1019,10 +1019,22 @@ export function PlanStudio({ live }: { live: ArchitectLive }) {
 
   // --- The model ------------------------------------------------------------------
   const affected = consequences ? consequences.stages.filter((s) => s.affected).map((s) => s.stageId) : [];
-  const summary =
+  // A tool previewed for one part of the work says which part.
+  const toolFor =
+    shownPreview?.kind === "option"
+      ? shownPreview.group.startsWith("A tool for")
+        ? shownPreview.group
+        : shownPreview.id.startsWith("product:") && placingJob
+          ? `A tool for ${workName(placingJob, p)}`
+          : job
+            ? `A tool for ${workName(job, p)}`
+            : null
+      : null;
+  const summaryBase =
     shownPreview && consequences
       ? previewSummary({ id: shownPreview.id, kind: shownPreview.kind, name: shownPreview.name, before, after: shownPreview.after, view: consequences, withheld: !!answers.withheld })
       : null;
+  const summary = summaryBase && toolFor ? { ...summaryBase, assumption: `${toolFor}; the same caseload and fees, only the tools change.` } : summaryBase;
   const domains: ModelDomain[] = RING.filter((id) => shown.map.stages.some((s) => s.id === id)).map((id) => {
     const st = shown.map.stages.find((s) => s.id === id)!;
     const impact = consequences?.stages.find((s) => s.stageId === id);
