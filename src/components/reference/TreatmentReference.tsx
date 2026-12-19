@@ -62,10 +62,9 @@ import {
   ledeOf,
   listAnswer,
   nameInSentence,
-  rhythmAnswer,
   risksAnswer,
   safetyOf,
-  useLabel,
+  labelOfUse,
   usesAnswer,
 } from "@/domains/visual/treatment-guide";
 import { curatedComparisonsFor, familyOf, relatedApproaches } from "@/domains/visual/treatment-relations";
@@ -107,7 +106,7 @@ const lower = (s: string) => (/^[A-Z][a-z]/.test(s) ? s.charAt(0).toLowerCase() 
 
 /** The uses as tiers of the approval ladder: approved, listed without a flag, off-label (or common and less established, for kinds without approval). */
 function tiersOf(groups: UseGroups, kind: TreatmentKind): IndicationTier[] {
-  const item = (u: ConditionUse): IndicationUse => ({ key: `${u.slug}:${u.name}`, label: useLabel(u), slug: u.hasPage ? u.slug : null, context: u.context ? sentences(u.context, 2) : null });
+  const item = (u: ConditionUse): IndicationUse => ({ key: `${u.slug}:${u.name}`, label: labelOfUse(u), slug: u.hasPage ? u.slug : null, context: u.context ? sentences(u.context, 2) : null });
   const tiers: IndicationTier[] = [];
   const drug = isDrugLike(kind);
   if (drug && groups.approved) {
@@ -281,7 +280,7 @@ export async function TreatmentReference({
     <div className="bg-canvas" itemScope itemType="https://schema.org/MedicalWebPage">
       {/* A procedure's or practice's evidence is the evidence pathway's answer; the opening keeps only what must be known first
           (a treatment still in research, a supplement's regulation). */}
-      <TitleBlock treatment={t} kind={kind} title={title} context={contextLine(t)} lede={ledeOf(t, listed.length + groups.extra.length > 0)} status={kind === "investigational" || kind === "supplement" ? researchStatus(t) : null} aside={aside} />
+      <TitleBlock treatment={t} kind={kind} title={title} context={contextLine(t)} lede={ledeOf(t, listed.length + groups.extra.length > 0, boxedPlain)} status={kind === "investigational" || kind === "supplement" ? researchStatus(t) : null} aside={aside} />
 
       {/* One pathway needs no guide: it is simply the page's next section. */}
       {items.length > 1 && (

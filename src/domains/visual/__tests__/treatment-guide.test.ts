@@ -73,6 +73,11 @@ describe("the opening", () => {
 
   it("never opens with a sentence that leans on a missing one, nor drops the only sentence saying what it is", () => {
     for (const t of records) expect(ledeOf(t) ?? "", t.identity.slug).not.toMatch(/^(But|And|However|So|Yet)\b/);
+    // Clozapine's lede does not restate its neutropenia warning, nor do its named serious risks.
+    const cloz = bySlug("clozapine-clozaril");
+    const x = buildTreatmentExperience(cloz);
+    expect(ledeOf(cloz, true, boxedPlainOf(x)) ?? "").not.toMatch(/white blood cells/);
+    for (const h of safetyOf(cloz, x).highlights) expect(h).not.toMatch(/white blood cells/i);
     // Etizolam has no class line, so its opening sentence is what says what it is.
     expect(ledeOf(bySlug("etizolam"))).toMatch(/^Etizolam is/);
   });

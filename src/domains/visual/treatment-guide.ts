@@ -39,7 +39,18 @@ import {
 type Rec = Record<string, unknown>;
 
 /** A name inside a sentence: "serotonin syndrome", but "QT prolongation", "MAO inhibitors" and "Stevens–Johnson…" keep their capitals. */
-const lowerFirst = (s: string) => (/^[A-Z][a-z]/.test(s) && !/^[A-Z][a-z]*[–\-/][A-Z]/.test(s) ? s.charAt(0).toLowerCase() + s.slice(1) : s);
+const lowerFirst = (s: string) => ((/^[A-Z][a-z]/.test(s) || /^An? [a-z]/.test(s)) && !/^[A-Z][a-z]*[–\-/][A-Z]/.test(s) ? s.charAt(0).toLowerCase() + s.slice(1) : s);
+
+const STOP = new Set(["which", "there", "their", "about", "other", "these", "those", "while", "being", "could", "would", "should", "after", "before", "under", "people", "years", "taking", "using"]);
+const words = (text: string) => new Set((text.toLowerCase().match(/[a-z]{5,}/g) ?? []).filter((w) => !STOP.has(w)));
+/** Whether a sentence says much of what a boxed warning already says (three or more of its words). */
+function restatesWarning(sentence: string, warning: string | null): boolean {
+  if (!warning) return false;
+  const w = words(warning);
+  let shared = 0;
+  for (const word of words(sentence)) if (w.has(word)) shared++;
+  return shared >= 3;
+}
 const upperFirst = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 /** "a, b and c"; "a or b". */
@@ -87,7 +98,7 @@ const BOXED_TOPIC = /suicid|boxed|black[- ]box|dementia-related/i;
  * warning states. A record with nothing after its opening sentence, and every
  * other kind (whose opening sentence does not restate a title), keep it.
  */
-export function ledeOf(t: TreatmentV3, hasUses = true): string | null {
+export function ledeOf(t: TreatmentV3, hasUses = true, boxed: string | null = null): string | null {
   const summary = t.patient_summary ?? t.summary ?? t.description ?? null;
   const first = sentences(summary, 1);
   if (!first) return null;
@@ -102,9 +113,9 @@ export function ledeOf(t: TreatmentV3, hasUses = true): string | null {
   const next = (sentences(rest, 3) ?? "")
     .split(/(?<=[.!?]["”’)]?)\s+(?=["“‘(]?[A-Z0-9])/)
     .map((s) => s.trim())
-    .filter((s) => s.length > 0 && !BOXED_TOPIC.test(s));
-  // A sentence that leans on the one before ("But it's not a 'set it and forget it' med…") cannot open a page.
-  if (next.length === 0 || /^(?:But|And|Or|So|Yet|However|Still|Also|Plus|Though|Although|Even so|That|These|Those)\b/.test(next[0])) return first;
+    .filter((s) => s.length > 0 && !BOXED_TOPIC.test(s) && !restatesWarning(s, boxed));
+  // A sentence that leans on the one before ("But it's not a 'set it and forget it' med…", "The biggest is…") cannot open a page.
+  if (next.length === 0 || /^(?:But|And|Or|So|Yet|However|Still|Also|Plus|Though|Although|Even so|That|These|Those|The (?:biggest|main|most|other|first|second|catch)|Its (?:biggest|main))\b/.test(next[0])) return first;
   // Two sentences at most, and never a wall of text.
   const two = next.slice(0, 2).join(" ");
   return two.length <= 300 ? two : next[0];
@@ -158,7 +169,8 @@ export function safetyOf(t: TreatmentV3, x: TreatmentExperience): SafetyModel {
   const risks = risksOf(t, x);
   const serious = risks.serious;
   // A serious risk the boxed warning already states is not named again beside it.
-  const restates = (w: Warning) => Boolean(plain) && ((/suicid/i.test(w.headline) && /suicid/i.test(plain!)) || (/dementia/i.test(w.headline) && /dementia/i.test(plain!)));
+  const restates = (w: Warning) =>
+    Boolean(plain) && ((/suicid/i.test(w.headline) && /suicid/i.test(plain!)) || (/dementia/i.test(w.headline) && /dementia/i.test(plain!)) || restatesWarning(w.headline, boxed.join(" ")) || (/white blood cell|neutropen|agranulocyt/i.test(w.headline) && /white blood cell/i.test(plain!)));
   const highlights = serious
     .filter((w) => !restates(w))
     .map(shortName)
@@ -250,7 +262,7 @@ const n = (count: number, noun: string) => `${count} ${count === 1 ? noun : `${n
  * case, without a note claiming approval that the record does not flag
  * ("Epilepsy (FDA-approved)" on a use whose approval is not recorded).
  */
-export function useLabel(u: { name: string; fdaApproved?: boolean }): string {
+export function labelOfUse(u: { name: string; fdaApproved?: boolean }): string {
   const label = conditionLabel(u.name);
   return u.fdaApproved ? label : label.replace(/\s*\([^()]*\bFDA\b[^()]*\)/i, "").trim();
 }
@@ -260,7 +272,7 @@ function named(uses: { name: string; fdaApproved?: boolean }[], more = 0): strin
   // A qualifier stays ("Major depressive disorder (treatment-resistant)") unless the name is long; a use written as a
   // description ("Long-term weight management, alongside a reduced-calorie diet…") answers by its first phrase.
   const short = uses
-    .map((u) => useLabel(u))
+    .map((u) => labelOfUse(u))
     .map((name) => (name.length > 50 ? name.replace(/\s*\([^()]*\)\s*$/, "").split(/\s*\(/)[0].trim() : name))
     .map((name) => (name.length > 60 ? name.split(/,\s/)[0] : name))
     .filter((name) => name.length >= 3);
