@@ -61,6 +61,7 @@ import {
   joinWords,
   ledeOf,
   listAnswer,
+  nameInSentence,
   rhythmAnswer,
   risksAnswer,
   safetyOf,
@@ -94,6 +95,7 @@ import {
   TakingPanel,
   UsesPanel,
   clinicianFor,
+  type NextPathway,
 } from "./treatment/panels";
 
 type Rec = Record<string, unknown>;
@@ -181,44 +183,48 @@ export async function TreatmentReference({
   const compared = comparison?.rows.filter((r) => !r.current).map((r) => r.label) ?? [];
 
   const mechanism = sentences(text(section(t, "mechanism")?.text), 2);
-  const items: GuideItem[] = [];
-  const add = (item: Omit<GuideItem, "panel"> & { panel: React.ReactNode }) => {
-    if (item.panel) items.push(item);
-  };
+  // Each pathway is built from its record; one with nothing to show is left out, and each panel's last
+  // link names the pathway that actually follows it.
+  type Spec = Omit<GuideItem, "panel"> & { build: (next: NextPathway) => React.ReactNode };
+  const specs: Spec[] = [];
+  const add = (spec: Spec) => specs.push(spec);
 
   if (medicine) {
     const notes = timingNotesOf(t);
     const taken = howTaken(t);
     const chapterIds = new Set((t.sections ?? []).map((s) => String(s.type)));
-    add({ id: "uses", label: "What it’s for", icon: "uses", answer: usesAnswer(groups, kind), panel: UsesPanel({ tiers, kind, approved: groups.approved ? groups.main.length : 0, offLabel: groups.extra.length, next: { to: "expect", label: "When it works" } }) });
-    add({ id: "expect", label: "When it works", icon: "expect", answer: timeToWork(t) ?? (notes[0] && notes[0].text.length <= 110 ? notes[0].text : null), panel: ExpectPanel({ name: title, timeline: timelineOf(t, x), notes, when: timeToWork(t) }) });
-    add({ id: "side-effects", label: "Side effects", icon: "effects", answer: effectsAnswer(x.sideEffects), panel: EffectsPanel({ name: title, effects: x.sideEffects, summary: sentences(text(section(t, "adverse_effects")?.summary), 2) }) });
-    add({ id: "risks", label: "Risks", icon: "risks", answer: risksAnswer(safety, risks.doNotCombine), tone: safety.boxed.length ? "caution" : null, panel: RisksPanel({ kind, safety, risks, situations, summary: null }) });
+    const timeline = timelineOf(t, x);
+    add({ id: "uses", label: "What it’s for", icon: "uses", answer: usesAnswer(groups, kind), build: (next) => UsesPanel({ tiers, kind, approved: groups.approved ? groups.main.length : 0, offLabel: groups.extra.length, next }) });
+    add({ id: "expect", label: "When it works", icon: "expect", answer: timeToWork(t) ?? (notes[0] && notes[0].text.length <= 110 ? notes[0].text : null), build: (next) => ExpectPanel({ name: title, timeline, notes, when: timeToWork(t), next }) });
+    add({ id: "side-effects", label: "Side effects", icon: "effects", answer: effectsAnswer(x.sideEffects), build: (next) => EffectsPanel({ name: title, effects: x.sideEffects, summary: sentences(text(section(t, "adverse_effects")?.summary), 2), next }) });
+    add({ id: "risks", label: "Risks", icon: "risks", answer: risksAnswer(safety, risks.doNotCombine), tone: safety.boxed.length ? "caution" : null, build: (next) => RisksPanel({ kind, safety, risks, situations, summary: null, next }) });
     add({
       id: "taking",
       label: "How it’s taken",
       icon: "taking",
       answer: taken,
-      panel: TakingPanel({
-        taken,
-        taking: takingOf(t),
-        stopping: stoppingOf(t),
-        chapters: [chapterIds.has("dosing") ? { id: "dosing", title: "Dosing, as labelled" } : null, chapterIds.has("dosage_forms") ? { id: "dosage-forms", title: "Forms and strengths" } : null].filter((c): c is { id: string; title: string } => c !== null),
-      }),
+      build: (next) =>
+        TakingPanel({
+          taken,
+          taking: takingOf(t),
+          stopping: stoppingOf(t),
+          chapters: [chapterIds.has("dosing") ? { id: "dosing", title: "Dosing, as labelled" } : null, chapterIds.has("dosage_forms") ? { id: "dosage-forms", title: "Forms and strengths" } : null].filter((c): c is { id: string; title: string } => c !== null),
+          next,
+        }),
     });
     add({
       id: "compare",
       label: "How it compares",
       icon: "compare",
-      answer: compareAnswer(compared, family?.label ?? null),
-      panel: ComparePanel({ title: "How it works and compares", name: title, mechanism, family, matrix: comparison, comparedFor, basis, compareHref, curated }),
+      answer: compareAnswer(compared, family?.members.length ?? null),
+      build: (next) => ComparePanel({ title: "How it works and compares", name: title, mechanism, family, matrix: comparison, comparedFor, basis, compareHref, curated, next }),
     });
     add({
       id: "questions",
       label: "Questions to ask",
       icon: "questions",
       answer: questions.length ? `${questions.length} for ${clinicianFor(kind)}, each from this guide` : null,
-      panel: QuestionsPanel({ kind, questions, save: featureFlags.pathWorkspace ? <SaveToPath kind="treatment" slug={slug} name={x.name} facts={facts} /> : null }),
+      build: () => QuestionsPanel({ kind, questions, save: featureFlags.pathWorkspace ? <SaveToPath kind="treatment" slug={slug} name={x.name} facts={facts} /> : null }),
     });
   } else {
     const participation = participationOf(t);
@@ -227,38 +233,41 @@ export async function TreatmentReference({
     const alongside = ((section(t, "integration_support")?.concurrent_therapies ?? []) as unknown[]).filter((v): v is string => typeof v === "string" && v.trim().length > 0);
     const common = risks.tiers.find((tier) => tier.id === "common")?.items ?? risks.tiers[0]?.items ?? [];
     const hardAnswer = common.length ? (joinWords(common.slice(0, 3).map((c, i) => (i === 0 ? c : lower(c)))).length <= 90 ? joinWords(common.slice(0, 3).map((c, i) => (i === 0 ? c : lower(c)))) : firstOf(common)) : null;
-    add({ id: "sessions", label: "What happens", icon: "sessions", answer: happensAnswer(mechanism, course), panel: SessionsPanel({ name: title, kind, mechanism, course }) });
+    add({ id: "sessions", label: "What happens", icon: "sessions", answer: happensAnswer(mechanism, course), build: (next) => SessionsPanel({ name: title, kind, mechanism, course, next }) });
     add({
       id: "uses",
       label: "What it’s for",
       icon: "uses",
       answer: usesAnswer(groups, kind),
-      panel: UsesPanel({ tiers, kind, approved: groups.approved ? groups.main.length : 0, offLabel: groups.extra.length, outcomes: outcomesOf(t), next: research ? { to: "risks", label: "Side effects and risks" } : { to: "asks", label: "What it asks of you" } }),
+      build: (next) => UsesPanel({ tiers, kind, approved: groups.approved ? groups.main.length : 0, offLabel: groups.extra.length, outcomes: outcomesOf(t), next }),
     });
     if (research) {
-      add({ id: "risks", label: "Side effects and risks", icon: "risks", answer: hardAnswer ?? risksAnswer(safety, risks.doNotCombine), panel: RisksPanel({ kind, safety, risks, situations, summary: sentences(text((t.clinical_profile?.safety as Rec | undefined)?.overall_safety), 1) }) });
+      add({ id: "risks", label: "Side effects and risks", icon: "risks", answer: hardAnswer ?? risksAnswer(safety, risks.doNotCombine), build: (next) => RisksPanel({ kind, safety, risks, situations, summary: sentences(text((t.clinical_profile?.safety as Rec | undefined)?.overall_safety), 1), next }) });
     } else {
-      add({ id: "asks", label: "What it asks of you", icon: "asks", answer: firstOf(participation?.between ?? []) ?? course?.total ?? (participation?.limitation ? firstOf([participation.limitation.split(/;\s*/)[0]]) : null), panel: AsksPanel({ course, participation }) });
-      add({ id: "hard", label: "What can be hard", icon: "hard", answer: hardAnswer, panel: HardPanel({ overall: sentences(text((t.clinical_profile?.safety as Rec | undefined)?.overall_safety), 1), risks }) });
+      add({ id: "asks", label: "What it asks of you", icon: "asks", answer: firstOf(participation?.between ?? []) ?? course?.total ?? (participation?.limitation ? firstOf([participation.limitation.split(/;\s*/)[0]]) : null), build: (next) => AsksPanel({ course, participation, next }) });
+      add({ id: "hard", label: "What can be hard", icon: "hard", answer: hardAnswer, build: (next) => HardPanel({ overall: sentences(text((t.clinical_profile?.safety as Rec | undefined)?.overall_safety), 1), risks, next }) });
     }
-    add({ id: "providers", label: "Who provides it", icon: "providers", answer: listAnswer(providers?.practitioners ?? []), panel: ProvidersPanel({ kind, providers, screening: participation?.screening ?? [], questions }) });
-    add({ id: "evidence", label: "Evidence and limits", icon: "evidence", answer: evidenceAnswer(evidence?.level ?? null), panel: EvidencePanel({ evidence, sourceCount: sources.length, next: research ? { to: "compare", label: "How it compares" } : { to: "related", label: "Related approaches" } }) });
+    add({ id: "providers", label: "Who provides it", icon: "providers", answer: listAnswer(providers?.practitioners ?? []), build: (next) => ProvidersPanel({ kind, providers, screening: participation?.screening ?? [], questions, next }) });
+    add({ id: "evidence", label: "Evidence and limits", icon: "evidence", answer: evidenceAnswer(evidence?.level ?? null), build: (next) => EvidencePanel({ evidence, sourceCount: sources.length, next }) });
     const relatedNames = related.map((r) => r.name);
     add({
       id: research ? "compare" : "related",
       label: research ? "How it compares" : "Related approaches",
       icon: research ? "compare" : "related",
-      answer: research ? compareAnswer(compared, null) : relatedNames.length ? `${relatedNames.slice(0, 2).map((n, i) => (i === 0 ? n : lower(n))).join(", ")}${relatedNames.length > 2 ? ` and ${relatedNames.length - 2} more` : ""}` : alongside.length ? `Often combined with ${lower(alongside[0])}` : null,
-      panel: ComparePanel({ title: research ? "How it compares" : "Related approaches", name: title, matrix: comparison, comparedFor: comparedFor ?? mainUse?.name ?? null, basis, compareHref, curated, related, alongside }),
+      answer: research ? compareAnswer(compared, null) : relatedNames.length ? `${relatedNames.slice(0, 2).map((n, i) => (i === 0 ? n : nameInSentence(n))).join(", ")}${relatedNames.length > 2 ? ` and ${relatedNames.length - 2} more` : ""}` : alongside.length ? `Often combined with ${lower(alongside[0])}` : null,
+      build: () => ComparePanel({ title: research ? "How it compares" : "Related approaches", name: title, matrix: comparison, comparedFor: comparedFor ?? mainUse?.name ?? null, basis, compareHref, curated, related, alongside }),
     });
   }
+
+  const present = specs.filter((spec) => spec.build(null));
+  const items: GuideItem[] = present.map(({ build, ...item }, i) => ({ ...item, panel: build(present[i + 1] ? { to: present[i + 1].id, label: present[i + 1].label } : null) }));
 
   // What deserves attention first, beside the title.
   const aside = medicine ? <SafetyCard safety={safety} riskCount={risks.serious.length} /> : course ? <CourseCard course={course} figure={courseFigure(course)} therapyLike={therapyLike} /> : null;
 
   // The natural next stages: compare it, the condition it is for, finding who provides it.
   const steps: NextStep[] = [];
-  if (other) steps.push({ id: "compare", kicker: "Compare", title: `${title} and ${lower(other.name)}`, text: "What each is used for, how soon it tends to help, side effects and risks, side by side.", href: compareHref });
+  if (other) steps.push({ id: "compare", kicker: "Compare", title: `${title} and ${nameInSentence(other.name)}`, text: "What each is used for, how soon it tends to help, side effects and risks, side by side.", href: compareHref });
   if (mainUse) steps.push({ id: "condition", kicker: "The condition", title: bare(conditionLabel(mainUse.name)), text: "How it is treated, the options side by side, and how it is assessed.", href: `/conditions/${mainUse.slug}#treatment` });
   steps.push(
     kind === "medication"
@@ -272,7 +281,7 @@ export async function TreatmentReference({
     <div className="bg-canvas" itemScope itemType="https://schema.org/MedicalWebPage">
       {/* A procedure's or practice's evidence is the evidence pathway's answer; the opening keeps only what must be known first
           (a treatment still in research, a supplement's regulation). */}
-      <TitleBlock treatment={t} kind={kind} title={title} context={contextLine(t)} lede={ledeOf(t)} status={kind === "investigational" || kind === "supplement" ? researchStatus(t) : null} aside={aside} />
+      <TitleBlock treatment={t} kind={kind} title={title} context={contextLine(t)} lede={ledeOf(t, listed.length + groups.extra.length > 0)} status={kind === "investigational" || kind === "supplement" ? researchStatus(t) : null} aside={aside} />
 
       {/* One pathway needs no guide: it is simply the page's next section. */}
       {items.length > 1 && (

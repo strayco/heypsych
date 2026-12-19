@@ -87,11 +87,12 @@ const BOXED_TOPIC = /suicid|boxed|black[- ]box|dementia-related/i;
  * warning states. A record with nothing after its opening sentence, and every
  * other kind (whose opening sentence does not restate a title), keep it.
  */
-export function ledeOf(t: TreatmentV3): string | null {
+export function ledeOf(t: TreatmentV3, hasUses = true): string | null {
   const summary = t.patient_summary ?? t.summary ?? t.description ?? null;
   const first = sentences(summary, 1);
   if (!first) return null;
-  if (treatmentKind(t) !== "medication") return first;
+  // Only where the page already says what it is (its class under the title, its uses in the guide).
+  if (treatmentKind(t) !== "medication" || !classLine(t) || !hasUses) return first;
   const title = displayTitle(t).toLowerCase();
   const brands = (t.identity?.brand_names ?? []).filter((b): b is string => typeof b === "string" && b.trim().length > 2).map((b) => b.toLowerCase());
   const opener = first.toLowerCase();
@@ -102,7 +103,8 @@ export function ledeOf(t: TreatmentV3): string | null {
     .split(/(?<=[.!?]["”’)]?)\s+(?=["“‘(]?[A-Z0-9])/)
     .map((s) => s.trim())
     .filter((s) => s.length > 0 && !BOXED_TOPIC.test(s));
-  if (next.length === 0) return first;
+  // A sentence that leans on the one before ("But it's not a 'set it and forget it' med…") cannot open a page.
+  if (next.length === 0 || /^(?:But|And|Or|So|Yet|However|Still|Also|Plus|Though|Although|Even so|That|These|Those)\b/.test(next[0])) return first;
   // Two sentences at most, and never a wall of text.
   const two = next.slice(0, 2).join(" ");
   return two.length <= 300 ? two : next[0];
@@ -340,13 +342,25 @@ export function evidenceAnswer(level: string | null): string | null {
   return head.length >= 3 && head.length <= 90 ? upperFirst(head) : null;
 }
 
-/** "Beside escitalopram, bupropion and 2 more": who it is compared with on its page. */
-export function compareAnswer(names: string[], family: string | null): string | null {
-  const clean = names.map((n) => n.replace(/\s*\([^()]*\)\s*$/, ""));
-  if (clean.length) {
-    const shown = clean.slice(0, 2).map(lowerFirst);
-    const rest = clean.length - shown.length;
+/**
+ * A record's name as it reads mid-sentence: "Cognitive Behavioral Therapy for
+ * Insomnia" → "cognitive behavioral therapy for insomnia"; names already in
+ * sentence case, acronyms and brands keep their capitals ("TMS", "Zoloft").
+ */
+export function nameInSentence(name: string): string {
+  const bare = name.replace(/\s*\([^()]*\)\s*$/, "").trim();
+  const words = bare.split(/\s+/);
+  const titled = words.length > 1 && words.filter((w) => /^[A-Z][a-z]/.test(w)).length >= Math.ceil(words.length * 0.6);
+  const sentence = titled ? words.map((w, i) => (i > 0 && /^[A-Z][a-z]+$/.test(w) ? w.toLowerCase() : w)).join(" ") : bare;
+  return lowerFirst(sentence);
+}
+
+/** "Beside escitalopram, bupropion and 2 more": who it is compared with on its page; else its family. */
+export function compareAnswer(names: string[], familySize: number | null): string | null {
+  if (names.length) {
+    const shown = names.slice(0, 2).map(nameInSentence);
+    const rest = names.length - shown.length;
     return `Beside ${rest > 0 ? `${shown.join(", ")} and ${rest} more` : joinWords(shown)}`;
   }
-  return family ? `One of the ${family}` : null;
+  return familySize ? `Beside ${familySize} ${familySize === 1 ? "other" : "others"} in its family` : null;
 }

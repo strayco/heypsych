@@ -43,10 +43,14 @@ export function clinicianFor(kind: TreatmentKind): string {
 
 const medicineKind = (kind: TreatmentKind) => kind === "medication" || kind === "supplement";
 
+/** The pathway after this one in the guide, when there is one. */
+export type NextPathway = { to: string; label: string } | null;
+const nextLink = (next: NextPathway) => (next ? <PathLink to={next.to}>{next.label}</PathLink> : undefined);
+
 // ---------------------------------------------------------------------------
 // What it's for
 
-export function UsesPanel({ tiers, kind, approved, offLabel, outcomes = [], next }: { tiers: IndicationTier[]; kind: TreatmentKind; approved: number; offLabel: number; outcomes?: Stage[]; next: { to: string; label: string } }) {
+export function UsesPanel({ tiers, kind, approved, offLabel, outcomes = [], next }: { tiers: IndicationTier[]; kind: TreatmentKind; approved: number; offLabel: number; outcomes?: Stage[]; next: NextPathway }) {
   const total = tiers.reduce((n, t) => n + t.uses.length, 0);
   if (total === 0 && outcomes.length === 0) return null;
   const drugLike = kind === "medication" || kind === "procedure";
@@ -57,7 +61,7 @@ export function UsesPanel({ tiers, kind, approved, offLabel, outcomes = [], next
         ? "In mental health care it is used off-label, for conditions it is not approved for; that is common and legal."
         : null;
   return (
-    <Panel title="What it’s for" intro={intro} next={<PathLink to={next.to}>{next.label}</PathLink>}>
+    <Panel title="What it’s for" intro={intro} next={nextLink(next)}>
       {total > 0 && <Indications tiers={tiers} />}
       {outcomes.length > 0 && (
         <div className={total > 0 ? "mt-12" : ""}>
@@ -75,11 +79,11 @@ export function UsesPanel({ tiers, kind, approved, offLabel, outcomes = [], next
 // ---------------------------------------------------------------------------
 // When it works (medicines, supplements)
 
-export function ExpectPanel({ name, timeline, notes, when }: { name: string; timeline: TimelineModel; notes: { label: string | null; text: string }[]; when: string | null }) {
+export function ExpectPanel({ name, timeline, notes, when, next }: { name: string; timeline: TimelineModel; notes: { label: string | null; text: string }[]; when: string | null; next: NextPathway }) {
   const hasTimeline = timeline.stages.length >= 2;
   if (!hasTimeline && notes.length === 0 && !when) return null;
   return (
-    <Panel title="When it works" intro={timeline.intro} next={<PathLink to="side-effects">Side effects</PathLink>}>
+    <Panel title="When it works" intro={timeline.intro} next={nextLink(next)}>
       {hasTimeline ? (
         <Timeline stages={timeline.stages} label={`What to expect over time with ${name}`} />
       ) : notes.length > 0 ? (
@@ -102,10 +106,10 @@ export function ExpectPanel({ name, timeline, notes, when }: { name: string; tim
 // ---------------------------------------------------------------------------
 // Side effects (medicines, supplements)
 
-export function EffectsPanel({ name, effects, summary }: { name: string; effects: SideEffect[]; summary: string | null }) {
+export function EffectsPanel({ name, effects, summary, next }: { name: string; effects: SideEffect[]; summary: string | null; next: NextPathway }) {
   if (effects.length === 0) return null;
   return (
-    <Panel title="Side effects" intro={summary} next={<PathLink to="risks">Risks and what to watch for</PathLink>}>
+    <Panel title="Side effects" intro={summary} next={nextLink(next)}>
       <SideEffectRates effects={effects} name={name} />
     </Panel>
   );
@@ -160,7 +164,7 @@ function SeriousList({ serious }: { serious: Warning[] }) {
   );
 }
 
-export function RisksPanel({ kind, safety, risks, situations, summary }: { kind: TreatmentKind; safety: SafetyModel; risks: RisksModel; situations: Situation[]; summary: string | null }) {
+export function RisksPanel({ kind, safety, risks, situations, summary, next }: { kind: TreatmentKind; safety: SafetyModel; risks: RisksModel; situations: Situation[]; summary: string | null; next: NextPathway }) {
   const { tiers, serious, monitoring, doNotCombine, contraindications } = risks;
   const anything = safety.boxed.length || tiers.length || serious.length || monitoring.length || doNotCombine.length || contraindications.absolute.length || contraindications.relative.length || situations.length;
   if (!anything) return null;
@@ -168,7 +172,7 @@ export function RisksPanel({ kind, safety, risks, situations, summary }: { kind:
   const title = medicine ? "Risks and what to watch for" : "Side effects and risks";
   const before = doNotCombine.length > 0 || monitoring.length > 0 || contraindications.absolute.length > 0 || contraindications.relative.length > 0 || situations.length > 0;
   return (
-    <Panel title={title} intro={medicine ? null : summary} next={<PathLink to={medicine ? "taking" : "providers"}>{medicine ? "How it’s taken" : "Who provides it"}</PathLink>}>
+    <Panel title={title} intro={medicine ? null : summary} next={nextLink(next)}>
       {safety.boxed.length > 0 && (
         <div className="mb-10 rounded-[22px] bg-caution-50 px-5 py-5 ring-1 ring-caution-200 sm:px-6">
           <Sub>{safety.boxed.length > 1 ? "Boxed warnings" : "Boxed warning"}</Sub>
@@ -278,7 +282,7 @@ export function RisksPanel({ kind, safety, risks, situations, summary }: { kind:
 // ---------------------------------------------------------------------------
 // How it's taken (medicines, supplements)
 
-export function TakingPanel({ taken, taking, stopping, chapters }: { taken: string | null; taking: string | null; stopping: string | null; /** Clinical-reference chapters this panel can open, by id and title. */ chapters: { id: string; title: string }[] }) {
+export function TakingPanel({ taken, taking, stopping, chapters, next }: { taken: string | null; taking: string | null; stopping: string | null; /** Clinical-reference chapters this panel can open, by id and title. */ chapters: { id: string; title: string }[]; next: NextPathway }) {
   if (!taken && !taking && !stopping) return null;
   return (
     <Panel
@@ -290,7 +294,7 @@ export function TakingPanel({ taken, taking, stopping, chapters }: { taken: stri
               {c.title}
             </a>
           ))}
-          <PathLink to="compare">How it compares</PathLink>
+          {nextLink(next)}
         </>
       }
     >
@@ -322,7 +326,7 @@ function FamilyChips({ name, family }: { name: string; family: { label: string; 
   return (
     <div>
       <Sub>
-        One of the {family.label} <span className="font-normal text-label-tertiary">· {family.members.length + 1} on HeyPsych</span>
+        Its family: {family.label} <span className="font-normal text-label-tertiary">· {family.members.length + 1} on HeyPsych</span>
       </Sub>
       <ul className="mt-4 flex flex-wrap gap-2">
         <li className="inline-flex min-h-10 items-center rounded-full bg-evergreen-800 px-4 text-[15px] font-semibold text-white">{name}</li>
@@ -357,6 +361,7 @@ export function ComparePanel({
   curated,
   related = [],
   alongside = [],
+  next = null,
 }: {
   title: string;
   name: string;
@@ -371,6 +376,7 @@ export function ComparePanel({
   curated: { slug: string; name: string }[];
   related?: RelatedTreatment[];
   alongside?: string[];
+  next?: NextPathway;
 }) {
   if (!matrix && !mechanism && !family && related.length === 0 && alongside.length === 0 && curated.length === 0) return null;
   return (
@@ -384,6 +390,7 @@ export function ComparePanel({
               {c.name}
             </NextLink>
           ))}
+          {nextLink(next)}
         </>
       }
     >
@@ -481,11 +488,11 @@ export function QuestionsPanel({ kind, questions, save }: { kind: TreatmentKind;
 // ---------------------------------------------------------------------------
 // Therapies, procedures and complementary approaches
 
-export function SessionsPanel({ name, kind, mechanism, course }: { name: string; kind: TreatmentKind; mechanism: string | null; course: CourseModel | null }) {
+export function SessionsPanel({ name, kind, mechanism, course, next }: { name: string; kind: TreatmentKind; mechanism: string | null; course: CourseModel | null; next: NextPathway }) {
   if (!course && !mechanism) return null;
   const research = kind === "procedure" || kind === "investigational";
   return (
-    <Panel title="What happens" intro={mechanism} next={<PathLink to="uses">What it’s for</PathLink>}>
+    <Panel title="What happens" intro={mechanism} next={nextLink(next)}>
       {course && course.steps.length >= 2 && (
         <div>
           <Sub>{research ? "How it is done" : "How a course usually runs"}</Sub>
@@ -498,12 +505,12 @@ export function SessionsPanel({ name, kind, mechanism, course }: { name: string;
   );
 }
 
-export function AsksPanel({ course, participation }: { course: CourseModel | null; participation: ParticipationModel | null }) {
+export function AsksPanel({ course, participation, next }: { course: CourseModel | null; participation: ParticipationModel | null; next: NextPathway }) {
   const total = course?.total ?? null;
   const has = total || (participation && (participation.between.length || participation.suits.length || participation.limitation));
   if (!has) return null;
   return (
-    <Panel title="What it asks of you" intro={participation?.limitation} next={<PathLink to="hard">What can be hard</PathLink>}>
+    <Panel title="What it asks of you" intro={participation?.limitation} next={nextLink(next)}>
       {total && (
         <div className="mb-10 border-y border-separator py-5">
           <p className="text-[13.5px] font-semibold text-label-tertiary">In all</p>
@@ -530,11 +537,11 @@ export function AsksPanel({ course, participation }: { course: CourseModel | nul
   );
 }
 
-export function HardPanel({ overall, risks }: { overall: string | null; risks: RisksModel }) {
+export function HardPanel({ overall, risks, next }: { overall: string | null; risks: RisksModel; next: NextPathway }) {
   const { tiers, serious, contraindications } = risks;
   if (!tiers.length && !serious.length && !contraindications.absolute.length && !contraindications.relative.length) return null;
   return (
-    <Panel title="What can be hard" intro={overall} next={<PathLink to="providers">Who provides it</PathLink>}>
+    <Panel title="What can be hard" intro={overall} next={nextLink(next)}>
       {tiers.length > 0 && (
         <ol className="grid gap-x-8 gap-y-6 md:grid-cols-3">
           {tiers.map((tier) => (
@@ -581,11 +588,22 @@ export function HardPanel({ overall, risks }: { overall: string | null; risks: R
   );
 }
 
-export function ProvidersPanel({ kind, providers, screening, questions }: { kind: TreatmentKind; providers: ProvidersModel | null; screening: string[]; questions: BriefQuestion[] }) {
+export function ProvidersPanel({ kind, providers, screening, questions, next }: { kind: TreatmentKind; providers: ProvidersModel | null; screening: string[]; questions: BriefQuestion[]; next: NextPathway }) {
   if (!providers && screening.length === 0 && questions.length === 0) return null;
   const therapyLike = kind === "therapy" || kind === "complementary";
   return (
-    <Panel title="Who provides it" intro={providers?.note ?? null} next={<NextLink href="/find-support" primary>{therapyLike ? "Find a therapist" : "Find care"}</NextLink>}>
+    <Panel
+      title="Who provides it"
+      intro={providers?.note ?? null}
+      next={
+        <>
+          <NextLink href="/find-support" primary>
+            {therapyLike ? "Find a therapist" : "Find care"}
+          </NextLink>
+          {nextLink(next)}
+        </>
+      }
+    >
       <div className="grid gap-x-14 gap-y-10 xl:grid-cols-2">
         {providers && providers.practitioners.length > 0 && (
           <div>
@@ -622,7 +640,7 @@ export function ProvidersPanel({ kind, providers, screening, questions }: { kind
   );
 }
 
-export function EvidencePanel({ evidence, sourceCount, next }: { evidence: EvidenceModel | null; sourceCount: number; next: { to: string; label: string } | null }) {
+export function EvidencePanel({ evidence, sourceCount, next }: { evidence: EvidenceModel | null; sourceCount: number; next: NextPathway }) {
   if (!evidence) return null;
   const { level, support, studies, limitations, efficacy, placeInCare } = evidence;
   return (
@@ -635,7 +653,7 @@ export function EvidencePanel({ evidence, sourceCount, next }: { evidence: Evide
               Sources ({sourceCount})
             </a>
           )}
-          {next && <PathLink to={next.to}>{next.label}</PathLink>}
+          {nextLink(next)}
         </>
       }
     >

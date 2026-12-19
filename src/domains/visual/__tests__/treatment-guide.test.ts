@@ -71,6 +71,12 @@ describe("the opening", () => {
     expect(lede).toMatch(/weeks/);
   });
 
+  it("never opens with a sentence that leans on a missing one, nor drops the only sentence saying what it is", () => {
+    for (const t of records) expect(ledeOf(t) ?? "", t.identity.slug).not.toMatch(/^(But|And|However|So|Yet)\b/);
+    // Etizolam has no class line, so its opening sentence is what says what it is.
+    expect(ledeOf(bySlug("etizolam"))).toMatch(/^Etizolam is/);
+  });
+
   it("keeps a therapy's own definition", () => {
     expect(ledeOf(bySlug("cognitive-behavioral-therapy"))).toMatch(/^A widely used, research-backed talk therapy/);
   });
@@ -194,6 +200,8 @@ describe("the guide's answers", () => {
     const x = buildTreatmentExperience(t);
     expect(effectsAnswer(x.sideEffects)).toBe("Nausea, diarrhea and insomnia");
     expect(risksAnswer(safetyOf(t, x), [])).toBe("Boxed warning · 7 serious risks");
-    expect(compareAnswer(["Escitalopram", "Bupropion", "Fluoxetine"], "SSRIs")).toBe("Beside escitalopram, bupropion and 1 more");
+    expect(compareAnswer(["Escitalopram", "Bupropion", "Fluoxetine"], 8)).toBe("Beside escitalopram, bupropion and 1 more");
+    expect(compareAnswer(["Cognitive Behavioral Therapy for Insomnia", "Daridorexant"], null)).toBe("Beside cognitive behavioral therapy for insomnia and daridorexant");
+    expect(compareAnswer([], 28)).toBe("Beside 28 others in its family");
   });
 });
