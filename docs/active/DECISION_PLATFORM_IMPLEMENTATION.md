@@ -3170,6 +3170,19 @@ TMS 4,729 → 3,460px.
   injection-use alert with the self-harm crisis heading and shows ASRS engine
   messages (both predate the hotfix).
 
+**Guides (E, merged `f08cbdf8`).** All 33 guides cite sources (218 entries,
+each opened and checked against its claim; every DOI confirmed in Crossref);
+32 rewritten as prose; the adult ADHD guide only gained NICE's "consider"
+wording. Misattributed citations, a non-existent DOI, an invented paper,
+unsupported figures and unsafe advice (pregnancy safety, a linear taper,
+SSRIs with benzodiazepines for panic) are gone; new safety and medication
+statements are quoted in the clinical review package. Four thin guides were
+folded in and 308 to the covering section (`next.config.ts`):
+`anxiety-grounding-techniques` → panic attacks, `online-vs-in-person-therapy`
+and `first-therapy-session-guide` → the therapist guide,
+`therapy-not-working` → how long therapy takes. Four `/resources` redirects
+now go straight to their final guide.
+
 **Checks.** `native-runtime-e2e.mjs` and `release.mjs` follow the new
 `/practice` and `/blueprint`; e2e specs follow the rebuilt `/tools` and
 homepage.
