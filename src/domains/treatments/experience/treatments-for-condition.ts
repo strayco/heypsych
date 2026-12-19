@@ -50,8 +50,9 @@ const FIRST_LINE: { condition: RegExp; families?: string[]; classes?: RegExp; sl
     classes: /second[- ]generation|atypical/i,
   },
   // The stimulants guidelines offer first (AAP, NICE): methylphenidate and the amphetamines in common
-  // use. Methamphetamine is approved for ADHD but is not a usual first choice.
-  { condition: /adhd|attention-deficit/, slugs: /^(methylphenidate|dexmethylphenidate|lisdexamfetamine|dextroamphetamine)/ },
+  // use, and behavioural parent training, which both guidelines start with for young children.
+  // Methamphetamine is approved for ADHD but is not a usual first choice.
+  { condition: /adhd|attention-deficit/, slugs: /^(?:methylphenidate|dexmethylphenidate|lisdexamfetamine|dextroamphetamine|behavioral-parent-training$)/ },
   {
     condition: /insomnia/,
     slugs:

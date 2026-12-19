@@ -7,7 +7,8 @@
  * Understand, Treatment, Find care and Practice are what people come to do,
  * never who they are; each links to its hub, which is the menu. Search opens
  * over the page from anywhere (⌘K or "/"). "Help now" reaches crisis lines in
- * one tap without crowding the page. On a phone the menu is a sheet: search,
+ * one tap without crowding the page; on a phone it reads "Help" and stays in
+ * the header beside search and the menu. The phone menu is a sheet: search,
  * the four destinations with their main routes, then the crisis line.
  */
 
@@ -110,10 +111,18 @@ export function Header() {
             <LifeBuoy aria-hidden className="h-4 w-4" />
             Help now
           </Link>
-          <button type="button" onClick={openSearch} aria-label="Search HeyPsych" className="rounded-full p-2.5 text-label-primary hover:bg-fill-quaternary sm:hidden">
+          {/* On a phone urgent help stays one tap away in the header, not only at the foot of the menu. */}
+          <Link
+            href={HELP_NOW}
+            className="inline-flex h-11 items-center gap-1.5 rounded-full px-2.5 text-[14.5px] font-semibold text-terracotta-700 hover:bg-terracotta-50 hover:text-terracotta-800 md:hidden"
+          >
+            <LifeBuoy aria-hidden className="h-[18px] w-[18px]" />
+            Help
+          </Link>
+          <button type="button" onClick={openSearch} aria-label="Search HeyPsych" className="inline-flex h-11 w-11 items-center justify-center rounded-full text-label-primary hover:bg-fill-quaternary sm:hidden">
             <Search aria-hidden className="h-5 w-5" />
           </button>
-          <button type="button" onClick={() => setMenu((m) => !m)} aria-label={menu ? "Close menu" : "Open menu"} aria-expanded={menu} className="rounded-full p-2.5 text-label-primary hover:bg-fill-quaternary lg:hidden">
+          <button type="button" onClick={() => setMenu((m) => !m)} aria-label={menu ? "Close menu" : "Open menu"} aria-expanded={menu} className="inline-flex h-11 w-11 items-center justify-center rounded-full text-label-primary hover:bg-fill-quaternary lg:hidden">
             {menu ? <X aria-hidden className="h-5 w-5" /> : <Menu aria-hidden className="h-5 w-5" />}
           </button>
         </div>
@@ -145,7 +154,7 @@ function MobileMenu({ current, onNavigate, onSearch }: { current: string | null;
               <ul className="mt-2.5 flex flex-wrap gap-x-5 gap-y-1">
                 {d.routes.map((r) => (
                   <li key={r.href}>
-                    <Link href={r.href} onClick={onNavigate} className="inline-flex min-h-[40px] items-center text-[15px] font-medium text-evergreen-700">
+                    <Link href={r.href} onClick={onNavigate} className="inline-flex min-h-[44px] items-center text-[15px] font-medium text-evergreen-700">
                       {r.label}
                     </Link>
                   </li>
@@ -158,10 +167,10 @@ function MobileMenu({ current, onNavigate, onSearch }: { current: string | null;
         <div className="mt-9 rounded-[20px] bg-terracotta-50 px-5 py-4">
           <p className="text-[15px] font-semibold text-label-primary">Need help right now?</p>
           <div className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-[15px]">
-            <a href="tel:988" className="inline-flex min-h-[40px] items-center gap-2 font-medium text-terracotta-800">
+            <a href="tel:988" className="inline-flex min-h-[44px] items-center gap-2 font-medium text-terracotta-800">
               <Phone aria-hidden className="h-4 w-4" /> Call or text 988
             </a>
-            <Link href={HELP_NOW} onClick={onNavigate} className="inline-flex min-h-[40px] items-center font-medium text-terracotta-800 underline decoration-terracotta-200 underline-offset-4">
+            <Link href={HELP_NOW} onClick={onNavigate} className="inline-flex min-h-[44px] items-center font-medium text-terracotta-800 underline decoration-terracotta-200 underline-offset-4">
               Other crisis lines
             </Link>
           </div>

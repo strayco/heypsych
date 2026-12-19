@@ -18,6 +18,8 @@ import { ArrowLeft, ArrowRight, MapPin, RefreshCw, Search } from "lucide-react";
 import { logger, analytics } from "@/lib/utils/logger";
 import { ProviderResult, ProviderSkeleton } from "@/components/care/ProviderResult";
 import { UrgentLine } from "@/components/care/UrgentHelp";
+import { JourneyNext } from "@/components/care/JourneyNext";
+import { BETWEEN_ROUTE } from "@/app/find-support/_lib/routes";
 import { Breadcrumbs } from "@/components/directory/DirectoryIntro";
 import type { UrgentLines } from "@/domains/patient-support/urgent-lines";
 import { parseLocation, SPECIALTIES, specialtyName, type ParsedLocation } from "../_lib/location";
@@ -372,6 +374,18 @@ export default function PsychiatristDirectory({ urgent }: { urgent: UrgentLines 
             </div>
           </div>
         )}
+
+        {/* Find care leads on: what a psychiatrist may talk through, and support between appointments. */}
+        <div className="mt-16 sm:mt-24">
+          <JourneyNext
+            title="Before and after the appointment"
+            steps={[
+              { stage: "learning", title: "Medication or therapy?", line: "What each one does, and what guidelines say for common conditions.", href: "/learn/therapy-vs-medication" },
+              { stage: "treatment", title: "Medications, explained", line: "How each one works, what to expect and its warnings.", href: "/treatments/medications" },
+              { stage: "resources", title: BETWEEN_ROUTE.title, line: BETWEEN_ROUTE.line, href: BETWEEN_ROUTE.href },
+            ]}
+          />
+        </div>
       </div>
     </div>
   );

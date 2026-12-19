@@ -38,7 +38,7 @@ const HEYPSYCH_LINKS = [
   { label: "Contact", href: "mailto:hello@heypsych.com" },
 ];
 
-const link = "inline-flex min-h-8 items-center text-[15px] leading-snug text-white/80 lg:text-[14.5px] transition-colors hover:text-white focus-visible:rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70";
+const link = "inline-flex min-h-11 lg:min-h-8 items-center text-[15px] leading-snug text-white/80 lg:text-[14.5px] transition-colors hover:text-white focus-visible:rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70";
 
 export function Footer() {
   const currentYear = new Date().getFullYear();
