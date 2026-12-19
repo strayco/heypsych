@@ -3067,6 +3067,75 @@ Architect ran as one parallel workstream (`0ba97df5`, `619befae`,
   layer.
 - The practice comparison records' write-ups are withheld, not rewritten.
 
+### HeyPsych 1.0 final 10/10 pass (2026-12-18, branch `claude/heypsych-1.0`, preview first)
+
+Founder directive "HeyPsych 1.0 — final 10/10 product pass" with two approved
+Practice Architect mockups (desktop and mobile) as the design target, and the
+founder's clarification that the same ambition is the minimum for patient
+pages. Seven parallel workstreams on top of `fe2a9564`, each merged after
+type-check and the full unit suite. Production stays on `20bd6813` until the
+founder approves the preview.
+
+**Assessment hotfix (deployed alone, `20bd6813`, merged here at `a7288d6f`).**
+PHQ-9 and GAD-7 totals were scored by an engine that ignored their bands;
+`sum_with_bands` now routes to `engines/sum-with-bands.ts`. When item 9 is
+positive the crisis resources come first (`role="alert"`, 988 and "In
+immediate danger, call 911."); band text says the range and that a
+screening score is not a diagnosis, with no advice; "Clinical Alert" reads
+"About your answers"; GAD-7 carries no alerts. The PHQ-9 alert message is
+kept unshown because the engine finds a crisis by its words.
+
+**Practice discovery, profiles, Blueprint (B, merged `9369439e`).**
+- `/practice`: one domain and one workflow at a time (a node path and one
+  panel), no ranks, verdicts or second price lists.
+- Product profiles: five answers first (`docs/active/PRODUCT.md` §3), the
+  cost panel beside the title and in view, everything else in chapters on
+  request (`profile-chapters.tsx`). SimplePractice at 390px: 10,381 → 7,569px.
+- `/blueprint`: one screen; the complete sample moved to `/blueprint/example`
+  (in the sitemap). At 390px: 23,193 → 4,226px.
+
+**Care, homepage, resources, footer (C, merged `dc76e2bb`).**
+- Homepage: search and all four destinations in the first phone screen
+  (390px page 3,228 → 2,655px).
+- Find care: "Who does what" became `src/components/care/KindsOfHelp.tsx`,
+  choose one kind or compare two, linked by hash (`#kind-…`,
+  `#compare-…-…`); routes beside urgent help (6,566 → 4,139px).
+- Apps and online care: a chosen need opens to its options in place.
+- `/resources` is a hub; guides end with one next-steps band
+  (`JourneyNext.tsx`); PsychTrails in the HeyPsych system; footer ≈836px on
+  a phone.
+
+**Clinical data and IntakeQ (D, merged `204a7564`).** Every change carries the
+label's or vendor page's exact words, re-read by the foundry validator
+(`data/intelligence/research/2026-12-18-clinical-*`, `-intakeq-*`), and is
+listed for the Medical Review Board in the clinical review package. Applied
+on this branch, not yet through the review queue.
+- Boxed warnings: 32 changes (lithium and disulfiram added; clozapine's five
+  warnings from the 2025 label; esketamine, lurasidone, valproate, methadone,
+  eleven benzodiazepines and others completed; Suboxone/Zubsolv, dapoxetine
+  and amisulpride moved to precautions). 17 new `plainBoxedWarning` rules so
+  no warning is dropped.
+- Indications: 23 corrections (brexanolone withdrawn, FR 2025-04101;
+  zuranolone's caution moved to cautions; metformin unflagged).
+- IntakeQ/PracticeQ: starts at PracticeQ Starter $59.90 + $25 per added
+  practitioner (25 appointments and 25 forms a month), Pro $84.90 + $30;
+  e-prescribing $65 as an add-on; verified 2026-12-18.
+
+**Medication, therapy and comparison pages (G, merged `6909f090`).**
+`src/domains/visual/treatment-guide.ts` builds every treatment's opening
+from its record: a lede that says what matters first, the boxed warning split
+into separate plain sentences (`SafetyCard`), the course of treatment
+(`CourseCard`), uses as an approval ladder (`Indications`; devices read
+"FDA-cleared or approved"), side-effect rates, and the full clinical
+reference in a drawer. Treatment hubs open on "What are the options for this
+condition?" (`ConditionOptions`); comparisons put both treatments side by
+side on phones. At 390px: sertraline 5,871 → 3,605px, CBT 5,334 → 3,808px,
+TMS 4,729 → 3,460px.
+
+**Checks.** `native-runtime-e2e.mjs` and `release.mjs` follow the new
+`/practice` and `/blueprint`; e2e specs follow the rebuilt `/tools` and
+homepage.
+
 <!-- END IMPLEMENTATION STATE -->
 
 ## Supabase egress fix (2026-10-26)
