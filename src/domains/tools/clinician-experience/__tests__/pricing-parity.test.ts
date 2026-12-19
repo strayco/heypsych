@@ -179,11 +179,19 @@ describe("what the profile now shows (before → after)", () => {
 
   it("IntakeQ's base price covers the first practitioner", () => {
     const x = buildClinicianToolExperience(tool("intakeq-practiceq"));
-    const forms = x.pricing.options.find((o) => o.name === "IntakeQ Forms Only")!.estimate!;
-    const practiceQ = x.pricing.options.find((o) => o.name === "PracticeQ (Full EHR)")!.estimate!;
-    // Were $49.90 × 5 and $74.90 × 5.
-    expect(estimateAt(forms, 5)).toBe(4_990 + 4 * 2_000);
-    expect(estimateAt(practiceQ, 5)).toBe(7_490 + 4 * 2_500);
+    const starter = x.pricing.options.find((o) => o.name === "PracticeQ Starter")!.estimate!;
+    const pro = x.pricing.options.find((o) => o.name === "PracticeQ Pro")!.estimate!;
+    // Vendor pricing read 2026-12-18 (data/intelligence/research/2026-12-18-intakeq-*): base covers the first practitioner.
+    expect(estimateAt(starter, 5)).toBe(5_990 + 4 * 2_500);
+    expect(estimateAt(pro, 5)).toBe(8_490 + 4 * 3_000);
+  });
+
+  it("IntakeQ starts at its cheapest practice-management plan, never a forms-only plan", () => {
+    const x = buildClinicianToolExperience(tool("intakeq-practiceq"));
+    // The record is the practice-management product; IntakeQ's $29.90 and $54.90 forms-only plans are a separate product, in the notes.
+    expect(`${x.pricing.headline} ${x.pricing.unit}`).toBe("$59.90–$84.90 a month, per provider");
+    expect(x.pricing.options.map((o) => o.name)).toEqual(["PracticeQ Starter", "PracticeQ Pro"]);
+    expect(x.pricing.lastVerified).toBe("2026-12-18");
   });
 
   it("Sessions Health: a free plan, then $39 for the first practitioner and $29 for each additional", () => {

@@ -1,19 +1,22 @@
 "use client";
 
 /**
- * The technology landscape, one need at a time.
+ * The technology landscape, one area of work at a time.
  *
- * Four domains, each showing only the two or three needs most practices
- * recognise, large and fully readable; the rest open on request inside
- * their domain. One need is always selected (records and notes, unless a
- * link names another), and opens in the detail beneath, connected to its
- * domain: what the work accomplishes, the two ways to get it (inside a
- * practice platform, or a specialist product), the products for each,
- * their published prices, what to check first, and where to go next.
+ * The four domains a client passes through (access and intake, care,
+ * payments, operations) are a compact path of circular nodes. The chosen
+ * domain lists its workflows as a second, vertical path; the two or three
+ * most practices recognise lead, the rest open on request. One workflow is
+ * always selected (records and notes, unless a link names another) and opens
+ * in the one contextual panel: what the work accomplishes, what a practice
+ * may already have, the specialist products and their published prices from
+ * the cost engine, the other ways to get it done, what to check first, and
+ * where to go next (Practice Architect, an on-request comparison, the
+ * catalog). Nothing else competes with it.
  *
  * Links to /practice#<need> or /practice#<capability> select and reveal
- * that need. On phones and tablets the domains are a compact selector and
- * the detail follows in the page.
+ * that workflow. The same component serves phones: the path stays a row of
+ * four nodes, the workflows follow, then the panel.
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -24,25 +27,24 @@ import {
   BarChart3,
   Calculator,
   CalendarDays,
-  ChevronDown,
-  ChevronRight,
   ClipboardList,
   CreditCard,
+  DoorOpen,
   FileText,
   Gauge,
   GraduationCap,
-  HeartPulse,
+  Heart,
+  Layers,
   Lock,
   MessageSquare,
   Network,
   Pill,
+  Plus,
   Receipt,
-  Settings2,
   ShieldCheck,
   Signpost,
   Users,
   Video,
-  Wallet,
 } from "lucide-react";
 import type { AreaIcon, StageIcon, StageId } from "@/domains/landscape/atlas";
 import type { AtlasPageModel, DomainView, NeedView, ProductLink } from "@/domains/landscape/atlas-view";
@@ -70,182 +72,181 @@ const NEED_ICON: Record<AreaIcon, IconType> = {
   cap: GraduationCap,
 };
 
-const DOMAIN_ICON: Record<StageIcon, IconType> = { people: Users, care: HeartPulse, card: Wallet, gear: Settings2 };
+/** The same marks Practice Architect gives its domains: a door, a heart, a card, layers. */
+const DOMAIN_ICON: Record<StageIcon, IconType> = { people: DoorOpen, care: Heart, card: CreditCard, gear: Layers };
 
-/** Each domain's ground, ink and icon well, from the brand families (all text pairs meet AA). */
-const TONE: Record<StageId, { zone: string; ink: string; well: string; icon: string; chip: string }> = {
-  access: { zone: "bg-botanical-50", ink: "text-botanical-800", well: "bg-botanical-100 text-botanical-800", icon: "text-botanical-700", chip: "bg-botanical-50 ring-botanical-100 hover:ring-botanical-300" },
-  care: { zone: "bg-mist-50", ink: "text-mist-700", well: "bg-mist-100 text-mist-700", icon: "text-mist-600", chip: "bg-mist-50 ring-mist-100 hover:ring-mist-300" },
-  paid: { zone: "bg-terracotta-50", ink: "text-terracotta-700", well: "bg-terracotta-100 text-terracotta-700", icon: "text-terracotta-600", chip: "bg-terracotta-50 ring-terracotta-100 hover:ring-terracotta-200" },
-  run: { zone: "bg-teal-50", ink: "text-teal-800", well: "bg-teal-100 text-teal-800", icon: "text-teal-700", chip: "bg-teal-50 ring-teal-100 hover:ring-teal-300" },
-};
+/** Specialists named before "All software for…" takes over. */
+const SHOWN = 4;
+/** Partial products named before "and others". */
+const PARTLY_SHOWN = 4;
 
-/** Chips shown before "Show all". */
-const CHIPS = 6;
+/** An ivory node with a soft, calibrated shadow; deep evergreen when chosen. */
+const NODE = {
+  // No position here: nodes on a path are \`relative\` (so they sit above its line), route nodes are \`absolute\`.
+  base: "flex shrink-0 items-center justify-center rounded-full transition-[background-color,box-shadow,transform] duration-200 motion-reduce:transition-none",
+  idle: "bg-[#FDFBF7] text-evergreen-800 shadow-[0_6px_16px_rgba(74,67,54,0.10),0_1px_2px_rgba(74,67,54,0.08)] ring-1 ring-black/[0.05]",
+  hover: "group-hover:shadow-[0_10px_24px_rgba(74,67,54,0.14),0_1px_2px_rgba(74,67,54,0.08)] group-hover:-translate-y-px motion-reduce:group-hover:translate-y-0",
+  on: "bg-evergreen-800 text-white shadow-[0_10px_24px_rgba(23,67,47,0.26)] ring-1 ring-evergreen-900/40",
+} as const;
+
+const BUTTON = {
+  primary:
+    "inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full bg-evergreen-800 px-6 py-3 text-[15.5px] font-semibold text-white transition-colors hover:bg-evergreen-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2",
+  secondary:
+    "inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full bg-white px-5 py-3 text-[15.5px] font-medium text-label-primary ring-1 ring-separator-opaque transition-colors hover:ring-label-tertiary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2",
+  quiet:
+    "inline-flex min-h-[44px] items-center gap-1.5 px-1 text-[15px] font-medium text-evergreen-700 underline decoration-evergreen-200 underline-offset-4 transition-colors hover:decoration-evergreen-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
+} as const;
 
 function prefersReducedMotion(): boolean {
   return typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
 // ---------------------------------------------------------------------------
-// A need, as a tile
+// The domains, as a path
 
-function NeedTile({ need, selected, onSelect }: { need: NeedView; selected: boolean; onSelect: () => void }) {
+function DomainPath({ domains, selected, onSelect }: { domains: DomainView[]; selected: StageId; onSelect: (d: DomainView) => void }) {
+  const refs = useRef<(HTMLButtonElement | null)[]>([]);
+  const move = (event: React.KeyboardEvent, i: number) => {
+    const last = domains.length - 1;
+    const next = event.key === "ArrowRight" || event.key === "ArrowDown" ? (i === last ? 0 : i + 1) : event.key === "ArrowLeft" || event.key === "ArrowUp" ? (i === 0 ? last : i - 1) : event.key === "Home" ? 0 : event.key === "End" ? last : -1;
+    if (next < 0) return;
+    event.preventDefault();
+    refs.current[next]?.focus();
+    onSelect(domains[next]);
+  };
+  return (
+    <div role="group" aria-label="Domains of the work" className="relative grid grid-cols-4">
+      {/* The client's path through a practice: one fine line from the first node to the last. Decorative. */}
+      <span aria-hidden className="absolute left-[12.5%] right-[12.5%] top-[26px] h-px bg-evergreen-200 sm:top-[32px]" />
+      {domains.map((d, i) => {
+        const Icon = DOMAIN_ICON[d.icon];
+        const on = d.id === selected;
+        return (
+          <button
+            key={d.id}
+            ref={(el) => {
+              refs.current[i] = el;
+            }}
+            type="button"
+            aria-pressed={on}
+            onClick={() => onSelect(d)}
+            onKeyDown={(e) => move(e, i)}
+            className="group relative flex min-w-0 flex-col items-center gap-2.5 rounded-[18px] px-1 pb-1 text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-4 focus-visible:ring-offset-canvas sm:gap-3"
+          >
+            <span className={`${NODE.base} relative h-[52px] w-[52px] sm:h-16 sm:w-16 ${on ? NODE.on : `${NODE.idle} ${NODE.hover}`}`}>
+              <Icon aria-hidden className="h-[22px] w-[22px] sm:h-[26px] sm:w-[26px]" strokeWidth={1.5} />
+            </span>
+            <span className={`max-w-[11rem] text-[13.5px] font-semibold leading-[1.25] tracking-[-0.005em] sm:text-[16px] ${on ? "text-evergreen-900" : "text-label-primary"}`}>{d.title}</span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// The chosen domain's workflows, as a second path
+
+function WorkflowNode({ need, selected, onSelect }: { need: NeedView; selected: boolean; onSelect: () => void }) {
   const Icon = NEED_ICON[need.icon];
-  const tone = TONE[need.domain];
-  // Needs opened from "More" sit a little quieter than the ones a domain leads with.
-  const lead = need.lead;
   return (
     <button
       type="button"
       aria-pressed={selected}
       aria-controls="need-detail"
       onClick={onSelect}
-      className={`group flex w-full items-start text-left transition-[background-color,box-shadow] duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 motion-reduce:transition-none ${
-        lead ? "gap-3.5 rounded-[18px] px-4 py-3.5" : "gap-3 rounded-[16px] px-3.5 py-2.5"
-      } ${selected ? "bg-evergreen-800 shadow-elevated" : lead ? "bg-white shadow-subtle ring-1 ring-black/[0.05] hover:shadow-elevated" : "bg-white/70 ring-1 ring-black/[0.04] hover:bg-white hover:shadow-subtle"}`}
+      className={`group relative flex w-full items-center gap-4 rounded-[20px] px-2.5 py-2.5 text-left transition-[background-color,box-shadow] duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent motion-reduce:transition-none ${
+        selected ? "bg-white shadow-[0_8px_24px_rgba(74,67,54,0.08)] ring-1 ring-separator" : "hover:bg-white/70"
+      }`}
     >
-      <span className={`mt-0.5 flex shrink-0 items-center justify-center ${lead ? "h-10 w-10 rounded-[12px]" : "h-8 w-8 rounded-[10px]"} ${selected ? "bg-white/[0.12] text-botanical-200" : tone.well}`}>
-        <Icon aria-hidden className={lead ? "h-5 w-5" : "h-4 w-4"} />
+      <span className={`${NODE.base} relative h-12 w-12 ${selected ? NODE.on : `${NODE.idle} ${NODE.hover}`}`}>
+        <Icon aria-hidden className="h-5 w-5" strokeWidth={1.6} />
       </span>
       <span className="min-w-0">
-        <span className={`block ${lead ? "hp-subheading" : "text-[15.5px] font-semibold leading-snug text-label-primary"} ${selected ? "text-white" : ""}`}>{need.title}</span>
-        <span className={`mt-0.5 block leading-snug ${lead ? "text-[14.5px]" : "text-[14px]"} ${selected ? "text-white/80" : "text-label-secondary"}`}>{need.summary}</span>
+        <span className={`block text-[17px] font-semibold leading-snug ${selected ? "text-evergreen-900" : "text-label-primary"}`}>{need.title}</span>
+        <span className="mt-0.5 block text-[14.5px] leading-snug text-label-secondary">{need.summary}</span>
       </span>
     </button>
   );
 }
 
-// ---------------------------------------------------------------------------
-// A domain: its lead needs, and the rest on request
-
-function DomainZone({
+function Workflows({
   domain,
   selected,
   open,
-  last,
   onToggle,
   onSelect,
-  className = "",
 }: {
   domain: DomainView;
   selected: string;
   open: boolean;
-  /** The last domain has no arrow on to the next. */
-  last: boolean;
   onToggle: () => void;
   onSelect: (id: string) => void;
-  className?: string;
 }) {
-  const tone = TONE[domain.id];
-  const Icon = DOMAIN_ICON[domain.icon];
   const lead = domain.needs.filter((n) => n.lead);
   const more = domain.needs.filter((n) => !n.lead);
-  const moreId = `more-${domain.id}`;
+  const listId = `workflows-${domain.id}`;
   return (
-    <section aria-labelledby={`domain-${domain.id}`} className={`relative gap-3 rounded-[28px] p-3 sm:p-4 xl:row-span-3 xl:grid-rows-subgrid ${tone.zone} ${className}`}>
-      {!last && <ChevronRight aria-hidden className="absolute -right-[17px] top-[34px] z-10 hidden h-5 w-5 text-label-quaternary xl:block" />}
-      <header className="px-2 pb-1 pt-1 xl:pt-2">
-        <Icon aria-hidden className={`hidden h-6 w-6 xl:block ${tone.icon}`} strokeWidth={1.75} />
-        {/* On phones and tablets the selector above names the domain. */}
-        <h2 id={`domain-${domain.id}`} className="hp-heading sr-only xl:not-sr-only xl:mt-3 xl:block">
-          {domain.title}
-        </h2>
-        <p className="text-[14.5px] leading-snug text-label-secondary xl:mt-1">{domain.summary}</p>
-      </header>
-      <ul className="space-y-2.5" id={moreId}>
+    <section aria-labelledby={`domain-${domain.id}`} className="min-w-0">
+      {/* The path above names the domain; this heading is for screen readers and the document outline. */}
+      <h2 id={`domain-${domain.id}`} className="sr-only">
+        {domain.title}
+      </h2>
+      <ul id={listId} className="relative space-y-1.5">
+        {/* One fine line through the workflow nodes. Decorative. */}
+        <span aria-hidden className="absolute bottom-8 left-[34px] top-8 w-px bg-evergreen-200" />
         {(open ? [...lead, ...more] : lead).map((n) => (
-          <li key={n.id} className={n.lead ? "" : "hp-panel-in"}>
-            <NeedTile need={n} selected={n.id === selected} onSelect={() => onSelect(n.id)} />
+          <li key={n.id} className={n.lead ? "relative" : "hp-panel-in relative"}>
+            <WorkflowNode need={n} selected={n.id === selected} onSelect={() => onSelect(n.id)} />
           </li>
         ))}
-      </ul>
-      <div className="self-end px-1">
         {more.length > 0 && (
-          <button
-            type="button"
-            aria-expanded={open}
-            aria-controls={moreId}
-            onClick={onToggle}
-            className="group flex min-h-[44px] w-full items-center gap-2 rounded-[14px] px-2 py-2 text-left text-[14.5px] leading-snug text-label-secondary transition-colors hover:bg-white/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-          >
-            <ChevronDown aria-hidden className={`h-4 w-4 shrink-0 transition-transform duration-200 motion-reduce:transition-none ${tone.ink} ${open ? "rotate-180" : ""}`} />
-            {open ? (
-              <span className={`font-semibold ${tone.ink}`}>Show fewer</span>
-            ) : (
-              <span>
-                <span className={`font-semibold ${tone.ink}`}>More</span>
-                <span className="text-label-secondary">: {more.map((n) => n.title).join(", ")}</span>
+          <li className="relative">
+            <button
+              type="button"
+              aria-expanded={open}
+              aria-controls={listId}
+              onClick={onToggle}
+              className="group flex min-h-[48px] w-full items-center gap-4 rounded-[20px] px-2.5 py-2 text-left transition-colors hover:bg-white/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            >
+              <span className={`${NODE.base} relative h-12 w-12 border border-dashed border-evergreen-300 bg-canvas text-evergreen-700`}>
+                <Plus aria-hidden className={`h-[18px] w-[18px] transition-transform duration-200 motion-reduce:transition-none ${open ? "rotate-45" : ""}`} strokeWidth={1.75} />
               </span>
-            )}
-          </button>
+              <span className="min-w-0 text-[15px] leading-snug">
+                {open ? (
+                  <span className="font-semibold text-evergreen-800">Show fewer</span>
+                ) : (
+                  <>
+                    <span className="block font-semibold text-evergreen-800">More</span>
+                    <span className="block text-label-secondary">{more.map((n) => n.title).join(", ")}</span>
+                  </>
+                )}
+              </span>
+            </button>
+          </li>
         )}
-      </div>
+      </ul>
     </section>
   );
 }
 
 // ---------------------------------------------------------------------------
-// The detail of the selected need
+// The selected workflow
 
-function Chips({ products, chipClass, label }: { products: ProductLink[]; chipClass: string; label: string }) {
-  const [all, setAll] = useState(false);
-  const shown = all ? products : products.slice(0, CHIPS);
-  const hidden = products.length - shown.length;
+/** A product and its engine price, as a line people can scan. */
+function ProductRows({ products, label }: { products: ProductLink[]; label: string }) {
   return (
-    <ul aria-label={label} className="mt-3 flex flex-wrap gap-2">
-      {shown.map((p) => (
-        <li key={p.slug}>
-          <Link
-            href={p.href}
-            prefetch={false}
-            className={`inline-flex min-h-[44px] items-center rounded-full px-4 py-1.5 font-display text-[18px] font-semibold leading-tight tracking-[-0.01em] text-label-primary ring-1 transition-shadow hover:shadow-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${chipClass}`}
-          >
-            {p.name}
-          </Link>
-        </li>
-      ))}
-      {hidden > 0 && (
-        <li>
-          <button
-            type="button"
-            onClick={() => setAll(true)}
-            className="inline-flex min-h-[44px] items-center rounded-full px-3 text-[14.5px] font-medium text-evergreen-700 underline decoration-evergreen-200 underline-offset-4 hover:decoration-evergreen-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-          >
-            Show all
-          </button>
-        </li>
-      )}
-    </ul>
-  );
-}
-
-function Approach({ title, products, price, chipClass }: { title: string; products: ProductLink[]; price: string | null; chipClass: string }) {
-  return (
-    <div>
-      <h3 className="hp-subheading">{title}</h3>
-      <Chips products={products} chipClass={chipClass} label={title} />
-      {price && (
-        <p className="mt-2.5 text-[14px] text-label-secondary">
-          <span className="font-medium text-label-primary">Published prices</span> <span className="hp-figures">{price}</span>
-        </p>
-      )}
-    </div>
-  );
-}
-
-/** A quiet list of product links: partial products, routes. */
-function QuietLinks({ products, label }: { products: ProductLink[]; label: string }) {
-  return (
-    <ul aria-label={label} className="mt-2 flex flex-wrap gap-1.5">
+    <ul aria-label={label} className="mt-3 divide-y divide-[var(--color-separator)] border-y border-separator">
       {products.map((p) => (
         <li key={p.slug}>
           <Link
             href={p.href}
             prefetch={false}
-            className="inline-flex min-h-[44px] items-center rounded-full bg-white px-3.5 text-[15px] font-medium text-label-primary ring-1 ring-separator transition-shadow hover:shadow-subtle hover:ring-separator-opaque focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            className="group flex min-h-[44px] items-baseline justify-between gap-4 py-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent"
           >
-            {p.name}
+            <span className="text-[16px] font-semibold text-label-primary underline decoration-transparent underline-offset-4 transition-colors group-hover:decoration-separator-opaque">{p.name}</span>
+            <span className={`hp-figures shrink-0 text-right text-[15px] ${/^\$/.test(p.price) || p.price === "Free" ? "font-medium text-label-primary" : "text-label-secondary"}`}>{p.price}</span>
           </Link>
         </li>
       ))}
@@ -253,100 +254,172 @@ function QuietLinks({ products, label }: { products: ProductLink[]; label: strin
   );
 }
 
-function NeedDetail({ need }: { need: NeedView }) {
-  const tone = TONE[need.domain];
-  const nothing = need.platforms.length === 0 && need.specialists.length === 0 && need.partly.length === 0;
+/** Product names in a sentence: "Jane App, SimplePractice and TheraNest", with "and others" past the first few. */
+function NameList({ products, catalogHref }: { products: ProductLink[]; catalogHref: string }) {
+  const shown = products.slice(0, PARTLY_SHOWN);
+  const rest = products.length - shown.length;
   return (
-    <div key={need.id} className="hp-panel-in grid gap-10 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-14">
-      <div>
-        <h2 id="need-title" className="hp-title">
-          {need.title}
-        </h2>
-        <p className="hp-lede mt-4 max-w-[34rem]">{need.accomplishes}</p>
-        {need.checks.length > 0 && (
-          <div className="mt-8 max-w-[34rem] rounded-[20px] bg-ivory px-5 py-4">
-            <h3 className="hp-subheading">Check first</h3>
-            <ul className="mt-2 space-y-2">
-              {need.checks.map((c) => (
-                <li key={c} className="flex gap-2.5 text-[15px] leading-relaxed text-label-primary">
-                  <span aria-hidden className="mt-[9px] h-1.5 w-1.5 shrink-0 rounded-full bg-label-tertiary" />
-                  {c}
-                </li>
-              ))}
-            </ul>
-          </div>
+    <>
+      {shown.map((p, i) => (
+        <span key={p.slug}>
+          {i > 0 && (i === shown.length - 1 && rest === 0 ? " and " : ", ")}
+          <Link href={p.href} prefetch={false} className="hp-link">
+            {p.name}
+          </Link>
+        </span>
+      ))}
+      {rest > 0 && (
+        <>
+          {" "}
+          and{" "}
+          <Link href={catalogHref} prefetch={false} className="hp-link">
+            others
+          </Link>
+        </>
+      )}
+    </>
+  );
+}
+
+/**
+ * One way to get the work done: a node on the panel's fine line, then what it
+ * means for a practice. Routes sit side by side on wide screens and stack on
+ * phones; the line runs through their nodes either way.
+ */
+function Route({ icon: Icon, title, children }: { icon: IconType; title: string; children: React.ReactNode }) {
+  return (
+    <div className="relative min-w-0 border-t border-evergreen-200 pt-7">
+      <span aria-hidden className={`${NODE.base} ${NODE.idle} absolute -top-[19px] left-0 h-[38px] w-[38px]`}>
+        <Icon aria-hidden className="h-[17px] w-[17px]" strokeWidth={1.6} />
+      </span>
+      <h3 className="hp-subheading">{title}</h3>
+      <div className="mt-1.5 text-[15px] leading-relaxed text-label-secondary">{children}</div>
+    </div>
+  );
+}
+
+function NeedPanel({ need, domain }: { need: NeedView; domain: DomainView }) {
+  const Icon = NEED_ICON[need.icon];
+  const specialists = need.specialists.slice(0, SHOWN);
+  // Products to list, compare and filter by: none for a baseline property, which nearly every record claims.
+  const hasApproach = !need.baseline && (need.platforms.length > 0 || need.specialists.length > 0);
+  // What a practice may already have is always one route; specialists and other ways add theirs.
+  const routeCount = 1 + (need.specialists.length > 0 && !need.baseline ? 1 : 0) + need.routes.length;
+  return (
+    <div key={need.id} className="hp-panel-in">
+      <div className="flex items-center gap-3.5">
+        <span className={`${NODE.base} ${NODE.on} relative h-12 w-12`}>
+          <Icon aria-hidden className="h-[22px] w-[22px]" strokeWidth={1.6} />
+        </span>
+        <p className="hp-eyebrow text-evergreen-800">{domain.title}</p>
+      </div>
+      <h2 id="need-title" className="hp-title mt-5">
+        {need.title}
+      </h2>
+      <p className="hp-lede mt-3 max-w-[40rem]">{need.accomplishes}</p>
+
+      <div className={`mt-10 grid gap-x-8 gap-y-10 ${routeCount >= 3 ? "md:grid-cols-2 xl:grid-cols-3" : routeCount === 2 ? "md:grid-cols-2" : ""}`}>
+        {/* What a practice may already have: how far practice platforms reach into this work. */}
+        <Route icon={need.baseline ? Lock : Layers} title={need.already.title}>
+          <p>{need.already.text}</p>
+          {need.platformsNamed.length > 0 && <ProductRows products={need.platformsNamed} label="Practice platforms that list it" />}
+          {need.platformsNamed.length === 0 && need.platformsPrice && !need.baseline && (
+            <p className="mt-3 text-label-primary">
+              <span className="font-medium">Practice platforms</span> <span className="hp-figures">{need.platformsPrice}</span>
+            </p>
+          )}
+          {need.platformsPartly.length > 0 && (
+            <p className="mt-3 text-[14.5px]">
+              Only in part, or as a paid add-on: <NameList products={need.platformsPartly} catalogHref={need.catalogHref} />.
+            </p>
+          )}
+          {need.othersPartly.length > 0 && need.specialists.length === 0 && (
+            <p className="mt-3 text-[14.5px]">
+              In part: <NameList products={need.othersPartly} catalogHref={need.catalogHref} />.
+            </p>
+          )}
+        </Route>
+
+        {need.specialists.length > 0 && !need.baseline && (
+          <Route icon={Icon} title={need.platforms.length > 0 ? "Or a specialist product" : "Specialist products"}>
+            <p>{need.platforms.length > 0 ? "A separate product for this work, used alongside whatever runs the rest of the practice." : "Products whose main job this is."}</p>
+            <ProductRows products={specialists} label={need.platforms.length > 0 ? "Or a specialist product" : "Specialist products"} />
+            {need.specialists.length > SHOWN && need.specialistsPrice && (
+              <p className="mt-3 text-label-primary">
+                <span className="font-medium">All specialists</span> <span className="hp-figures">{need.specialistsPrice}</span>
+              </p>
+            )}
+            {need.othersPartly.length > 0 && (
+              <p className="mt-3 text-[14.5px]">
+                Also in part: <NameList products={need.othersPartly} catalogHref={need.catalogHref} />.
+              </p>
+            )}
+          </Route>
         )}
+
+        {need.routes.map((r) => (
+          <Route key={r.id} icon={Signpost} title={hasApproach && !need.baseline ? `Another way: ${r.name.toLowerCase()}` : r.name}>
+            <p>{r.description}</p>
+            {r.products.length > 0 && (
+              <p className="mt-3 text-[14.5px]">
+                <NameList products={r.products} catalogHref={r.href} />.
+              </p>
+            )}
+          </Route>
+        ))}
       </div>
 
-      <div className="min-w-0 space-y-8">
-        {need.platforms.length > 0 && (
-          <Approach
-            title="Included in platforms you may already use"
-            products={need.platforms}
-            price={need.platformsPrice}
-            chipClass="bg-botanical-50 ring-botanical-100 hover:ring-botanical-300"
-          />
-        )}
-        {need.specialists.length > 0 && (
-          <Approach
-            title={need.platforms.length > 0 ? "Or a specialist product" : "Specialist products"}
-            products={need.specialists}
-            price={need.specialistsPrice}
-            chipClass={tone.chip}
-          />
-        )}
-        {need.platforms.length > 0 && need.specialists.length === 0 && (
-          <p className="text-[15px] leading-relaxed text-label-secondary">No specialist product in HeyPsych’s catalog does only this; it comes inside practice platforms.</p>
-        )}
-        {need.partly.length > 0 && (
-          <div>
-            <h3 className="hp-subheading">In part, or as a paid add-on</h3>
-            <QuietLinks products={need.partly} label="In part, or as a paid add-on" />
-          </div>
-        )}
-        {nothing && need.routes.length === 0 && <p className="text-[15px] leading-relaxed text-label-secondary">No product in HeyPsych’s catalog lists this work yet.</p>}
-        {need.routes.map((r) => (
-          <div key={r.id} className="rounded-[20px] border border-separator px-5 py-4">
-            <h3 className="hp-subheading">
-              {nothing ? r.name : `Another way: ${r.name.toLowerCase()}`}
-            </h3>
-            <p className="mt-1 text-[15px] leading-relaxed text-label-secondary">{r.description}</p>
-            {r.products.length > 0 && <QuietLinks products={r.products} label={r.name} />}
-          </div>
-        ))}
+      {need.checks.length > 0 && (
+        <div className="mt-10 rounded-[16px] bg-ivory/70 px-5 py-4 sm:px-6">
+          <h3 className="hp-subheading">Before you choose</h3>
+          <ul className="mt-2 space-y-2">
+            {need.checks.map((c) => (
+              <li key={c} className="flex gap-3 text-[15px] leading-relaxed text-label-primary">
+                <span aria-hidden className="mt-[9px] h-1.5 w-1.5 shrink-0 rounded-full bg-caution-500" />
+                {c}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
 
-        <div className="flex flex-wrap items-center gap-3 border-t border-separator pt-6">
-          {need.compareHref && (
-            <Link
-              href={need.compareHref}
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-evergreen-700 px-5 py-2.5 text-[15px] font-semibold text-white transition-colors hover:bg-evergreen-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
-            >
-              Compare {need.compare.length === 2 ? "these two" : "these"} <ArrowRight aria-hidden className="h-4 w-4" />
-            </Link>
-          )}
+      {(need.planHref || need.compareHref || hasApproach) && (
+        <div className="mt-8 flex flex-wrap items-center gap-3 border-t border-separator pt-6">
           {need.planHref && (
-            <Link
-              href={need.planHref}
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-white px-5 py-2.5 text-[15px] font-medium text-label-primary ring-1 ring-separator-opaque transition-colors hover:ring-label-tertiary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
-            >
-              Plan it in Practice Architect
+            <Link href={need.planHref} className={BUTTON.primary}>
+              See how it fits my practice <ArrowRight aria-hidden className="h-4 w-4" />
             </Link>
           )}
-          {!nothing && (
-            <Link href={need.catalogHref} className="inline-flex min-h-[44px] items-center gap-1.5 px-1 text-[15px] font-medium text-evergreen-700 underline decoration-evergreen-200 underline-offset-4 hover:decoration-evergreen-700">
+          {need.compareHref && (
+            <Link href={need.compareHref} className={need.planHref ? BUTTON.secondary : BUTTON.primary}>
+              Compare {need.compare.length === 2 ? "these two" : "these"}
+            </Link>
+          )}
+          {hasApproach && (
+            <Link href={need.catalogHref} className={BUTTON.quiet}>
               All software for {need.title.toLowerCase()}
             </Link>
           )}
         </div>
-        {!nothing && (
-          <p className="-mt-4 text-[13.5px] leading-relaxed text-label-tertiary">
-            Products appear by how much of this work each record covers, then A–Z; prices are each one’s lowest published plan for one clinician. No vendor pays to appear here.{" "}
-            <Link href="/about/review-methodology" className="underline decoration-separator-opaque underline-offset-4 hover:text-label-secondary">
-              How we review
+      )}
+      {need.categories.length > 0 && (
+        <p className="mt-4 flex flex-wrap items-baseline gap-x-4 gap-y-1 text-[14.5px] leading-relaxed text-label-secondary">
+          <span>In the catalog:</span>
+          {need.categories.map((c) => (
+            <Link key={c.slug} href={c.href} prefetch={false} className="hp-link">
+              {c.label}
             </Link>
-          </p>
-        )}
-      </div>
+          ))}
+        </p>
+      )}
+      {hasApproach && (
+        <p className="mt-4 text-[13.5px] leading-relaxed text-label-tertiary">
+          Listed by how much of this work each record covers, then A–Z. Prices are each product’s lowest published plan for one clinician, from HeyPsych’s cost engine. No vendor pays to appear here.{" "}
+          <Link href="/about/review-methodology" className="underline decoration-separator-opaque underline-offset-4 hover:text-label-secondary">
+            How we review
+          </Link>
+        </p>
+      )}
     </div>
   );
 }
@@ -362,18 +435,16 @@ export function AtlasExplorer({ model }: { model: AtlasPageModel }) {
 
   const need = needs.find((n) => n.id === selected) ?? needs[0];
   const domain = model.domains.find((d) => d.id === need.domain) ?? model.domains[0];
-  const domainIndex = model.domains.indexOf(domain);
-  // A need behind "More" keeps its domain open while it is selected.
-  const isOpen = (d: DomainView) => open.has(d.id) || (d.id === need.domain && !need.lead);
+  // A workflow behind "More" keeps its domain open while it is selected.
+  const isOpen = open.has(domain.id) || !need.lead;
 
   const reveal = useCallback(() => {
     window.requestAnimationFrame(() => {
       const el = detailRef.current;
       if (!el) return;
       const top = el.getBoundingClientRect().top;
-      // When the choice opened out of sight, bring the detail's top up to a third of the screen,
-      // so the need it belongs to stays in view above it.
-      if (top > window.innerHeight * 0.7 || top < 80) window.scrollTo({ top: window.scrollY + top - Math.max(96, window.innerHeight * 0.32), behavior: prefersReducedMotion() ? "auto" : "smooth" });
+      // On a phone the panel follows the list: when the choice opened it out of sight, bring its top into view.
+      if (top > window.innerHeight * 0.75) window.scrollTo({ top: window.scrollY + top - 88, behavior: prefersReducedMotion() ? "auto" : "smooth" });
     });
   }, []);
 
@@ -395,25 +466,28 @@ export function AtlasExplorer({ model }: { model: AtlasPageModel }) {
     [needs, reveal]
   );
 
-  // Links name a need: /practice#insurance, /practice#ai-documentation-scribe.
+  // Links name a workflow: /practice#insurance, /practice#ai-documentation-scribe.
   useEffect(() => {
     const apply = () => {
       const h = decodeURIComponent(window.location.hash.slice(1));
       const id = h ? model.hashes[h] : undefined;
-      if (id) select(id, { hash: false });
+      if (id) select(id, { hash: false, scroll: false });
     };
     apply();
     window.addEventListener("hashchange", apply);
     return () => window.removeEventListener("hashchange", apply);
   }, [model.hashes, select]);
 
-  const toggle = (id: StageId) =>
+  const expand = () => setOpen((prev) => new Set(prev).add(domain.id));
+  // "Show fewer" while a workflow behind More is selected returns to the domain's first workflow, so it never does nothing.
+  const collapse = () => {
     setOpen((prev) => {
       const next = new Set(prev);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
+      next.delete(domain.id);
       return next;
     });
+    if (!need.lead) select(domain.needs[0].id, { scroll: false });
+  };
 
   return (
     <div>
@@ -421,56 +495,27 @@ export function AtlasExplorer({ model }: { model: AtlasPageModel }) {
         {announce}
       </p>
 
-      {/* Phones and tablets: the domains as a compact selector. */}
-      <div role="group" aria-label="Domains of the work" className="grid grid-cols-2 gap-2 md:grid-cols-4 xl:hidden">
-        {model.domains.map((d) => {
-          const Icon = DOMAIN_ICON[d.icon];
-          const on = d.id === domain.id;
-          return (
-            <button
-              key={d.id}
-              type="button"
-              aria-pressed={on}
-              onClick={() => {
-                if (!on) select(d.needs[0].id, { scroll: false });
-              }}
-              className={`flex min-h-[56px] items-center gap-2.5 rounded-[16px] px-3.5 py-2.5 text-left text-[15px] font-semibold leading-tight transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 motion-reduce:transition-none ${
-                on ? "bg-evergreen-800 text-white" : `${TONE[d.id].zone} text-label-primary ring-1 ring-black/[0.05]`
-              }`}
-            >
-              <Icon aria-hidden className={`h-5 w-5 shrink-0 ${on ? "text-botanical-200" : TONE[d.id].icon}`} />
-              {d.title}
-            </button>
-          );
-        })}
-      </div>
+      <DomainPath
+        domains={model.domains}
+        selected={domain.id}
+        onSelect={(d) => {
+          if (d.id !== domain.id) select(d.needs[0].id, { scroll: false });
+        }}
+      />
 
-      {/* The board: every domain side by side on wide screens, the chosen one below that. */}
-      <div className="mt-3 grid gap-4 xl:mt-0 xl:grid-cols-4 xl:grid-rows-[auto_auto_1fr] xl:gap-x-5 xl:gap-y-0">
-        {model.domains.map((d, i) => (
-          <DomainZone
-            key={d.id}
-            domain={d}
-            selected={need.id}
-            open={isOpen(d)}
-            last={i === model.domains.length - 1}
-            onToggle={() => toggle(d.id)}
-            onSelect={(id) => select(id)}
-            className={d.id === domain.id ? "grid" : "hidden xl:grid"}
-          />
-        ))}
-      </div>
-
-      <section ref={detailRef} id="need-detail" aria-labelledby="need-title" className="relative mt-5 scroll-mt-24 xl:mt-7">
-        <span
-          aria-hidden
-          className="absolute -top-[10px] left-[44px] h-5 w-5 rotate-45 rounded-[4px] border-l border-t border-separator bg-white transition-[left] duration-300 motion-reduce:transition-none xl:left-[var(--pointer)]"
-          style={{ ["--pointer" as string]: `calc(${((domainIndex + 0.5) / model.domains.length) * 100}% - 10px)` }}
-        />
-        <div className="rounded-[30px] border border-separator bg-white px-5 py-7 shadow-elevated sm:px-8 sm:py-9 xl:px-12 xl:py-11">
-          <NeedDetail need={need} />
+      <div className="mt-8 grid items-start gap-6 sm:mt-10 lg:grid-cols-[minmax(0,20rem)_minmax(0,1fr)] lg:gap-10 xl:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]">
+        <div className="lg:sticky lg:top-24">
+          <Workflows domain={domain} selected={need.id} open={isOpen} onToggle={() => (isOpen ? collapse() : expand())} onSelect={(id) => select(id)} />
         </div>
-      </section>
+        <section
+          ref={detailRef}
+          id="need-detail"
+          aria-labelledby="need-title"
+          className="scroll-mt-24 rounded-2xl border border-separator bg-white px-5 py-7 shadow-[0_12px_32px_rgba(74,67,54,0.07)] sm:px-8 sm:py-9 xl:px-11 xl:py-10"
+        >
+          <NeedPanel need={need} domain={domain} />
+        </section>
+      </div>
     </div>
   );
 }

@@ -86,6 +86,8 @@ export interface LandscapeProduct {
   slug: string;
   name: string;
   href: string;
+  /** The catalog category (job) it is filed under, which is also its profile's URL segment. */
+  job: string;
   /** Cost engine, one clinician, a month; null when no price is published or it is quoted. */
   monthlyCents: number | null;
   priceNote: "published" | "quote" | "not published";
@@ -216,10 +218,12 @@ export function buildLandscape(
     }
     const share = Object.fromEntries(LANDSCAPE_DOMAINS.map((x) => [x.id, x.capabilities.filter((c) => fully.has(c)).length / x.capabilities.length])) as Record<DomainId, number>;
     const price = priceOf(slug, display.name, metadataMap);
+    const job = jobSlugFor({ primary_category: display.category } as never);
     products[slug] = {
       slug,
       name: display.name,
-      href: `/tools/for-clinicians/${jobSlugFor({ primary_category: display.category } as never)}/${slug}`,
+      href: `/tools/for-clinicians/${job}/${slug}`,
+      job,
       monthlyCents: price.monthlyCents,
       priceNote: price.priceNote,
       domains: LANDSCAPE_DOMAINS.map((x) => x.id).filter((id) => domains.has(id)),

@@ -10,7 +10,7 @@ best, and that medium is built from structured records, not drawn by hand:
 | --- | --- | --- |
 | A clinical concept | an explanatory diagram (how its signs group, how it shows across ages) | condition references: `ClusterMap`, `StageRail` |
 | Getting assessed, getting care | a journey (ordered steps) | condition "Getting assessed", `/tools/claim`: `Pathway` |
-| Kinds of help | a side-by-side comparison (who provides it, diagnose, prescribe, format, pay) | `/find-support` "Who does what": `src/components/care/WhoDoesWhat.tsx` from `src/domains/patient-support/kinds-of-help.ts` (also adapted to `Matrix` by `kindsOfHelpMatrix`) |
+| Kinds of help | a side-by-side comparison (who provides it, diagnose, prescribe, format, pay) | `/find-support` "Who does what": `src/components/care/KindsOfHelp.tsx` (choose one kind, or compare two dimension by dimension) from `src/domains/patient-support/kinds-of-help.ts` (also adapted to `Matrix` by `kindsOfHelpMatrix`) |
 | Treatment options | a structured comparison | condition "Treatment options", treatment "How it compares": `ComparisonMatrix` |
 | What a treatment does over time | a timeline of the record's own dated points, evenly spaced (sequence, not duration) | treatment "What to expect", therapy outcomes: `Timeline` |
 | How common each side effect is | rates on one shared scale; no bar where the record gives no clean figure | treatment "Side effects and risks": `RateList` |

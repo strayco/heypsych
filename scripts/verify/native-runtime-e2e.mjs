@@ -43,18 +43,20 @@ const errors = [];
 page.on("pageerror", (e) => errors.push(e.message));
 
 await step("home", async () => { await page.goto(`${BASE}/`, { waitUntil: "networkidle" }); });
-await step("blueprint page: the sample, composed on the server from the live catalog, and the way in", async () => {
+await step("blueprint page: the way in, then the sample composed on the server from the live catalog", async () => {
   await page.goto(`${BASE}/blueprint`, { waitUntil: "networkidle" });
+  await page.getByRole("link", { name: /Design your practice/ }).first().waitFor();
+  await page.getByRole("link", { name: /See a complete example/ }).first().waitFor();
+  await page.goto(`${BASE}/blueprint/example`, { waitUntil: "networkidle" });
   await page.getByRole("heading", { name: "Maple Street Counseling" }).waitFor();
   await page.getByRole("heading", { name: "The practice, stage by stage" }).first().waitFor();
-  await page.getByRole("link", { name: /Design your practice/ }).first().waitFor();
 });
 await step("clinician tool profile", async () => { await page.goto(`${BASE}/tools/for-clinicians`, { waitUntil: "networkidle" }); });
 await step("explore: the work of a practice and what does it", async () => {
   await page.goto(`${BASE}/practice`, { waitUntil: "networkidle" });
-  await page.getByRole("heading", { name: /Payments and revenue/ }).first().waitFor();
+  await page.getByRole("group", { name: "Domains of the work" }).getByRole("button", { name: /Payments and revenue/ }).click();
   await page.getByRole("button", { name: /Insurance billing/ }).first().click();
-  await page.getByRole("link", { name: /Plan it in Practice Architect/ }).first().waitFor();
+  await page.getByRole("link", { name: /See how it fits my practice/ }).first().waitFor();
 });
 await step("architect: opens straight into the example practice, its domains around it", async () => {
   await page.goto(`${BASE}/architect`, { waitUntil: "networkidle" });

@@ -1,12 +1,14 @@
 /**
  * Find care: the destination hub (docs/active/PRODUCT.md §2).
  *
- * Urgent help first, present without JavaScript and before any choice. Then
- * the starting points as direct routes in the visitor's words (therapist,
- * psychiatrist, a child or teen, affordable care, support between
- * appointments, search), with the guided start offered last for anyone not
- * sure yet: guidance is optional, never a gate. Then "Who does what": the
- * kinds of help side by side, from src/domains/patient-support/kinds-of-help.ts.
+ * Urgent help first, present without JavaScript and before any choice, and
+ * beside it (under it on a phone) the routes people come for in their words:
+ * a therapist, a psychiatrist, help for a child or teen, something affordable
+ * or free. Then search and the guided start for anyone not sure yet:
+ * guidance is optional, never a gate. Then "Who does what", an explanation to
+ * work with (choose a kind of help, or compare two) from
+ * src/domains/patient-support/kinds-of-help.ts, and the next stage: support
+ * between appointments, support lines and groups, and a guide to read first.
  *
  * `?need=support` is the guided start itself (NextStepJourney, the
  * clinician-reviewed evaluator; answers stay in the browser). With
@@ -24,14 +26,15 @@ import { Illustration } from "@/components/illustrations/Illustration";
 import { Breadcrumbs } from "@/components/directory/DirectoryIntro";
 import { UrgentHelp } from "@/components/care/UrgentHelp";
 import { loadUrgentLines } from "@/components/care/urgent";
-import { WhoDoesWhat } from "@/components/care/WhoDoesWhat";
+import { KindsOfHelp } from "@/components/care/KindsOfHelp";
+import { JourneyNext } from "@/components/care/JourneyNext";
 import { CONTAINER } from "@/components/care/tones";
 import { NextStepJourney } from "@/components/path/NextStepJourney";
 import { SYMPTOM_CATEGORIES, SYMPTOM_REGISTRY } from "@/domains/symptoms/registry";
 import type { SymptomRef } from "@/domains/path";
 import { SupportJourney } from "./_components/SupportJourney";
-import { CareRoutes } from "./_components/CareRoutes";
-import { CARE_ROUTES, GUIDED_ROUTE } from "./_lib/routes";
+import { CareRoutes, OtherWays } from "./_components/CareRoutes";
+import { BETWEEN_ROUTE, CARE_ROUTES, GUIDED_ROUTE } from "./_lib/routes";
 import { findSupportMetadata } from "./_lib/seo";
 
 export async function generateMetadata({ searchParams }: FindSupportPageProps): Promise<Metadata> {
@@ -76,44 +79,65 @@ export default async function FindSupportPage({ searchParams }: FindSupportPageP
   return (
     <div className="min-h-screen bg-canvas">
       <div className={`${CONTAINER} pb-20 pt-8 sm:pt-12`}>
-        <header className="grid items-center gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.66fr)] lg:gap-14">
-          <div>
+        {/* Urgent help comes before the routes in the page, so it is read first; from a laptop up it sits beside them. */}
+        <div className="grid gap-x-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.82fr)]">
+          <header className="lg:col-start-1 lg:row-start-1">
             <h1 className="hp-display hp-rise">Find care</h1>
-            <p className="hp-lede hp-rise mt-5 max-w-[36rem] [animation-delay:60ms]">
+            <p className="hp-lede hp-rise mt-4 max-w-[36rem] [animation-delay:60ms] sm:mt-5">
               Therapists, psychiatrists, online care, apps and support lines: what each one is, who provides it, and where to start.
             </p>
-          </div>
-          <div className="relative hidden aspect-[16/10] overflow-hidden rounded-[30px] bg-terracotta-50 lg:block">
-            <Illustration id="find-care" priority className="h-full w-full object-cover object-[62%_50%]" sizes="(min-width: 1024px) 480px, 0px" />
-          </div>
-        </header>
+          </header>
 
-        <div className="mt-8 sm:mt-10">
-          <UrgentHelp lines={lines} />
+          <div className="mt-7 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mt-1">
+            <UrgentHelp
+              lines={lines}
+              layout="card"
+              art={
+                <div className="relative aspect-[16/8] bg-terracotta-50">
+                  <Illustration id="find-care" priority className="h-full w-full object-cover object-[62%_42%]" sizes="(min-width: 1024px) 520px, 0px" />
+                </div>
+              }
+            />
+          </div>
+
+          <nav aria-labelledby="routes-title" className="mt-10 sm:mt-12 lg:col-start-1 lg:row-start-2 lg:mt-10">
+            <h2 id="routes-title" data-heading="sans" className="text-[15px] font-semibold text-label-secondary">
+              Where to start
+            </h2>
+            <div className="mt-2.5">
+              <CareRoutes routes={CARE_ROUTES} />
+            </div>
+          </nav>
         </div>
 
-        <nav aria-labelledby="routes-title" className="mt-16 sm:mt-20">
-          <h2 id="routes-title" className="hp-title">
-            Where to start
-          </h2>
-          <div className="mt-6 sm:mt-8">
-            <CareRoutes routes={CARE_ROUTES} guided={featureFlags.pathWorkspace ? GUIDED_ROUTE : { ...GUIDED_ROUTE, line: "Three kinds of help to choose from, with what each one is." }} />
-          </div>
-        </nav>
+        <div className="mt-10 sm:mt-14">
+          <OtherWays guided={featureFlags.pathWorkspace ? GUIDED_ROUTE : { ...GUIDED_ROUTE, line: "Three kinds of help to choose from, with what each one is." }} />
+        </div>
 
-        <section id="who-does-what" aria-labelledby="who-title" className="mt-20 scroll-mt-28 sm:mt-24">
-          <div className="max-w-[44rem]">
+        <section id="who-does-what" aria-labelledby="who-title" className="mt-16 scroll-mt-24 sm:mt-24">
+          <div className="max-w-[46rem]">
             <h2 id="who-title" className="hp-title">
               Who does what
             </h2>
-            <p className="hp-lede mt-4">An app, a coach, a therapist and a psychiatrist do different things. Here is what each kind of help is, who provides it, and how people usually pay.</p>
+            <p className="hp-lede mt-4">An app, a coach, a therapist and a psychiatrist do different things. Choose one to see what it involves, or compare two.</p>
           </div>
-          <div className="mt-8">
-            <WhoDoesWhat />
+          <div className="mt-8 sm:mt-10">
+            <KindsOfHelp lines={lines} />
           </div>
         </section>
 
-        <p className="mt-16 max-w-3xl border-t border-separator pt-6 text-[13px] leading-relaxed text-label-tertiary">
+        <div className="mt-16 sm:mt-24">
+          <JourneyNext
+            title="Between appointments"
+            steps={[
+              { stage: "resources", title: BETWEEN_ROUTE.title, line: BETWEEN_ROUTE.line, href: BETWEEN_ROUTE.href },
+              { stage: "resources", title: "Support lines and groups", line: "Organizations, peer groups and lines for particular communities.", href: "/resources/support-community/organizations-communities" },
+              { stage: "learning", title: "Your first therapy session", line: "What usually happens, and what to ask.", href: "/learn/first-therapy-session-guide" },
+            ]}
+          />
+        </div>
+
+        <p className="mt-14 max-w-3xl border-t border-separator pt-6 text-[13px] leading-relaxed text-label-tertiary">
           Educational information, not a diagnosis. HeyPsych does not provide medical advice or treatment.
         </p>
       </div>
