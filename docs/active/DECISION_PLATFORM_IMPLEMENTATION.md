@@ -3096,8 +3096,8 @@ founder approves the preview.
 - Phones: a sticky bottom sheet; while a preview is open the ring shrinks so
   all five domains, the lit arcs and the highlighted node stay above it in
   the first screen at 375–430px. Tablets put the model beside the panel.
-- Insurance reaches Intake (eligibility checks) and Billing (claims, denials,
-  remittance), placed by each capability's lifecycle stage
+- Insurance reaches Intake (eligibility checks) and Billing (insurance claims and the work after them), placed by each
+  capability's lifecycle stage
   (`plan/consequence-view.ts`). A practice the visitor has changed stops
   saying "Example" (`plan.edited`, optional in the saved schema).
 - Removed: the decision row, practice strip, relations, stage panel, tools
