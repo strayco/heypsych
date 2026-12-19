@@ -3108,8 +3108,10 @@ kept unshown because the engine finds a crisis by its words.
 **Clinical data and IntakeQ (D, merged `204a7564`).** Every change carries the
 label's or vendor page's exact words, re-read by the foundry validator
 (`data/intelligence/research/2026-12-18-clinical-*`, `-intakeq-*`), and is
-listed for the Medical Review Board in the clinical review package. Applied
-on this branch, not yet through the review queue.
+listed for the Medical Review Board in the clinical review package. The
+founder's directive asked for these corrections to be applied once the quote
+validates, so they were applied on this branch rather than queued in
+`/hp-ctrl-8k3m9x/review`; the candidate files are kept.
 - Boxed warnings: 32 changes (lithium and disulfiram added; clozapine's five
   warnings from the 2025 label; esketamine, lurasidone, valproate, methadone,
   eleven benzodiazepines and others completed; Suboxone/Zubsolv, dapoxetine
