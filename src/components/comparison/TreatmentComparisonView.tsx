@@ -61,7 +61,7 @@ function Shared({ line }: { line: SharedLine }) {
   const caution = line.tone === "caution";
   return (
     <div className={`rounded-[16px] px-4 py-3 ${caution ? "bg-caution-50 ring-1 ring-caution-200" : "bg-canvas ring-1 ring-separator md:bg-ivory/60"}`}>
-      <p className={`text-[13px] font-semibold ${caution ? "text-caution-800" : "text-label-tertiary"}`}>{line.label}</p>
+      <p className={`text-[13px] font-semibold ${caution ? "text-caution-800" : "text-label-secondary"}`}>{line.label}</p>
       {line.text && <p className="mt-0.5 text-[15px] leading-relaxed text-label-primary sm:text-[15.5px]">{line.text}</p>}
       {line.items.length > 0 && <p className="mt-0.5 text-[15px] font-medium leading-relaxed text-label-primary sm:text-[15.5px]">{line.items.map((i) => i.text).join(" · ")}</p>}
     </div>
