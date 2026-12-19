@@ -77,7 +77,7 @@ describe("the opening", () => {
     const cloz = bySlug("clozapine-clozaril");
     const x = buildTreatmentExperience(cloz);
     expect(ledeOf(cloz, true, boxedPlainOf(x)) ?? "").not.toMatch(/white blood cells/);
-    for (const h of safetyOf(cloz, x).highlights) expect(h).not.toMatch(/white blood cells/i);
+    for (const h of safetyOf(cloz, x).highlights) expect(h).not.toMatch(/white blood cells|myocarditis|^seizures/i);
     // Etizolam has no class line, so its opening sentence is what says what it is.
     expect(ledeOf(bySlug("etizolam"))).toMatch(/^Etizolam is/);
   });
@@ -119,6 +119,11 @@ describe("what deserves attention first", () => {
     expect(s.boxed[0]).toMatch(/dementia-related psychosis/);
     expect(s.boxed[1]).toMatch(/suicidal thoughts/);
     expect(splitBoxed("Can cause a rare but serious skin reaction. Call your prescriber about any new rash. Can rarely cause a dangerous blood disorder, so blood tests are needed.")).toHaveLength(2);
+    // A warning worded unlike the others still stands on its own line.
+    expect(splitBoxed("Can be misused. Must never be given to someone who is intoxicated with alcohol, or without their full knowledge.")).toHaveLength(2);
+    // Clozapine's label carries five boxed warnings; each is its own line.
+    const cloz = bySlug("clozapine-clozaril");
+    expect(safetyOf(cloz, buildTreatmentExperience(cloz)).boxed.length).toBeGreaterThanOrEqual(5);
   });
 
   it("names only serious risks the record holds, and none a boxed warning already states", () => {

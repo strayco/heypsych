@@ -137,21 +137,26 @@ export interface SafetyModel {
   suicideRisk: boolean;
 }
 
-/** A sentence that begins a boxed warning in the shared plain wording; the others continue the one before. */
-const WARNING_STARTS = /^(Raises|In (?:people|children)|Can\b|Carries|Taking it|Impairs|Not for|Given only|Rarely|Increases)/;
+/**
+ * The sentences that continue a boxed warning in the shared plain wording
+ * ("It is not approved for that.", "Tell someone right away if that
+ * happens.", "Regular blood tests are needed."). Every other sentence starts
+ * a warning of its own, so a new warning is never folded into the one before.
+ */
+const CONTINUES = /^(?:Take it|An ECG|Call your|Tell (?:your|someone)|Regular blood tests|Stop it|It is|Do not)\b/;
 
 /**
  * The plain boxed-warning text as separate warnings: "Raises the risk of death
  * in older adults with dementia-related psychosis. It is not approved for
  * that. In people under 25, it can raise suicidal thoughts…" → two items.
- * Every word is kept; a text that does not split stays one item.
+ * Every word is kept.
  */
 export function splitBoxed(plain: string | null): string[] {
   if (!plain) return [];
   const parts = plain.split(/(?<=[.!?])\s+(?=[A-Z])/).map((s) => s.trim()).filter(Boolean);
   const out: string[] = [];
   for (const p of parts) {
-    if (out.length === 0 || WARNING_STARTS.test(p)) out.push(p);
+    if (out.length === 0 || !CONTINUES.test(p)) out.push(p);
     else out[out.length - 1] = `${out[out.length - 1]} ${p}`;
   }
   return out;
@@ -168,9 +173,21 @@ export function safetyOf(t: TreatmentV3, x: TreatmentExperience): SafetyModel {
   const boxed = splitBoxed(plain);
   const risks = risksOf(t, x);
   const serious = risks.serious;
-  // A serious risk the boxed warning already states is not named again beside it.
+  // A serious risk the boxed warning already states is not named again beside it: in its plain words, or in the label's
+  // own (most of the risk's words appear in the official text: "Myocarditis and cardiomyopathy", "Seizures").
+  const official = words(`${x.boxedWarning ?? ""} ${plain ?? ""}`);
+  const covered = (headline: string) => {
+    const sig = [...words(headline)];
+    return sig.length > 0 && sig.filter((w) => official.has(w)).length / sig.length >= 0.67;
+  };
   const restates = (w: Warning) =>
-    Boolean(plain) && ((/suicid/i.test(w.headline) && /suicid/i.test(plain!)) || (/dementia/i.test(w.headline) && /dementia/i.test(plain!)) || restatesWarning(w.headline, boxed.join(" ")) || (/white blood cell|neutropen|agranulocyt/i.test(w.headline) && /white blood cell/i.test(plain!)));
+    Boolean(plain) &&
+    ((/suicid/i.test(w.headline) && /suicid/i.test(plain!)) ||
+      (/dementia/i.test(w.headline) && /dementia/i.test(plain!)) ||
+      restatesWarning(w.headline, boxed.join(" ")) ||
+      (/white blood cell|neutropen|agranulocyt/i.test(w.headline) && /white blood cell/i.test(plain!)) ||
+      covered(shortName(w) ?? w.headline) ||
+      covered((shortName(w) ?? w.headline).split(",")[0]));
   const highlights = serious
     .filter((w) => !restates(w))
     .map(shortName)
