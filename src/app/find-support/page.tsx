@@ -132,7 +132,7 @@ export default async function FindSupportPage({ searchParams }: FindSupportPageP
             steps={[
               { stage: "resources", title: BETWEEN_ROUTE.title, line: BETWEEN_ROUTE.line, href: BETWEEN_ROUTE.href },
               { stage: "resources", title: "Support lines and groups", line: "Organizations, peer groups and lines for particular communities.", href: "/resources/support-community/organizations-communities" },
-              { stage: "learning", title: "Your first therapy session", line: "What usually happens, and what to ask.", href: "/learn/first-therapy-session-guide" },
+              { stage: "learning", title: "Your first therapy session", line: "What usually happens, and what to ask.", href: "/learn/how-to-find-therapist#your-first-appointment" },
             ]}
           />
         </div>

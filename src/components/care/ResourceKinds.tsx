@@ -62,7 +62,7 @@ export const RESOURCE_KINDS: Kind[] = [
     href: "/learn",
     icon: BookOpen,
     first: [
-      { label: "Your first therapy session", href: "/learn/first-therapy-session-guide" },
+      { label: "Your first therapy session", href: "/learn/how-to-find-therapist#your-first-appointment" },
       { label: "Finding a therapist", href: "/learn/how-to-find-therapist" },
       { label: "CBT explained", href: "/learn/cbt-explained" },
     ],
