@@ -3210,6 +3210,26 @@ and `first-therapy-session-guide` → the therapist guide,
 `therapy-not-working` → how long therapy takes. Four `/resources` redirects
 now go straight to their final guide.
 
+**Independent critique and fixes.** One critique agent, given the founder's
+requirements, both mockups, before and after captures and the running build,
+reported 15 material defects and 10 polish items (Practice Architect at
+laptop heights and on phones, plan-blind pricing, profile claims, Architect
+and Blueprint disagreeing, the focus ring, the phone header). Fixed by the
+lead:
+- Treatment pages show every part without JavaScript and in print (closed
+  parts use the `hidden` class, which the no-script style and `print:!block`
+  override; Tailwind's base layer hides `[hidden]` with `!important`).
+- A medicine's lede never opens on "It/They can also…"
+  (`treatment-guide.ts`, tested over every record).
+- The shared focus ring is a white gap and solid evergreen (`globals.css`),
+  replacing a 38% ring that also overrode components' own rings.
+- Phone header: a "Help" link to the crisis page and 44px buttons; the
+  scroll-to-top button hides over the footer and on Practice Architect;
+  footer links are 44px below the laptop breakpoint.
+- ADHD's usual first choices include behavioural parent training
+  (`first-choices.ts`, `treatments-for-condition.ts`).
+- `/psychiatrists` ends with the Find care next-steps band.
+
 **Checks.** `native-runtime-e2e.mjs` and `release.mjs` follow the new
 `/practice` and `/blueprint`; e2e specs follow the rebuilt `/tools` and
 homepage.
