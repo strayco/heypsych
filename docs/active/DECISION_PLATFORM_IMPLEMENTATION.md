@@ -3076,6 +3076,33 @@ pages. Seven parallel workstreams on top of `fe2a9564`, each merged after
 type-check and the full unit suite. Production stays on `20bd6813` until the
 founder approves the preview.
 
+**Practice Architect, to the approved mockups (A, merged `3d40ec53`).**
+- One model and one contextual panel. The model
+  (`src/components/practice-canvas/`): a thin ring with five domain buttons
+  (Access, Intake, Billing, Operations, Care; a labelled group, one tab stop,
+  arrow keys), the practice's illustration at the centre
+  (`src/lib/illustrations/practice-environments.ts`; an online-only practice
+  shows "Seen online", never a room), and amber only while a decision is
+  previewed: the arc into each domain it reaches, one dot, an outlined node
+  and a legend worded for the change. `geometry.ts` lays it out for the space
+  available; tests cover 288–980px.
+- The panel (`ContextPanel.tsx`): the overview (monthly operating profit at a
+  full caseload, "before your own pay and tax"; what opening takes; the first
+  unresolved item; three decisions), a domain's view, and the preview
+  (assumption, before → after, the difference, what changes, Edit
+  assumptions, See the calculation, Compare, Apply change, Discard; Undo after
+  apply). Money comes from `practice-economics` (`monthlyOperatingProfitCents`
+  added to `summary.ts`, the engine's yearly figure over 12).
+- Phones: a sticky bottom sheet; while a preview is open the ring shrinks so
+  all five domains, the lit arcs and the highlighted node stay above it in
+  the first screen at 375–430px. Tablets put the model beside the panel.
+- Insurance reaches Intake (eligibility checks) and Billing (claims, denials,
+  remittance), placed by each capability's lifecycle stage
+  (`plan/consequence-view.ts`). A practice the visitor has changed stops
+  saying "Example" (`plan.edited`, optional in the saved schema).
+- Removed: the decision row, practice strip, relations, stage panel, tools
+  band, workspace chrome and consequence lists they replaced.
+
 **Assessment hotfix (deployed alone, `20bd6813`, merged here at `a7288d6f`).**
 PHQ-9 and GAD-7 totals were scored by an engine that ignored their bands;
 `sum_with_bands` now routes to `engines/sum-with-bands.ts`. When item 9 is
