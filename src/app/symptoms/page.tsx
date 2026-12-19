@@ -51,7 +51,7 @@ export default async function SymptomsPage() {
             <div className="min-w-0">
               <Breadcrumbs trail={[{ label: "Understand", href: "/conditions" }]} current="Symptoms" />
               <h1 className="hp-title mt-4 sm:mt-6">Symptoms</h1>
-              <p className="hp-lede mt-4 max-w-[42rem]">Describe what you’ve been noticing, in your own words. See what it can feel like, and what it can relate to.</p>
+              <p className="hp-lede mt-4 max-w-[42rem]">Describe what you’ve been noticing, in your own words. Each symptom page goes from what it can feel like, to what it can relate to, to what to do next.</p>
               <div className="mt-7 max-w-[46rem]">
                 <Suspense
                   fallback={
