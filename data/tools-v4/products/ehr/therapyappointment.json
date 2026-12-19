@@ -67,12 +67,12 @@
     "is_specialty_agnostic": false
   },
   "short_description": "US mental-health EHR with scheduling, notes, insurance claims, client portal and optional DoseSpot e-prescribing, priced by monthly session volume.",
-  "long_description": "TherapyAppointment is a US practice-management system for mental-health clinicians, started in the late 1990s by a psychologist. Pricing is tiered by booked sessions: $10/month until a practice books more than 10 sessions, $39/month up to 39 sessions, then $59/month. Tiers do not step back down automatically. Scheduling, client portal, secure messaging, reminders, ERA posting and intake with e-signatures are included. Electronic claims (15¢ each, paid to Office Ally), integrated telehealth ($15/month per provider), AI notes (59¢ per note) and e-prescribing through DoseSpot, including controlled substances ($65/month per prescriber plus a $110 setup fee), are add-ons.",
-  "one_liner": "Low-cost US therapy EHR that grows with your caseload, with e-prescribing available as an add-on.",
+  "long_description": "TherapyAppointment is a US practice-management system for mental-health clinicians, started in the late 1990s by a psychologist. Pricing is tiered by the sessions a practice books each month, and tiers do not step back down automatically. Scheduling, client portal, secure messaging, reminders, ERA posting and intake with e-signatures are included. Electronic claims (sent through Office Ally), integrated telehealth, AI notes and e-prescribing through DoseSpot, including controlled substances, are add-ons.",
+  "one_liner": "US therapy EHR priced by the sessions you book, with e-prescribing available as an add-on.",
   "best_for": [
-    "New or part-time US practices: $10/month until you book more than 10 sessions",
+    "New or part-time US practices: the entry tier lasts until you book more than 10 sessions in a month",
     "Therapists who bill insurance themselves and want claims and ERA posting built in",
-    "Therapy practices adding a prescriber, via DoseSpot e-prescribing with EPCS ($65/month per prescriber)",
+    "Therapy practices adding a prescriber, via DoseSpot e-prescribing with EPCS (an add-on for each prescriber)",
     "Clinicians who want month-to-month terms with no contract"
   ],
   "not_for": [
@@ -89,10 +89,10 @@
       "prescriber"
     ],
     "notes": {
-      "low-volume": "$10/month until you book more than 10 sessions, then $39 and $59 tiers; month-to-month with a 30-day trial.",
-      "budget": "One of the lowest entry prices for a full US therapy EHR, with claims at 15¢ each and ERA posting free.",
-      "insurance-billing": "Claims, eligibility lookups (7¢ each), ERA auto-posting and claim tracking are built in.",
-      "prescriber": "A therapy-first EHR where adding a prescriber is a $65/month DoseSpot add-on with EPCS, not a switch to a psychiatry system."
+      "low-volume": "The entry tier lasts until you book more than 10 sessions in a month, and the tier steps up with volume; month-to-month with a 30-day trial.",
+      "budget": "Tiers follow the sessions a practice books, so a small caseload stays on a lower tier, and ERA posting is included.",
+      "insurance-billing": "Claims, eligibility lookups, ERA auto-posting and claim tracking work inside the EHR; claims and eligibility lookups are charged per use.",
+      "prescriber": "A therapy-first EHR where adding a prescriber means a DoseSpot add-on with EPCS, not a switch to a psychiatry system."
     }
   },
   "website_url": "https://www.therapyappointment.com",
@@ -176,24 +176,20 @@
   },
   "integrations": [],
   "seo": {
-    "title": "TherapyAppointment: Affordable Mental Health Practice Man...",
-    "meta_description": "TherapyAppointment is an affordable EHR for therapists and counselors with scheduling, notes, billing, and telehealth starting at $39/month.",
+    "title": "TherapyAppointment: Mental Health Practice Management",
+    "meta_description": "TherapyAppointment is an EHR for therapists and counselors with scheduling, notes, billing and telehealth, priced by the sessions a practice books.",
     "faqs": [
       {
-        "q": "How much does TherapyAppointment cost?",
-        "a": "TherapyAppointment pricing starts at approximately $39-$49 per month for individual practitioners. Group practice pricing scales per provider. A 30-day free trial is available with no long-term contract required."
-      },
-      {
         "q": "Does TherapyAppointment include e-prescribing?",
-        "a": "No, TherapyAppointment does not include e-prescribing functionality. It is designed for non-prescribing therapists and counselors. Psychiatrists should consider alternatives with e-prescribing capabilities."
+        "a": "Yes, as an add-on: DoseSpot e-prescribing, including controlled substances (EPCS), for each prescriber."
       },
       {
-        "q": "Is TherapyAppointment HIPAA compliant?",
-        "a": "Yes, TherapyAppointment is HIPAA compliant with BAA available. The platform includes secure data handling and HIPAA-compliant telehealth."
+        "q": "Does TherapyAppointment sign a BAA?",
+        "a": "Its FAQ refers to the business associate agreement (BAA) each customer has with TherapyAppointment."
       },
       {
         "q": "What is TherapyAppointment best for?",
-        "a": "TherapyAppointment is best for solo therapists and small counseling practices seeking an affordable, straightforward practice management solution without complex features or high costs."
+        "a": "TherapyAppointment suits solo therapists and small counseling practices that want straightforward practice management, priced by the sessions they book."
       }
     ],
     "keywords": [

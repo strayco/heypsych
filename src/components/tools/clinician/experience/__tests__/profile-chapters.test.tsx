@@ -38,6 +38,12 @@ describe("a profile's chapters", () => {
         expect(["The product", "Judging it", "Background"], `${tool.slug} ${c.id}`).toContain(c.group);
         if (c.teaser) expect(c.teaser.length, `${tool.slug} ${c.id}: ${c.teaser}`).toBeLessThanOrEqual(42);
       }
+      // The security teaser names only what the record states: never SOC 2 or HITRUST the panel calls "Not stated".
+      const security = chapters.find((c) => c.id === "security")?.teaser ?? "";
+      const stated = new Set(x.compliance.filter((c) => c.state === "yes").map((c) => c.id));
+      expect(security.includes("SOC 2"), `${tool.slug}: ${security}`).toBe(stated.has("soc2"));
+      expect(security.includes("HITRUST"), `${tool.slug}: ${security}`).toBe(stated.has("hitrust"));
+      if (stated.size === 0) expect(security, tool.slug).toBe("Nothing stated");
     }
   });
 });

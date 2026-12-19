@@ -33,6 +33,9 @@ const QUIET =
 
 const STATE_TEXT = { yes: "Yes", no: "No", unknown: "Not stated", na: "Does not apply" } as const;
 
+/** Short names for the security teaser. */
+const SECURITY_SHORT: Record<string, string> = { hipaa: "HIPAA support", baa: "a BAA", soc2: "SOC 2", hitrust: "HITRUST" };
+
 /** Longest teaser the chapter index shows whole on a phone (it clamps to one line). */
 const TEASER_MAX = 40;
 
@@ -217,10 +220,13 @@ export function buildProfileChapters({
   }
 
   const sourced = x.compliance.filter((c) => c.source);
+  // The teaser names only what the record states (a "Yes"), never the checklist itself: SOC 2 and
+  // HITRUST read as certifications when the panel says they are not stated.
+  const stated = x.compliance.filter((c) => c.state === "yes").map((c) => SECURITY_SHORT[c.id] ?? c.label);
   chapters.push({
     id: "security",
     title: "Security and privacy",
-    teaser: "BAA, HIPAA, SOC 2 and HITRUST",
+    teaser: stated.length ? names(stated, 4) : "Nothing stated",
     group: "The product",
     minutes: 1,
     content: (
