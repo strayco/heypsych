@@ -418,8 +418,9 @@ export function PlanStudio({ live }: { live: ArchitectLive }) {
       const rid = resolve(id);
       if (!rid) continue;
       const s = scenarios.get(rid);
-      // A change that leaves the practice as it is (nothing open to cover) is no answer: the next one is.
-      if (s && !s.stale && s.change.isEmpty) continue;
+      // A set of tools that leaves the practice as it is (nothing open to cover) is no answer: the next one is.
+      // (Seeing clients online with video already in the plan is an answer, stated as a finding.)
+      if (s && !s.stale && s.kind === "tools" && s.change.isEmpty) continue;
       if (s && !s.stale) {
         ledFor.current = planKey;
         setDrill(false);
@@ -1145,7 +1146,11 @@ export function PlanStudio({ live }: { live: ArchitectLive }) {
   const leadOf = (id: EntryId) =>
     entryById(id)
       .lead.map((l) => resolve(l))
-      .find((rid): rid is string => !!rid && ((!!scenarios.get(rid) && !scenarios.get(rid)!.change.isEmpty) || (whatIfs.pending && !scenarios.get(rid)))) ?? null;
+      .find((rid): rid is string => {
+        if (!rid) return false;
+        const s = scenarios.get(rid);
+        return s ? !(s.kind === "tools" && s.change.isEmpty) : whatIfs.pending;
+      }) ?? null;
   const decisionItem = (id: EntryId): DecisionItem => {
     const ui = DECISION_UI[id];
     const lead = leadOf(id);

@@ -84,7 +84,8 @@ await step("architect: taking insurance → its consequences → the calculation
   await calculation.getByText(/credentialed with that insurer first/).waitFor();
   await page.keyboard.press("Escape");
   await page.getByRole("button", { name: "Compare", exact: true }).click();
-  const column = page.getByRole("columnheader", { name: /Take insurance too/ });
+  // One name for the change: its column in Compare reads as the decision and its preview do.
+  const column = page.getByRole("columnheader", { name: /Accept insurance/ });
   await column.waitFor();
   await page.waitForFunction(() => !document.body.innerText.includes("Working it out"), null, { timeout: 30000 });
   await page.keyboard.press("Escape");
