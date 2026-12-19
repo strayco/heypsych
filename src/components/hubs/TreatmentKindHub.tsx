@@ -1,9 +1,10 @@
 /**
  * One kind of treatment (/treatments/medications, /therapy, …), in the same
  * pattern as /treatments: title and one line beside the kind's picture,
- * search, the kind's groups (medicines by family, the rest by approach) with
- * their members, the way into comparing two, the other kinds, and every one
- * of them A–Z last.
+ * search, then (for medicines and therapies) the usual first choices for a
+ * condition with their guideline basis, the kind's groups (medicines by
+ * family, the rest by approach) with their members, the way into comparing
+ * two, the other kinds, and every one of them A–Z last.
  */
 
 import Link from "next/link";
@@ -16,6 +17,8 @@ import { ILLUSTRATIONS, type IllustrationId } from "@/lib/illustrations/registry
 import { HubSearch } from "@/components/treatments/hub/HubSearch";
 import { AllAZ, CompareBand, GroupsView } from "@/components/treatments/hub/HubParts";
 import { hubItems, kindGroups } from "@/domains/visual/treatment-groups";
+import { ConditionOptions } from "@/components/treatments/hub/ConditionOptions";
+import { conditionOptions } from "@/domains/hubs/condition-options";
 
 const ART: Record<string, IllustrationId | null> = {
   medication: "treatment-medication",
@@ -68,6 +71,8 @@ export async function TreatmentKindHub({
   const all = await hubItems();
   const others = TREATMENT_KINDS.filter((k) => k.id !== modality).map((k) => ({ ...k, count: all.filter((i) => i.groups.includes(k.id)).length }));
   const art = ART[modality];
+  // Medicines and therapies are the kinds guidelines name as first choices; their hubs open on that question.
+  const byCondition = modality === "medication" || modality === "therapy" ? await conditionOptions(modality) : [];
 
   return (
     <div className="bg-canvas">
@@ -88,6 +93,13 @@ export async function TreatmentKindHub({
         compact
       />
       <HubSearch items={items} label={`Search ${noun}`} placeholder={searchPlaceholder} noun={noun}>
+        {byCondition.length > 0 && (
+          <ConditionOptions
+            options={byCondition}
+            title={modality === "medication" ? "Medicines for a condition" : "Therapies for a condition"}
+            lede={modality === "medication" ? "The medicines guidelines name as usual first choices, and why." : "The psychological treatments guidelines name as usual first choices, and why."}
+          />
+        )}
         <GroupsView title={GROUPS_TITLE[modality] ?? "By kind"} groups={groups.length > 1 ? groups : []} />
         <CompareBand starts={STARTS[modality] ?? []} />
         <section aria-labelledby="other-kinds" className="mx-auto max-w-[1320px] px-5 pt-14 sm:px-8 sm:pt-16">

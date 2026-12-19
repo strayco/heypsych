@@ -178,7 +178,7 @@ export function TreatmentComparisonView({ model, headingLevel = 2, classSaid = f
       {/* What else they share ------------------------------------------- */}
       {shared.length > 0 && (
         <section aria-labelledby="cmp-shared" className="mt-10 max-w-[54rem]">
-          <H id="cmp-shared" className="hp-subheading">
+          <H id="cmp-shared" data-heading="sans" className="hp-subheading">
             Also in common
           </H>
           <p className="mt-1.5 text-[16.5px] leading-relaxed text-label-primary">{shared.join(" ")}</p>
@@ -198,7 +198,8 @@ export function TreatmentComparisonView({ model, headingLevel = 2, classSaid = f
                   <Name name={e.name} slug={e.slug} i={i} />
                 </p>
                 {e.text && <p className="mt-2 text-[16px] leading-relaxed text-label-primary">{e.text}</p>}
-                {e.placeInCare && <p className="mt-2 text-[15px] leading-relaxed text-label-secondary">{e.placeInCare}</p>}
+                {/* Where it fits in care is the treatment page's to tell in full; a phone keeps the comparison to the evidence. */}
+                {e.placeInCare && <p className="mt-2 hidden text-[15px] leading-relaxed text-label-secondary md:block">{e.placeInCare}</p>}
                 {e.sources > 0 && (
                   <Link href={`/treatments/${e.slug}#guide-sources`} className="mt-2 inline-flex min-h-11 items-center text-[14.5px] font-medium text-evergreen-700 underline decoration-evergreen-200 underline-offset-4 hover:decoration-evergreen-700">
                     {e.sources} {e.sources === 1 ? "source" : "sources"} on its page
@@ -212,7 +213,7 @@ export function TreatmentComparisonView({ model, headingLevel = 2, classSaid = f
 
       {/* Method ------------------------------------------------------------ */}
       <section aria-labelledby="cmp-method" className="mt-14 max-w-[54rem] border-t border-separator pt-6">
-        <H id="cmp-method" className="hp-subheading">
+        <H id="cmp-method" data-heading="sans" className="hp-subheading">
           How this comparison is made
         </H>
         <p className="mt-2 text-[15px] leading-relaxed text-label-secondary">
