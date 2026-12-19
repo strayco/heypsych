@@ -3067,6 +3067,113 @@ Architect ran as one parallel workstream (`0ba97df5`, `619befae`,
   layer.
 - The practice comparison records' write-ups are withheld, not rewritten.
 
+### HeyPsych 1.0 final 10/10 pass (2026-12-18, branch `claude/heypsych-1.0`, preview first)
+
+Founder directive "HeyPsych 1.0 — final 10/10 product pass" with two approved
+Practice Architect mockups (desktop and mobile) as the design target, and the
+founder's clarification that the same ambition is the minimum for patient
+pages. Seven parallel workstreams on top of `fe2a9564`, each merged after
+type-check and the full unit suite. Production stays on `20bd6813` until the
+founder approves the preview.
+
+**Assessment hotfix (deployed alone, `20bd6813`, merged here at `a7288d6f`).**
+PHQ-9 and GAD-7 totals were scored by an engine that ignored their bands;
+`sum_with_bands` now routes to `engines/sum-with-bands.ts`. When item 9 is
+positive the crisis resources come first (`role="alert"`, 988 and "In
+immediate danger, call 911."); band text says the range and that a
+screening score is not a diagnosis, with no advice; "Clinical Alert" reads
+"About your answers"; GAD-7 carries no alerts. The PHQ-9 alert message is
+kept unshown because the engine finds a crisis by its words.
+
+**Practice discovery, profiles, Blueprint (B, merged `9369439e`).**
+- `/practice`: one domain and one workflow at a time (a node path and one
+  panel), no ranks, verdicts or second price lists.
+- Product profiles: five answers first (`docs/active/PRODUCT.md` §3), the
+  cost panel beside the title and in view, everything else in chapters on
+  request (`profile-chapters.tsx`). SimplePractice at 390px: 10,381 → 7,569px.
+- `/blueprint`: one screen; the complete sample moved to `/blueprint/example`
+  (in the sitemap). At 390px: 23,193 → 4,226px.
+
+**Care, homepage, resources, footer (C, merged `dc76e2bb`).**
+- Homepage: search and all four destinations in the first phone screen
+  (390px page 3,228 → 2,655px).
+- Find care: "Who does what" became `src/components/care/KindsOfHelp.tsx`,
+  choose one kind or compare two, linked by hash (`#kind-…`,
+  `#compare-…-…`); routes beside urgent help (6,566 → 4,139px).
+- Apps and online care: a chosen need opens to its options in place.
+- `/resources` is a hub; guides end with one next-steps band
+  (`JourneyNext.tsx`); PsychTrails in the HeyPsych system; footer ≈836px on
+  a phone.
+
+**Clinical data and IntakeQ (D, merged `204a7564`).** Every change carries the
+label's or vendor page's exact words, re-read by the foundry validator
+(`data/intelligence/research/2026-12-18-clinical-*`, `-intakeq-*`), and is
+listed for the Medical Review Board in the clinical review package. The
+founder's directive asked for these corrections to be applied once the quote
+validates, so they were applied on this branch rather than queued in
+`/hp-ctrl-8k3m9x/review`; the candidate files are kept.
+- Boxed warnings: 32 changes (lithium and disulfiram added; clozapine's five
+  warnings from the 2025 label; esketamine, lurasidone, valproate, methadone,
+  eleven benzodiazepines and others completed; Suboxone/Zubsolv, dapoxetine
+  and amisulpride moved to precautions). 17 new `plainBoxedWarning` rules so
+  no warning is dropped.
+- Indications: 23 corrections (brexanolone withdrawn, FR 2025-04101;
+  zuranolone's caution moved to cautions; metformin unflagged).
+- IntakeQ/PracticeQ: starts at PracticeQ Starter $59.90 + $25 per added
+  practitioner (25 appointments and 25 forms a month), Pro $84.90 + $30;
+  e-prescribing $65 as an add-on; verified 2026-12-18.
+- Devices (merged `d386dc17`; `…-clinical-devices-*`, 7/7 quotes matched on
+  accessdata.fda.gov): TMS flagged for major depressive disorder (510(k),
+  OBP), OCD (De Novo DEN170078), migraine headache (K140094) and smoking
+  cessation (K200957, a new use); its summary says "cleared" and
+  "authorized", not "approved". Closed-loop neurostimulation flagged for
+  drug-resistant epilepsy (PMA P100026); the duplicate "Epilepsy
+  (FDA-approved)" use removed. Five notes that sat among uses moved to
+  `indications.summary`; `label-corrections.test.ts` fails if one returns.
+- Found, not changed: 74 of 91 supplement records carry
+  `access.regulatory_status: "fda_approved"`. No page reads the field today;
+  each record needs its own status (some also describe prescription forms).
+
+**Medication, therapy and comparison pages (G, merged `6909f090`).**
+`src/domains/visual/treatment-guide.ts` builds every treatment's opening
+from its record: a lede that says what matters first, the boxed warning split
+into separate plain sentences (`SafetyCard`), the course of treatment
+(`CourseCard`), uses as an approval ladder (`Indications`; devices read
+"FDA-cleared or approved"), side-effect rates, and the full clinical
+reference in a drawer. Treatment hubs open on "What are the options for this
+condition?" (`ConditionOptions`); comparisons put both treatments side by
+side on phones. At 390px: sertraline 5,871 → 3,605px, CBT 5,334 → 3,808px,
+TMS 4,729 → 3,460px.
+
+**Conditions, symptoms, assessments (F, merged `c096379d`).**
+- Condition pages are a five-part guide (what it can look like, getting
+  assessed, treatment, living with it, finding care): connected nodes on wide
+  screens, every part listed on phones, each part "Part n of 5" leading to the
+  next. Prevalence as natural frequencies with population, place, timeframe
+  and source, or "No source is listed for it in HeyPsych's record yet"; the
+  record's questions sit in the part they answer; criteria, ICD-10-CM,
+  differential and references behind one labelled "Clinical detail" entry
+  (`#cd-…` links open it). `#treatment` still lands on the Treatment part.
+  ADHD at 390px: 7,779 → 5,473px; depression 8,073 → 5,598px.
+- Assessments: before (what it asks, that it does not diagnose, that answers
+  stay in the browser), during (one question at a time; a crisis alert shows
+  crisis resources on that question and stops), after (crisis resources
+  first when indicated, the score, band and the record's neutral text, or a
+  neutral line where a record's text is not neutral; engine alert messages
+  are never shown). Same `runEngine` call and answer keys; nothing stored or
+  put in the URL. PHQ-9 result at 390px: 7,324 → 4,431px.
+- Symptoms: one path (what you notice, what it can relate to, what to do
+  next), the private "I've noticed this" list beside the examples, urgent
+  help first when the record names self-harm or suicide.
+- The ASSIST is no longer offered for gambling disorder or caffeine.
+- Until 1.0 ships, production's old assessment renderer still heads ASSIST's
+  injection-use alert with the self-harm crisis heading and shows ASRS engine
+  messages (both predate the hotfix).
+
+**Checks.** `native-runtime-e2e.mjs` and `release.mjs` follow the new
+`/practice` and `/blueprint`; e2e specs follow the rebuilt `/tools` and
+homepage.
+
 <!-- END IMPLEMENTATION STATE -->
 
 ## Supabase egress fix (2026-10-26)

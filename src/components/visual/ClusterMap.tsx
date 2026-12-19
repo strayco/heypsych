@@ -35,6 +35,7 @@ export function ClusterMap({
   label,
   moreHref,
   rest,
+  unit,
 }: {
   hub: string;
   clusters: Cluster[];
@@ -43,42 +44,49 @@ export function ClusterMap({
   moreHref?: string;
   /** The items beyond those shown, by cluster id, to open in place. */
   rest?: Record<string, string[]>;
+  /** What the items are, to count them beside each group: ["sign", "signs"]. */
+  unit?: [string, string];
 }) {
   if (clusters.length === 0) return null;
   const layout = LAYOUT[clusters.length] ?? MANY;
   return (
     <figure aria-label={label} className="@container relative">
-      <div className="flex flex-col items-center">
+      {/* The hub names the concept the branches come from; in a narrow column the groups stand alone. */}
+      <div className="hidden flex-col items-center @md:flex">
         <span className="rounded-full bg-evergreen-800 px-5 py-2.5 font-display text-[22px] font-semibold leading-none text-white shadow-elevated">{hub}</span>
         {/* Trunk and branches: drawn, not read; the list below carries the meaning. */}
         <span aria-hidden className={`hidden h-5 w-0.5 bg-separator-opaque ${layout.stem}`} />
       </div>
-      <ul className={`relative mt-4 grid gap-3 ${layout.grid}`}>
+      <ul className={`relative grid gap-3 @md:mt-4 ${layout.grid}`}>
         {clusters.map((c, i) => {
           const extra = rest?.[c.id] ?? [];
+          const count = c.items.length + (extra.length || c.more || 0);
           return (
-            <li key={c.id} className={`relative rounded-[22px] bg-white/85 p-4 ring-1 ${RINGS[i % RINGS.length]} ${i === clusters.length - 1 && layout.last ? layout.last : ""}`}>
+            <li key={c.id} className={`relative rounded-[22px] bg-white/85 p-5 ring-1 ${RINGS[i % RINGS.length]} ${i === clusters.length - 1 && layout.last ? layout.last : ""}`}>
               <span aria-hidden className={`absolute -top-5 left-1/2 hidden h-5 w-0.5 -translate-x-1/2 bg-separator-opaque ${layout.stem}`} />
-              <h3 data-heading="sans" className="flex items-center gap-2 text-[15px] font-semibold text-label-primary">
-                <span aria-hidden className={`h-2.5 w-2.5 shrink-0 rounded-full ${DOTS[i % DOTS.length]}`} />
-                {c.label}
+              <h3 data-heading="sans" className="flex items-baseline justify-between gap-3 text-[16px] font-semibold leading-snug text-label-primary">
+                <span className="flex items-center gap-2.5">
+                  <span aria-hidden className={`h-2.5 w-2.5 shrink-0 rounded-full ${DOTS[i % DOTS.length]}`} />
+                  {c.label}
+                </span>
+                {unit && count > 1 && <span className="hp-figures shrink-0 text-[13px] font-normal text-label-tertiary">{count} {unit[1]}</span>}
               </h3>
-              <ul className="mt-2.5 space-y-2">
+              <ul className="mt-3 divide-y divide-black/[0.05] border-t border-black/[0.05]">
                 {c.items.map((item) => (
-                  <li key={item} className="text-[14.5px] leading-snug text-label-secondary">
+                  <li key={item} className="py-2 text-[15px] leading-snug text-label-secondary">
                     {item}
                   </li>
                 ))}
               </ul>
               {extra.length > 0 ? (
-                <details className="group mt-2.5">
-                  <summary className="inline-flex min-h-8 cursor-pointer list-none items-center text-[13.5px] font-medium text-evergreen-800 underline decoration-evergreen-200 underline-offset-4 hover:decoration-evergreen-700 [&::-webkit-details-marker]:hidden">
-                    <span className="group-open:hidden">{extra.length} more</span>
+                <details className="group mt-1">
+                  <summary className="inline-flex min-h-10 cursor-pointer list-none items-center text-[14px] font-medium text-evergreen-800 underline decoration-evergreen-200 underline-offset-4 hover:decoration-evergreen-700 [&::-webkit-details-marker]:hidden">
+                    <span className="group-open:hidden">{unit ? `All ${count} ${unit[1]}` : `${extra.length} more`}</span>
                     <span className="hidden group-open:inline">Fewer</span>
                   </summary>
-                  <ul className="mt-1.5 space-y-2">
+                  <ul className="divide-y divide-black/[0.05] border-t border-black/[0.05]">
                     {extra.map((item) => (
-                      <li key={item} className="text-[14.5px] leading-snug text-label-secondary">
+                      <li key={item} className="py-2 text-[15px] leading-snug text-label-secondary">
                         {item}
                       </li>
                     ))}

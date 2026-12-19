@@ -26,7 +26,8 @@ import { AssessmentShell } from "@/components/resources/experience/AssessmentShe
 import { fromKnowledgeHub } from "@/domains/articles/experience/model";
 import { linkTargets } from "@/domains/articles/experience/targets";
 import { buildSupport } from "@/domains/resources/experience/support";
-import { buildAssessmentShell } from "@/domains/resources/experience/assessment";
+import { buildAssessmentShell, type ConditionLookup } from "@/domains/resources/experience/assessment";
+import { getByTypeLocal } from "@/lib/data/local-queries";
 import { EditorialService } from "@/lib/data/editorial-service";
 import { isResourceToolStub } from "@/lib/entities/entity-slugs.generated";
 import { getStaticParamsForRoute } from "@/lib/build/static-generation-policy";
@@ -131,6 +132,22 @@ export default async function ResourceDetailPage({ params }: { params: Promise<{
   );
 }
 
+/** A condition's page and the name people use for it ("ADHD"), for an assessment's "used to screen for". */
+let conditionNames: Map<string, string> | null = null;
+const conditionLookup: ConditionLookup = (slug) => {
+  if (!conditionNames) {
+    conditionNames = new Map(
+      getByTypeLocal("condition").map((e) => {
+        const aliases = Array.isArray((e.metadata as { aliases?: unknown } | null)?.aliases) ? ((e.metadata as { aliases: unknown[] }).aliases.filter((a) => typeof a === "string") as string[]) : [];
+        const short = aliases.find((a) => /^[A-Z][A-Z0-9-]{1,5}$/.test(a));
+        return [e.slug, short ?? e.name];
+      }),
+    );
+  }
+  const name = conditionNames.get(slug);
+  return name ? { name, href: `/conditions/${slug}` } : null;
+};
+
 /**
  * Articles, support organisations and assessments get their own page
  * (art bible §13). Anything else, or a record the models can't read, keeps
@@ -165,7 +182,7 @@ function renderByKind(entity: any): React.ReactNode | null {
     }
 
     if (category === "assessments-screeners") {
-      const shell = buildAssessmentShell(entity);
+      const shell = buildAssessmentShell(entity, conditionLookup);
       if (!shell) return null;
       return <AssessmentShell shell={shell} entity={entity} />;
     }

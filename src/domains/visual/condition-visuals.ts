@@ -24,7 +24,8 @@ function shorten(text: string, max: number): string {
   if (clean.length <= max) return clean;
   const cut = clean.slice(0, max);
   const stop = Math.max(cut.lastIndexOf(". "), cut.lastIndexOf("; "));
-  return stop > max * 0.5 ? cut.slice(0, stop + 1) : `${cut.slice(0, cut.lastIndexOf(" ")).replace(/[,;:]$/, "")}…`;
+  // Cut at a clause, the clause ends as a sentence: "…medical conditions." not "…medical conditions;".
+  return stop > max * 0.5 ? cut.slice(0, stop + 1).replace(/;$/, ".") : `${cut.slice(0, cut.lastIndexOf(" ")).replace(/[,;:]$/, "")}…`;
 }
 
 /** The condition's symptom groups as branches of one concept, a few signs each. */
@@ -41,6 +42,44 @@ export function signClusters(x: ConditionExperience, maxGroups = 6, maxItems = 3
 const NOT_A_STEP = new Set(["team_and_process", "team_and_context"]);
 
 /**
+ * What each part of an evaluation is, in words a patient or parent uses. The
+ * record's own description stays as the step's detail; only the name of the
+ * part is plain ("History psychosocial" is a data key read aloud).
+ */
+const STEP_TITLES: Record<string, string> = {
+  clinical_interview: "A conversation about what has been happening",
+  history: "A conversation about what has been happening",
+  history_psychosocial: "A conversation about what has been happening",
+  history_observation: "A conversation, and what the clinician notices",
+  history_physical: "Your history and a physical exam",
+  history_environment: "Your history and surroundings",
+  collateral_information: "Hearing from people who know you",
+  developmental_history: "Development and the early years",
+  standardized_measures: "Questionnaires and rating scales",
+  standardized_tools: "Questionnaires and rating scales",
+  screening_tools: "Questionnaires and rating scales",
+  rating_scales: "Questionnaires and rating scales",
+  screeners_rating_scales: "Questionnaires and rating scales",
+  gold_standard_measures: "Structured interviews",
+  medical_assessment: "A medical check",
+  medical_workup: "A medical check",
+  physical_exam: "A physical exam",
+  medical_and_psychiatric_screen: "A medical and mental health check",
+  differential_diagnosis: "Ruling out other explanations",
+  rule_outs: "Ruling out other explanations",
+  comorbidity_screen: "Checking for conditions that often come with it",
+  risk_stratification: "Checking safety",
+  risk_assessment: "Checking safety",
+  functional_assessment: "How daily life is affected",
+  duration_and_pervasiveness: "How long, and in how many places",
+  cultural_considerations: "Culture and context",
+  cognitive_language_adaptive: "Thinking, language and everyday skills",
+  sensory_motor_other: "Senses, movement and medical causes",
+  speech_language_assessment: "A speech and language assessment",
+  neuroimaging: "Brain imaging, when it is needed",
+};
+
+/**
  * The record's evaluation, in its order, as steps: named parts
  * (`evaluation.clinical_interview`), or, where a record lists its evaluation
  * as plain sentences (`evaluation_approach`), each sentence as a step.
@@ -48,11 +87,17 @@ const NOT_A_STEP = new Set(["team_and_process", "team_and_context"]);
 export function assessmentSteps(content: Record<string, unknown>): PathwayStep[] {
   const ev = content.evaluation;
   if (ev && typeof ev === "object" && !Array.isArray(ev)) {
+    const used = new Set<string>();
     const steps = Object.entries(ev as Record<string, unknown>)
       .filter(([k]) => !NOT_A_STEP.has(k))
       .map(([k, v]) => {
         const text = Array.isArray(v) ? list(v).join(", ") : str(v);
-        return text ? { id: k, title: labelFor(k), detail: shorten(text, 220) } : null;
+        if (!text) return null;
+        // Two parts that read alike in plain words keep the record's own names apart.
+        const plainTitle = STEP_TITLES[k];
+        const title = plainTitle && !used.has(plainTitle) ? plainTitle : labelFor(k);
+        used.add(title);
+        return { id: k, title, detail: shorten(text, 220) };
       })
       .filter((s): s is NonNullable<typeof s> => s !== null);
     if (steps.length) return steps;

@@ -10,6 +10,8 @@
 
 import { notFound } from "next/navigation";
 import { Metadata } from "next";
+import { readdirSync, readFileSync } from "fs";
+import { join } from "path";
 import { MetadataFactory } from "@/lib/seo/metadata-factory";
 import { SchemaFactory, safeJsonLd } from "@/lib/seo/schema-factory";
 import { enhanceEntityContent } from "@/lib/linking/content-enhancer";
@@ -26,7 +28,10 @@ import { firstChoiceRule } from "@/domains/treatments/first-choices";
 import {
   clinicalDetail,
   everydayToolsFromCatalog,
+  guideRecord,
+  guidesFor,
   questionsOf,
+  type GuideRecord,
   reviewLine,
   screenerFor,
   screenerRecord,
@@ -46,6 +51,28 @@ import type { NextStep } from "@/domains/navigation/types";
 import { getStaticParamsForRoute } from "@/lib/build/static-generation-policy";
 import { getAllConditionSlugs } from "@/lib/conditions/condition-loader";
 import { getEntityBySlug, isEntityFound, isEntityUnavailable } from "@/lib/data/entity-cache";
+
+/** Every guide (data/learn), read once per server: each condition page links the ones whose crosslinks name it. */
+let guideCache: GuideRecord[] | null = null;
+function allGuides(): GuideRecord[] {
+  if (guideCache) return guideCache;
+  try {
+    const dir = join(process.cwd(), "data/learn");
+    guideCache = readdirSync(dir)
+      .filter((f) => f.endsWith(".json"))
+      .map((f) => {
+        try {
+          return guideRecord(JSON.parse(readFileSync(join(dir, f), "utf-8")));
+        } catch {
+          return null;
+        }
+      })
+      .filter((g): g is GuideRecord => g !== null);
+  } catch {
+    guideCache = [];
+  }
+  return guideCache;
+}
 
 /** Smaller topics under /conditions/other, by their data folder. */
 const OTHER_TOPICS: Record<string, { title: string; href: string }> = {
@@ -151,6 +178,7 @@ export default async function ConditionPage({ params }: { params: Promise<{ slug
         tools={everydayToolsFromCatalog(slug, short ?? entity.name, catalog)}
         questions={questionsOf(linked).map((q) => ({ q: q.q, a: trustedLinks(q.a, keep) }))}
         clinical={clinicalDetail(linked, metadata, { treatmentSlugs: keep, linkCondition: (names) => linkConditions(names, slug) })}
+        guides={guidesFor(slug, allGuides())}
         pathFacts={featureFlags.pathWorkspace ? conditionFacts(content, editorial) : null}
         relatedSymptoms={SYMPTOM_REGISTRY.filter((sym) => sym.conditionRelationships.some((r) => r.conditionSlug === slug)).map((sym) => ({ slug: sym.slug, name: sym.name }))}
         relatedConditions={linkConditions(content.comorbidities, slug)}

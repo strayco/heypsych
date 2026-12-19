@@ -17,16 +17,16 @@ test.describe("Tools Hub Page (support ladder)", () => {
   test("opens with the ladder and a crisis line", async ({ page }) => {
     const response = await page.goto("/tools");
     expect(response?.status()).toBe(200);
-    await expect(page.getByRole("heading", { level: 1, name: /right kind of help/i })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: /apps and online care/i })).toBeVisible();
     await expect(page.locator('main a[href="tel:988"]').first()).toBeVisible();
   });
 
-  test("narrows by what is on your mind and how you pay, then opens a level", async ({ page }) => {
+  test("choosing a need opens its options in place", async ({ page }) => {
     await page.goto("/tools");
-    await page.getByRole("button", { name: /^Anxiety or stress/ }).click();
-    await page.getByRole("button", { name: "Free", exact: true }).click();
-    await page.getByRole("group", { name: "Levels of support" }).getByRole("button", { name: /Therapist/ }).click();
-    await expect(page.getByText(/Step 3 of 4/)).toBeVisible();
+    const row = page.getByRole("group", { name: "Needs" }).getByRole("button", { name: /^Anxiety and stress/ });
+    await row.click();
+    await expect(row).toHaveAttribute("aria-expanded", "true");
+    await expect(page.locator("#need-panel-anxiety-stress").getByRole("link", { name: /^See all \d+ options/ })).toHaveAttribute("href", "/tools/anxiety-stress");
   });
 
   test("links clinicians to practice software", async ({ page }) => {
@@ -335,11 +335,9 @@ test.describe("Homepage Clinician Entry", () => {
     await expect(page).toHaveURL(/\/architect$/);
   });
 
-  test("homepage links to practice software", async ({ page }) => {
+  test("the Practice way in leads to practice tools", async ({ page }) => {
     await page.goto("/");
-    await expect(
-      page.getByRole("region", { name: "Ways in" }).getByRole("link", { name: /^practice software/i }).first()
-    ).toHaveAttribute("href", "/tools/for-clinicians");
+    await expect(page.getByRole("region", { name: "Ways in" }).getByRole("link", { name: "Practice", exact: true })).toHaveAttribute("href", "/practice");
   });
 });
 

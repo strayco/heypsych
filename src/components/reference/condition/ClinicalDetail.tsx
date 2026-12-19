@@ -3,10 +3,11 @@
  * the pathways: overview, criteria, presentations and ICD-10-CM codes,
  * differential diagnosis, course, causes, co-occurring conditions, treatment
  * approaches, illustrative cases and references, in the order a clinician
- * reads a reference. Sections are built from the record by
- * `clinicalDetail()`; the long ones start closed so the layer can be scanned,
- * and an index beside them jumps (and opens) each one. Server-rendered: every
- * word is in the HTML.
+ * reads a reference. It sits behind one labelled entry (ClinicalLayer), the
+ * intentional step from the guided parts to the professional layer. Sections
+ * are built from the record by `clinicalDetail()`; the long ones start closed
+ * so the layer can be scanned, and an index beside them jumps (and opens)
+ * each one. Server-rendered: every word is in the HTML.
  */
 
 import Link from "next/link";
@@ -15,7 +16,7 @@ import type { ReactNode } from "react";
 import { ParsedContent } from "@/components/ui/parsed-content";
 import type { ClinicalBlock, ClinicalSection } from "@/domains/visual/condition-reference";
 import { ICD_SYSTEM } from "@/domains/conditions/classification";
-import { OpenOnHash } from "./OpenOnHash";
+import { ClinicalLayer } from "./ClinicalLayer";
 
 const Text = ({ children }: { children: string }) => <ParsedContent content={children} />;
 
@@ -223,15 +224,29 @@ function Section({ section }: { section: ClinicalSection }): ReactNode {
   );
 }
 
+/** "criteria, ICD-10-CM codes and references", from the sections the record fills. */
+function summaryOf(sections: ClinicalSection[]): string {
+  const has = (id: string) => sections.some((s) => s.id === id);
+  const refs = sections.find((s) => s.id === "cd-references")?.blocks.find((b) => b.block.kind === "references")?.block;
+  const parts = [
+    has("cd-criteria") ? "diagnostic criteria" : null,
+    has("cd-codes") ? `${ICD_SYSTEM} codes` : null,
+    has("cd-differential") ? "differential diagnosis" : null,
+    has("cd-course") ? "course and outlook" : null,
+    has("cd-causes") ? "causes and risk factors" : null,
+    has("cd-treatment") ? "treatment approaches" : null,
+    refs && refs.kind === "references" ? `${refs.items.length} ${refs.items.length === 1 ? "reference" : "references"}` : null,
+  ].filter((p): p is string => !!p);
+  if (parts.length === 0) return "The record’s clinical detail, for clinicians and anyone who wants the full picture.";
+  const list = parts.length <= 2 ? parts.join(" and ") : `${parts.slice(0, -1).join(", ")} and ${parts[parts.length - 1]}`;
+  return `For clinicians, and anyone who wants the full picture: ${list}.`;
+}
+
 export function ClinicalDetail({ id, sections, name }: { id: string; sections: ClinicalSection[]; name: string }) {
   if (sections.length === 0) return null;
   return (
-    <section aria-labelledby={`${id}-title`} id={id} className="scroll-mt-28">
-      <OpenOnHash />
-      <h2 id={`${id}-title`} className="hp-title">
-        Clinical detail
-      </h2>
-      <div className="mt-8 lg:grid lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-16">
+    <ClinicalLayer id={id} title="Clinical detail" summary={summaryOf(sections)} sections={sections.map((s) => ({ id: s.id, title: s.title }))}>
+      <div className="lg:grid lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-16">
         <div className="hidden lg:sticky lg:top-24 lg:block lg:self-start">
           <nav aria-label={`${name}: clinical detail sections`}>
             <ul className="space-y-0.5 border-l border-separator">
@@ -251,6 +266,6 @@ export function ClinicalDetail({ id, sections, name }: { id: string; sections: C
           ))}
         </div>
       </div>
-    </section>
+    </ClinicalLayer>
   );
 }
