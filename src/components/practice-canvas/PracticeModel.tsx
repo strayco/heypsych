@@ -150,7 +150,7 @@ export function PracticeModel({
           )}
 
           {/* The domains. */}
-          <div role="group" aria-label={label}>
+          <div role="group" aria-label={label} className="pointer-events-none absolute inset-0">
             {domains.map((d, i) => {
               const n = g.nodes.find((x) => x.id === d.id);
               if (!n) return null;
@@ -169,7 +169,7 @@ export function PracticeModel({
                   tabIndex={d.id === focusable ? 0 : -1}
                   onClick={() => onSelect(on ? null : d.id)}
                   onKeyDown={(e) => onKey(e, i)}
-                  className="group absolute rounded-full focus-visible:outline-none"
+                  className="group pointer-events-auto absolute rounded-full focus-visible:outline-none"
                   style={{ left: n.x - half, top: n.y - half, width: g.node, height: g.node }}
                 >
                   <span
@@ -186,7 +186,7 @@ export function PracticeModel({
                         .join(", "),
                     }}
                   >
-                    <Icon aria-hidden="true" strokeWidth={1.5} style={{ width: Math.round(g.node * 0.36), height: Math.round(g.node * 0.36) }} />
+                    <Icon aria-hidden="true" strokeWidth={g.node > 80 ? 1.35 : 1.5} style={{ width: Math.round(g.node * 0.4), height: Math.round(g.node * 0.4) }} />
                   </span>
                   <span
                     className="absolute whitespace-nowrap text-center font-semibold leading-none tracking-[-0.01em] text-label-primary"

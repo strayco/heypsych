@@ -1322,7 +1322,7 @@ export function PlanStudio({ live }: { live: ArchitectLive }) {
   return (
     <div className="bg-canvas" data-decision-print>
       {wide ? (
-        <div className="mx-auto flex h-[calc(100dvh-68px)] min-h-[660px] max-w-[1320px] flex-col px-8 pb-7 pt-6 xl:pt-8">
+        <div className="mx-auto flex h-[calc(100dvh-68px)] min-h-[660px] max-w-[1320px] flex-col px-8 pb-6 pt-5 xl:pt-6">
           {header}
           <div className="mt-4 grid min-h-0 flex-1 grid-cols-[minmax(0,1.42fr)_minmax(380px,1fr)] gap-8 xl:gap-12">
             <section aria-label="The practice" className="relative min-h-0">

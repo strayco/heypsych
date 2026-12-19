@@ -115,7 +115,7 @@ const quietLink = "inline-flex min-h-[44px] items-center gap-1.5 text-[15px] fon
 const closeButton = "-mr-2 -mt-1 flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-label-primary hover:bg-fill-quaternary focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-evergreen-500/50";
 
 function Rule() {
-  return <hr className="my-5 border-separator" />;
+  return <hr className="my-[18px] border-separator" />;
 }
 
 /** The heading a panel view opens on, focused when the view appears on the panel's own action (its control is gone). */
@@ -143,7 +143,7 @@ function DecisionRow({ d, onDecide }: { d: DecisionItem; onDecide: (id: EntryId)
   const Icon = d.icon;
   return (
     <li>
-      <button type="button" onClick={() => onDecide(d.id)} className="group -mx-3 flex min-h-[56px] w-[calc(100%+1.5rem)] items-center gap-3.5 rounded-[12px] px-3 py-2 text-left transition-colors hover:bg-ivory/70 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-evergreen-500/50">
+      <button type="button" onClick={() => onDecide(d.id)} className="group -mx-3 flex min-h-[52px] w-[calc(100%+1.5rem)] items-center gap-3.5 rounded-[12px] px-3 py-1.5 text-left transition-colors hover:bg-ivory/70 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-evergreen-500/50">
         <Icon aria-hidden className="h-5 w-5 shrink-0 text-evergreen-800" strokeWidth={1.6} />
         <span className="min-w-0 flex-1">
           <span className="block text-[16px] font-semibold leading-snug text-label-primary">{d.label}</span>
@@ -184,7 +184,7 @@ function Overview({ o, a, sheet, focus }: { o: OverviewModel; a: PanelActions; s
         </>
       ) : o.figure ? (
         <>
-          <h2 ref={heading} tabIndex={-1} className="mt-3 text-[15px] font-medium text-label-secondary focus:outline-none">
+          <h2 ref={heading} tabIndex={-1} data-heading="sans" className="mt-2.5 text-[15px] font-medium text-label-secondary focus:outline-none">
             {o.figure.label}
           </h2>
           <p className="mt-1 font-display text-[44px] font-semibold leading-none tracking-[-0.02em] text-label-primary tabular-nums sm:text-[48px]">{o.figure.value}</p>

@@ -86,7 +86,7 @@ export function StudioHeader({
           <div className="flex items-center justify-between gap-4">
             <p className="text-[12px] font-semibold uppercase tracking-[0.3em] text-evergreen-800 sm:text-[13px]">Practice Architect</p>
           </div>
-          <div className="mt-2 flex items-center gap-1.5 sm:mt-3">
+          <div className="mt-1.5 flex items-center gap-1.5 sm:mt-2">
             <h1 className="hp-title min-w-0 text-[clamp(1.9rem,1.35rem+2.4vw,3.5rem)]">{title}</h1>
             <button
               ref={toggle}
@@ -100,7 +100,7 @@ export function StudioHeader({
               <ChevronDown aria-hidden className={`h-6 w-6 transition-transform duration-200 sm:h-7 sm:w-7 ${open ? "rotate-180" : ""}`} strokeWidth={1.6} />
             </button>
           </div>
-          <p className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[15px] text-label-primary sm:mt-2 sm:text-[17px]">
+          <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0 text-[15px] text-label-primary sm:text-[17px]">
             {context.map((f, i) => (
               <span key={f} className="inline-flex items-center gap-3">
                 {i > 0 && <span aria-hidden className="text-label-tertiary">·</span>}

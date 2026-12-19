@@ -14,7 +14,7 @@ import type { PracticeProfile } from "../schemas/practice-project";
 import { firstYearOperatingCash, formatDollars, formatPercent, formatSessions, monthlyOperatingProfitCents, type EconomicsFigures } from "@/domains/practice-economics";
 import type { PracticeSnapshot } from "./consequences";
 import { stageTitle, type ConsequenceView } from "./consequence-view";
-import { capitalize, list, shortWorkName } from "./language";
+import { capabilityPhrase, capitalize, list, shortWorkName } from "./language";
 import type { WhatIfKind } from "./what-ifs";
 
 /**
@@ -236,8 +236,10 @@ export interface Unresolved {
 export function firstUnresolved(map: PracticeMap): Unresolved | null {
   for (const stage of map.stages) {
     for (const s of stage.stations) {
-      if (s.state === "open") return { stageId: stage.id, objectId: s.objectId, text: `${s.name}: no tool chosen yet.` };
-      if (s.state === "partial" && s.missingParts.length) return { stageId: stage.id, objectId: s.objectId, text: `${s.name}: no tool here does ${list(s.missingParts.map((x) => x.toLowerCase()))}.` };
+      // The function is named only when it is not the domain itself ("Intake" in Intake).
+      const lead = s.name === stageTitle(stage.id) ? "" : `${s.name}: `;
+      if (s.state === "open") return { stageId: stage.id, objectId: s.objectId, text: capitalize(`${lead}no tool chosen yet.`) };
+      if (s.state === "partial" && s.missingCapabilityIds.length) return { stageId: stage.id, objectId: s.objectId, text: capitalize(`${lead}no tool here does ${list(s.missingCapabilityIds.map(capabilityPhrase))}.`) };
     }
   }
   return null;
@@ -245,7 +247,7 @@ export function firstUnresolved(map: PracticeMap): Unresolved | null {
 
 /** Functions still to decide in a domain (open or partly covered). */
 export function unresolvedIn(stage: PracticeMap["stages"][number]): MapStation[] {
-  return stage.stations.filter((s) => s.state === "open" || (s.state === "partial" && s.missingParts.length > 0));
+  return stage.stations.filter((s) => s.state === "open" || (s.state === "partial" && s.missingCapabilityIds.length > 0));
 }
 
 /** Where a domain stands, in a few words. */
