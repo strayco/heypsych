@@ -201,6 +201,9 @@ describe("questions, who assesses, screeners, on every record", () => {
     expect(screenerFor("attention-deficit-hyperactivity-disorder", "attention-learning", [asrs, assist])).toEqual({ name: "ASRS v1.1", fullName: "Adult ADHD Self-Report Scale v1.1 (ASRS)", href: "/resources/asrs-v1-1", facts: "18 questions · about 5 minutes · adults (18+)" });
     expect(screenerFor("alcohol", "substance-use-disorders", [asrs, assist])?.href).toBe("/resources/assist-v3");
     expect(screenerFor("speech-sound-disorder", "attention-learning", [asrs, assist])).toBeNull();
+    // Filed under substance use, but the ASSIST asks nothing about gambling or caffeine.
+    expect(screenerFor("gambling-disorder", "substance-use-disorders", [asrs, assist])).toBeNull();
+    expect(screenerFor("caffeine", "substance-use-disorders", [asrs, assist])).toBeNull();
   });
 });
 

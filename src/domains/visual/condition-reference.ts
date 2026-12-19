@@ -313,9 +313,15 @@ export function screenerRecord(entity: { slug: string; name: string; data?: unkn
   };
 }
 
+/**
+ * Conditions filed under a topic whose screener does not ask about them: the
+ * ASSIST covers substance use, and asks nothing about gambling or caffeine.
+ */
+const NOT_BY_TOPIC = new Set(["gambling-disorder", "caffeine"]);
+
 /** The screener whose record names this condition, or its whole topic. */
 export function screenerFor(slug: string, family: string | null, screeners: ScreenerRecord[]): Screener | null {
-  const s = screeners.find((x) => x.conditions.includes(slug)) ?? (family ? screeners.find((x) => x.conditions.includes(family)) : undefined);
+  const s = screeners.find((x) => x.conditions.includes(slug)) ?? (family && !NOT_BY_TOPIC.has(slug) ? screeners.find((x) => x.conditions.includes(family)) : undefined);
   if (!s) return null;
   const minutes = s.duration ? s.duration.replace(/\bminutes?\b/i, "minutes").replace(/^(\d)/, "about $1") : null;
   const facts = [s.items ? `${s.items} questions` : null, minutes, s.ages ? s.ages.replace(/^Adults/, "adults").replace(/^Children/, "children") : null].filter(Boolean).join(" · ");
