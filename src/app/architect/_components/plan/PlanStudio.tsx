@@ -101,10 +101,11 @@ import { useWhatIfs, type WhatIfRow } from "./useWhatIfs";
 import { approx, SalaryInline } from "../workspace/AnswerBand";
 import { ScenarioControls } from "../workspace/ScenarioControls";
 import { stageNumbers, type StageNumber } from "../workspace/stage-numbers";
-import { plainFragment, STAGE_UI, STATE_WORDS } from "../workspace/stage-ui";
+import { DOMAIN_ANGLE, plainFragment, STAGE_UI, STATE_WORDS } from "../workspace/stage-ui";
 import { StudioHeader } from "../workspace/StudioHeader";
 import { ContextPanel, type DecisionItem, type DomainModel, type FunctionModel, type OptionItem, type OverviewModel, type PanelActions, type PanelView, type PreviewModel } from "../workspace/ContextPanel";
 import { BottomSheet } from "../workspace/BottomSheet";
+import { StudioSkeleton } from "../workspace/StudioSkeleton";
 import { BlueprintView } from "../workspace/BlueprintView";
 import { ChangeCalculation, MODEL_NOTE, PracticeCalculation } from "../workspace/CalculationView";
 import { DECISION_UI, decisionLists, decisionsMade } from "../workspace/decisions";
@@ -131,7 +132,6 @@ const STAGE_WHATIFS = {
 } as const;
 
 /** Where each domain sits on the model, degrees clockwise from twelve (the approved design). */
-const ANGLE: Record<JourneyStageId, number> = { found: 315, welcome: 45, paid: 120, run: 180, care: 240 };
 
 const SHEET_TITLES: Record<string, string> = {
   numbers: "Every assumption in the model",
@@ -213,20 +213,6 @@ function useViewport(): { w: number; h: number } {
     };
   }, []);
   return v;
-}
-
-function Loading() {
-  return (
-    <div className="mx-auto w-full max-w-[1320px] px-5 py-10 sm:px-8">
-      <h1 className="sr-only">Practice Architect</h1>
-      <div className="h-3.5 w-44 animate-pulse rounded bg-fill-quaternary" />
-      <div className="mt-4 h-12 w-2/3 max-w-[560px] animate-pulse rounded-lg bg-fill-quaternary" />
-      <div className="mt-10 grid gap-10 lg:grid-cols-[minmax(0,1.45fr)_minmax(380px,1fr)]">
-        <div className="mx-auto aspect-square w-full max-w-[560px] animate-pulse rounded-full bg-fill-quaternary" />
-        <div className="hidden h-[520px] animate-pulse rounded-[16px] bg-fill-quaternary lg:block" />
-      </div>
-    </div>
-  );
 }
 
 export function PlanStudio({ live }: { live: ArchitectLive }) {
@@ -901,7 +887,7 @@ export function PlanStudio({ live }: { live: ArchitectLive }) {
   }, []);
 
   // --- Render -------------------------------------------------------------------
-  if (!isHydrated || !project) return <Loading />;
+  if (!isHydrated || !project) return <StudioSkeleton />;
   if (error && !ready) {
     return (
       <div className="mx-auto max-w-[720px] px-5 py-16 text-[15px] text-label-secondary">
@@ -910,7 +896,7 @@ export function PlanStudio({ live }: { live: ArchitectLive }) {
       </div>
     );
   }
-  if (!project.onboardingComplete || !answers || !before || !map || isInitialLoading) return <Loading />;
+  if (!project.onboardingComplete || !answers || !before || !map || isInitialLoading) return <StudioSkeleton />;
 
   const p = before.project.profile;
   const identity = answers.identity;
@@ -1139,7 +1125,7 @@ export function PlanStudio({ live }: { live: ArchitectLive }) {
     const impact = consequences?.stages.find((s) => s.stageId === id);
     return {
       id,
-      angle: ANGLE[id],
+      angle: DOMAIN_ANGLE[id],
       label: STAGE_UI[id].title,
       icon: STAGE_UI[id].icon,
       state: impact?.affected ? `${summary?.legend.toLowerCase() ?? "changes with this preview"}: ${impact.notes.join("; ")}` : domainStatus(st).toLowerCase(),

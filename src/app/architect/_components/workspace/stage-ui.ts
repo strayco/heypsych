@@ -17,6 +17,9 @@ export const STAGE_UI: Record<JourneyStageId, { title: string; note: string; ico
   run: { title: "Operations", note: "Running the practice behind the care", icon: Layers },
 };
 
+/** Where each domain sits on the model's ring, in degrees clockwise from twelve: Access, then Intake, Billing, Operations and Care. */
+export const DOMAIN_ANGLE: Record<JourneyStageId, number> = { found: 315, welcome: 45, paid: 120, run: 180, care: 240 };
+
 export const STATE_WORDS: Record<MapStation["state"], { text: string; tone: string }> = {
   supported: { text: "Covered", tone: "text-botanical-700" },
   partial: { text: "Partly covered", tone: "text-caution-800" },
