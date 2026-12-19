@@ -33,8 +33,23 @@ const QUIET =
 
 const STATE_TEXT = { yes: "Yes", no: "No", unknown: "Not stated", na: "Does not apply" } as const;
 
-/** Short names for the security teaser. */
+/** Short names for the security teaser: what the record says yes to, and what it says no to. */
 const SECURITY_SHORT: Record<string, string> = { hipaa: "HIPAA support", baa: "a BAA", soc2: "SOC 2", hitrust: "HITRUST" };
+const SECURITY_NO: Record<string, string> = { hipaa: "HIPAA support", baa: "BAA", soc2: "SOC 2", hitrust: "HITRUST" };
+
+/**
+ * The security chapter's teaser says what the panel says, never the checklist
+ * itself ("BAA, HIPAA, SOC 2 and HITRUST" read as certifications the panel
+ * calls "Not stated"): the yeses; else the noes ("No HIPAA support or BAA");
+ * else "Does not apply" (a malpractice insurer) or "Nothing stated".
+ */
+function securityTeaser(items: { id: string; label: string; state: keyof typeof STATE_TEXT }[]): string | null {
+  const yes = items.filter((c) => c.state === "yes").map((c) => SECURITY_SHORT[c.id] ?? c.label);
+  if (yes.length) return names(yes, 4);
+  const no = items.filter((c) => c.state === "no").map((c) => SECURITY_NO[c.id] ?? c.label);
+  if (no.length) return `No ${no.length === 1 ? no[0] : `${no.slice(0, -1).join(", ")} or ${no[no.length - 1]}`}`;
+  return items.length && items.every((c) => c.state === "na") ? "Does not apply" : "Nothing stated";
+}
 
 /** Longest teaser the chapter index shows whole on a phone (it clamps to one line). */
 const TEASER_MAX = 40;
@@ -220,13 +235,10 @@ export function buildProfileChapters({
   }
 
   const sourced = x.compliance.filter((c) => c.source);
-  // The teaser names only what the record states (a "Yes"), never the checklist itself: SOC 2 and
-  // HITRUST read as certifications when the panel says they are not stated.
-  const stated = x.compliance.filter((c) => c.state === "yes").map((c) => SECURITY_SHORT[c.id] ?? c.label);
   chapters.push({
     id: "security",
     title: "Security and privacy",
-    teaser: stated.length ? names(stated, 4) : "Nothing stated",
+    teaser: securityTeaser(x.compliance),
     group: "The product",
     minutes: 1,
     content: (
