@@ -157,9 +157,15 @@ test.describe("Product Page", () => {
     expect(response?.status()).toBe(200);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
 
-    // It compares with alternatives on request, plans it in Practice Architect, and links the vendor's own site.
+    // It places the product in the visitor's practice in Practice Architect, compares with alternatives on request, and links the vendor's own site.
+    await expect(page.getByRole("link", { name: /see how this fits my practice/i }).first()).toHaveAttribute("href", /\/architect\?plan=choose-tool&job=.+&product=simplepractice$/);
     await expect(page.getByRole("link", { name: /compare with alternatives/i }).first()).toHaveAttribute("href", /\/tools\/compare\?tools=simplepractice,/);
-    await expect(page.getByRole("link", { name: /plan it in practice architect/i }).first()).toHaveAttribute("href", /\/architect\?plan=choose-tool&job=/);
+    // The five answers come first; plans, specifications and the rest open on request.
+    for (const name of ["Who it suits", "What it covers", "What it would cost", "What to weigh", "How it fits your system"]) {
+      await expect(page.getByRole("heading", { level: 2, name })).toBeVisible();
+    }
+    await page.getByRole("button", { name: /plans and add-ons/i }).click();
+    await expect(page.getByRole("dialog", { name: /plans and add-ons/i })).toBeVisible();
     await expect(page.getByRole("link", { name: /visit simplepractice/i }).first()).toBeVisible();
   });
 });

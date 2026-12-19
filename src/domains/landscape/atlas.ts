@@ -63,6 +63,12 @@ export interface AtlasAreaDef {
   routes?: string[];
   /** Facts a practice must meet to use tools for this work. */
   requirements?: string[];
+  /**
+   * A property every tool holding client records needs (security), rather
+   * than work a practice buys a product for. Nearly every record claims it,
+   * so listing the products that do would name the whole catalog.
+   */
+  baseline?: boolean;
 }
 
 export interface AtlasStageDef {
@@ -266,6 +272,7 @@ export const ATLAS_STAGES: AtlasStageDef[] = [
         icon: "lock",
         lead: true,
         routes: ["malpractice-insurance"],
+        baseline: true,
       },
       {
         id: "reporting",

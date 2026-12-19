@@ -65,6 +65,79 @@ export function profileCoverage(tool: ClinicianToolV4): ProfileCoverage {
   };
 }
 
+/** A need a product's record covers, as its profile says it: the need, and what qualifies the claim. */
+export interface CoveredNeed {
+  id: string;
+  title: string;
+  /** "/practice#scheduling": the workflow in the technology landscape. */
+  href: string;
+  /** The status in words when it is less than included: "in part", "a paid add-on", "through an integration", "on some plans". */
+  status: string | null;
+  /** What qualifies it, beside it: "waitlist management not in our records", "treatment planning as an add-on". */
+  qualifier: string | null;
+}
+
+export interface CoverageDomain {
+  id: string;
+  title: string;
+  covered: CoveredNeed[];
+  /** Needs in this domain the record says nothing about (never "no"). */
+  notListed: { id: string; title: string; href: string }[];
+}
+
+const STATUS_WORDS: Partial<Record<CoverageStatus, string>> = {
+  partly: "in part",
+  "add-on": "a paid add-on",
+  integration: "through an integration",
+  plans: "on some plans",
+  unavailable: "documented as unavailable",
+};
+
+/** "Clinical documentation" reads "clinical documentation" mid-sentence; "EPCS" keeps its capitals. */
+function softStart(s: string): string {
+  return s.length > 1 && s[1] === s[1].toLowerCase() ? s[0].toLowerCase() + s.slice(1) : s;
+}
+
+/** A detail line from the comparison's vocabulary, said mid-sentence beside the need it qualifies. */
+function qualifierFrom(detail: string[]): string | null {
+  const parts = detail.map((line) => {
+    const [head, ...rest] = line.split(": ");
+    const list = rest.join(": ");
+    if (!list) return softStart(line);
+    if (head === "Not in our records") return `${list} not in our records`;
+    if (head === "Add-on") return `${list} as a paid add-on`;
+    if (head === "Limited version") return `a limited version of ${list}`;
+    if (head === "On some plans") return `${list} on some plans`;
+    if (head === "Via integration") return `${list} through an integration`;
+    return softStart(line);
+  });
+  return parts.length ? parts.join("; ") : null;
+}
+
+/**
+ * What a product covers, domain by domain, for the answer "what does it
+ * cover?": each need its record lists, with its status in words only when it
+ * is less than included and the parts that qualify it beside it, then the
+ * needs the record says nothing about. Pure; from `profileCoverage`.
+ */
+export function coverageByDomain(coverage: ProfileCoverage): CoverageDomain[] {
+  return coverage.domains.map((d) => ({
+    id: d.id,
+    title: d.title,
+    covered: d.needs
+      .filter((n) => n.status !== "unknown" || n.label)
+      .map((n) => ({
+        id: n.id,
+        title: n.title,
+        href: `/practice#${n.id}`,
+        status: n.label ? n.label.toLowerCase() : (STATUS_WORDS[n.status] ?? null),
+        // A paid add-on already says so; its add-on parts would repeat it.
+        qualifier: qualifierFrom(n.status === "add-on" ? n.detail.filter((line) => !line.startsWith("Add-on:")) : n.detail),
+      })),
+    notListed: d.needs.filter((n) => n.status === "unknown" && !n.label).map((n) => ({ id: n.id, title: n.title, href: `/practice#${n.id}` })),
+  }));
+}
+
 /**
  * The catalog job that sells each need as a separate product, and the part
  * of that job when the job covers several (billing covers claims, card
