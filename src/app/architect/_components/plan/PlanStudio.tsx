@@ -178,15 +178,18 @@ interface Preview {
 
 type PanelKind = "overview" | "domain" | "preview";
 
-/** Laptops and wider: the model beside the panel. Narrower: the panel is a sheet. */
+/**
+ * Tablets and wider: the model beside the panel, so a previewed change and
+ * the domains it lights are seen together. Phones: the panel is a sheet.
+ */
 function useWide(): boolean {
   return useSyncExternalStore(
     (on) => {
-      const mq = window.matchMedia("(min-width: 1024px)");
+      const mq = window.matchMedia("(min-width: 768px)");
       mq.addEventListener("change", on);
       return () => mq.removeEventListener("change", on);
     },
-    () => window.matchMedia("(min-width: 1024px)").matches,
+    () => window.matchMedia("(min-width: 768px)").matches,
     () => true
   );
 }
@@ -1322,9 +1325,9 @@ export function PlanStudio({ live }: { live: ArchitectLive }) {
   return (
     <div className="bg-canvas" data-decision-print>
       {wide ? (
-        <div className="mx-auto flex h-[calc(100dvh-68px)] min-h-[660px] max-w-[1320px] flex-col px-8 pb-5 pt-5">
+        <div className="mx-auto flex h-[calc(100dvh-68px)] min-h-[660px] max-w-[1320px] flex-col px-6 pb-5 pt-5 lg:px-8">
           {header}
-          <div className="mt-3 grid min-h-0 flex-1 grid-cols-[minmax(0,1.42fr)_minmax(380px,1fr)] gap-8 xl:gap-12">
+          <div className="mt-3 grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)_minmax(320px,1fr)] gap-6 lg:grid-cols-[minmax(0,1.42fr)_minmax(380px,1fr)] lg:gap-8 xl:gap-12">
             <section aria-label="The practice" className="relative min-h-0">
               {model}
             </section>

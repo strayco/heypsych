@@ -417,7 +417,7 @@ function Figure({ p, compact = false }: { p: PreviewModel; compact?: boolean }) 
           {compact ? f.basis.replace(/^./, (c) => c.toUpperCase()) : f.basis}
         </span>
       </p>
-      <p className={`mt-1.5 flex flex-wrap items-baseline gap-x-3 font-display font-semibold leading-none tracking-[-0.02em] tabular-nums ${compact ? "text-[38px]" : "text-[clamp(2.25rem,1.6rem+1.4vw,2.9rem)]"}`}>
+      <p className={`mt-1.5 flex flex-wrap items-baseline gap-x-3 font-display font-semibold leading-none tracking-[-0.02em] tabular-nums ${compact ? "text-[38px]" : "text-[30px] lg:text-[clamp(2.25rem,1.6rem+1.4vw,2.9rem)]"}`}>
         <span className="text-label-primary">{f.now}</span>
         <span aria-hidden className="font-sans text-[0.7em] font-normal text-label-primary">→</span>
         <span className="sr-only"> to </span>
@@ -541,7 +541,7 @@ function Preview({ p, a, sheet, focus }: { p: PreviewModel; a: PanelActions; she
           {(s.finding || s.work.length > 0 || s.uncertain) && <div className="mt-3">{notes}</div>}
           <div className="mt-1.5">{links}</div>
           {/* The decision stays in reach however long the change's story is. */}
-          <div className="sticky -bottom-6 -mx-1 mt-2 bg-canvas-elevated px-1 pb-1 pt-2">
+          <div className="sticky -bottom-6 -mx-1 mt-1 px-1 pb-1 pt-4" style={{ background: "linear-gradient(to bottom, rgba(253,252,250,0), var(--color-canvas-elevated) 18px)" }}>
             {apply}
             <div className="mt-1 flex justify-center">{discard}</div>
           </div>
