@@ -262,7 +262,7 @@ export function usesAnswer(groups: UseGroups, kind: TreatmentKind): string | nul
   const extra = groups.extra.length;
   if (listed.length === 0 && extra === 0) return null;
   if (isDrugLike(kind) && groups.approved) {
-    const parts = [`FDA-approved for ${n(groups.main.length, "condition")}`];
+    const parts = [`${kind === "procedure" ? "FDA-cleared or approved" : "FDA-approved"} for ${n(groups.main.length, "condition")}`];
     if (groups.other.length) parts.push(`also used for ${groups.other.length}`);
     if (extra) parts.push(`${extra} off-label`);
     return parts.join("; ");

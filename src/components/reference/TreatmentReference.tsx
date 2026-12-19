@@ -110,7 +110,16 @@ function tiersOf(groups: UseGroups, kind: TreatmentKind): IndicationTier[] {
   const tiers: IndicationTier[] = [];
   const drug = isDrugLike(kind);
   if (drug && groups.approved) {
-    tiers.push({ id: "approved", label: "FDA-approved", note: "The FDA has approved it for these uses.", status: "FDA-approved use", mark: "check", uses: groups.main.map(item) });
+    // Devices are mostly cleared (510(k)) rather than approved; a record's flag does not say which.
+    const device = kind === "procedure";
+    tiers.push({
+      id: "approved",
+      label: device ? "FDA-cleared or approved" : "FDA-approved",
+      note: device ? "The FDA has cleared or approved a device for these uses." : "The FDA has approved it for these uses.",
+      status: device ? "FDA-cleared or approved use" : "FDA-approved use",
+      mark: "check",
+      uses: groups.main.map(item),
+    });
     if (groups.other.length) tiers.push({ id: "other", label: "Also used for", note: "Uses in its record without an approval flag; whether the FDA has approved them is not recorded.", status: "A use in its record; approval not recorded", mark: "dot", uses: groups.other.map(item) });
   } else if (groups.main.length) {
     const therapyLike = kind === "therapy" || kind === "complementary";
