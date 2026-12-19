@@ -135,7 +135,8 @@
   /* ---------------------------------------------------------------------------
      Focus Ring
      --------------------------------------------------------------------------- */
-  --hp-focus-ring: 0 0 0 3px rgba(36, 97, 74, 0.38);
+  /* A light gap, then solid evergreen: 3:1 or better against light and dark grounds (WCAG 1.4.11). */
+  --hp-focus-ring: 0 0 0 2px var(--hp-surface), 0 0 0 4px #24614A;
   --hp-focus-ring-offset: 0 0 0 2px var(--hp-surface);
 
   /* ---------------------------------------------------------------------------
@@ -951,7 +952,9 @@ input:focus,
 textarea:focus,
 select:focus,
 button:focus-visible {
-  outline: none;
+  /* Transparent, not none: forced-colours modes draw it when they drop the shadow. */
+  outline: 2px solid transparent;
+  outline-offset: 2px;
   box-shadow: var(--hp-focus-ring);
 }
 /* A field whose wrapper draws the focus state (rounded search fields, unit inputs)
@@ -1097,7 +1100,8 @@ select {
    ============================================================================ */
 
 .focus-ring:focus-visible {
-  outline: none;
+  outline: 2px solid transparent;
+  outline-offset: 2px;
   box-shadow: var(--hp-focus-ring);
 }
 

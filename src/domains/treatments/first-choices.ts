@@ -33,8 +33,8 @@ const NOT_A_RANKING = "Medicines in the same group are similar options; this is 
 export const FIRST_CHOICES: FirstChoiceRule[] = [
   {
     condition: /adhd|attention-deficit/,
-    order: [/^methylphenidate/, /^lisdexamfetamine/, /^dextroamphetamine-amphetamine/, /^dexmethylphenidate/, /^dextroamphetamine/],
-    basis: `Stimulant medicines are first-line for ADHD in the AAP guideline (ages 4 to 18) and NICE NG87, alongside behavioural support; for children under 6, both start with parent training. Shown: one example of each commonly used stimulant. ${NOT_A_RANKING}`,
+    order: [/^methylphenidate/, /^lisdexamfetamine/, /^dextroamphetamine-amphetamine/, /^dexmethylphenidate/, /^dextroamphetamine/, /^behavioral-parent-training$/],
+    basis: `Stimulant medicines are first-line for ADHD in the AAP guideline (ages 4 to 18) and NICE NG87, alongside behavioural support; for children under 6, both start with parent training. Shown: one example of each commonly used stimulant, and behavioural parent training. ${NOT_A_RANKING}`,
     sources: [
       { label: "AAP clinical practice guideline (2019)", url: "https://publications.aap.org/pediatrics/article/144/4/e20192528/81590" },
       { label: "NICE NG87 (2018)", url: "https://www.nice.org.uk/guidance/ng87" },

@@ -114,8 +114,15 @@ export function ledeOf(t: TreatmentV3, hasUses = true, boxed: string | null = nu
     .split(/(?<=[.!?]["”’)]?)\s+(?=["“‘(]?[A-Z0-9])/)
     .map((s) => s.trim())
     .filter((s) => s.length > 0 && !BOXED_TOPIC.test(s) && !restatesWarning(s, boxed));
-  // A sentence that leans on the one before ("But it's not a 'set it and forget it' med…", "The biggest is…") cannot open a page.
-  if (next.length === 0 || /^(?:But|And|Or|So|Yet|However|Still|Also|Plus|Though|Although|Even so|That|These|Those|The (?:biggest|main|most|other|first|second|catch)|Its (?:biggest|main))\b/.test(next[0])) return first;
+  // A sentence that leans on the one before ("But it's not a 'set it and forget it' med…", "The biggest is…",
+  // "It can also cause…") cannot open a page: without the opener it reads as a dangling addition, and the page
+  // would open on side effects alone.
+  if (
+    next.length === 0 ||
+    /^(?:But|And|Or|So|Yet|However|Still|Also|Plus|Though|Although|Even so|That|These|Those|The (?:biggest|main|most|other|first|second|catch)|Its (?:biggest|main))\b/.test(next[0]) ||
+    /^(?:\S+\s+){0,3}also\b(?!\s+(?:known|called|sold|marketed)\b)/i.test(next[0])
+  )
+    return first;
   // Two sentences at most, and never a wall of text.
   const two = next.slice(0, 2).join(" ");
   return two.length <= 300 ? two : next[0];
