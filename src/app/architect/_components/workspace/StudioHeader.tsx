@@ -84,7 +84,7 @@ export function StudioHeader({
       <div className="flex items-start justify-between gap-6">
         <div className="min-w-0">
           <div className="flex items-center justify-between gap-4">
-            <p className="text-[12px] font-semibold uppercase tracking-[0.3em] text-evergreen-800 sm:text-[13px]">Practice Architect</p>
+            <p className="text-[12px] font-semibold uppercase leading-none tracking-[0.3em] text-evergreen-800 sm:text-[13px]">Practice Architect</p>
           </div>
           <div className="mt-1.5 flex items-center gap-1.5 sm:mt-2">
             <h1 className="hp-title min-w-0 text-[clamp(1.9rem,1.35rem+2.4vw,3.5rem)]">{title}</h1>
@@ -107,12 +107,12 @@ export function StudioHeader({
                 {f}
               </span>
             ))}
-            <button type="button" onClick={onEdit} className="ml-1 min-h-[44px] font-semibold text-evergreen-800 underline decoration-evergreen-700/60 decoration-[1.5px] underline-offset-[6px] hover:decoration-evergreen-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-evergreen-500/60 sm:ml-3">
+            <button type="button" onClick={onEdit} className="ml-1 min-h-[44px] font-semibold lg:min-h-[34px] text-evergreen-800 underline decoration-evergreen-700/60 decoration-[1.5px] underline-offset-[6px] hover:decoration-evergreen-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-evergreen-500/60 sm:ml-3">
               Edit<span className="sr-only"> the assumptions</span>
             </button>
           </p>
         </div>
-        <div className={compact ? "absolute right-0 top-[-12px]" : "shrink-0 pt-7"}>{blueprint}</div>
+        <div className={compact ? "absolute right-0 top-[-14px]" : "shrink-0 pt-5"}>{blueprint}</div>
       </div>
 
       {open && (

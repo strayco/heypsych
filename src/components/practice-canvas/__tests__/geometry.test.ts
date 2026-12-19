@@ -17,8 +17,9 @@ const ITEMS: RingItem[] = [
 describe("the practice model's layout", () => {
   it("holds on every phone width (phones size the ring by width and scroll when short)", () => {
     for (let width = 288; width <= 560; width += 2) {
-      for (const maxHeight of [Math.round(width * 1.25), width * 2]) {
-        const g = layoutModel({ width, maxHeight, items: ITEMS, compact: true, centreLabel: null, legendWidth: 230 });
+      for (const [maxHeight, legendWidth] of [[Math.round(width * 1.25), 0], [width * 2, 0], [Math.round(width * 1.25), 230]]) {
+        // Phones show the legend in the sheet (no legend row); a row of its own must hold too.
+        const g = layoutModel({ width, maxHeight, items: ITEMS, compact: true, centreLabel: null, legendWidth });
         expect(checkModel(g), `phone ${width}×${maxHeight}`).toEqual([]);
         expect(g.node, `node at ${width}`).toBeGreaterThanOrEqual(width >= 330 ? 64 : 60);
         expect(g.node).toBeLessThanOrEqual(72);

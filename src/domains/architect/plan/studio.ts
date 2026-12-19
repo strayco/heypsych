@@ -114,13 +114,13 @@ function assumptionFor(id: string, kind: WhatIfKind | "option", before: Practice
     if (added && after.model.headcount > before.model.headcount) {
       const pay =
         added.pay.kind === "percent-of-collections"
-          ? `, paid ${formatPercent(added.pay.rate)} of what their sessions collect`
+          ? `, paid ${formatPercent(added.pay.rate)} of what they collect`
           : added.pay.kind === "per-session"
             ? `, paid ${formatDollars(added.pay.cents)} a session`
             : added.pay.kind === "salary"
               ? `, on a ${formatDollars(added.pay.annualCents)} salary`
               : "";
-      return `One more ${added.label.toLowerCase().replace(/s$/, "")} booking ${formatSessions(added.sessionsPerWeek)} sessions a week${pay}.`;
+      return `One more ${added.label.toLowerCase().replace(/s$/, "")} at ${formatSessions(added.sessionsPerWeek)} sessions a week${pay}.`;
     }
     return `${after.model.headcount} ${after.model.headcount === 1 ? "clinician" : "clinicians"} instead of ${before.model.headcount}.`;
   }
@@ -163,7 +163,7 @@ function figureFor(id: string, before: PracticeSnapshot, after: PracticeSnapshot
   const unknown = unpriced(after) > unpriced(before);
   return {
     label: "Monthly operating profit",
-    basis: `at a full caseload, before your own pay and tax`,
+    basis: "before your own pay and tax",
     now: formatDollars(now),
     next: unknown ? "Not known" : formatDollars(next),
     delta: unknown ? "A price is not published" : d === 0 ? "No change per month" : `${formatDollars(Math.abs(d))} ${d > 0 ? "more" : "less"} per month`,
@@ -171,13 +171,27 @@ function figureFor(id: string, before: PracticeSnapshot, after: PracticeSnapshot
   };
 }
 
-/** "Equipment: a camera…" → "equipment"; a line with no label of its own is left out of the short list. */
+/**
+ * What a change takes, a few words each, from the consequence view's lines:
+ * "Equipment: a camera…" → "equipment"; a step ("Before you open: sign up
+ * with GoodTherapy, and …") → "sign up with GoodTherapy". A line with no
+ * label of its own stays in the full calculation only.
+ */
 function workWords(lines: string[]): string[] {
+  const lower = (x: string) => (/^[A-Z]{2}/.test(x) ? x : x.charAt(0).toLowerCase() + x.slice(1));
   return lines
-    .map((l) => l.match(/^([A-Z][^:;,.]{2,40}):/)?.[1])
-    .filter((x): x is string => !!x)
-    .map((x) => (/^[A-Z]{2}/.test(x) ? x : x.charAt(0).toLowerCase() + x.slice(1)));
+    .map((l) => {
+      const m = l.match(/^([A-Z][^:;,.]{2,48}):\s*(.*)$/);
+      if (!m) return null;
+      // A step names when, not what: what is the first clause after it.
+      if (/^(Before you open|To make the change|Still to decide)$/.test(m[1])) return m[2].split(/,|;| and sign /)[0].replace(/\.$/, "").trim() || null;
+      return lower(m[1]);
+    })
+    .filter((x): x is string => !!x);
 }
+
+/** The first sentence of a line: the rest stays in the full calculation. */
+const firstSentence = (line: string) => line.match(/^.+?[.;](?=\s|$)/)?.[0].replace(/;$/, ".") ?? line;
 
 export function previewSummary(p: {
   id: string;
@@ -216,7 +230,7 @@ export function previewSummary(p: {
     rows,
     finding,
     work: workWords(group("takes")),
-    uncertain: unknownLines[0] ?? null,
+    uncertain: unknownLines[0] ? firstSentence(unknownLines[0]) : null,
     legend: LEGENDS[id] ?? `Changes with ${kind === "option" || kind === "tools" ? title : title.charAt(0).toLowerCase() + title.slice(1)}`,
   };
 }

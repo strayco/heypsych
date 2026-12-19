@@ -126,8 +126,8 @@ export function layoutModel(o: LayoutOptions): ModelGeometry {
   const centreSize = 26;
   const centreH = Math.round(centreSize * 1.2);
 
-  // The legend gets a row of its own unless it fits beside the bottom label.
-  const legendRow = 24;
+  // The legend gets a row of its own unless it fits beside the bottom label (or the model shows none).
+  const legendRow = o.legendWidth > 0 ? 24 : 0;
   const bottomItem = [...o.items].sort((a, b) => Math.abs(180 - a.angle) - Math.abs(180 - b.angle))[0];
   const bottomW = measure(bottomItem?.label ?? "", labelSize, "semibold");
 
@@ -142,7 +142,7 @@ export function layoutModel(o: LayoutOptions): ModelGeometry {
         .filter((it) => Math.abs(Math.sin(it.angle * RAD)) > 0.2)
         .map((it) => (W / 2 - pad - Math.max(node / 2, measure(it.label, labelSize, "semibold") / 2)) / Math.abs(Math.sin(it.angle * RAD)))
     );
-    inlineLegend = o.legendWidth + 16 < W / 2 - bottomW / 2 && !compact;
+    inlineLegend = o.legendWidth === 0 || (o.legendWidth + 16 < W / 2 - bottomW / 2 && !compact);
     const below = node / 2 + labelGap + labelH + (inlineLegend ? 0 : legendRow) + pad;
     const rH = (o.maxHeight - stroke - pad - below) / 2;
     r = Math.max(compact ? 110 : 150, Math.min(rW, rH, compact ? 200 : 290));

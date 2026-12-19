@@ -92,7 +92,8 @@ export function PracticeModel({
       items: domains.map((d) => ({ id: d.id, angle: d.angle, label: d.label })),
       compact,
       centreLabel,
-      legendWidth: compact ? 250 : 300,
+      // Phones say what the amber means in the sheet, next to the change.
+      legendWidth: compact ? 0 : 300,
     });
     // Labels and angles decide the layout; icons and states do not.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -200,7 +201,7 @@ export function PracticeModel({
             })}
           </div>
 
-          {legend && (
+          {legend && g.width >= 600 && (
             <p className="hp-fade absolute flex items-center gap-2 whitespace-nowrap text-[14px] text-label-secondary" style={{ left: g.legend.x, top: g.legend.y, height: g.legend.h, ...(g.width < 600 ? { width: g.legend.w, justifyContent: "center" } : {}) }}>
               <span aria-hidden="true" className="inline-block h-2.5 w-2.5 rounded-full" style={{ background: AMBER_DOT }} />
               {legend}

@@ -22,6 +22,7 @@ export function BottomSheet({
   onExpandedChange,
   onClose,
   label,
+  maxOpen = "min(76dvh,760px)",
 }: {
   children: React.ReactNode;
   /** The overview, with nothing selected or previewed: the sheet rests unless opened. */
@@ -31,6 +32,8 @@ export function BottomSheet({
   /** Close what is open: a preview, a domain, or the opened overview. */
   onClose: () => void;
   label: string;
+  /** How tall it may grow when open (CSS length). */
+  maxOpen?: string;
 }) {
   const open = expanded;
   // Something is open (a domain, a preview, or the overview opened): Escape and Back close it.
@@ -114,14 +117,18 @@ export function BottomSheet({
             swipe.current = null;
             onExpandedChange(!open);
           }}
-          className="flex h-9 w-full touch-none items-center justify-center rounded-t-[26px] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-inset focus-visible:ring-evergreen-500/50"
+          className="flex h-8 w-full touch-none items-center justify-center rounded-t-[26px] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-inset focus-visible:ring-evergreen-500/50"
         >
           <span aria-hidden className="h-[5px] w-11 rounded-full bg-label-quaternary/80" />
         </button>
         <div
-          className={`px-5 pb-[calc(18px+env(safe-area-inset-bottom))] sm:px-7 ${open ? "max-h-[min(76dvh,760px)] overflow-y-auto overscroll-contain" : "max-h-[min(236px,34dvh)] overflow-hidden"}`}
-          // Anything reached by keyboard opens the sheet, so no control is ever hidden while focused.
-          onFocusCapture={() => !open && onExpandedChange(true)}
+          className={`px-5 pb-[calc(16px+env(safe-area-inset-bottom))] sm:px-7 ${open ? "overflow-y-auto overscroll-contain" : "max-h-[min(184px,25dvh)] overflow-hidden"}`}
+          style={open ? { maxHeight: maxOpen } : undefined}
+          // A control reached by keyboard opens the sheet, so none is ever hidden while focused. Taps
+          // never do: the sheet must not move under a finger before its click lands.
+          onFocusCapture={(e) => {
+            if (!open && (e.target as HTMLElement).matches?.(":focus-visible")) onExpandedChange(true);
+          }}
         >
           {children}
         </div>

@@ -71,6 +71,7 @@ describe("taking insurance, previewed", () => {
     expect(s.rows.map((r) => r.stageId)).toEqual(RING.filter((id) => view.stages.find((x) => x.stageId === id)?.affected));
     expect(s.rows[0].text).toBe("Adds eligibility checks");
     expect(s.uncertain).toMatch(/is an example/);
+    expect(s.work).toEqual(["payer credentialing with each plan you join"]);
     expect(s.legend).toBe("Changes with insurance");
   });
 });
@@ -93,8 +94,11 @@ describe("adding a clinician, previewed", () => {
     const { summary } = await example();
     const { s, after } = summary("team:+1");
     const added = after.model.assumptions.clinicians.find((g) => g.pay.kind !== "owner")!;
-    expect(s.assumption).toContain(`booking ${added.sessionsPerWeek} sessions a week`);
-    expect(s.assumption).toMatch(/paid \d+% of what their sessions collect/);
+    expect(s.assumption).toContain(`at ${added.sessionsPerWeek} sessions a week`);
+    expect(s.assumption).toMatch(/paid \d+% of what they collect/);
+    // A step says what it is, not when: "sign up with …", never "before you open".
+    expect(s.work.every((w) => !/^before you open$/i.test(w))).toBe(true);
+    expect(s.work.some((w) => /^sign up with /.test(w))).toBe(true);
     expect(s.figure!.tone).toBe("better");
   });
 });

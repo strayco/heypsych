@@ -1322,24 +1322,24 @@ export function PlanStudio({ live }: { live: ArchitectLive }) {
   return (
     <div className="bg-canvas" data-decision-print>
       {wide ? (
-        <div className="mx-auto flex h-[calc(100dvh-68px)] min-h-[660px] max-w-[1320px] flex-col px-8 pb-6 pt-5 xl:pt-6">
+        <div className="mx-auto flex h-[calc(100dvh-68px)] min-h-[660px] max-w-[1320px] flex-col px-8 pb-5 pt-5">
           {header}
-          <div className="mt-4 grid min-h-0 flex-1 grid-cols-[minmax(0,1.42fr)_minmax(380px,1fr)] gap-8 xl:gap-12">
+          <div className="mt-3 grid min-h-0 flex-1 grid-cols-[minmax(0,1.42fr)_minmax(380px,1fr)] gap-8 xl:gap-12">
             <section aria-label="The practice" className="relative min-h-0">
               {model}
             </section>
-            <aside aria-label="About the practice" className="min-h-0 max-h-full self-start overflow-y-auto overscroll-contain rounded-[16px] border border-separator bg-canvas-elevated px-7 py-7 shadow-[0_1px_2px_rgba(74,67,54,0.04)] xl:px-8">
+            <aside aria-label="About the practice" className="min-h-0 max-h-full self-start overflow-y-auto overscroll-contain rounded-[16px] border border-separator bg-canvas-elevated px-7 py-6 shadow-[0_1px_2px_rgba(74,67,54,0.04)] xl:px-8">
               {panel}
             </aside>
           </div>
         </div>
       ) : (
         <div className="flex min-h-[calc(100dvh-68px)] flex-col">
-          <div className="px-4 pt-5 sm:px-8">{header}</div>
-          <section aria-label="The practice" className="mt-3 px-4 sm:px-8">
+          <div className="px-4 pt-4 sm:px-8 sm:pt-6">{header}</div>
+          <section aria-label="The practice" className="mt-2 px-4 sm:mt-4 sm:px-8">
             {model}
           </section>
-          <BottomSheet resting={panelView.kind === "overview"} expanded={sheetOpen} onExpandedChange={setSheetOpen} onClose={closeAll} label="About the practice">
+          <BottomSheet resting={panelView.kind === "overview"} expanded={sheetOpen} onExpandedChange={setSheetOpen} onClose={closeAll} label="About the practice" maxOpen={panelView.kind === "overview" ? "min(76dvh,760px)" : panelView.kind === "domain" ? "min(52dvh,520px)" : "min(66dvh,620px)"}>
             {panel}
           </BottomSheet>
         </div>
