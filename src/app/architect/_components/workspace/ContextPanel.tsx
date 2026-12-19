@@ -643,6 +643,17 @@ function Preview({ p, a, sheet, focus }: { p: PreviewModel; a: PanelActions; she
   const heading = useFocusHeading(focus);
   const [rowsOpen, setRowsOpen] = useState(false);
   const rowsId = useId();
+  const rowsRef = useRef<HTMLDivElement>(null);
+  // Phones: opening the workflow changes brings them into view in the sheet, above its footer.
+  useEffect(() => {
+    if (!rowsOpen || !sheet) return;
+    const el = rowsRef.current;
+    const scroller = el?.closest<HTMLElement>("[data-sheet-scroller]");
+    if (!el || !scroller) return;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const top = el.getBoundingClientRect().top - scroller.getBoundingClientRect().top + scroller.scrollTop - 8;
+    scroller.scrollTo({ top: Math.max(0, top), behavior: reduce ? "auto" : "smooth" });
+  }, [rowsOpen, sheet]);
   const s = p.summary;
   const rows = (
     <ul className="space-y-2.5">
@@ -724,7 +735,15 @@ function Preview({ p, a, sheet, focus }: { p: PreviewModel; a: PanelActions; she
       {rule}
       {sheet ? (
         <>
-          <button type="button" aria-expanded={rowsOpen} aria-controls={rowsId} onClick={() => setRowsOpen((o) => !o)} className="-my-1.5 flex min-h-[44px] w-full items-center justify-between gap-3 text-left focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-evergreen-500/50 rounded">
+          <div ref={rowsRef} id={rowsId} hidden={!rowsOpen} className="pb-3">
+            {s.opening && <p className="mb-3 text-[14px] text-label-secondary">{s.opening}</p>}
+            {rows}
+            <div className="mt-3">{notes}</div>
+            <div className="mt-1">{links}</div>
+          </div>
+          {/* The footer: the workflow changes and the decision, never cut by the sheet's edge. */}
+          <div className="sticky -bottom-[calc(12px+env(safe-area-inset-bottom))] -mx-5 px-5 pb-[calc(12px+env(safe-area-inset-bottom))] pt-1 sm:-mx-7 sm:px-7" style={{ background: "linear-gradient(to bottom, rgba(251,249,244,0), var(--color-paper) 10px)" }}>
+          <button type="button" aria-expanded={rowsOpen} aria-controls={rowsId} onClick={() => setRowsOpen((o) => !o)} className="flex min-h-[44px] w-full items-center justify-between gap-3 text-left focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-evergreen-500/50 rounded">
             {/* The amber dot is the phone's legend: these are the domains lit on the model. */}
             <span className="flex items-center gap-2.5 font-display text-[19px] font-semibold tracking-[-0.01em] text-label-primary">
               {s.rows.length > 0 && <span aria-hidden className="inline-block h-2.5 w-2.5 shrink-0 rounded-full bg-[#C98A3D]" />}
@@ -733,14 +752,6 @@ function Preview({ p, a, sheet, focus }: { p: PreviewModel; a: PanelActions; she
             </span>
             <ChevronDown aria-hidden className={`h-6 w-6 text-label-primary transition-transform duration-200 ${rowsOpen ? "rotate-180" : ""}`} strokeWidth={1.6} />
           </button>
-          <div id={rowsId} hidden={!rowsOpen} className="pt-3">
-            {s.opening && <p className="mb-3 text-[14px] text-label-secondary">{s.opening}</p>}
-            {rows}
-            <div className="mt-3">{notes}</div>
-            <div className="mt-1">{links}</div>
-          </div>
-          {/* The decision stays at the foot of the sheet while anything above it scrolls. */}
-          <div className="sticky -bottom-[calc(12px+env(safe-area-inset-bottom))] -mx-5 bg-paper px-5 pb-[calc(12px+env(safe-area-inset-bottom))] sm:-mx-7 sm:px-7">
             {rule}
             <div className="grid grid-cols-[auto_1fr] items-center gap-3">
               {discard}
@@ -790,7 +801,7 @@ export function ContextPanel({
   const focus = { on: focusHeading, done: onFocused };
   return (
     <div>
-      {applied && (
+      {applied && !sheet && (
         <div role="status" className="hp-panel-in mb-5 flex items-center justify-between gap-3 rounded-[14px] bg-evergreen-900 py-2.5 pl-4 pr-2 text-[14.5px] text-white">
           <p className="min-w-0 leading-snug">
             You {applied.phrase}. <span className="text-white/75">Everything has been worked out again.</span>

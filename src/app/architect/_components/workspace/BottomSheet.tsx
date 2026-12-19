@@ -125,6 +125,7 @@ export function BottomSheet({
           <span aria-hidden className="h-[5px] w-11 rounded-full bg-label-quaternary/80" />
         </button>
         <div
+          data-sheet-scroller
           className={`px-5 pb-[calc(12px+env(safe-area-inset-bottom))] sm:px-7 ${open ? "overflow-y-auto overscroll-contain" : "overflow-hidden"}`}
           style={{ maxHeight: open ? maxOpen : restHeight }}
           // A control reached by keyboard opens the sheet, so none is ever hidden while focused. Taps

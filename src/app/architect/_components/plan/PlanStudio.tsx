@@ -23,6 +23,7 @@
  */
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { X } from "lucide-react";
 import type { JourneyStageId } from "@/domains/architect/world/practice-map";
 import { useArchitectProducts } from "@/domains/architect/hooks/useArchitectProducts";
 import type { ClinicalRole } from "@/domains/architect/schemas/fingerprint";
@@ -850,7 +851,7 @@ export function PlanStudio({ live }: { live: ArchitectLive }) {
   const modelBox = useRef<HTMLElement>(null);
   const [sheetFit, setSheetFit] = useState<{ key: string; max: number; sheetCap: number | null } | null>(null);
   // The workspace's arrival is part of the key: measured while it still shows its loading state, there is nothing to fit.
-  const fitKey = wide ? null : [answers && !isInitialLoading ? 1 : 0, preview?.id ?? "", drill ? 1 : 0, stageSel ?? "", station ?? "", sheetOpen ? 1 : 0, lastChange ? 1 : 0, viewport.w, viewport.h].join("|");
+  const fitKey = wide ? null : [answers && !isInitialLoading ? 1 : 0, preview?.id ?? "", drill ? 1 : 0, stageSel ?? "", station ?? "", sheetOpen ? 1 : 0, viewport.w, viewport.h].join("|");
   useLayoutEffect(() => {
     if (!fitKey) {
       if (sheetFit) setSheetFit(null);
@@ -1486,6 +1487,20 @@ export function PlanStudio({ live }: { live: ArchitectLive }) {
             restHeight={sheetFit && sheetFit.key === fitKey && sheetFit.sheetCap ? `${Math.max(150, sheetFit.sheetCap - 44)}px` : "268px"}>
             {panel}
           </BottomSheet>
+        </div>
+      )}
+      {/* Phones: the applied confirmation floats under the header, so the new figure in the sheet stays readable. */}
+      {!wide && lastChange && !shownPreview && (
+        <div role="status" className="hp-panel-in fixed inset-x-3 top-[76px] z-40 mx-auto flex max-w-[560px] items-center justify-between gap-3 rounded-[16px] bg-evergreen-900 py-2 pl-4 pr-1.5 text-[14.5px] text-white shadow-floating print:hidden">
+          <p className="min-w-0 leading-snug">You {lastChange.phrase}.</p>
+          <span className="flex shrink-0 items-center gap-1">
+            <button type="button" onClick={undo} className="min-h-[44px] rounded-full bg-white/12 px-4 font-semibold text-white hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
+              Undo
+            </button>
+            <button type="button" onClick={() => setLastChange(null)} aria-label="Dismiss" className="flex h-11 w-11 items-center justify-center rounded-full text-white/75 hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
+              <X aria-hidden className="h-4 w-4" />
+            </button>
+          </span>
         </div>
       )}
       <p className="mx-auto max-w-[1320px] px-5 pb-10 pt-4 text-[12.5px] leading-relaxed text-label-tertiary sm:px-8">{MODEL_NOTE}</p>
