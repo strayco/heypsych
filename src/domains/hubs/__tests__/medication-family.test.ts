@@ -116,7 +116,7 @@ describe("treatment page wording", () => {
       "Because the use of methadone exposes patients to the risks of opioid addiction, abuse, and misuse, which can lead to overdose and death. Accidental ingestion of even one dose of methadone, especially by children, can result in a fatal overdose of methadone. Neonatal opioid withdrawal syndrome (NOWS) is an expected and treatable outcome of use of methadone during pregnancy. The concomitant use of methadone with cytochrome P450 3A4 inhibitors may result in an increase in methadone plasma concentrations. For detoxification and maintenance of opioid dependence, methadone should be administered in accordance with the treatment standards cited in 42 CFR Section 8.",
       "Methadone (Dolophine, Methadose)"
     );
-    for (const said of [/^Carries opioid risks/, /accidental dose/, /newborn/, /other medicines can raise its level/, /take-home doses/]) expect(methadone).toMatch(said);
+    for (const said of [/^Carries opioid risks/, /accidental dose/, /newborn/, /other medicines can raise its level/, /certified opioid treatment programs/]) expect(methadone).toMatch(said);
   });
 
   it("says the formulation-specific warnings plainly", () => {

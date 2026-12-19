@@ -345,14 +345,14 @@ const BOXED_RULES: BoxedRule[] = [
     id: "newborn-withdrawal",
     independent: true,
     test: (t) => /neonatal opioid withdrawal/.test(t),
-    text: () => "Used during pregnancy, it causes withdrawal in the newborn, which is expected and treatable but can be life-threatening if missed.",
+    text: () => "Used during pregnancy, it can cause withdrawal in the newborn; this is expected and treatable, but can be life-threatening if not recognized and treated.",
   },
   { id: "drug-levels", independent: true, test: (t) => /cytochrome p450/.test(t), text: () => "Starting or stopping some other medicines can raise its level enough to slow breathing dangerously." },
   {
     id: "treatment-program",
     independent: true,
     test: (t) => /42 cfr/.test(t),
-    text: () => "For opioid addiction, it is given under federal treatment standards that limit take-home doses.",
+    text: () => "For opioid addiction, it is dispensed only through certified opioid treatment programs.",
   },
 ];
 
