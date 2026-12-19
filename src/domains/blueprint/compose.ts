@@ -34,25 +34,22 @@ import { derivePracticeMap, JOURNEY, type PracticeMap } from "@/domains/architec
 import type { WorldObjectId } from "@/domains/architect/world/object-registry";
 import { isCapabilityApplicable } from "@/domains/architect/adapters/profile-to-fingerprint";
 import { ATLAS_STAGES } from "@/domains/landscape/atlas";
+import { consequenceView, explainChange, planWhatIfs, previewSummary, shortWhatIf, snapshotOf, withheldFor } from "@/domains/architect/plan";
 import { CLINICIAN_JOBS } from "@/domains/tools/clinician-hub/model";
 import { SCHEMA_TO_TAXONOMY_CATEGORY } from "@/lib/schemas/clinician-tool-v4";
 import {
   ASSUMPTION_LABELS,
   ECONOMICS_MODEL_VERSION,
-  compareFigures,
   computeEconomics,
   formatDollars,
   formatPercent,
   formatSessions,
   sensitivity,
-  withAddedClinicians,
   type EconomicsAssumptions,
   type EconomicsFigures,
-  type MetricDelta,
   type TechnologyCost,
 } from "@/domains/practice-economics";
 import { assumptionsFor, clinicianHeadcount, technologyCostFor } from "@/domains/practice-economics/bridge";
-import { explainCostChange } from "@/domains/architect/services/cost-explanation";
 import { EQUAL_PRIORITIES, fitFloorText } from "@/domains/architect/engines/architecture-optimizer";
 import { buildArchitectureDecision, type ArchitectureDecision } from "@/domains/decision/architecture-decision";
 import {
@@ -90,7 +87,6 @@ const LIMITATIONS = [
 // ============================================================================
 
 const dollars = (c: number) => formatDollars(c);
-const signedDollars = (c: number) => (c > 0 ? `+${formatDollars(c)}` : formatDollars(c));
 
 function profileHref(slug: string, display?: ArchitectProductDisplay): string {
   const category = display?.category as keyof typeof SCHEMA_TO_TAXONOMY_CATEGORY | undefined;
@@ -109,41 +105,6 @@ function provenanceOf(a: EconomicsAssumptions, key: keyof typeof ASSUMPTION_LABE
 
 function monthLabel(m: number | null): string {
   return m === null ? "Not within 24 months" : `Month ${m}`;
-}
-
-function formatDelta(d: MetricDelta): Cell[] {
-  const fmt = (v: number | null): string => {
-    if (v === null) return "—";
-    switch (d.unit) {
-      case "cents":
-        return dollars(v);
-      case "sessions":
-        return formatSessions(v);
-      case "share":
-        return formatPercent(v);
-      case "month":
-        return `Month ${v}`;
-    }
-  };
-  let change = "No change";
-  if (d.delta === null) change = d.base === d.variant ? "No change" : "Changes";
-  else if (Math.abs(d.delta) > (d.unit === "share" ? 0.0005 : d.unit === "sessions" ? 0.05 : 0)) {
-    switch (d.unit) {
-      case "cents":
-        change = signedDollars(d.delta);
-        break;
-      case "sessions":
-        change = `${d.delta > 0 ? "+" : "−"}${formatSessions(Math.abs(d.delta))} a week`;
-        break;
-      case "share":
-        change = `${d.delta > 0 ? "+" : "−"}${formatPercent(Math.abs(d.delta), 1)} points`.replace("% points", " points");
-        break;
-      case "month":
-        change = `${d.delta > 0 ? "+" : "−"}${Math.abs(d.delta)} ${Math.abs(d.delta) === 1 ? "month" : "months"}`;
-        break;
-    }
-  }
-  return [d.label, fmt(d.base), fmt(d.variant), { text: change, strong: change !== "No change" }];
 }
 
 // ============================================================================
@@ -601,90 +562,45 @@ function sensitivitySection(a: EconomicsAssumptions, tech: TechnologyCost, f: Ec
   };
 }
 
-function scenariosSection(
-  project: PracticeProject,
-  a: EconomicsAssumptions,
-  f: EconomicsFigures,
-  metadataMap: Map<string, ProductArchitectureMetadata>
-): BlueprintSection {
+/**
+ * What if: the same changes Practice Architect previews, worked out by the
+ * same engines (the plan's what-ifs, the derived practice model, the
+ * consequence view), so a figure here is the figure the Architect shows:
+ * one more clinician (with the tools and per-clinician prices that come
+ * with them), the other way of being paid, and a slower start for a
+ * practice not yet open.
+ */
+function scenariosSection(project: PracticeProject, metadataMap: Map<string, ProductArchitectureMetadata>, displayMap: Map<string, ArchitectProductDisplay>): BlueprintSection {
   const blocks: Block[] = [];
-  const columns = [{ label: "" }, { label: "Now", align: "right" as const }, { label: "Scenario", align: "right" as const }, { label: "Change", align: "right" as const }];
-
-  // 1. Add one clinician: second-order effect on per-seat software pricing.
-  const added = withAddedClinicians(a, 1, { sessionsPerWeek: 25, weeksPerYear: 46, splitRate: 0.6 });
-  const before = technologyCostFor(project, metadataMap, clinicianHeadcount(a));
-  const after = technologyCostFor(project, metadataMap, clinicianHeadcount(added));
-  const addedResult = computeEconomics(added, after.technology);
-  if (addedResult.status === "complete") {
-    const template = a.clinicians.find((g) => g.pay.kind !== "owner");
-    const why = explainCostChange(before.summary, after.summary, {
-      headcountBefore: clinicianHeadcount(a),
-      headcountAfter: clinicianHeadcount(added),
-    });
-    blocks.push({
-      type: "table",
-      caption: "Add one clinician",
-      columns,
-      rows: compareFigures(f, addedResult.figures).map(formatDelta),
-      note: `${
-        template
-          ? `The new clinician is modelled like your ${template.label.toLowerCase()}.`
-          : "Modelled as a contractor on a 60% split of collections, 25 sessions a week for 46 weeks (example terms)."
-      } ${why.summary}`,
-    });
+  const columns = [{ label: "" }, { label: "Now", align: "right" as const }, { label: "With the change", align: "right" as const }, { label: "Difference", align: "right" as const }];
+  const before = snapshotOf(project, metadataMap);
+  const examples = before.model.economics.status === "complete" ? before.model.economics.examples : [];
+  const withheld = !!withheldFor(project.profile, examples);
+  // The draft-stack flag's default (src/lib/live/registry.ts), as Practice Architect composes.
+  const plans = planWhatIfs({ project, ctx: { metadataMap, displayMap }, decision: null, opts: { compose: true, now: project.updatedAt } });
+  const payment = project.profile.payment === "both" ? "payment:cash" : "payment:both";
+  for (const id of ["team:+1", payment, "pace:slower"]) {
+    const plan = plans.find((x) => x.id === id);
+    if (!plan || withheld) continue;
+    const w = plan.build();
+    const after = snapshotOf(w.project, metadataMap);
+    const change = explainChange(before, after, w.kind);
+    const view = consequenceView(before, after, change, w.kind, { metadataMap });
+    const summary = previewSummary({ id, kind: w.kind, name: shortWhatIf(id, w.phrase), before, after, view, withheld });
+    const rows: Cell[][] = [
+      ...(summary.figure ? [[summary.figure.label, summary.figure.now, summary.figure.next, summary.figure.delta ?? "—"]] : []),
+      ...view.figures.map((f) => [f.label, f.now, f.next, f.delta ?? "—"]),
+    ];
+    if (!rows.length) continue;
+    blocks.push({ type: "table", caption: summary.title, columns, rows, note: [summary.assumption, ...view.outcomes].filter(Boolean).join(" ") });
   }
-
-  // 2. The caseload builds twice as slowly (new practices only).
-  if (a.rampMonths > 0) {
-    const slower = { ...a, rampMonths: Math.min(24, a.rampMonths * 2) };
-    const slowResult = computeEconomics(slower, f.technology);
-    if (slowResult.status === "complete") {
-      const deltas = compareFigures(f, slowResult.figures).filter((d) => ["startup", "payback"].includes(d.id));
-      if (deltas.some((d) => d.delta !== 0)) {
-        blocks.push({
-          type: "table",
-          caption: `The caseload takes ${slower.rampMonths} months to fill instead of ${a.rampMonths}`,
-          columns,
-          rows: deltas.map(formatDelta),
-          note: "A slower start changes cash needs, not the full-caseload year.",
-        });
-      } else {
-        blocks.push({
-          type: "paragraph",
-          text: `If the caseload took ${slower.rampMonths} months to fill instead of ${a.rampMonths}, startup capital and the payback month would not change in this model.`,
-        });
-      }
-    }
+  if (!blocks.length) {
+    blocks.push({ type: "paragraph", text: withheld ? "The money in these changes is worked out once you set your own visits and fees." : "No change worth trying applies to this practice's money." });
   }
-
-  // 3. Insurance mix: move a fifth of sessions to the other payer type.
-  const privateP = a.payers.find((p) => p.kind === "private-pay");
-  const insuranceP = a.payers.find((p) => p.kind === "insurance");
-  if (privateP && insuranceP && privateP.share >= 0.2) {
-    const shift = 0.2;
-    const shifted = {
-      ...a,
-      payers: a.payers.map((p) =>
-        p.id === privateP.id ? { ...p, share: p.share - shift } : p.id === insuranceP.id ? { ...p, share: p.share + shift } : p
-      ),
-    };
-    const shiftResult = computeEconomics(shifted, f.technology);
-    if (shiftResult.status === "complete") {
-      blocks.push({
-        type: "table",
-        caption: `${formatPercent(shift)} of sessions move from ${privateP.label.toLowerCase()} to ${insuranceP.label.toLowerCase()}`,
-        columns,
-        rows: compareFigures(f, shiftResult.figures)
-          .filter((d) => ["revenue", "profit", "break-even", "startup"].includes(d.id))
-          .map(formatDelta),
-      });
-    }
-  }
-
   return {
     id: "scenarios",
     title: "What if",
-    intro: "Each scenario changes one thing and re-runs the same model. Rows that do not change are shown, so you can see what a decision leaves alone.",
+    intro: "The changes Practice Architect previews for this practice, worked out by the same model, so each figure matches the preview there.",
     blocks,
   };
 }
@@ -924,7 +840,7 @@ export function composeBlueprint(params: ComposeBlueprintParams): BlueprintDocum
     sections.push(breakEvenSection(f));
     sections.push(startupSection(assumptions, f));
     sections.push(sensitivitySection(assumptions, technology, f));
-    sections.push(scenariosSection(project, assumptions, f, metadataMap));
+    sections.push(scenariosSection(project, metadataMap, displayMap));
   }
 
   sections.push(procurementSection(objects, contexts, metadataMap, displayMap, costBySlug, project));
