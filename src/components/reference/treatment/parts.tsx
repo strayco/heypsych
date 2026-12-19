@@ -1,7 +1,7 @@
 /**
  * Small shared parts of a treatment reference: the panel frame (one heading,
  * a short explanation, the visual, one next step), sub-block headings, the
- * next-step link, and record text with its links.
+ * next-step links, and record text with its links.
  */
 
 import Link from "next/link";
@@ -9,23 +9,28 @@ import { ArrowRight } from "lucide-react";
 import { ParsedContent } from "@/components/ui/parsed-content";
 import { pruneDeadLinkTokens } from "@/lib/linking/live-paths";
 
+/**
+ * A pathway's panel. On a phone the row that opened it already names it, so
+ * the heading is there for screen readers and the outline only; on a wide
+ * screen it titles the panel beside the rows.
+ */
 export function Panel({ title, intro, children, next }: { title: string; intro?: React.ReactNode; children: React.ReactNode; next?: React.ReactNode }) {
   return (
     <div>
-      <div className="max-w-[46rem]">
-        <h2 className="hp-title">{title}</h2>
-        {intro && <p className="hp-lede mt-4">{intro}</p>}
+      <div className="max-w-[44rem]">
+        <h2 className="hp-heading max-lg:sr-only">{title}</h2>
+        {intro && <p className="text-[17px] leading-relaxed text-label-secondary lg:mt-3 lg:text-[18px]">{intro}</p>}
       </div>
-      <div className="mt-9 sm:mt-10">{children}</div>
-      {next && <div className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-4 border-t border-separator pt-6">{next}</div>}
+      <div className={intro ? "mt-7 lg:mt-8" : "mt-1 lg:mt-7"}>{children}</div>
+      {next && <div className="mt-9 flex flex-wrap items-center gap-x-8 gap-y-2 border-t border-separator pt-5">{next}</div>}
     </div>
   );
 }
 
 /** A heading inside a panel (h3), in the interface face. */
-export function Sub({ children, className = "" }: { children: React.ReactNode; className?: string }) {
+export function Sub({ children, className = "", id }: { children: React.ReactNode; className?: string; id?: string }) {
   return (
-    <h3 data-heading="sans" className={`hp-subheading ${className}`}>
+    <h3 id={id} data-heading="sans" className={`hp-subheading ${className}`}>
       {children}
     </h3>
   );
@@ -50,7 +55,7 @@ export function NextLink({ href, children, primary = false }: { href: string; ch
   );
 }
 
-/** An in-page link to another pathway (#risks): the tabs open it. */
+/** An in-page link to another pathway (#risks): the guide opens it. */
 export function PathLink({ to, children }: { to: string; children: React.ReactNode }) {
   return (
     <a href={`#${to}`} className="group inline-flex min-h-11 items-center gap-1.5 text-[15.5px] font-semibold text-evergreen-700 hover:text-evergreen-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2">

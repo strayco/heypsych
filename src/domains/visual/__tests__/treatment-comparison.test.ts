@@ -40,7 +40,12 @@ describe("treatment comparison", () => {
           expect(shown, `${pair} ${r.id}`).not.toMatch(WINNER);
         }
       }
-      for (const s of [m.usesSummary ?? "", ...m.shared]) {
+      for (const r of m.rows) for (const line of r.both) {
+        const shown = [line.label, line.text, ...line.items.map((i) => i.text)].filter(Boolean).join(" ");
+        expect(shown, `${pair} ${r.id} shared`).not.toMatch(BAD);
+        expect(shown, `${pair} ${r.id} shared`).not.toMatch(WINNER);
+      }
+      for (const s of [m.usesSummary ?? "", m.sharedClass ?? "", ...m.shared]) {
         expect(s).not.toMatch(BAD);
         expect(s).not.toMatch(WINNER);
       }
@@ -51,13 +56,18 @@ describe("treatment comparison", () => {
     const m = compareTreatments(await records(["escitalopram-lexapro", "sertraline-zoloft"]));
     expect(m.usesSummary).toMatch(/^Both are FDA-approved for major depressive disorder\./);
     expect(m.usesSummary).toMatch(/Only sertraline is approved for/);
-    expect(m.shared).toContain("Both are SSRI antidepressants.");
-    // Marked "in common" only where both records list it.
+    expect(m.sharedClass).toBe("Both are SSRI antidepressants.");
+    expect(m.shared).toEqual(["Both are available as generics.", "Both need a prescription."]);
+    // A use both records list is said once, across them; each column keeps only what differs.
     const uses = m.rows.find((r) => r.id === "uses")!;
-    const sharedA = uses.cells[0].items.filter((i) => i.shared).map((i) => i.text);
-    const sharedB = uses.cells[1].items.filter((i) => i.shared).map((i) => i.text);
-    expect(sharedA).toEqual(["Major depressive disorder"]);
-    expect(sharedB).toEqual(["Major depressive disorder"]);
+    expect(uses.both.map((b) => b.label)).toEqual(["Both FDA-approved for"]);
+    expect(uses.both[0].items.map((i) => i.text)).toEqual(["Major depressive disorder"]);
+    for (const cell of uses.cells) expect(cell.items.map((i) => i.text)).not.toContain("Major depressive disorder");
+    expect(uses.cells[0].items.map((i) => i.text)).toEqual(["Generalized anxiety disorder"]);
+    // Both are taken by mouth once daily: said once.
+    const taken = m.rows.find((r) => r.id === "taken")!;
+    expect(taken.allSame).toBe(true);
+    expect(taken.both[0].text).toBe("By mouth, once daily");
   });
 
   it("calls a use FDA-approved only where the record flags it, and never claims a use a record warns against", async () => {
@@ -70,14 +80,23 @@ describe("treatment comparison", () => {
       const flagged = (recs[i].clinical_profile?.indications?.primary ?? []).concat(recs[i].clinical_profile?.indications?.secondary ?? []).filter((c) => c.fda_approved).length;
       expect(cell.items.length).toBeLessThanOrEqual(flagged);
     });
-    // Both carry the antipsychotic and the antidepressant boxed warnings, said once each, marked in common.
+    // Both carry the antipsychotic and the antidepressant boxed warnings: a shared safety fact, said once across them,
+    // and never repeated in either column.
     const risks = m.rows.find((r) => r.id === "risks")!;
+    expect(risks.both).toHaveLength(1);
+    expect(risks.both[0].tone).toBe("caution");
+    expect(risks.both[0].text).toMatch(/dementia-related psychosis.*suicidal thoughts/);
     for (const cell of risks.cells) {
-      const boxed = cell.items.find((i) => i.text.startsWith("Boxed warning"));
-      expect(boxed?.text).toMatch(/dementia-related psychosis.*suicidal thoughts/);
-      expect(boxed?.shared).toBe(true);
-      expect(cell.items.filter((i) => /suicid/i.test(i.text))).toHaveLength(1);
+      expect(cell.items.find((i) => i.text.startsWith("Boxed warning"))).toBeUndefined();
+      expect(cell.items.filter((i) => /suicid/i.test(i.text))).toHaveLength(0);
     }
+  });
+
+  it("keeps a boxed warning in its own column when only one treatment carries it", async () => {
+    const m = compareTreatments(await records(["sertraline-zoloft", "cognitive-behavioral-therapy"]));
+    const risks = m.rows.find((r) => r.id === "risks")!;
+    expect(risks.both).toEqual([]);
+    expect(risks.cells[0].items[0].text).toMatch(/^Boxed warning: In people under 25/);
   });
 
   it("sets side-effect rates side by side only when the records state them the same way", async () => {
@@ -91,8 +110,10 @@ describe("treatment comparison", () => {
   it("never calls a therapy FDA-approved", async () => {
     const m = compareTreatments(await records(["cognitive-behavioral-therapy", "sertraline-zoloft"]));
     const uses = m.rows.find((r) => r.id === "uses")!;
-    expect(uses.cells[0].label).toBe("Commonly used for");
-    expect(uses.cells[1].label).toBe("FDA-approved for");
+    expect(uses.cells[0].label).toMatch(/^(Also c|C)ommonly used for$/);
+    expect(uses.cells[1].label).toMatch(/FDA-approved for$/);
+    // A use sertraline is approved for and CBT is used for is shared as a use, never as an approval.
+    for (const line of uses.both) expect(line.label).not.toMatch(/FDA/);
     expect(m.usesSummary).toMatch(/^Both are used for/);
   });
 });

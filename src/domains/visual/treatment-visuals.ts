@@ -282,8 +282,10 @@ export function groupedUses(x: TreatmentExperience, kind: TreatmentKind): UseGro
   // "Major depressive disorder" both lead to the depression page).
   const same = (a: ConditionUse, b: ConditionUse) =>
     norm(a.name) === norm(b.name) || (a.hasPage && b.hasPage && a.slug === b.slug && (isAcronym(a.name) || isAcronym(b.name) || norm(a.name).includes(norm(b.name)) || norm(b.name).includes(norm(a.name))));
+  // A few records hold a note where a use belongs ("None (no FDA-approved therapeutic indications…)"); it is not a use.
+  const NOT_A_USE = /^(?:none|n\/a|not applicable|no fda-approved)\b/i;
   const unique: ConditionUse[] = [];
-  for (const u of x.uses) if (!unique.some((v) => same(u, v))) unique.push(u);
+  for (const u of x.uses) if (!NOT_A_USE.test(plain(u.name)) && !unique.some((v) => same(u, v))) unique.push(u);
   // A use the record names "(off-label)" is off-label, whichever list it sits in.
   const saysOffLabel = (u: ConditionUse) => u.offLabel || /off-label/i.test(u.name);
   const onLabel = unique.filter((u) => !saysOffLabel(u));
