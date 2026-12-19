@@ -79,25 +79,38 @@
         "name": "Mini",
         "price": "$19.99/mo billed monthly · $14.99/mo billed annually",
         "price_cents": 1999,
-        "description": "40 notes & transcripts/month on either billing option. Basic progress notes for light caseloads."
+        "description": "40 notes & transcripts/month on either billing option. Basic progress notes for light caseloads.",
+        "limits": {
+          "caseload": "low-volume",
+          "max_notes_per_month": 40
+        }
       },
       {
         "name": "Basic",
         "price": "$39.99/mo billed monthly · $29.99/mo billed annually",
         "price_cents": 3999,
-        "description": "100 notes/month on either billing option. All note formats, mobile app access."
+        "description": "100 notes/month on either billing option. All note formats, mobile app access.",
+        "limits": {
+          "max_notes_per_month": 100
+        }
       },
       {
         "name": "Pro",
         "price": "$69.99/mo billed monthly · $59.99/mo billed annually",
         "price_cents": 6999,
-        "description": "160 notes/month on either billing option. Treatment plans, EHR integrations, priority support. Most popular."
+        "description": "160 notes/month on either billing option. Treatment plans, EHR integrations, priority support. Most popular.",
+        "limits": {
+          "max_notes_per_month": 160
+        }
       },
       {
         "name": "Super",
         "price": "$119.99/mo billed monthly · $99.99/mo billed annually",
         "price_cents": 11999,
-        "description": "330 notes/month on either billing option. Highest volume for busy practitioners."
+        "description": "330 notes/month on either billing option. Highest volume for busy practitioners.",
+        "limits": {
+          "max_notes_per_month": 330
+        }
       },
       {
         "name": "Team",

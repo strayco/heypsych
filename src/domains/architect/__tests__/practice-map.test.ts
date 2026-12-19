@@ -210,8 +210,10 @@ describe("paid add-ons in the practice's software cost", () => {
     const { profileToFingerprint } = await import("../adapters/profile-to-fingerprint");
     const fp = profileToFingerprint(SOLO.profile);
     const base = metadataMap.get("theranest")!;
+    // Add-on accounting only: the fixture's plans carry no limits (TheraNest's own put telehealth on Premier).
+    const pricing = { ...base.pricing!, tiers: base.pricing!.tiers.map(({ limits: _limits, ...t }) => t) };
     const meta = (price?: number) =>
-      new Map([["x", { ...base, productSlug: "x", capabilities: [...base.capabilities.filter((c) => c.capabilityId !== "telehealth"), { capabilityId: "telehealth" as const, strength: "addon" as const, includedInBase: false, requiresAddon: true, addonPriceCents: price, provenance: "unknown" as const }] }]]);
+      new Map([["x", { ...base, productSlug: "x", pricing, capabilities: [...base.capabilities.filter((c) => c.capabilityId !== "telehealth"), { capabilityId: "telehealth" as const, strength: "addon" as const, includedInBase: false, requiresAddon: true, addonPriceCents: price, provenance: "unknown" as const }] }]]);
     const project = (caps: ("telehealth" | "scheduling")[]): PracticeProject => ({
       ...SOLO,
       assignments: [{ productSlug: "x", productName: "X", capabilityIds: caps, source: "selected", assignedAt: NOW, needsReview: false }],

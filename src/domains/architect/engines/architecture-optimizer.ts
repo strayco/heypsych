@@ -40,6 +40,8 @@ import {
   type ProductOption,
 } from "../services/capability-recommendation-service";
 import { deriveWorldState } from "../world/world-state";
+import { calculateProductCost, practiceVolume, type PracticeVolume } from "./cost-engine";
+import { exampleAssumptions } from "@/domains/practice-economics/examples";
 
 export const OPTIMIZER_VERSION = "1.1.0";
 
@@ -66,6 +68,11 @@ export interface ArchitectureProduct {
   functions: string[];
   /** Paid add-ons this setup relies on, priced when known. */
   addons: { capabilityId: CapabilityId; name: string; monthlyCents: number | null }[];
+  /**
+   * The published plan `monthlyCents` is priced on, when the practice or the
+   * work this setup gives the product ruled out cheaper plans.
+   */
+  plan?: string;
 }
 
 export interface ArchitectureObjectives {
@@ -178,11 +185,28 @@ function bestStrengthValue(options: Option[], capabilityId: CapabilityId): numbe
   return best;
 }
 
+/**
+ * What a setup is priced for: the practice's headcount and volume. Each tool
+ * is priced on the cheapest plan whose own limits fit the work the setup
+ * gives it (cost engine), not on the product's cheapest plan.
+ */
+interface SetupPricing {
+  fingerprint: PracticeFingerprint;
+  practice: PracticeVolume;
+}
+
+/** The practice's volume, from its economics or the example shaped by its profile. */
+export function setupPricingFor(project: PracticeProject, fingerprint: PracticeFingerprint): SetupPricing {
+  const assumptions = project.economics ?? exampleAssumptions(project.profile);
+  return { fingerprint, practice: practiceVolume(assumptions.clinicians) };
+}
+
 function evaluate(
   chosen: Option[],
   functions: { objectId: string; name: string; capabilityIds: CapabilityId[] }[],
   needed: CapabilityId[],
-  metadataBySlug: Map<string, ProductArchitectureMetadata>
+  metadataBySlug: Map<string, ProductArchitectureMetadata>,
+  pricing?: SetupPricing
 ): ArchitectureCandidate {
   // Assign each needed capability to the single chosen product that covers it
   // best (then by breadth, then slug), so a setup never double-assigns.
@@ -209,7 +233,9 @@ function evaluate(
   const products: ArchitectureProduct[] = [];
   for (const o of [...chosen].sort((a, b) => a.slug.localeCompare(b.slug))) {
     const capabilityIds = responsible.get(o.slug) ?? [];
-    const cost = o.option.cost;
+    const cost = pricing
+      ? calculateProductCost(o.slug, metadataBySlug.get(o.slug), pricing.fingerprint, { jobs: capabilityIds, practice: pricing.practice })
+      : o.option.cost;
     const monthly = cost.requiresQuote ? null : cost.minMonthlyCents;
     if (monthly === null) unpriced++;
     else known += monthly;
@@ -233,6 +259,7 @@ function evaluate(
       capabilityIds,
       functions: functions.filter((_, i) => o.covers.has(i)).map((f) => f.name),
       addons,
+      ...("plan" in cost && cost.plan ? { plan: cost.plan } : {}),
     });
   }
 
@@ -343,6 +370,7 @@ export function optimizeArchitecture(input: OptimizeInput): OptimizationResult {
   const functions = neededFunctions(project).filter((f) => !exclude.includes(f.objectId));
   const needed = [...new Set(functions.flatMap((f) => f.capabilityIds))];
   const metadataBySlug = new Map(products.map((p) => [p.metadata.productSlug, p.metadata]));
+  const setupPricing = setupPricingFor(project, fingerprint);
 
   const options = eligibleOptions(functions, needed, fingerprint, products);
 
@@ -463,7 +491,7 @@ export function optimizeArchitecture(input: OptimizeInput): OptimizationResult {
   if (target.length > 0) cover(forced, new Set());
 
   const candidates = [...found.values()]
-    .map((set) => evaluate(set, functions, needed, metadataBySlug))
+    .map((set) => evaluate(set, functions, needed, metadataBySlug, setupPricing))
     .sort((a, b) => a.id.localeCompare(b.id));
 
   const outcome: SearchOutcome =
@@ -505,7 +533,7 @@ export function evaluateProductSet(input: Omit<OptimizeInput, "maxVendors" | "no
   const needed = [...new Set(functions.flatMap((f) => f.capabilityIds))];
   const metadataBySlug = new Map(products.map((p) => [p.metadata.productSlug, p.metadata]));
   const chosen = eligibleOptions(functions, needed, fingerprint, products).filter((o) => slugs.includes(o.slug));
-  const evaluated = evaluate(chosen, functions, needed, metadataBySlug);
+  const evaluated = evaluate(chosen, functions, needed, metadataBySlug, setupPricingFor(project, fingerprint));
   const covered = new Set(chosen.flatMap((o) => [...o.covers]));
   return { ...evaluated, uncovered: functions.filter((_, i) => !covered.has(i)).map((f) => f.name) };
 }

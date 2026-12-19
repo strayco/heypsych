@@ -110,13 +110,23 @@
         "name": "Intro",
         "price": "$10/month",
         "price_cents": 1000,
-        "description": "Until you book more than 10 sessions in a month."
+        "description": "Until you book more than 10 sessions in a month.",
+        "limits": {
+          "caseload": "low-volume",
+          "max_sessions_per_month": 10,
+          "per": "practice"
+        }
       },
       {
         "name": "Growing",
         "price": "$39/month",
         "price_cents": 3900,
-        "description": "Until you book more than 39 sessions in a month."
+        "description": "Until you book more than 39 sessions in a month.",
+        "limits": {
+          "caseload": "low-volume",
+          "max_sessions_per_month": 39,
+          "per": "practice"
+        }
       },
       {
         "name": "Standard",

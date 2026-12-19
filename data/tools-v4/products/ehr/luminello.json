@@ -59,7 +59,7 @@
     ]
   },
   "feature_flags": {
-    "has_ai": true,
+    "has_ai": false,
     "has_ehr": true,
     "has_rcm": true,
     "has_telehealth": true,
@@ -110,7 +110,12 @@
         "name": "Professional",
         "price": "$99/provider/month",
         "price_cents": 9900,
-        "description": "Scheduling, documentation, client portal, secure messaging, basic reports, insurance billing. E-prescribing included."
+        "description": "Scheduling, documentation, client portal, secure messaging, basic reports, insurance billing. E-prescribing included.",
+        "limits": {
+          "excludes": [
+            "telehealth"
+          ]
+        }
       },
       {
         "name": "Premium",
@@ -123,10 +128,6 @@
       "epcs_controlled": {
         "price_display": "Included",
         "description": "E-prescribing with EPCS for Schedule II-V controlled substances via DrFirst Rcopia. Included in all plans."
-      },
-      "telehealth": {
-        "price_display": "Included in Premium",
-        "description": "Up to 15 participants, screen sharing, digital whiteboard. Included in Premium plan."
       }
     },
     "transaction_fees": {

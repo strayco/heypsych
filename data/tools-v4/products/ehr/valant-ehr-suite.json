@@ -79,12 +79,26 @@
       {
         "name": "Standard",
         "price": "~$100-150/provider/month",
-        "description": "Core EHR, scheduling, clinical documentation, patient portal"
+        "description": "Core EHR, scheduling, clinical documentation, patient portal",
+        "limits": {
+          "excludes": [
+            "claims-submission",
+            "billing-rcm",
+            "eligibility-verification",
+            "telehealth",
+            "ai-documentation-scribe"
+          ]
+        }
       },
       {
         "name": "Professional",
         "price": "~$150-225/provider/month",
-        "description": "Adds RCM, billing, eligibility verification, telehealth"
+        "description": "Adds RCM, billing, eligibility verification, telehealth",
+        "limits": {
+          "excludes": [
+            "ai-documentation-scribe"
+          ]
+        }
       },
       {
         "name": "Enterprise",

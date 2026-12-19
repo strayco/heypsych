@@ -114,13 +114,20 @@
         "name": "PracticeQ Starter",
         "price": "$59.90/month + $25/additional practitioner (limit: 25 appointments and 25 client form submissions a month per practitioner)",
         "price_cents": 5990,
-        "description": "Practice management at low volume: scheduling and online booking, reminders, automated intake, client portal, payments and invoices, claims and superbills, charting, telehealth. Limited to 25 appointments, 25 client form submissions and 50 text messages a month per practitioner. IntakeQ sells it as Practice Management (Low Volume)."
+        "description": "Practice management at low volume: scheduling and online booking, reminders, automated intake, client portal, payments and invoices, claims and superbills, charting, telehealth. Limited to 25 appointments, 25 client form submissions and 50 text messages a month per practitioner. IntakeQ sells it as Practice Management (Low Volume).",
+        "limits": {
+          "caseload": "low-volume",
+          "max_sessions_per_month": 25
+        }
       },
       {
         "name": "PracticeQ Pro",
         "price": "$84.90/month + $30/additional practitioner (up to 500 appointments and 500 client form submissions a month per practitioner)",
         "price_cents": 8490,
-        "description": "The same practice management at regular volume: up to 500 appointments, 500 client form submissions and 300 text messages a month per practitioner. IntakeQ sells it as Practice Management."
+        "description": "The same practice management at regular volume: up to 500 appointments, 500 client form submissions and 300 text messages a month per practitioner. IntakeQ sells it as Practice Management.",
+        "limits": {
+          "max_sessions_per_month": 500
+        }
       }
     ],
     "add_ons": {

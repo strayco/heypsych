@@ -95,13 +95,20 @@
         "name": "Basic",
         "price": "$30/month",
         "price_cents": 3000,
-        "description": "Pay only for what you use; for a small number of claims per tax ID."
+        "description": "Pay only for what you use; for a small number of claims per tax ID.",
+        "limits": {
+          "caseload": "low-volume"
+        }
       },
       {
         "name": "Small Volume",
         "price": "$60/month",
         "price_cents": 6000,
-        "description": "100 claims, 100 ERAs and 100 eligibility checks a month."
+        "description": "100 claims, 100 ERAs and 100 eligibility checks a month.",
+        "limits": {
+          "max_claims_per_month": 100,
+          "per": "practice"
+        }
       },
       {
         "name": "Unlimited",

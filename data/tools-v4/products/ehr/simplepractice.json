@@ -108,7 +108,17 @@
         "name": "Starter",
         "price": "$49/month",
         "price_cents": 4900,
-        "description": "Core features: scheduling, documentation, client portal, unlimited clients. No telehealth."
+        "description": "Core features: scheduling, documentation, client portal, unlimited clients. No telehealth.",
+        "limits": {
+          "excludes": [
+            "telehealth",
+            "appointment-reminders",
+            "secure-messaging",
+            "claims-submission",
+            "eligibility-verification",
+            "billing-rcm"
+          ]
+        }
       },
       {
         "name": "Essential",

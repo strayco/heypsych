@@ -110,7 +110,18 @@
         "name": "Balance",
         "price": "$54/mo",
         "price_cents": 5400,
-        "description": "Single practitioner, limited to 20 appointments/month"
+        "description": "Single practitioner, limited to 20 appointments/month",
+        "limits": {
+          "caseload": "low-volume",
+          "max_sessions_per_month": 20,
+          "max_practitioners": 1,
+          "excludes": [
+            "claims-submission",
+            "clearinghouse",
+            "eligibility-verification",
+            "denial-management"
+          ]
+        }
       },
       {
         "name": "Practice",

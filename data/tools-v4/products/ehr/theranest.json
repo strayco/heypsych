@@ -111,13 +111,26 @@
         "name": "Essentials",
         "price": "$29/therapist/month",
         "price_cents": 2900,
-        "description": "Scheduling, secure client portal, EHR, credit card payments, calendar sync, basic intake forms. AI notes enhancement included."
+        "description": "Scheduling, secure client portal, EHR, credit card payments, calendar sync, basic intake forms. AI notes enhancement included.",
+        "limits": {
+          "excludes": [
+            "telehealth",
+            "secure-messaging",
+            "claims-submission"
+          ]
+        }
       },
       {
         "name": "Advanced",
         "price": "$59/therapist/month",
         "price_cents": 5900,
-        "description": "All Essentials features plus online booking, secure messaging, custom intake forms, group practice reports, 30 free claims/month."
+        "description": "All Essentials features plus online booking, secure messaging, custom intake forms, group practice reports, 30 free claims/month.",
+        "limits": {
+          "excludes": [
+            "telehealth"
+          ],
+          "max_claims_per_month": 30
+        }
       },
       {
         "name": "Premier",
@@ -135,10 +148,6 @@
       "additional_admin": {
         "price_display": "$19-29/month",
         "description": "Additional administrative users"
-      },
-      "telehealth_addon": {
-        "price_display": "Add-on (included in Premier)",
-        "description": "Optional telehealth add-on for Essentials/Advanced plans"
       }
     },
     "transaction_fees": {
@@ -146,7 +155,7 @@
       "claims_essentials_advanced": "Charged per claim after 30 free/month on Advanced",
       "sms_reminders": "Included in Premier, usage-based on other tiers"
     },
-    "notes": "21-day free trial with Premier access. One month free on annual billing. Now part of Ensora Health.",
+    "notes": "21-day free trial with Premier access. One month free on annual billing. Now part of Ensora Health. Telehealth is an optional add-on on Essentials and Advanced (price not published) and included in Premier.",
     "last_verified": "2026-09-15"
   },
   "compliance": {

@@ -235,6 +235,25 @@ export type Currency = z.infer<typeof CurrencyZ>;
  * vendor publishes one, is what each provider after the first costs; the
  * first is then charged at `pricePerUnitCents` or `flatPriceCents`.
  */
+/**
+ * What a plan cannot do, from the record's own tier description (see
+ * `PricingTierLimitsZ` in the V4 schema). The cost engine prices a setup on
+ * the cheapest plan whose limits fit the practice and the work assigned.
+ */
+export const PlanLimitsZ = z.object({
+  caseload: z.enum(["part-time", "low-volume"]).optional(),
+  scope: z.enum(["documentation-only"]).optional(),
+  excludes: z.array(CapabilityIdZ).optional(),
+  maxSessionsPerMonth: z.number().int().positive().optional(),
+  maxNotesPerMonth: z.number().int().positive().optional(),
+  maxClaimsPerMonth: z.number().int().positive().optional(),
+  maxActiveClients: z.number().int().positive().optional(),
+  maxPractitioners: z.number().int().positive().optional(),
+  per: z.enum(["practitioner", "practice"]).optional(),
+});
+
+export type PlanLimits = z.infer<typeof PlanLimitsZ>;
+
 export const PricingTierZ = z.object({
   name: z.string().optional(),
   minUnits: z.number().int().nonnegative().optional(),
@@ -244,6 +263,7 @@ export const PricingTierZ = z.object({
   additionalUnitCents: z.number().int().nonnegative().optional(),
   percentageRate: z.number().min(0).max(100).optional(),
   notes: z.string().optional(),
+  limits: PlanLimitsZ.optional(),
 });
 
 export type PricingTier = z.infer<typeof PricingTierZ>;
@@ -267,6 +287,8 @@ export const StructuredPricingZ = z.object({
 
   // Free options
   freeTierAvailable: z.boolean().optional().default(false),
+  /** The free plan, when the record names one: its limits decide whether it can carry a practice's work. */
+  freeTier: z.object({ name: z.string().optional(), limits: PlanLimitsZ.optional() }).optional(),
   freeTrialDays: z.number().int().nonnegative().optional(),
 
   // Context
