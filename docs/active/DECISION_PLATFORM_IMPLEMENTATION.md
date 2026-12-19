@@ -3230,6 +3230,33 @@ lead:
   (`first-choices.ts`, `treatments-for-condition.ts`).
 - `/psychiatrists` ends with the Find care next-steps band.
 
+**Practice Architect after the critique (A, merged `414d3e86`).**
+- Choosing a tool previews first, in the panel (in use with Remove, the
+  other tools, the without-software options); the old drawer is gone.
+- Money labels say what moves: "Profit −$X a month", "Costs $X more a
+  month", in the Architect and the Blueprint alike.
+- Phones: the sheet at rest shows the figure and three decisions, the ring
+  stays above it and tappable in every state, the handle is 44px; workflow
+  changes open in sight above a sticky Discard/Apply; the applied toast sits
+  under the header. Laptops: the page scrolls and the panel is never clipped;
+  before → after stays on one line at 1024–1440.
+- One calculation: the Blueprint's What if comes from the Architect preview
+  (a parity test, no fixed figures); "See the calculation" adds up
+  (late-cancellation fees shown, differences from the rounded figures shown;
+  tested) and stacks one figure per row on phones.
+- One open-items list (`unresolvedItems`, `isCapabilityExpected`) feeds Still
+  to decide, the domain counts, Cover what is open, the Blueprint and the
+  setup plan; coding and financing are gaps only once insurance is taken;
+  malpractice cover is arranged with an insurer, costed from the economics.
+  Replace software opens on the choice.
+- The server skeleton has the workspace's real size (no jump); without
+  JavaScript the page says what it is and links the example Blueprint and
+  practice software. Local measure: phone 412×823 at 4× CPU and slow 4G,
+  LCP 1.68s, CLS 0.
+- Telehealth says whether video is in the plan the setup is priced on
+  (`planIncludes`) and names a move to a dearer plan instead of "No new
+  subscription cost".
+
 **Plan-aware pricing and product copy (D, after the critique, merged `bf9e120e`).**
 - A tier may carry `limits` (part-time or low-volume caseload, a
   documentation-only scope, excluded capabilities, monthly caps on sessions,
