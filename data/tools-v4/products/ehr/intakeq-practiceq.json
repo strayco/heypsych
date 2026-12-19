@@ -91,7 +91,7 @@
       "private-pay"
     ],
     "notes": {
-      "solo-therapist": "Unusually flexible intake forms and questionnaires, with plans from $49.90/month (forms only).",
+      "solo-therapist": "Unusually flexible intake forms and questionnaires; practice management from $59.90/month (Starter, up to 25 appointments a month per practitioner), $84.90 at regular volume.",
       "private-pay": "Strong forms, payments and client portal for private-pay practices; it is not a full revenue-cycle service."
     },
     "niche": false
@@ -101,39 +101,46 @@
   "support_url": "https://support.intakeq.com",
   "pricing": {
     "model": "per-provider-month",
-    "starting_price_cents": 4990,
-    "starting_price_display": "$49.90/month (Forms Only)",
+    "starting_price_cents": 5990,
+    "starting_price_display": "From $59.90/month (PracticeQ Starter: up to 25 appointments and 25 client form submissions a month per practitioner; Pro, $84.90/month, allows 500)",
     "free_tier": false,
     "free_trial_days": 14,
     "quote_required": false,
     "price_range": "budget",
+    "notes": "Plans for the practice-management product: Starter $59.90/month plus $25/month for each additional practitioner, limited to 25 appointments, 25 client form submissions and 50 text messages a month per practitioner; Pro $84.90/month plus $30/month for each additional practitioner, up to 500 appointments and 500 form submissions a month per practitioner. A practitioner booking more than 25 appointments a month needs Pro. IntakeQ also sells forms-only plans (no appointments, billing or telehealth) at $54.90/month, or $29.90/month for 10 form submissions a month. Add-ons: e-prescribing $65/month per prescriber; Engage (automated patient engagement) from $99.90/month. PracticeQ Payments rates are by quote. Applicable sales tax is added. Promotion, not in these prices: 50% off the first two months for new PracticeQ customers who sign up by December 31, 2026.",
+    "last_verified": "2026-12-18",
     "tiers": [
       {
-        "name": "IntakeQ Forms Only",
-        "price": "$49.90/month base + $20/additional practitioner",
-        "price_cents": 4990,
-        "description": "Unlimited forms, branded custom forms, e-signatures, reminders, treatment notes, secure sharing, HIPAA BAA. 2 assistant accounts included."
+        "name": "PracticeQ Starter",
+        "price": "$59.90/month + $25/additional practitioner (limit: 25 appointments and 25 client form submissions a month per practitioner)",
+        "price_cents": 5990,
+        "description": "Practice management at low volume: scheduling and online booking, reminders, automated intake, client portal, payments and invoices, claims and superbills, charting, telehealth. Limited to 25 appointments, 25 client form submissions and 50 text messages a month per practitioner. IntakeQ sells it as Practice Management (Low Volume)."
       },
       {
-        "name": "PracticeQ (Full EHR)",
-        "price": "$74.90/month base + $25/additional practitioner",
-        "price_cents": 7490,
-        "description": "Everything in Forms Only plus scheduling, booking widget, automated intake, client portal, payments, invoices, claims/superbills, task management, telehealth."
+        "name": "PracticeQ Pro",
+        "price": "$84.90/month + $30/additional practitioner (up to 500 appointments and 500 client form submissions a month per practitioner)",
+        "price_cents": 8490,
+        "description": "The same practice management at regular volume: up to 500 appointments, 500 client form submissions and 300 text messages a month per practitioner. IntakeQ sells it as Practice Management."
       }
     ],
     "add_ons": {
       "eprescribe": {
         "price_cents": 6500,
         "price_display": "$65/month per prescriber",
-        "description": "ePrescribing with EPCS. Up to 5 supporting staff free, $5/month each additional."
+        "description": "ePrescribing with EPCS (the same price with or without controlled substances; a DEA registration is needed for EPCS). Up to five supporting staff per prescriber free, then $5/month each; includes ID.me identity proofing."
+      },
+      "engage": {
+        "price_cents": 9990,
+        "price_display": "From $99.90/month",
+        "description": "Engage: automated patient engagement (follow-up and reminder automation). Optional."
       }
     },
     "transaction_fees": {
-      "form_conversion": "$9 per form (for converting existing forms to web format)",
-      "sms_overage": "Additional charges may apply beyond included limits"
-    },
-    "notes": "Pricing scales with practitioners. Discounted plans available for practices with lower client volumes—contact sales.",
-    "last_verified": "2026-09-15"
+      "payment_processing": "PracticeQ Payments (US only): rates by quote, not published",
+      "form_conversion": "Converting existing forms: $9 for up to 10 pages, then $2 a page; scanned or locked files $50 for up to 5 pages, then $15 a page",
+      "faxing": "$0.10 a page, or SRFax",
+      "sms": "Starter includes 50 and Pro 300 text messages a month per practitioner; charges beyond that are not published"
+    }
   },
   "compliance": {
     "hipaa_support": "yes",
@@ -229,7 +236,7 @@
     "faqs": [
       {
         "q": "How much does IntakeQ/PracticeQ cost?",
-        "a": "IntakeQ for intake forms starts at $49.90/month. PracticeQ (full EHR) starts at $59/month for solo practitioners and scales with practice size. A 14-day free trial is available. Annual billing provides discounts."
+        "a": "PracticeQ, the practice-management product, starts at $59.90/month (Starter: up to 25 appointments and 25 client form submissions a month per practitioner) and is $84.90/month at regular volume (Pro: up to 500 a month); each additional practitioner adds $25 (Starter) or $30 (Pro) a month. IntakeQ's forms-only plans, without scheduling, billing or telehealth, are $54.90/month, or $29.90/month for 10 form submissions a month. E-prescribing is a $65/month add-on per prescriber. There is a 14-day free trial, and sales tax is added where it applies."
       },
       {
         "q": "What is the difference between IntakeQ and PracticeQ?",
@@ -281,7 +288,7 @@
     "customer_count": "10,000+ practitioners"
   },
   "created_at": "2026-08-22T20:50:40.780Z",
-  "updated_at": "2026-09-01T19:25:35.536Z",
+  "updated_at": "2026-12-19T00:28:59.000Z",
   "featured": false,
   "status": "active",
   "affiliate_url": "https://intakeq.com"

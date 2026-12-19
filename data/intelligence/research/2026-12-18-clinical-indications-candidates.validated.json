@@ -1,0 +1,1945 @@
+[
+  {
+    "contractVersion": "1.0.0",
+    "id": "clin_aripiprazole-abilify-major-depressive-disorder-2026-12-18",
+    "domain": "indication",
+    "entity": {
+      "kind": "treatment",
+      "slug": "aripiprazole-abilify",
+      "file": "data/treatments/medications/aripiprazole-Abilify-v2.json"
+    },
+    "attribute": "clinical_profile.indications[condition_slug=major-depressive-disorder]",
+    "apply": {
+      "op": "use",
+      "condition_slug": "major-depressive-disorder",
+      "fda_approved": true,
+      "relationship": "adjunctive"
+    },
+    "changeKind": "correction",
+    "riskTier": "clinical",
+    "sources": [
+      {
+        "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=c040bd1d-45b7-49f2-93ea-aed7220b30ac",
+        "retrievedAt": "2026-12-18T19:07:46Z",
+        "quote": "Adjunctive Treatment of Major Depressive Disorder",
+        "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+        "usage": "public-facts-cited",
+        "label": "ABILIFY (ARIPIPRAZOLE) TABLET [OTSUKA AMERICA PHARMACEUTICAL, INC.] - DailyMed setid c040bd1d-45b7-49f2-93ea-aed7220b30ac, published Feb 03, 2025"
+      }
+    ],
+    "rationale": "Listed without its approval flag ('Also used for'); Abilify is approved as an add-on treatment for major depressive disorder.",
+    "existingValue": [
+      {
+        "list": "secondary",
+        "condition_slug": "major-depressive-disorder",
+        "condition_name": "Major Depressive Disorder",
+        "fda_approved": false,
+        "relationship": "adjunctive",
+        "context": "FDA-approved as an add-on to an antidepressant for depression (major depressive disorder) when the antidepressant alone has not helped enough."
+      }
+    ],
+    "proposedValue": {
+      "op": "use",
+      "condition_slug": "major-depressive-disorder",
+      "fda_approved": true,
+      "relationship": "adjunctive"
+    },
+    "verification": "quote-matched",
+    "reviewState": "validated",
+    "checks": [
+      {
+        "check": "entity",
+        "ok": true,
+        "detail": "Aripiprazole (Abilify) (data/treatments/medications/aripiprazole-Abilify-v2.json)"
+      },
+      {
+        "check": "use",
+        "ok": true,
+        "detail": "found in secondary"
+      },
+      {
+        "check": "source",
+        "ok": true,
+        "detail": "Quote found on https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=c040bd1d-45b7-49f2-93ea-aed7220b30ac"
+      },
+      {
+        "check": "validator",
+        "ok": true,
+        "detail": "clinical v1.0.0 (foundry fetchPage/quoteOnPage), 2026-12-18T19:07:55.355Z: quote-matched"
+      }
+    ],
+    "producedBy": {
+      "pipeline": "foundry/clinical-labeling",
+      "version": "1.0.0",
+      "researcher": "ai-agent"
+    }
+  },
+  {
+    "contractVersion": "1.0.0",
+    "id": "clin_brexpiprazole-rexulti-major-depressive-disorder-2026-12-18",
+    "domain": "indication",
+    "entity": {
+      "kind": "treatment",
+      "slug": "brexpiprazole-rexulti",
+      "file": "data/treatments/medications/brexpiprazole-Rexulti-v2.json"
+    },
+    "attribute": "clinical_profile.indications[condition_slug=major-depressive-disorder]",
+    "apply": {
+      "op": "use",
+      "condition_slug": "major-depressive-disorder",
+      "fda_approved": true,
+      "relationship": "adjunctive"
+    },
+    "changeKind": "correction",
+    "riskTier": "clinical",
+    "sources": [
+      {
+        "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2d301358-6291-4ec1-bd87-37b4ad9bd850",
+        "retrievedAt": "2026-12-18T19:07:46Z",
+        "quote": "Adjunctive treatment to antidepressants for major depressive disorder (MDD) in adults",
+        "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+        "usage": "public-facts-cited",
+        "label": "REXULTI (BREXPIPRAZOLE) TABLET REXULTI (BREXPIPRAZOLE) KIT [OTSUKA AMERICA PHARMACEUTICAL, INC.] - DailyMed setid 2d301358-6291-4ec1-bd87-37b4ad9bd850, published Dec 02, 2026"
+      }
+    ],
+    "rationale": "Listed without its approval flag; Rexulti is approved as an add-on to antidepressants for MDD.",
+    "existingValue": [
+      {
+        "list": "secondary",
+        "condition_slug": "major-depressive-disorder",
+        "condition_name": "Major Depressive Disorder",
+        "fda_approved": false,
+        "relationship": "secondary_indication",
+        "context": "FDA-approved as an add-on to antidepressants for adults with depression (MDD) who haven't improved enough on an antidepressant alone."
+      }
+    ],
+    "proposedValue": {
+      "op": "use",
+      "condition_slug": "major-depressive-disorder",
+      "fda_approved": true,
+      "relationship": "adjunctive"
+    },
+    "verification": "quote-matched",
+    "reviewState": "validated",
+    "checks": [
+      {
+        "check": "entity",
+        "ok": true,
+        "detail": "Brexpiprazole (Rexulti) (data/treatments/medications/brexpiprazole-Rexulti-v2.json)"
+      },
+      {
+        "check": "use",
+        "ok": true,
+        "detail": "found in secondary"
+      },
+      {
+        "check": "source",
+        "ok": true,
+        "detail": "Quote found on https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2d301358-6291-4ec1-bd87-37b4ad9bd850"
+      },
+      {
+        "check": "validator",
+        "ok": true,
+        "detail": "clinical v1.0.0 (foundry fetchPage/quoteOnPage), 2026-12-18T19:07:55.452Z: quote-matched"
+      }
+    ],
+    "producedBy": {
+      "pipeline": "foundry/clinical-labeling",
+      "version": "1.0.0",
+      "researcher": "ai-agent"
+    }
+  },
+  {
+    "contractVersion": "1.0.0",
+    "id": "clin_cariprazine-vraylar-major-depressive-disorder-2026-12-18",
+    "domain": "indication",
+    "entity": {
+      "kind": "treatment",
+      "slug": "cariprazine-vraylar",
+      "file": "data/treatments/medications/cariprazine-Vraylar-v2.json"
+    },
+    "attribute": "clinical_profile.indications[condition_slug=major-depressive-disorder]",
+    "apply": {
+      "op": "use",
+      "condition_slug": "major-depressive-disorder",
+      "fda_approved": true,
+      "relationship": "adjunctive"
+    },
+    "changeKind": "correction",
+    "riskTier": "clinical",
+    "sources": [
+      {
+        "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=4b5f7c65-aa2d-452a-b3db-bc85c06ff12f",
+        "retrievedAt": "2026-12-18T19:07:46Z",
+        "quote": "Adjunctive therapy to antidepressants for the treatment of major depressive disorder (MDD) in adult patients",
+        "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+        "usage": "public-facts-cited",
+        "label": "VRAYLAR (CARIPRAZINE) CAPSULE, GELATIN COATED VRAYLAR (CARIPRAZINE) KIT [ALLERGAN, INC.] - DailyMed setid 4b5f7c65-aa2d-452a-b3db-bc85c06ff12f, published Dec 09, 2026"
+      }
+    ],
+    "rationale": "Listed without its approval flag; Vraylar is approved as an add-on to antidepressants for MDD.",
+    "existingValue": [
+      {
+        "list": "secondary",
+        "condition_slug": "major-depressive-disorder",
+        "condition_name": "Major Depressive Disorder",
+        "fda_approved": false,
+        "relationship": "secondary_indication",
+        "context": "Added to antidepressants in adults when response to antidepressant alone is incomplete."
+      }
+    ],
+    "proposedValue": {
+      "op": "use",
+      "condition_slug": "major-depressive-disorder",
+      "fda_approved": true,
+      "relationship": "adjunctive"
+    },
+    "verification": "quote-matched",
+    "reviewState": "validated",
+    "checks": [
+      {
+        "check": "entity",
+        "ok": true,
+        "detail": "Cariprazine (Vraylar) (data/treatments/medications/cariprazine-Vraylar-v2.json)"
+      },
+      {
+        "check": "use",
+        "ok": true,
+        "detail": "found in secondary"
+      },
+      {
+        "check": "source",
+        "ok": true,
+        "detail": "Quote found on https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=4b5f7c65-aa2d-452a-b3db-bc85c06ff12f"
+      },
+      {
+        "check": "validator",
+        "ok": true,
+        "detail": "clinical v1.0.0 (foundry fetchPage/quoteOnPage), 2026-12-18T19:07:55.643Z: quote-matched"
+      }
+    ],
+    "producedBy": {
+      "pipeline": "foundry/clinical-labeling",
+      "version": "1.0.0",
+      "researcher": "ai-agent"
+    }
+  },
+  {
+    "contractVersion": "1.0.0",
+    "id": "clin_quetiapine-seroquel-major-depressive-disorder-2026-12-18",
+    "domain": "indication",
+    "entity": {
+      "kind": "treatment",
+      "slug": "quetiapine-seroquel",
+      "file": "data/treatments/medications/quetiapine-Seroquel-v2.json"
+    },
+    "attribute": "clinical_profile.indications[condition_slug=major-depressive-disorder]",
+    "apply": {
+      "op": "use",
+      "condition_slug": "major-depressive-disorder",
+      "fda_approved": true,
+      "relationship": "adjunctive",
+      "context": "Used as an add-on when antidepressants alone are not enough; the extended-release form (Seroquel XR) is FDA-approved as an add-on to antidepressants for major depressive disorder; that approval does not cover the immediate-release tablets."
+    },
+    "changeKind": "correction",
+    "riskTier": "clinical",
+    "sources": [
+      {
+        "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=ab959a35-d0ba-4f18-8f2e-6619d88b16e3",
+        "retrievedAt": "2026-12-18T19:07:46Z",
+        "quote": "Major depressive disorder, adjunctive therapy with antidepressants",
+        "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+        "usage": "public-facts-cited",
+        "label": "SEROQUEL XR (QUETIAPINE) TABLET, EXTENDED RELEASE [H2-PHARMA, LLC] - DailyMed setid ab959a35-d0ba-4f18-8f2e-6619d88b16e3, published Apr 13, 2026"
+      }
+    ],
+    "rationale": "Listed without its approval flag; the approval is Seroquel XR's (the record's own context said so). The context now names the formulation.",
+    "existingValue": [
+      {
+        "list": "secondary",
+        "condition_slug": "major-depressive-disorder",
+        "condition_name": "Major Depressive Disorder",
+        "fda_approved": false,
+        "relationship": "secondary_indication",
+        "context": "Used as an add-on when antidepressants alone are not enough; the XR form is approved as an add-on treatment."
+      }
+    ],
+    "proposedValue": {
+      "op": "use",
+      "condition_slug": "major-depressive-disorder",
+      "fda_approved": true,
+      "relationship": "adjunctive",
+      "context": "Used as an add-on when antidepressants alone are not enough; the extended-release form (Seroquel XR) is FDA-approved as an add-on to antidepressants for major depressive disorder; that approval does not cover the immediate-release tablets."
+    },
+    "verification": "quote-matched",
+    "reviewState": "validated",
+    "checks": [
+      {
+        "check": "entity",
+        "ok": true,
+        "detail": "Quetiapine (Seroquel) (data/treatments/medications/quetiapine-Seroquel-v2.json)"
+      },
+      {
+        "check": "use",
+        "ok": true,
+        "detail": "found in secondary"
+      },
+      {
+        "check": "source",
+        "ok": true,
+        "detail": "Quote found on https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=ab959a35-d0ba-4f18-8f2e-6619d88b16e3"
+      },
+      {
+        "check": "validator",
+        "ok": true,
+        "detail": "clinical v1.0.0 (foundry fetchPage/quoteOnPage), 2026-12-18T19:07:55.742Z: quote-matched"
+      }
+    ],
+    "producedBy": {
+      "pipeline": "foundry/clinical-labeling",
+      "version": "1.0.0",
+      "researcher": "ai-agent"
+    }
+  },
+  {
+    "contractVersion": "1.0.0",
+    "id": "clin_quetiapine-er-seroquel-xr-uses-2026-12-18",
+    "domain": "indication",
+    "entity": {
+      "kind": "treatment",
+      "slug": "quetiapine-er-seroquel-xr",
+      "file": "data/treatments/medications/quetiapine-er-seroquel-xr.json"
+    },
+    "attribute": "clinical_profile.indications[condition_slug=*]",
+    "apply": {
+      "op": "v2-linked-conditions",
+      "condition_slug": "*",
+      "links": [
+        {
+          "slug": "schizophrenia",
+          "relationship": "primary",
+          "context": "FDA-approved for schizophrenia."
+        },
+        {
+          "slug": "bipolar-disorder",
+          "relationship": "primary",
+          "context": "FDA-approved for manic or mixed episodes of bipolar I disorder and for depressive episodes of bipolar disorder."
+        },
+        {
+          "slug": "major-depressive-disorder",
+          "relationship": "primary",
+          "context": "FDA-approved as an add-on to antidepressants for major depressive disorder."
+        }
+      ]
+    },
+    "changeKind": "correction",
+    "riskTier": "clinical",
+    "sources": [
+      {
+        "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=ab959a35-d0ba-4f18-8f2e-6619d88b16e3",
+        "retrievedAt": "2026-12-18T19:07:46Z",
+        "quote": "Schizophrenia (1.1)",
+        "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+        "usage": "public-facts-cited",
+        "label": "SEROQUEL XR (QUETIAPINE) TABLET, EXTENDED RELEASE [H2-PHARMA, LLC] - DailyMed setid ab959a35-d0ba-4f18-8f2e-6619d88b16e3, published Apr 13, 2026"
+      },
+      {
+        "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=ab959a35-d0ba-4f18-8f2e-6619d88b16e3",
+        "retrievedAt": "2026-12-18T19:07:46Z",
+        "quote": "Bipolar I disorder, manic, or mixed episodes (1.2)",
+        "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+        "usage": "public-facts-cited",
+        "label": "SEROQUEL XR (QUETIAPINE) TABLET, EXTENDED RELEASE [H2-PHARMA, LLC] - DailyMed setid ab959a35-d0ba-4f18-8f2e-6619d88b16e3, published Apr 13, 2026"
+      },
+      {
+        "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=ab959a35-d0ba-4f18-8f2e-6619d88b16e3",
+        "retrievedAt": "2026-12-18T19:07:46Z",
+        "quote": "Bipolar disorder, depressive episodes (1.2)",
+        "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+        "usage": "public-facts-cited",
+        "label": "SEROQUEL XR (QUETIAPINE) TABLET, EXTENDED RELEASE [H2-PHARMA, LLC] - DailyMed setid ab959a35-d0ba-4f18-8f2e-6619d88b16e3, published Apr 13, 2026"
+      },
+      {
+        "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=ab959a35-d0ba-4f18-8f2e-6619d88b16e3",
+        "retrievedAt": "2026-12-18T19:07:46Z",
+        "quote": "Major depressive disorder, adjunctive therapy with antidepressants (1.3)",
+        "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+        "usage": "public-facts-cited",
+        "label": "SEROQUEL XR (QUETIAPINE) TABLET, EXTENDED RELEASE [H2-PHARMA, LLC] - DailyMed setid ab959a35-d0ba-4f18-8f2e-6619d88b16e3, published Apr 13, 2026"
+      }
+    ],
+    "rationale": "The Seroquel XR record (legacy format) listed no uses although its own summary names them; its approved uses are added from the label as approved uses.",
+    "existingValue": [],
+    "proposedValue": {
+      "op": "v2-linked-conditions",
+      "condition_slug": "*",
+      "links": [
+        {
+          "slug": "schizophrenia",
+          "relationship": "primary",
+          "context": "FDA-approved for schizophrenia."
+        },
+        {
+          "slug": "bipolar-disorder",
+          "relationship": "primary",
+          "context": "FDA-approved for manic or mixed episodes of bipolar I disorder and for depressive episodes of bipolar disorder."
+        },
+        {
+          "slug": "major-depressive-disorder",
+          "relationship": "primary",
+          "context": "FDA-approved as an add-on to antidepressants for major depressive disorder."
+        }
+      ]
+    },
+    "verification": "quote-matched",
+    "reviewState": "validated",
+    "checks": [
+      {
+        "check": "entity",
+        "ok": true,
+        "detail": "Quetiapine ER (data/treatments/medications/quetiapine-er-seroquel-xr.json)"
+      },
+      {
+        "check": "use",
+        "ok": true,
+        "detail": "0 uses"
+      },
+      {
+        "check": "source",
+        "ok": true,
+        "detail": "Quote found on https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=ab959a35-d0ba-4f18-8f2e-6619d88b16e3"
+      },
+      {
+        "check": "source",
+        "ok": true,
+        "detail": "Quote found on https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=ab959a35-d0ba-4f18-8f2e-6619d88b16e3"
+      },
+      {
+        "check": "source",
+        "ok": true,
+        "detail": "Quote found on https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=ab959a35-d0ba-4f18-8f2e-6619d88b16e3"
+      },
+      {
+        "check": "source",
+        "ok": true,
+        "detail": "Quote found on https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=ab959a35-d0ba-4f18-8f2e-6619d88b16e3"
+      },
+      {
+        "check": "validator",
+        "ok": true,
+        "detail": "clinical v1.0.0 (foundry fetchPage/quoteOnPage), 2026-12-18T19:07:55.745Z: quote-matched"
+      }
+    ],
+    "producedBy": {
+      "pipeline": "foundry/clinical-labeling",
+      "version": "1.0.0",
+      "researcher": "ai-agent"
+    }
+  },
+  {
+    "contractVersion": "1.0.0",
+    "id": "clin_chlorpromazine-thorazine-uses-2026-12-18",
+    "domain": "indication",
+    "entity": {
+      "kind": "treatment",
+      "slug": "chlorpromazine-thorazine",
+      "file": "data/treatments/medications/chlorpromazine-Thorazine-v2.json"
+    },
+    "attribute": "clinical_profile.indications[condition_slug=*]",
+    "apply": {
+      "op": "promote",
+      "condition_slug": "*",
+      "order": [
+        "schizophrenia",
+        "bipolar-disorder",
+        "nausea-and-vomiting"
+      ]
+    },
+    "changeKind": "correction",
+    "riskTier": "clinical",
+    "sources": [
+      {
+        "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=e9d6a9e9-ba25-4c25-9b03-25897a3ac5f3",
+        "retrievedAt": "2026-12-18T19:07:46Z",
+        "quote": "For the treatment of schizophrenia.",
+        "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+        "usage": "public-facts-cited",
+        "label": "CHLORPROMAZINE HYDROCHLORIDE TABLET, SUGAR COATED [CHARTWELL RX, LLC] - DailyMed setid e9d6a9e9-ba25-4c25-9b03-25897a3ac5f3, published Dec 14, 2026"
+      },
+      {
+        "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=e9d6a9e9-ba25-4c25-9b03-25897a3ac5f3",
+        "retrievedAt": "2026-12-18T19:07:46Z",
+        "quote": "To control the manifestations of the manic type of manic-depressive illness.",
+        "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+        "usage": "public-facts-cited",
+        "label": "CHLORPROMAZINE HYDROCHLORIDE TABLET, SUGAR COATED [CHARTWELL RX, LLC] - DailyMed setid e9d6a9e9-ba25-4c25-9b03-25897a3ac5f3, published Dec 14, 2026"
+      },
+      {
+        "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=e9d6a9e9-ba25-4c25-9b03-25897a3ac5f3",
+        "retrievedAt": "2026-12-18T19:07:46Z",
+        "quote": "To control nausea and vomiting.",
+        "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+        "usage": "public-facts-cited",
+        "label": "CHLORPROMAZINE HYDROCHLORIDE TABLET, SUGAR COATED [CHARTWELL RX, LLC] - DailyMed setid e9d6a9e9-ba25-4c25-9b03-25897a3ac5f3, published Dec 14, 2026"
+      },
+      {
+        "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=e9d6a9e9-ba25-4c25-9b03-25897a3ac5f3",
+        "retrievedAt": "2026-12-18T19:07:46Z",
+        "quote": "For relief of intractable hiccups.",
+        "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+        "usage": "public-facts-cited",
+        "label": "CHLORPROMAZINE HYDROCHLORIDE TABLET, SUGAR COATED [CHARTWELL RX, LLC] - DailyMed setid e9d6a9e9-ba25-4c25-9b03-25897a3ac5f3, published Dec 14, 2026"
+      }
+    ],
+    "rationale": "Only intractable hiccups carried the approval flag; schizophrenia, mania (bipolar) and nausea and vomiting are approved uses on the label. Schizophrenia moves to the head of the approved uses.",
+    "existingValue": [
+      {
+        "list": "primary",
+        "condition_slug": "intractable-hiccups",
+        "condition_name": "Intractable Hiccups",
+        "fda_approved": true,
+        "relationship": "primary_indication",
+        "context": "A classic option for stubborn hiccups that haven’t responded to simpler measures."
+      },
+      {
+        "list": "secondary",
+        "condition_slug": "schizophrenia",
+        "condition_name": "Schizophrenia",
+        "fda_approved": false,
+        "relationship": "secondary_indication",
+        "context": "Works for hallucinations and delusions, but today it is usually tried only after several other options, because of its high risk of sleepiness, movement problems and metabolic side effects."
+      },
+      {
+        "list": "secondary",
+        "condition_slug": "bipolar-disorder",
+        "condition_name": "Bipolar Disorder",
+        "fda_approved": false,
+        "relationship": "secondary_indication",
+        "context": "Can help control acute manic symptoms when newer antipsychotics or mood stabilizers are unavailable or poorly tolerated."
+      },
+      {
+        "list": "secondary",
+        "condition_slug": "acute-agitation",
+        "condition_name": "Acute Agitation",
+        "fda_approved": false,
+        "relationship": "secondary_indication",
+        "context": "Used IM/IV in some emergency settings for severe agitation when other options are not available or appropriate."
+      },
+      {
+        "list": "secondary",
+        "condition_slug": "nausea-and-vomiting",
+        "condition_name": "Nausea And Vomiting",
+        "fda_approved": false,
+        "relationship": "secondary_indication",
+        "context": "Sometimes used for severe, short-term nausea and vomiting, including in pregnancy when supervised by specialists and other options have failed."
+      }
+    ],
+    "proposedValue": {
+      "op": "promote",
+      "condition_slug": "*",
+      "order": [
+        "schizophrenia",
+        "bipolar-disorder",
+        "nausea-and-vomiting"
+      ]
+    },
+    "verification": "quote-matched",
+    "reviewState": "validated",
+    "checks": [
+      {
+        "check": "entity",
+        "ok": true,
+        "detail": "Chlorpromazine (data/treatments/medications/chlorpromazine-Thorazine-v2.json)"
+      },
+      {
+        "check": "use",
+        "ok": true,
+        "detail": "5 uses"
+      },
+      {
+        "check": "source",
+        "ok": true,
+        "detail": "Quote found on https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=e9d6a9e9-ba25-4c25-9b03-25897a3ac5f3"
+      },
+      {
+        "check": "source",
+        "ok": true,
+        "detail": "Quote found on https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=e9d6a9e9-ba25-4c25-9b03-25897a3ac5f3"
+      },
+      {
+        "check": "source",
+        "ok": true,
+        "detail": "Quote found on https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=e9d6a9e9-ba25-4c25-9b03-25897a3ac5f3"
+      },
+      {
+        "check": "source",
+        "ok": true,
+        "detail": "Quote found on https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=e9d6a9e9-ba25-4c25-9b03-25897a3ac5f3"
+      },
+      {
+        "check": "validator",
+        "ok": true,
+        "detail": "clinical v1.0.0 (foundry fetchPage/quoteOnPage), 2026-12-18T19:07:55.830Z: quote-matched"
+      }
+    ],
+    "producedBy": {
+      "pipeline": "foundry/clinical-labeling",
+      "version": "1.0.0",
+      "researcher": "ai-agent"
+    }
+  },
+  {
+    "contractVersion": "1.0.0",
+    "id": "clin_carbamazepine-tegretol-bipolar-i-disorder-2026-12-18",
+    "domain": "indication",
+    "entity": {
+      "kind": "treatment",
+      "slug": "carbamazepine-tegretol",
+      "file": "data/treatments/medications/carbamazepine-Tegretol-v2.json"
+    },
+    "attribute": "clinical_profile.indications[condition_slug=bipolar-i-disorder]",
+    "apply": {
+      "op": "use",
+      "condition_slug": "bipolar-i-disorder",
+      "fda_approved": true,
+      "context_append": " The extended-release capsules (Equetro) are FDA-approved for acute manic or mixed episodes of bipolar I disorder; Tegretol itself is not."
+    },
+    "changeKind": "correction",
+    "riskTier": "clinical",
+    "sources": [
+      {
+        "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=be478f3c-40f6-47cc-8ab9-f420a9372b1c",
+        "retrievedAt": "2026-12-18T19:07:46Z",
+        "quote": "A mood stabilizer indicated for the treatment of acute manic or mixed episodes associated with bipolar I disorder",
+        "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+        "usage": "public-facts-cited",
+        "label": "EQUETRO (CARBAMAZEPINE) CAPSULE, EXTENDED RELEASE [VALIDUS PHARMACEUTICALS LLC] - DailyMed setid be478f3c-40f6-47cc-8ab9-f420a9372b1c, published Aug 21, 2025"
+      }
+    ],
+    "rationale": "Listed without its approval flag; carbamazepine extended-release capsules (Equetro) are approved for bipolar I mania. The context names the formulation.",
+    "existingValue": [
+      {
+        "list": "secondary",
+        "condition_slug": "bipolar-i-disorder",
+        "condition_name": "Bipolar I Disorder",
+        "fda_approved": false,
+        "relationship": "secondary_indication",
+        "context": "Used as an alternative to lithium, valproate, or atypical antipsychotics in acute hypomania, mild–moderate mania, or mixed episodes, especially when those options are not tolerated or ineffective."
+      }
+    ],
+    "proposedValue": {
+      "op": "use",
+      "condition_slug": "bipolar-i-disorder",
+      "fda_approved": true,
+      "context_append": " The extended-release capsules (Equetro) are FDA-approved for acute manic or mixed episodes of bipolar I disorder; Tegretol itself is not."
+    },
+    "verification": "quote-matched",
+    "reviewState": "validated",
+    "checks": [
+      {
+        "check": "entity",
+        "ok": true,
+        "detail": "Carbamazepine (Tegretol) (data/treatments/medications/carbamazepine-Tegretol-v2.json)"
+      },
+      {
+        "check": "use",
+        "ok": true,
+        "detail": "found in secondary"
+      },
+      {
+        "check": "source",
+        "ok": true,
+        "detail": "Quote found on https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=be478f3c-40f6-47cc-8ab9-f420a9372b1c"
+      },
+      {
+        "check": "validator",
+        "ok": true,
+        "detail": "clinical v1.0.0 (foundry fetchPage/quoteOnPage), 2026-12-18T19:07:55.919Z: quote-matched"
+      }
+    ],
+    "producedBy": {
+      "pipeline": "foundry/clinical-labeling",
+      "version": "1.0.0",
+      "researcher": "ai-agent"
+    }
+  },
+  {
+    "contractVersion": "1.0.0",
+    "id": "clin_esketamine-spravato-suicidal-ideation-2026-12-18",
+    "domain": "indication",
+    "entity": {
+      "kind": "treatment",
+      "slug": "esketamine-spravato",
+      "file": "data/treatments/medications/esketamine-Spravato-v2.json"
+    },
+    "attribute": "clinical_profile.indications[condition_slug=suicidal-ideation]",
+    "apply": {
+      "op": "use",
+      "condition_slug": "suicidal-ideation",
+      "fda_approved": true,
+      "relationship": "adjunctive"
+    },
+    "changeKind": "correction",
+    "riskTier": "clinical",
+    "sources": [
+      {
+        "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=d81a6a79-a74a-44b7-822c-0dfa3036eaed",
+        "retrievedAt": "2026-12-18T19:07:46Z",
+        "quote": "Depressive symptoms in adults with major depressive disorder (MDD) with acute suicidal ideation or behavior in conjunction with an oral antidepressant",
+        "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+        "usage": "public-facts-cited",
+        "label": "SPRAVATO (ESKETAMINE HYDROCHLORIDE) SOLUTION [JANSSEN PHARMACEUTICALS, INC.] - DailyMed setid d81a6a79-a74a-44b7-822c-0dfa3036eaed, published Sep 24, 2026"
+      }
+    ],
+    "rationale": "Listed without its approval flag; Spravato is approved for depressive symptoms in adults with MDD with acute suicidal ideation or behavior, with an oral antidepressant.",
+    "existingValue": [
+      {
+        "list": "secondary",
+        "condition_slug": "suicidal-ideation",
+        "condition_name": "Suicidal Ideation",
+        "fda_approved": false,
+        "relationship": "secondary_indication",
+        "context": "Improves depressive symptoms quickly in people with suicidal ideation, but has not been proven to prevent suicide or reduce suicidal behavior long-term—ongoing safety planning and follow-up are still required."
+      }
+    ],
+    "proposedValue": {
+      "op": "use",
+      "condition_slug": "suicidal-ideation",
+      "fda_approved": true,
+      "relationship": "adjunctive"
+    },
+    "verification": "quote-matched",
+    "reviewState": "validated",
+    "checks": [
+      {
+        "check": "entity",
+        "ok": true,
+        "detail": "Esketamine (Spravato) (data/treatments/medications/esketamine-Spravato-v2.json)"
+      },
+      {
+        "check": "use",
+        "ok": true,
+        "detail": "found in secondary"
+      },
+      {
+        "check": "source",
+        "ok": true,
+        "detail": "Quote found on https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=d81a6a79-a74a-44b7-822c-0dfa3036eaed"
+      },
+      {
+        "check": "validator",
+        "ok": true,
+        "detail": "clinical v1.0.0 (foundry fetchPage/quoteOnPage), 2026-12-18T19:07:56.009Z: quote-matched"
+      }
+    ],
+    "producedBy": {
+      "pipeline": "foundry/clinical-labeling",
+      "version": "1.0.0",
+      "researcher": "ai-agent"
+    }
+  },
+  {
+    "contractVersion": "1.0.0",
+    "id": "clin_modafinil-provigil-obstructive-sleep-apnea-2026-12-18",
+    "domain": "indication",
+    "entity": {
+      "kind": "treatment",
+      "slug": "modafinil-provigil",
+      "file": "data/treatments/medications/modafinil-Provigil-v2.json"
+    },
+    "attribute": "clinical_profile.indications[condition_slug=obstructive-sleep-apnea]",
+    "apply": {
+      "op": "use",
+      "condition_slug": "obstructive-sleep-apnea",
+      "fda_approved": true
+    },
+    "changeKind": "correction",
+    "riskTier": "clinical",
+    "sources": [
+      {
+        "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0391f182-1958-9fef-a944-53b229ce99e7",
+        "retrievedAt": "2026-12-18T19:07:46Z",
+        "quote": "PROVIGIL is indicated to improve wakefulness in adult patients with excessive sleepiness associated with narcolepsy, obstructive sleep apnea (OSA), or shift work disorder (SWD).",
+        "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+        "usage": "public-facts-cited",
+        "label": "PROVIGIL (MODAFINIL) TABLET [APOTEX CORP] - DailyMed setid 0391f182-1958-9fef-a944-53b229ce99e7, published Nov 12, 2026"
+      }
+    ],
+    "rationale": "Listed without its approval flag; Provigil is approved for excessive sleepiness with OSA (not the obstruction itself, as the record's context says).",
+    "existingValue": [
+      {
+        "list": "secondary",
+        "condition_slug": "obstructive-sleep-apnea",
+        "condition_name": "Obstructive Sleep Apnea",
+        "fda_approved": false,
+        "relationship": "secondary_indication",
+        "context": "FDA-approved for persistent excessive daytime sleepiness in obstructive sleep apnea when the underlying obstruction is being adequately treated (eg, CPAP) and other causes of sleepiness have been ruled out."
+      }
+    ],
+    "proposedValue": {
+      "op": "use",
+      "condition_slug": "obstructive-sleep-apnea",
+      "fda_approved": true
+    },
+    "verification": "quote-matched",
+    "reviewState": "validated",
+    "checks": [
+      {
+        "check": "entity",
+        "ok": true,
+        "detail": "Modafinil (Provigil) (data/treatments/medications/modafinil-Provigil-v2.json)"
+      },
+      {
+        "check": "use",
+        "ok": true,
+        "detail": "found in secondary"
+      },
+      {
+        "check": "source",
+        "ok": true,
+        "detail": "Quote found on https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0391f182-1958-9fef-a944-53b229ce99e7"
+      },
+      {
+        "check": "validator",
+        "ok": true,
+        "detail": "clinical v1.0.0 (foundry fetchPage/quoteOnPage), 2026-12-18T19:07:56.100Z: quote-matched"
+      }
+    ],
+    "producedBy": {
+      "pipeline": "foundry/clinical-labeling",
+      "version": "1.0.0",
+      "researcher": "ai-agent"
+    }
+  },
+  {
+    "contractVersion": "1.0.0",
+    "id": "clin_armodafinil-nuvigil-obstructive-sleep-apnea-2026-12-18",
+    "domain": "indication",
+    "entity": {
+      "kind": "treatment",
+      "slug": "armodafinil-nuvigil",
+      "file": "data/treatments/medications/armodafinil-Nuvigil-v2.json"
+    },
+    "attribute": "clinical_profile.indications[condition_slug=obstructive-sleep-apnea]",
+    "apply": {
+      "op": "use",
+      "condition_slug": "obstructive-sleep-apnea",
+      "fda_approved": true
+    },
+    "changeKind": "correction",
+    "riskTier": "clinical",
+    "sources": [
+      {
+        "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=a69631d0-1263-769e-b232-4ab9160e0fa3",
+        "retrievedAt": "2026-12-18T19:07:46Z",
+        "quote": "NUVIGIL is indicated to improve wakefulness in adult patients with excessive sleepiness associated with obstructive sleep apnea (OSA), narcolepsy, or shift work disorder (SWD).",
+        "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+        "usage": "public-facts-cited",
+        "label": "NUVIGIL (ARMODAFINIL) TABLET [APOTEX CORP.] - DailyMed setid a69631d0-1263-769e-b232-4ab9160e0fa3, published Sep 15, 2026"
+      }
+    ],
+    "rationale": "Listed without its approval flag; Nuvigil is approved for excessive sleepiness with OSA.",
+    "existingValue": [
+      {
+        "list": "secondary",
+        "condition_slug": "obstructive-sleep-apnea",
+        "condition_name": "Obstructive Sleep Apnea",
+        "fda_approved": false,
+        "relationship": "secondary_indication",
+        "context": "Used to treat residual daytime sleepiness in OSA after underlying airway obstruction is adequately treated (eg, with CPAP). Does not treat the obstruction itself."
+      }
+    ],
+    "proposedValue": {
+      "op": "use",
+      "condition_slug": "obstructive-sleep-apnea",
+      "fda_approved": true
+    },
+    "verification": "quote-matched",
+    "reviewState": "validated",
+    "checks": [
+      {
+        "check": "entity",
+        "ok": true,
+        "detail": "Armodafinil (Nuvigil) (data/treatments/medications/armodafinil-Nuvigil-v2.json)"
+      },
+      {
+        "check": "use",
+        "ok": true,
+        "detail": "found in secondary"
+      },
+      {
+        "check": "source",
+        "ok": true,
+        "detail": "Quote found on https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=a69631d0-1263-769e-b232-4ab9160e0fa3"
+      },
+      {
+        "check": "validator",
+        "ok": true,
+        "detail": "clinical v1.0.0 (foundry fetchPage/quoteOnPage), 2026-12-18T19:07:56.193Z: quote-matched"
+      }
+    ],
+    "producedBy": {
+      "pipeline": "foundry/clinical-labeling",
+      "version": "1.0.0",
+      "researcher": "ai-agent"
+    }
+  },
+  {
+    "contractVersion": "1.0.0",
+    "id": "clin_doxepin-sinequan-major-depressive-disorder-2026-12-18",
+    "domain": "indication",
+    "entity": {
+      "kind": "treatment",
+      "slug": "doxepin-sinequan",
+      "file": "data/treatments/medications/doxepin-Sinequan-v2.json"
+    },
+    "attribute": "clinical_profile.indications[condition_slug=major-depressive-disorder]",
+    "apply": {
+      "op": "use",
+      "condition_slug": "major-depressive-disorder",
+      "fda_approved": true
+    },
+    "changeKind": "correction",
+    "riskTier": "clinical",
+    "sources": [
+      {
+        "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=f3c242dd-426e-4c69-8f21-2645361d5f27",
+        "retrievedAt": "2026-12-18T19:07:46Z",
+        "quote": "Doxepin hydrochloride capsules are indicated for the treatment of major depressive disorder (MDD) in adults.",
+        "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+        "usage": "public-facts-cited",
+        "label": "DOXEPIN HYDROCHLORIDE CAPSULE [AUROBINDO PHARMA LIMITED] - DailyMed setid f3c242dd-426e-4c69-8f21-2645361d5f27, published Nov 23, 2026"
+      }
+    ],
+    "rationale": "Listed without its approval flag; doxepin capsules are approved for MDD (the low-dose tablets, Silenor, for insomnia).",
+    "existingValue": [
+      {
+        "list": "secondary",
+        "condition_slug": "major-depressive-disorder",
+        "condition_name": "Major Depressive Disorder",
+        "fda_approved": false,
+        "relationship": "secondary_indication",
+        "context": "Considered a later-line option for treatment-resistant unipolar depression because of side-effect burden and overdose toxicity compared with SSRIs/SNRIs."
+      }
+    ],
+    "proposedValue": {
+      "op": "use",
+      "condition_slug": "major-depressive-disorder",
+      "fda_approved": true
+    },
+    "verification": "quote-matched",
+    "reviewState": "validated",
+    "checks": [
+      {
+        "check": "entity",
+        "ok": true,
+        "detail": "Doxepin (Silenor, SINEquan) (data/treatments/medications/doxepin-Sinequan-v2.json)"
+      },
+      {
+        "check": "use",
+        "ok": true,
+        "detail": "found in secondary"
+      },
+      {
+        "check": "source",
+        "ok": true,
+        "detail": "Quote found on https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=f3c242dd-426e-4c69-8f21-2645361d5f27"
+      },
+      {
+        "check": "validator",
+        "ok": true,
+        "detail": "clinical v1.0.0 (foundry fetchPage/quoteOnPage), 2026-12-18T19:07:56.285Z: quote-matched"
+      }
+    ],
+    "producedBy": {
+      "pipeline": "foundry/clinical-labeling",
+      "version": "1.0.0",
+      "researcher": "ai-agent"
+    }
+  },
+  {
+    "contractVersion": "1.0.0",
+    "id": "clin_trifluoperazine-stelazine-anxiety-2026-12-18",
+    "domain": "indication",
+    "entity": {
+      "kind": "treatment",
+      "slug": "trifluoperazine-stelazine",
+      "file": "data/treatments/medications/trifluoperazine-Stelazine-v2.json"
+    },
+    "attribute": "clinical_profile.indications[condition_slug=anxiety]",
+    "apply": {
+      "op": "use",
+      "condition_slug": "anxiety",
+      "fda_approved": true
+    },
+    "changeKind": "correction",
+    "riskTier": "clinical",
+    "sources": [
+      {
+        "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=f742a579-411a-4140-91c4-edc735d638fa",
+        "retrievedAt": "2026-12-18T19:07:46Z",
+        "quote": "Trifluoperazine hydrochloride tablets, USP are effective for the short-term treatment of generalized non-psychotic anxiety.",
+        "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+        "usage": "public-facts-cited",
+        "label": "TRIFLUOPERAZINE HYDROCHLORIDE TABLET, FILM COATED [MYLAN INSTITUTIONAL INC.] - DailyMed setid f742a579-411a-4140-91c4-edc735d638fa, published Jul 24, 2025"
+      }
+    ],
+    "rationale": "Listed without its approval flag; the label approves short-term treatment of non-psychotic anxiety (not as a first choice, which the label also says).",
+    "existingValue": [
+      {
+        "list": "secondary",
+        "condition_slug": "anxiety",
+        "condition_name": "Anxiety",
+        "fda_approved": false,
+        "relationship": "secondary_indication",
+        "context": "Although anxiety is a labeled indication, most modern guidelines no longer describe a routine role for trifluoperazine in anxiety because safer alternatives exist and long-term risks (especially movement disorders) can be severe."
+      }
+    ],
+    "proposedValue": {
+      "op": "use",
+      "condition_slug": "anxiety",
+      "fda_approved": true
+    },
+    "verification": "quote-matched",
+    "reviewState": "validated",
+    "checks": [
+      {
+        "check": "entity",
+        "ok": true,
+        "detail": "Trifluoperazine (Stelazine) (data/treatments/medications/trifluoperazine-Stelazine-v2.json)"
+      },
+      {
+        "check": "use",
+        "ok": true,
+        "detail": "found in secondary"
+      },
+      {
+        "check": "source",
+        "ok": true,
+        "detail": "Quote found on https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=f742a579-411a-4140-91c4-edc735d638fa"
+      },
+      {
+        "check": "validator",
+        "ok": true,
+        "detail": "clinical v1.0.0 (foundry fetchPage/quoteOnPage), 2026-12-18T19:07:56.370Z: quote-matched"
+      }
+    ],
+    "producedBy": {
+      "pipeline": "foundry/clinical-labeling",
+      "version": "1.0.0",
+      "researcher": "ai-agent"
+    }
+  },
+  {
+    "contractVersion": "1.0.0",
+    "id": "clin_prochlorperazine-compazine-anxiety-2026-12-18",
+    "domain": "indication",
+    "entity": {
+      "kind": "treatment",
+      "slug": "prochlorperazine-compazine",
+      "file": "data/treatments/medications/prochlorperazine-Compazine-v2.json"
+    },
+    "attribute": "clinical_profile.indications[condition_slug=anxiety]",
+    "apply": {
+      "op": "use",
+      "condition_slug": "anxiety",
+      "fda_approved": true,
+      "move_to": "secondary",
+      "relationship": "secondary_indication",
+      "context": "A labeled use (short-term treatment of generalized non-psychotic anxiety), but the label says it is not the first drug to use, and contemporary anxiety guidelines generally do not recommend prochlorperazine because of side effects and safer alternatives."
+    },
+    "changeKind": "correction",
+    "riskTier": "clinical",
+    "sources": [
+      {
+        "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=5d76996b-b07a-8ea7-e063-6394a90af3df",
+        "retrievedAt": "2026-12-18T19:07:46Z",
+        "quote": "Prochlorperazine is effective for the short-term treatment of generalized non-psychotic anxiety.",
+        "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+        "usage": "public-facts-cited",
+        "label": "PROCHLORPERAZINE MALEATE TABLET [REDPHARM DRUG] - DailyMed setid 5d76996b-b07a-8ea7-e063-6394a90af3df, published Oct 12, 2026"
+      }
+    ],
+    "rationale": "Listed as off-label; the label approves short-term treatment of non-psychotic anxiety (not as a first choice).",
+    "existingValue": [
+      {
+        "list": "off_label",
+        "condition_slug": "anxiety",
+        "condition_name": "Anxiety",
+        "fda_approved": false,
+        "relationship": "off_label",
+        "context": "Listed as a labeled use historically, but contemporary anxiety guidelines generally do not recommend prochlorperazine due to side effects and safer alternatives."
+      }
+    ],
+    "proposedValue": {
+      "op": "use",
+      "condition_slug": "anxiety",
+      "fda_approved": true,
+      "move_to": "secondary",
+      "relationship": "secondary_indication",
+      "context": "A labeled use (short-term treatment of generalized non-psychotic anxiety), but the label says it is not the first drug to use, and contemporary anxiety guidelines generally do not recommend prochlorperazine because of side effects and safer alternatives."
+    },
+    "verification": "quote-matched",
+    "reviewState": "validated",
+    "checks": [
+      {
+        "check": "entity",
+        "ok": true,
+        "detail": "Prochlorperazine (Compazine, Compro) (data/treatments/medications/prochlorperazine-Compazine-v2.json)"
+      },
+      {
+        "check": "use",
+        "ok": true,
+        "detail": "found in off_label"
+      },
+      {
+        "check": "source",
+        "ok": true,
+        "detail": "Quote found on https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=5d76996b-b07a-8ea7-e063-6394a90af3df"
+      },
+      {
+        "check": "validator",
+        "ok": true,
+        "detail": "clinical v1.0.0 (foundry fetchPage/quoteOnPage), 2026-12-18T19:07:56.455Z: quote-matched"
+      }
+    ],
+    "producedBy": {
+      "pipeline": "foundry/clinical-labeling",
+      "version": "1.0.0",
+      "researcher": "ai-agent"
+    }
+  },
+  {
+    "contractVersion": "1.0.0",
+    "id": "clin_ziprasidone-geodon-acute-agitation-2026-12-18",
+    "domain": "indication",
+    "entity": {
+      "kind": "treatment",
+      "slug": "ziprasidone-geodon",
+      "file": "data/treatments/medications/ziprasidone-Geodon-v2.json"
+    },
+    "attribute": "clinical_profile.indications[condition_slug=acute-agitation]",
+    "apply": {
+      "op": "use",
+      "condition_slug": "acute-agitation",
+      "fda_approved": true
+    },
+    "changeKind": "correction",
+    "riskTier": "clinical",
+    "sources": [
+      {
+        "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=8326928a-2cb6-4f7f-9712-03a425a14c37",
+        "retrievedAt": "2026-12-18T19:07:46Z",
+        "quote": "GEODON intramuscular is indicated for acute agitation in schizophrenic patients.",
+        "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+        "usage": "public-facts-cited",
+        "label": "GEODON (ZIPRASIDONE HYDROCHLORIDE) CAPSULE GEODON (ZIPRASIDONE MESYLATE) INJECTION, POWDER, LYOPHILIZED, FOR SOLUTION GEODON (ZIPRASIDONE) CAPSULE [ROERIG] - DailyMed setid 8326928a-2cb6-4f7f-9712-03a425a14c37, published Dec 07, 2026"
+      }
+    ],
+    "rationale": "Listed without its approval flag; Geodon intramuscular is approved for acute agitation in schizophrenia.",
+    "existingValue": [
+      {
+        "list": "secondary",
+        "condition_slug": "acute-agitation",
+        "condition_name": "Acute Agitation",
+        "fda_approved": false,
+        "relationship": "secondary_indication",
+        "context": "IM formulation is labeled for acute agitation in schizophrenia when rapid control is needed and IM antipsychotic use is appropriate."
+      }
+    ],
+    "proposedValue": {
+      "op": "use",
+      "condition_slug": "acute-agitation",
+      "fda_approved": true
+    },
+    "verification": "quote-matched",
+    "reviewState": "validated",
+    "checks": [
+      {
+        "check": "entity",
+        "ok": true,
+        "detail": "Ziprasidone (Geodon) (data/treatments/medications/ziprasidone-Geodon-v2.json)"
+      },
+      {
+        "check": "use",
+        "ok": true,
+        "detail": "found in secondary"
+      },
+      {
+        "check": "source",
+        "ok": true,
+        "detail": "Quote found on https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=8326928a-2cb6-4f7f-9712-03a425a14c37"
+      },
+      {
+        "check": "validator",
+        "ok": true,
+        "detail": "clinical v1.0.0 (foundry fetchPage/quoteOnPage), 2026-12-18T19:07:56.555Z: quote-matched"
+      }
+    ],
+    "producedBy": {
+      "pipeline": "foundry/clinical-labeling",
+      "version": "1.0.0",
+      "researcher": "ai-agent"
+    }
+  },
+  {
+    "contractVersion": "1.0.0",
+    "id": "clin_olanzapine-zyprexa-bipolar-depression-2026-12-18",
+    "domain": "indication",
+    "entity": {
+      "kind": "treatment",
+      "slug": "olanzapine-zyprexa",
+      "file": "data/treatments/medications/olanzapine-pamoate-Zyprexa-Relprevv-v2.json"
+    },
+    "attribute": "clinical_profile.indications[condition_slug=bipolar-depression]",
+    "apply": {
+      "op": "use",
+      "condition_slug": "bipolar-depression",
+      "fda_approved": true
+    },
+    "changeKind": "correction",
+    "riskTier": "clinical",
+    "sources": [
+      {
+        "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=b418946a-1ab4-4d89-a012-d94fc361a3c4",
+        "retrievedAt": "2026-12-18T19:07:46Z",
+        "quote": "As ZYPREXA and Fluoxetine in Combination for the: Treatment of depressive episodes associated with bipolar I disorder.",
+        "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+        "usage": "public-facts-cited",
+        "label": "ZYPREXA (OLANZAPINE) TABLET ZYPREXA ZYDIS (OLANZAPINE) TABLET, ORALLY DISINTEGRATING ZYPREXA INTRAMUSCULAR (OLANZAPINE) INJECTION, POWDER, FOR SOLUTION [H2-PHARMA LLC] - DailyMed setid b418946a-1ab4-4d89-a012-d94fc361a3c4, published Oct 09, 2026"
+      }
+    ],
+    "rationale": "Listed without its approval flag; olanzapine is approved, in combination with fluoxetine, for depressive episodes of bipolar I disorder.",
+    "existingValue": [
+      {
+        "list": "secondary",
+        "condition_slug": "bipolar-depression",
+        "condition_name": "Bipolar Depression",
+        "fda_approved": false,
+        "relationship": "adjunctive",
+        "context": "Used with fluoxetine (or as the fixed-dose combination) for bipolar depression. Monitor for metabolic effects and sedation."
+      }
+    ],
+    "proposedValue": {
+      "op": "use",
+      "condition_slug": "bipolar-depression",
+      "fda_approved": true
+    },
+    "verification": "quote-matched",
+    "reviewState": "validated",
+    "checks": [
+      {
+        "check": "entity",
+        "ok": true,
+        "detail": "Olanzapine (Zyprexa) (data/treatments/medications/olanzapine-pamoate-Zyprexa-Relprevv-v2.json)"
+      },
+      {
+        "check": "use",
+        "ok": true,
+        "detail": "found in secondary"
+      },
+      {
+        "check": "source",
+        "ok": true,
+        "detail": "Quote found on https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=b418946a-1ab4-4d89-a012-d94fc361a3c4"
+      },
+      {
+        "check": "validator",
+        "ok": true,
+        "detail": "clinical v1.0.0 (foundry fetchPage/quoteOnPage), 2026-12-18T19:07:56.660Z: quote-matched"
+      }
+    ],
+    "producedBy": {
+      "pipeline": "foundry/clinical-labeling",
+      "version": "1.0.0",
+      "researcher": "ai-agent"
+    }
+  },
+  {
+    "contractVersion": "1.0.0",
+    "id": "clin_fluoxetine-prozac-bipolar-disorder-2026-12-18",
+    "domain": "indication",
+    "entity": {
+      "kind": "treatment",
+      "slug": "fluoxetine-prozac",
+      "file": "data/treatments/medications/fluoxetine-Prozac-v2.json"
+    },
+    "attribute": "clinical_profile.indications[condition_slug=bipolar-disorder]",
+    "apply": {
+      "op": "use",
+      "condition_slug": "bipolar-disorder",
+      "fda_approved": true,
+      "context_append": " The FDA approval is for use with olanzapine."
+    },
+    "changeKind": "correction",
+    "riskTier": "clinical",
+    "sources": [
+      {
+        "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=c88f33ed-6dfb-4c5e-bc01-d8e36dd97299",
+        "retrievedAt": "2026-12-18T19:07:46Z",
+        "quote": "PROZAC and Olanzapine in Combination is indicated for the treatment of: Acute treatment of depressive episodes associated with Bipolar I Disorder.",
+        "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+        "usage": "public-facts-cited",
+        "label": "PROZAC (FLUOXETINE HYDROCHLORIDE) CAPSULE [DISTA PRODUCTS COMPANY] - DailyMed setid c88f33ed-6dfb-4c5e-bc01-d8e36dd97299, published Jan 14, 2026"
+      }
+    ],
+    "rationale": "Listed without its approval flag; fluoxetine is approved, in combination with olanzapine, for depressive episodes of bipolar I disorder (Prozac alone is not). The context now says the approval is with olanzapine.",
+    "existingValue": [
+      {
+        "list": "secondary",
+        "condition_slug": "bipolar-disorder",
+        "condition_name": "Bipolar Disorder",
+        "fda_approved": false,
+        "relationship": "secondary_indication",
+        "context": "Used together with olanzapine or another mood stabilizer for bipolar I depression; never on its own in bipolar disorder."
+      }
+    ],
+    "proposedValue": {
+      "op": "use",
+      "condition_slug": "bipolar-disorder",
+      "fda_approved": true,
+      "context_append": " The FDA approval is for use with olanzapine."
+    },
+    "verification": "quote-matched",
+    "reviewState": "validated",
+    "checks": [
+      {
+        "check": "entity",
+        "ok": true,
+        "detail": "Fluoxetine (Prozac) (data/treatments/medications/fluoxetine-Prozac-v2.json)"
+      },
+      {
+        "check": "use",
+        "ok": true,
+        "detail": "found in secondary"
+      },
+      {
+        "check": "source",
+        "ok": true,
+        "detail": "Quote found on https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=c88f33ed-6dfb-4c5e-bc01-d8e36dd97299"
+      },
+      {
+        "check": "validator",
+        "ok": true,
+        "detail": "clinical v1.0.0 (foundry fetchPage/quoteOnPage), 2026-12-18T19:07:56.752Z: quote-matched"
+      }
+    ],
+    "producedBy": {
+      "pipeline": "foundry/clinical-labeling",
+      "version": "1.0.0",
+      "researcher": "ai-agent"
+    }
+  },
+  {
+    "contractVersion": "1.0.0",
+    "id": "clin_midazolam-versed-nayzilam-procedural-anxiety-2026-12-18",
+    "domain": "indication",
+    "entity": {
+      "kind": "treatment",
+      "slug": "midazolam-versed-nayzilam",
+      "file": "data/treatments/medications/midazolam-Versed-v2.json"
+    },
+    "attribute": "clinical_profile.indications[condition_slug=procedural-anxiety]",
+    "apply": {
+      "op": "use",
+      "condition_slug": "procedural-anxiety",
+      "fda_approved": true,
+      "move_to": "secondary",
+      "relationship": "secondary_indication"
+    },
+    "changeKind": "correction",
+    "riskTier": "clinical",
+    "sources": [
+      {
+        "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=8b690f5c-2923-4c34-a8f7-11af5f546b62",
+        "retrievedAt": "2026-12-18T19:07:46Z",
+        "quote": "intramuscularly or intravenously for preoperative sedation/anxiolysis/amnesia",
+        "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+        "usage": "public-facts-cited",
+        "label": "MIDAZOLAM HYDROCHLORIDE INJECTION, SOLUTION [HERITAGE PHARMACEUTICALS INC. D/B/A AVET PHARMACEUTICALS INC.] - DailyMed setid 8b690f5c-2923-4c34-a8f7-11af5f546b62, published Aug 31, 2026"
+      },
+      {
+        "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=8b690f5c-2923-4c34-a8f7-11af5f546b62",
+        "retrievedAt": "2026-12-18T19:07:46Z",
+        "quote": "intravenously as an agent for sedation/anxiolysis/amnesia prior to or during diagnostic, therapeutic or endoscopic procedures",
+        "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+        "usage": "public-facts-cited",
+        "label": "MIDAZOLAM HYDROCHLORIDE INJECTION, SOLUTION [HERITAGE PHARMACEUTICALS INC. D/B/A AVET PHARMACEUTICALS INC.] - DailyMed setid 8b690f5c-2923-4c34-a8f7-11af5f546b62, published Aug 31, 2026"
+      }
+    ],
+    "rationale": "Listed as off-label; midazolam injection is approved for preoperative and procedural sedation, anxiolysis and amnesia.",
+    "existingValue": [
+      {
+        "list": "off_label",
+        "condition_slug": "procedural-anxiety",
+        "condition_name": "Procedural Anxiety",
+        "fda_approved": false,
+        "relationship": "off_label",
+        "context": "Used for short-term anxiety relief during procedures when fast relief is needed and monitoring and resuscitation equipment are available."
+      }
+    ],
+    "proposedValue": {
+      "op": "use",
+      "condition_slug": "procedural-anxiety",
+      "fda_approved": true,
+      "move_to": "secondary",
+      "relationship": "secondary_indication"
+    },
+    "verification": "quote-matched",
+    "reviewState": "validated",
+    "checks": [
+      {
+        "check": "entity",
+        "ok": true,
+        "detail": "Midazolam (Versed, Nayzilam) (data/treatments/medications/midazolam-Versed-v2.json)"
+      },
+      {
+        "check": "use",
+        "ok": true,
+        "detail": "found in off_label"
+      },
+      {
+        "check": "source",
+        "ok": true,
+        "detail": "Quote found on https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=8b690f5c-2923-4c34-a8f7-11af5f546b62"
+      },
+      {
+        "check": "source",
+        "ok": true,
+        "detail": "Quote found on https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=8b690f5c-2923-4c34-a8f7-11af5f546b62"
+      },
+      {
+        "check": "validator",
+        "ok": true,
+        "detail": "clinical v1.0.0 (foundry fetchPage/quoteOnPage), 2026-12-18T19:07:56.837Z: quote-matched"
+      }
+    ],
+    "producedBy": {
+      "pipeline": "foundry/clinical-labeling",
+      "version": "1.0.0",
+      "researcher": "ai-agent"
+    }
+  },
+  {
+    "contractVersion": "1.0.0",
+    "id": "clin_milnacipran-savella-fibromyalgia-fda-approved-2026-12-18",
+    "domain": "indication",
+    "entity": {
+      "kind": "treatment",
+      "slug": "milnacipran-savella",
+      "file": "data/treatments/medications/milnacipran-Savella-v2.json"
+    },
+    "attribute": "clinical_profile.indications[condition_slug=fibromyalgia-fda-approved]",
+    "apply": {
+      "op": "use",
+      "condition_slug": "fibromyalgia-fda-approved",
+      "fda_approved": true,
+      "rename": {
+        "condition_slug": "fibromyalgia",
+        "condition_name": "Fibromyalgia"
+      }
+    },
+    "changeKind": "correction",
+    "riskTier": "clinical",
+    "sources": [
+      {
+        "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=16a4a314-f97e-4e91-95e9-576a3773d284",
+        "retrievedAt": "2026-12-18T19:07:46Z",
+        "quote": "SAVELLA is indicated for the management of fibromyalgia.",
+        "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+        "usage": "public-facts-cited",
+        "label": "SAVELLA (MILNACIPRAN HYDROCHLORIDE) TABLET, FILM COATED SAVELLA (MILNACIPRAN HYDROCHLORIDE) KIT [ALLERGAN, INC.] - DailyMed setid 16a4a314-f97e-4e91-95e9-576a3773d284, published Aug 27, 2026"
+      }
+    ],
+    "rationale": "The record named the use '(FDA-approved)' in its title but did not flag it.",
+    "existingValue": [
+      {
+        "list": "primary",
+        "condition_slug": "fibromyalgia-fda-approved",
+        "condition_name": "Fibromyalgia (FDA-approved)",
+        "fda_approved": false,
+        "relationship": "primary_indication"
+      }
+    ],
+    "proposedValue": {
+      "op": "use",
+      "condition_slug": "fibromyalgia-fda-approved",
+      "fda_approved": true,
+      "rename": {
+        "condition_slug": "fibromyalgia",
+        "condition_name": "Fibromyalgia"
+      }
+    },
+    "verification": "quote-matched",
+    "reviewState": "validated",
+    "checks": [
+      {
+        "check": "entity",
+        "ok": true,
+        "detail": "Milnacipran (Savella) (data/treatments/medications/milnacipran-Savella-v2.json)"
+      },
+      {
+        "check": "use",
+        "ok": true,
+        "detail": "found in primary"
+      },
+      {
+        "check": "source",
+        "ok": true,
+        "detail": "Quote found on https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=16a4a314-f97e-4e91-95e9-576a3773d284"
+      },
+      {
+        "check": "validator",
+        "ok": true,
+        "detail": "clinical v1.0.0 (foundry fetchPage/quoteOnPage), 2026-12-18T19:07:56.930Z: quote-matched"
+      }
+    ],
+    "producedBy": {
+      "pipeline": "foundry/clinical-labeling",
+      "version": "1.0.0",
+      "researcher": "ai-agent"
+    }
+  },
+  {
+    "contractVersion": "1.0.0",
+    "id": "clin_chlordiazepoxide-librium-uses-2026-12-18",
+    "domain": "indication",
+    "entity": {
+      "kind": "treatment",
+      "slug": "chlordiazepoxide-librium",
+      "file": "data/treatments/medications/chlordiazepoxide-Librium-v2.json"
+    },
+    "attribute": "clinical_profile.indications[condition_slug=*]",
+    "apply": {
+      "op": "flag-matching",
+      "condition_slug": "*",
+      "match": [
+        "alcohol withdrawal",
+        "anxiety disorders or severe anxiety",
+        "generalized anxiety disorder"
+      ]
+    },
+    "changeKind": "correction",
+    "riskTier": "clinical",
+    "sources": [
+      {
+        "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=511264f5-024b-350a-e063-6394a90a51e9",
+        "retrievedAt": "2026-12-18T19:07:46Z",
+        "quote": "Chlordiazepoxide HCl capsules are indicated for the management of anxiety disorders or for the short term relief of symptoms of anxiety, withdrawal symptoms of acute alcoholism, and preoperative apprehension and anxiety.",
+        "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+        "usage": "public-facts-cited",
+        "label": "CHLORDIAZEPOXIDE HYDROCHLORIDE CAPSULE [COUPER LLC] - DailyMed setid 511264f5-024b-350a-e063-6394a90a51e9, published Dec 10, 2026"
+      }
+    ],
+    "rationale": "No use carried an approval flag; the label approves anxiety disorders and alcohol withdrawal symptoms.",
+    "existingValue": [
+      {
+        "list": "primary",
+        "condition_slug": "acute-alcohol-withdrawal-syndrome",
+        "condition_name": "Acute alcohol withdrawal syndrome",
+        "fda_approved": false,
+        "relationship": "primary_indication"
+      },
+      {
+        "list": "primary",
+        "condition_slug": "short-term-treatment-of-anxiety-disorders-or-severe-anxiety-symptoms",
+        "condition_name": "Short-term treatment of anxiety disorders or severe anxiety symptoms",
+        "fda_approved": false,
+        "relationship": "primary_indication"
+      },
+      {
+        "list": "secondary",
+        "condition_slug": "alcohol-use-disorder",
+        "condition_name": "Alcohol Use Disorder",
+        "fda_approved": false,
+        "relationship": "secondary_indication",
+        "context": "Used to manage withdrawal symptoms when stopping or cutting down heavy alcohol use."
+      },
+      {
+        "list": "secondary",
+        "condition_slug": "generalized-anxiety-disorder",
+        "condition_name": "Generalized Anxiety Disorder",
+        "fda_approved": false,
+        "relationship": "add-on",
+        "context": "Sometimes used temporarily while longer-term treatments (like SSRIs) take effect."
+      }
+    ],
+    "proposedValue": {
+      "op": "flag-matching",
+      "condition_slug": "*",
+      "match": [
+        "alcohol withdrawal",
+        "anxiety disorders or severe anxiety",
+        "generalized anxiety disorder"
+      ]
+    },
+    "verification": "quote-matched",
+    "reviewState": "validated",
+    "checks": [
+      {
+        "check": "entity",
+        "ok": true,
+        "detail": "Chlordiazepoxide (data/treatments/medications/chlordiazepoxide-Librium-v2.json)"
+      },
+      {
+        "check": "use",
+        "ok": true,
+        "detail": "4 uses"
+      },
+      {
+        "check": "source",
+        "ok": true,
+        "detail": "Quote found on https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=511264f5-024b-350a-e063-6394a90a51e9"
+      },
+      {
+        "check": "validator",
+        "ok": true,
+        "detail": "clinical v1.0.0 (foundry fetchPage/quoteOnPage), 2026-12-18T19:07:57.011Z: quote-matched"
+      }
+    ],
+    "producedBy": {
+      "pipeline": "foundry/clinical-labeling",
+      "version": "1.0.0",
+      "researcher": "ai-agent"
+    }
+  },
+  {
+    "contractVersion": "1.0.0",
+    "id": "clin_clorazepate-tranxene-generalized-anxiety-disorder-2026-12-18",
+    "domain": "indication",
+    "entity": {
+      "kind": "treatment",
+      "slug": "clorazepate-tranxene",
+      "file": "data/treatments/medications/clorazepate-Tranxene-v2.json"
+    },
+    "attribute": "clinical_profile.indications[condition_slug=generalized-anxiety-disorder]",
+    "apply": {
+      "op": "use",
+      "condition_slug": "generalized-anxiety-disorder",
+      "fda_approved": true
+    },
+    "changeKind": "correction",
+    "riskTier": "clinical",
+    "sources": [
+      {
+        "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=499a6989-8912-44b7-b1eb-ee8f85ae378f",
+        "retrievedAt": "2026-12-18T19:07:46Z",
+        "quote": "Clorazepate dipotassium is indicated for the management of anxiety disorders or for the short-term relief of the symptoms of anxiety.",
+        "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+        "usage": "public-facts-cited",
+        "label": "CLORAZEPATE DIPOTASSIUM TABLET [SUN PHARMACEUTICAL INDUSTRIES, INC.] - DailyMed setid 499a6989-8912-44b7-b1eb-ee8f85ae378f, published n/a"
+      }
+    ],
+    "rationale": "Listed without its approval flag; the label approves the management of anxiety disorders.",
+    "existingValue": [
+      {
+        "list": "secondary",
+        "condition_slug": "generalized-anxiety-disorder",
+        "condition_name": "Generalized Anxiety Disorder",
+        "fda_approved": false,
+        "relationship": "secondary_indication",
+        "context": "May be used short term for severe anxiety while SSRIs/SNRIs and therapy are started. Not recommended as a long-term treatment on its own because of dependence, effects on thinking, and fall risk."
+      }
+    ],
+    "proposedValue": {
+      "op": "use",
+      "condition_slug": "generalized-anxiety-disorder",
+      "fda_approved": true
+    },
+    "verification": "quote-matched",
+    "reviewState": "validated",
+    "checks": [
+      {
+        "check": "entity",
+        "ok": true,
+        "detail": "Clorazepate (Tranxene) (data/treatments/medications/clorazepate-Tranxene-v2.json)"
+      },
+      {
+        "check": "use",
+        "ok": true,
+        "detail": "found in secondary"
+      },
+      {
+        "check": "source",
+        "ok": true,
+        "detail": "Quote found on https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=499a6989-8912-44b7-b1eb-ee8f85ae378f"
+      },
+      {
+        "check": "validator",
+        "ok": true,
+        "detail": "clinical v1.0.0 (foundry fetchPage/quoteOnPage), 2026-12-18T19:07:57.091Z: quote-matched"
+      }
+    ],
+    "producedBy": {
+      "pipeline": "foundry/clinical-labeling",
+      "version": "1.0.0",
+      "researcher": "ai-agent"
+    }
+  },
+  {
+    "contractVersion": "1.0.0",
+    "id": "clin_metformin-psychiatry-weight-gain-antipsychotic-induced-weight-gain-2026-12-18",
+    "domain": "indication",
+    "entity": {
+      "kind": "treatment",
+      "slug": "metformin-psychiatry-weight-gain",
+      "file": "data/treatments/medications/metformin-antipsychotic-weight-gain-Glucophage-v2.json"
+    },
+    "attribute": "clinical_profile.indications[condition_slug=antipsychotic-induced-weight-gain]",
+    "apply": {
+      "op": "use",
+      "condition_slug": "antipsychotic-induced-weight-gain",
+      "fda_approved": false,
+      "move_to": "off_label",
+      "relationship": "off_label",
+      "add": {
+        "list": "primary",
+        "entry": {
+          "condition_slug": "type-2-diabetes",
+          "condition_name": "Type 2 Diabetes",
+          "relationship": "primary_indication",
+          "fda_approved": true,
+          "context": "FDA-approved, with diet and exercise, to improve blood sugar control in adults and children 10 and older with type 2 diabetes."
+        }
+      }
+    },
+    "changeKind": "correction",
+    "riskTier": "clinical",
+    "sources": [
+      {
+        "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=5ba1c159-5e1d-68ab-e063-6294a90a9139",
+        "retrievedAt": "2026-12-18T19:07:46Z",
+        "quote": "Metformin hydrochloride tablets are indicated as an adjunct to diet and exercise to improve glycemic control in adults and pediatric patients 10 years of age and older with type 2 diabetes mellitus.",
+        "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+        "usage": "public-facts-cited",
+        "label": "METFORMIN HYDROCHLORIDE TABLET, FILM COATED [NUCARE PHARMACEUTICALS, INC.] - DailyMed setid 5ba1c159-5e1d-68ab-e063-6294a90a9139, published Dec 17, 2026"
+      }
+    ],
+    "rationale": "Flagged as FDA-approved for antipsychotic-induced weight gain; metformin is approved for type 2 diabetes only, and the record's own context calls this use off-label. The approved use is added from the same label sentence.",
+    "existingValue": [
+      {
+        "list": "primary",
+        "condition_slug": "antipsychotic-induced-weight-gain",
+        "condition_name": "Antipsychotic Induced Weight Gain",
+        "fda_approved": true,
+        "relationship": "primary_indication",
+        "context": "Common off-label strategy in psychiatry to prevent or reduce weight gain and metabolic risk from antipsychotics. Early use is often aimed at stopping the upward trajectory (plateau), but some patients also lose weight over time."
+      }
+    ],
+    "proposedValue": {
+      "op": "use",
+      "condition_slug": "antipsychotic-induced-weight-gain",
+      "fda_approved": false,
+      "move_to": "off_label",
+      "relationship": "off_label",
+      "add": {
+        "list": "primary",
+        "entry": {
+          "condition_slug": "type-2-diabetes",
+          "condition_name": "Type 2 Diabetes",
+          "relationship": "primary_indication",
+          "fda_approved": true,
+          "context": "FDA-approved, with diet and exercise, to improve blood sugar control in adults and children 10 and older with type 2 diabetes."
+        }
+      }
+    },
+    "verification": "quote-matched",
+    "reviewState": "validated",
+    "checks": [
+      {
+        "check": "entity",
+        "ok": true,
+        "detail": "Metformin (Glucophage) (data/treatments/medications/metformin-antipsychotic-weight-gain-Glucophage-v2.json)"
+      },
+      {
+        "check": "use",
+        "ok": true,
+        "detail": "found in primary"
+      },
+      {
+        "check": "source",
+        "ok": true,
+        "detail": "Quote found on https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=5ba1c159-5e1d-68ab-e063-6294a90a9139"
+      },
+      {
+        "check": "validator",
+        "ok": true,
+        "detail": "clinical v1.0.0 (foundry fetchPage/quoteOnPage), 2026-12-18T19:07:57.180Z: quote-matched"
+      }
+    ],
+    "producedBy": {
+      "pipeline": "foundry/clinical-labeling",
+      "version": "1.0.0",
+      "researcher": "ai-agent"
+    }
+  },
+  {
+    "contractVersion": "1.0.0",
+    "id": "clin_brexanolone-zulresso-postpartum-depression-2026-12-18",
+    "domain": "indication",
+    "entity": {
+      "kind": "treatment",
+      "slug": "brexanolone-zulresso",
+      "file": "data/treatments/medications/brexanolone-zulresso-v2.json"
+    },
+    "attribute": "clinical_profile.indications[condition_slug=postpartum-depression]",
+    "apply": {
+      "op": "use",
+      "condition_slug": "postpartum-depression",
+      "fda_approved": false,
+      "context": "Was FDA-approved in 2019 for postpartum depression in people 15 and older, given as a single 60-hour IV infusion with intensive monitoring. The maker stopped marketing it (Zulresso), and FDA withdrew the approval as of April 14, 2025, at the maker's request.",
+      "access": {
+        "regulatory_status": "discontinued",
+        "availability": "No longer available in the US: the maker stopped marketing Zulresso, and FDA withdrew its approval as of April 14, 2025, at the maker's request."
+      }
+    },
+    "changeKind": "correction",
+    "riskTier": "clinical",
+    "sources": [
+      {
+        "url": "https://www.govinfo.gov/content/pkg/FR-2025-03-14/html/2025-04101.htm",
+        "retrievedAt": "2026-12-18T19:07:46Z",
+        "quote": "Sage notified the agency in writing that the drug product was no longer marketed and requested that the approval of the application be withdrawn.",
+        "publisher": "Federal Register (U.S. Government Publishing Office)",
+        "usage": "public-facts-cited",
+        "label": "FDA notice: Sage Therapeutics, Inc.; Withdrawal of Approval of a New Drug Application for ZULRESSO (Brexanolone), 90 FR 12162, March 14, 2025"
+      },
+      {
+        "url": "https://www.govinfo.gov/content/pkg/FR-2025-03-14/html/2025-04101.htm",
+        "retrievedAt": "2026-12-18T19:07:46Z",
+        "quote": "Approval is withdrawn as of April 14, 2025.",
+        "publisher": "Federal Register (U.S. Government Publishing Office)",
+        "usage": "public-facts-cited",
+        "label": "FDA notice: Sage Therapeutics, Inc.; Withdrawal of Approval of a New Drug Application for ZULRESSO (Brexanolone), 90 FR 12162, March 14, 2025"
+      }
+    ],
+    "rationale": "The record called the postpartum depression use FDA-approved; FDA withdrew Zulresso's approval (NDA 211371) as of April 14, 2025. The use is stated as a withdrawn approval, and the access status becomes discontinued.",
+    "existingValue": [
+      {
+        "list": "primary",
+        "condition_slug": "postpartum-depression",
+        "condition_name": "Postpartum Depression",
+        "fda_approved": true,
+        "relationship": "primary_indication",
+        "context": "FDA-approved for moderate to severe postpartum depression in people ≥15 years, given as a single 60-hour IV infusion with rapid onset of effect and intensive monitoring requirements."
+      }
+    ],
+    "proposedValue": {
+      "op": "use",
+      "condition_slug": "postpartum-depression",
+      "fda_approved": false,
+      "context": "Was FDA-approved in 2019 for postpartum depression in people 15 and older, given as a single 60-hour IV infusion with intensive monitoring. The maker stopped marketing it (Zulresso), and FDA withdrew the approval as of April 14, 2025, at the maker's request.",
+      "access": {
+        "regulatory_status": "discontinued",
+        "availability": "No longer available in the US: the maker stopped marketing Zulresso, and FDA withdrew its approval as of April 14, 2025, at the maker's request."
+      }
+    },
+    "verification": "quote-matched",
+    "reviewState": "validated",
+    "checks": [
+      {
+        "check": "entity",
+        "ok": true,
+        "detail": "Brexanolone (Zulresso) (data/treatments/medications/brexanolone-zulresso-v2.json)"
+      },
+      {
+        "check": "use",
+        "ok": true,
+        "detail": "found in primary"
+      },
+      {
+        "check": "source",
+        "ok": true,
+        "detail": "Quote found on https://www.govinfo.gov/content/pkg/FR-2025-03-14/html/2025-04101.htm"
+      },
+      {
+        "check": "source",
+        "ok": true,
+        "detail": "Quote found on https://www.govinfo.gov/content/pkg/FR-2025-03-14/html/2025-04101.htm"
+      },
+      {
+        "check": "validator",
+        "ok": true,
+        "detail": "clinical v1.0.0 (foundry fetchPage/quoteOnPage), 2026-12-18T19:07:57.323Z: quote-matched"
+      }
+    ],
+    "producedBy": {
+      "pipeline": "foundry/clinical-labeling",
+      "version": "1.0.0",
+      "researcher": "ai-agent"
+    }
+  },
+  {
+    "contractVersion": "1.0.0",
+    "id": "clin_zuranolone-zurzuvae-major-depressive-disorder-2026-12-18",
+    "domain": "indication",
+    "entity": {
+      "kind": "treatment",
+      "slug": "zuranolone-zurzuvae",
+      "file": "data/treatments/medications/zuranolone-zurzuvae-v2.json"
+    },
+    "attribute": "clinical_profile.indications[condition_slug=major-depressive-disorder]",
+    "apply": {
+      "op": "use",
+      "condition_slug": "major-depressive-disorder",
+      "move_to": "cautions"
+    },
+    "changeKind": "correction",
+    "riskTier": "clinical",
+    "sources": [
+      {
+        "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=f18e53b0-d0bb-422d-8de7-ab64b7292b29",
+        "retrievedAt": "2026-12-18T19:07:46Z",
+        "quote": "ZURZUVAE is indicated for the treatment of postpartum depression (PPD) in patients 15 years of age and older",
+        "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+        "usage": "public-facts-cited",
+        "label": "ZURZUVAE (ZURANOLONE) CAPSULE [BIOGEN MA INC.] - DailyMed setid f18e53b0-d0bb-422d-8de7-ab64b7292b29, published Nov 23, 2026"
+      }
+    ],
+    "rationale": "Listed as a use ('Also used for') while its own context says 'Not FDA-approved for major depressive disorder'; it belongs in cautions, which nothing reads as a use.",
+    "existingValue": [
+      {
+        "list": "secondary",
+        "condition_slug": "major-depressive-disorder",
+        "condition_name": "Major Depressive Disorder",
+        "fda_approved": false,
+        "relationship": "secondary_indication",
+        "context": "Not FDA-approved for major depressive disorder. If you’re being treated for non-postpartum depression, this usually isn’t the medication your clinician reaches for first."
+      }
+    ],
+    "proposedValue": {
+      "op": "use",
+      "condition_slug": "major-depressive-disorder",
+      "move_to": "cautions"
+    },
+    "verification": "quote-matched",
+    "reviewState": "validated",
+    "checks": [
+      {
+        "check": "entity",
+        "ok": true,
+        "detail": "Zuranolone (Zurzuvae) (data/treatments/medications/zuranolone-zurzuvae-v2.json)"
+      },
+      {
+        "check": "use",
+        "ok": true,
+        "detail": "found in secondary"
+      },
+      {
+        "check": "source",
+        "ok": true,
+        "detail": "Quote found on https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=f18e53b0-d0bb-422d-8de7-ab64b7292b29"
+      },
+      {
+        "check": "validator",
+        "ok": true,
+        "detail": "clinical v1.0.0 (foundry fetchPage/quoteOnPage), 2026-12-18T19:07:57.409Z: quote-matched"
+      }
+    ],
+    "producedBy": {
+      "pipeline": "foundry/clinical-labeling",
+      "version": "1.0.0",
+      "researcher": "ai-agent"
+    }
+  }
+]
