@@ -3120,6 +3120,17 @@ on this branch, not yet through the review queue.
 - IntakeQ/PracticeQ: starts at PracticeQ Starter $59.90 + $25 per added
   practitioner (25 appointments and 25 forms a month), Pro $84.90 + $30;
   e-prescribing $65 as an add-on; verified 2026-12-18.
+- Devices (merged `d386dc17`; `…-clinical-devices-*`, 7/7 quotes matched on
+  accessdata.fda.gov): TMS flagged for major depressive disorder (510(k),
+  OBP), OCD (De Novo DEN170078), migraine headache (K140094) and smoking
+  cessation (K200957, a new use); its summary says "cleared" and
+  "authorized", not "approved". Closed-loop neurostimulation flagged for
+  drug-resistant epilepsy (PMA P100026); the duplicate "Epilepsy
+  (FDA-approved)" use removed. Five notes that sat among uses moved to
+  `indications.summary`; `label-corrections.test.ts` fails if one returns.
+- Found, not changed: 74 of 91 supplement records carry
+  `access.regulatory_status: "fda_approved"`. No page reads the field today;
+  each record needs its own status (some also describe prescription forms).
 
 **Medication, therapy and comparison pages (G, merged `6909f090`).**
 `src/domains/visual/treatment-guide.ts` builds every treatment's opening
