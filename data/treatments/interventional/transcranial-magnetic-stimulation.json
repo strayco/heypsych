@@ -25,7 +25,7 @@
       "neuromodulation"
     ]
   },
-  "summary": "A non-invasive brain stimulation technique that uses magnetic fields to modulate neural activity, FDA-approved for depression, OCD, and migraine prevention.",
+  "summary": "A non-invasive brain stimulation technique that uses magnetic fields to modulate neural activity. Specific TMS devices are FDA-cleared for major depressive disorder, smoking cessation and migraine headache, and authorized for obsessive-compulsive disorder.",
   "description": "Transcranial Magnetic Stimulation (TMS) is a non-invasive neuromodulation technique that delivers focused magnetic pulses to specific brain regions, most commonly the dorsolateral prefrontal cortex. Repetitive TMS (rTMS) can alter cortical excitability and functional connectivity, making it a well-established treatment for major depressive disorder and OCD. TMS is generally safe, performed in outpatient settings, and requires no anesthesia. Variants include intermittent theta burst stimulation (iTBS) and deep TMS (dTMS), which target different brain regions and reduce treatment time.",
   "clinical_profile": {
     "indications": {
@@ -33,12 +33,16 @@
         {
           "condition_slug": "major-depressive-disorder-treatment-resistant",
           "condition_name": "Major depressive disorder (treatment-resistant)",
-          "relationship": "primary_indication"
+          "relationship": "primary_indication",
+          "fda_approved": true,
+          "context": "TMS devices are FDA-cleared through 510(k) for the treatment of major depressive disorder (FDA product code OBP), for example the NeuroStar TMS Therapy System."
         },
         {
           "condition_slug": "obsessive-compulsive-disorder",
           "condition_name": "Obsessive-compulsive disorder",
-          "relationship": "primary_indication"
+          "relationship": "primary_indication",
+          "fda_approved": true,
+          "context": "Deep TMS (BrainsWay) was authorized by FDA in 2018 through De Novo (DEN170078) as a transcranial magnetic stimulation system for obsessive-compulsive disorder."
         },
         {
           "condition_slug": "migraine-prevention",
@@ -50,17 +54,23 @@
         {
           "condition_slug": "depression",
           "condition_name": "Depression",
-          "relationship": "secondary_indication"
+          "relationship": "secondary_indication",
+          "fda_approved": true,
+          "context": "TMS devices are FDA-cleared for the treatment of major depressive disorder (FDA product code OBP)."
         },
         {
           "condition_slug": "ocd",
           "condition_name": "OCD",
-          "relationship": "secondary_indication"
+          "relationship": "secondary_indication",
+          "fda_approved": true,
+          "context": "Deep TMS (BrainsWay) was authorized by FDA in 2018 through De Novo (DEN170078) for obsessive-compulsive disorder."
         },
         {
           "condition_slug": "migraine",
           "condition_name": "Migraine",
-          "relationship": "secondary_indication"
+          "relationship": "secondary_indication",
+          "fda_approved": true,
+          "context": "Single-pulse TMS devices (for example SpringTMS) are FDA-cleared through 510(k) for the treatment of migraine headache (FDA product code OKP)."
         },
         {
           "condition_slug": "ptsd",
@@ -76,6 +86,13 @@
           "condition_slug": "schizophrenia-auditory-hallucinations",
           "condition_name": "Schizophrenia (auditory hallucinations)",
           "relationship": "secondary_indication"
+        },
+        {
+          "condition_slug": "tobacco-use-disorder",
+          "condition_name": "Smoking cessation",
+          "relationship": "secondary_indication",
+          "fda_approved": true,
+          "context": "Deep TMS (BrainsWay) is FDA-cleared through 510(k) (K200957, 2020) as a transcranial magnetic stimulation system for smoking cessation."
         }
       ],
       "off_label": [
@@ -296,7 +313,7 @@
     {
       "type": "clinical_notes",
       "items": [
-        "FDA-approved for depression, OCD, and migraine prevention.",
+        "Specific TMS devices are FDA-cleared for major depressive disorder, smoking cessation and migraine headache, and authorized for obsessive-compulsive disorder.",
         "Theta-burst TMS offers faster sessions with comparable efficacy.",
         "Maintenance TMS may be needed to prevent relapse."
       ]
@@ -350,7 +367,7 @@
     ],
     "reviewBoard": "official",
     "lastReviewed": "2025-11-24",
-    "lastUpdated": "2025-11-24"
+    "lastUpdated": "2026-12-18"
   },
   "legacy_preservation": {
     "original_schema_version": 2,
