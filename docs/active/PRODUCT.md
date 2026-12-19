@@ -71,10 +71,15 @@ visitor's need, ordered by stated criteria, first; the whole catalog on
 request; filters only for distinctions that change a decision. Never show 135
 things because there are 135 records.
 
-**Profile** (a product). Answers, in order: what it does, who it suits, what it
-replaces and works alongside, what it costs for this practice (from the cost
-engine), strengths, limitations, what to confirm before buying, alternatives,
-sources. The long-form review folds away.
+**Profile** (a product). The name, what it does, then five answers in order:
+who it suits (with what it suits less), what it covers (each claim with its
+qualifier: a paid add-on, a part not in our records), what it would cost this
+practice (the cost engine at the practice's headcount, in one panel that stays
+in view beside the title on wide screens), what to weigh before buying, and
+how it fits the practice's system (integrations, what it could replace, a
+link into Practice Architect). Plans, specifications, integrations, security,
+alternatives, sources and the company are chapters opened on request, never a
+long scroll.
 
 **Workspace** (Practice Architect). The practice is the central object; every
 decision shows its consequences across it before it is applied. Preview never

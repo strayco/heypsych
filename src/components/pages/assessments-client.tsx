@@ -79,7 +79,7 @@ export function AssessmentsClient({ assessments, screensFor = {} }: AssessmentsC
         seed="assessments"
         trail={[{ label: "Understand", href: "/conditions" }]}
         current="Assessments"
-        description="Short, validated questionnaires for common conditions, explained. A screener can't diagnose anything, but it can help you put words to what you're experiencing before an appointment."
+        description="Short, validated questionnaires for common conditions, explained. A screener can't diagnose anything, but it can help you put words to what you're experiencing before an appointment. Your answers stay in your browser; nothing is saved or sent."
         compact
         quiet
       />
@@ -177,7 +177,8 @@ export function AssessmentsClient({ assessments, screensFor = {} }: AssessmentsC
                       </p>
                     )}
                   </div>
-                  {qualities.length > 0 && <p className="relative z-10 mt-4 text-[13px] text-label-tertiary">{qualities.join(" · ")}</p>}
+                  {/* On the tinted ground the quieter grey falls below 4.5:1; secondary keeps it readable. */}
+                  {qualities.length > 0 && <p className="relative z-10 mt-4 text-[13.5px] text-label-secondary">{qualities.join(" · ")}</p>}
                 </li>
               );
             })}

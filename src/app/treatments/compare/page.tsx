@@ -19,6 +19,7 @@ import { Breadcrumbs, DirectoryIntro } from "@/components/directory/DirectoryInt
 import { ComparePicker } from "@/components/comparison/ComparePicker";
 import { CompareActions } from "@/components/comparison/CompareActions";
 import { TreatmentComparisonView } from "@/components/comparison/TreatmentComparisonView";
+import { NextSteps, type NextStep } from "@/components/reference/treatment/NextSteps";
 import { compareTreatments } from "@/domains/visual/treatment-comparison";
 import { classLine, displayTitle } from "@/domains/visual/treatment-visuals";
 import { curatedComparisons } from "@/domains/visual/treatment-relations";
@@ -101,6 +102,21 @@ function describe(records: TreatmentV3[]): string {
   return kinds.length === 1 ? `${records.length === 2 ? "Two" : "Three"} ${kinds[0]}s` : kinds.map((k, i) => `${i === 0 ? (/^[aeiou]/.test(k) ? "An" : "A") : /^[aeiou]/.test(k) ? "an" : "a"} ${k}`).join(", ").replace(/, ([^,]+)$/, " and $1");
 }
 
+function joinNames(list: string[]): string {
+  return list.length <= 1 ? list.join("") : `${list.slice(0, -1).join(", ")} and ${list[list.length - 1]}`;
+}
+
+/** After a comparison: the condition they share and its other options, finding the person who provides them, another comparison. */
+function comparisonSteps(conditions: { slug: string; name: string }[], records: TreatmentV3[]): NextStep[] {
+  const steps: NextStep[] = [];
+  const shared = conditions[0];
+  if (shared) steps.push({ id: "condition", kicker: "The condition they share", title: shared.name, text: "How it is treated, the usual first choices with their guideline basis, and how it is assessed.", href: `/conditions/${shared.slug}#treatment` });
+  const medicines = records.every((r) => (r.taxonomy?.modality ?? "medication") === "medication");
+  steps.push(medicines ? { id: "care", kicker: "Find care", title: "Find a prescriber", text: "Psychiatrists and other clinicians who prescribe, and what to ask at a first appointment.", href: "/psychiatrists" } : { id: "care", kicker: "Find care", title: "Find care", text: "Kinds of help, who provides what, and how to reach them.", href: "/find-support" });
+  steps.push({ id: "again", kicker: "Compare", title: "Compare other treatments", text: "Choose two to four medicines, therapies or procedures.", href: "/treatments/compare" });
+  return steps;
+}
+
 function month(iso: string | null): string | null {
   if (!iso) return null;
   const d = new Date(iso);
@@ -138,16 +154,17 @@ export default async function ComparePage({ searchParams }: PageProps) {
           <TrackComparisonView kind="treatment" count={found.length} />
           <header className="mx-auto max-w-[1320px] px-5 pb-8 pt-6 sm:px-8 sm:pt-8">
             <Breadcrumbs trail={[{ label: "Treatment", href: "/treatments" }, { label: "Compare", href: "/treatments/compare" }]} current={names.join(" vs ")} />
-            <h1 className="hp-title mt-6 max-w-[26ch]">{names.join(" vs ")}</h1>
-            <p className="mt-3 text-[18px] text-label-secondary">{describe(found)}, side by side.</p>
+            <h1 className="hp-title mt-6 max-w-[26ch]">{joinNames(names.map((nm, i) => (i === 0 ? nm : inList(nm))))}</h1>
+            <p className="mt-3 text-[18px] text-label-secondary">{describe(found)}, side by side. No scores and no winner.</p>
             <div className="mt-6">
               <CompareActions current={found.map((r) => ({ slug: r.identity.slug, name: r.identity.name, modality: r.taxonomy?.modality ?? "medication" }))} />
             </div>
           </header>
-          <div className="mx-auto max-w-[1320px] px-5 pb-16 sm:px-8">
-            <TreatmentComparisonView model={model} />
+          <div className="mx-auto max-w-[1320px] px-5 pb-4 sm:px-8">
+            <TreatmentComparisonView model={model} classSaid={describe(found).includes(" ") && Boolean(model.sharedClass)} />
             <p className="mt-10 text-[14px] text-label-tertiary">Educational information, not a diagnosis or medical advice.</p>
           </div>
+          <NextSteps heading="Where to go next" steps={comparisonSteps(model.conditions, found)} />
         </div>
       );
     }

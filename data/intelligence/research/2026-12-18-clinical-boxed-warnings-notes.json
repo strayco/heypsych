@@ -1,0 +1,1676 @@
+{
+  "researcher": "ai-agent",
+  "contract": "foundry candidate shape; entity kind 'treatment' (not yet in asset.ts)",
+  "notes": [
+    {
+      "id": "clin_lithium-lithobid-boxed-warning-2026-12-18",
+      "domain": "boxed-warning",
+      "entity": {
+        "kind": "treatment",
+        "slug": "lithium-lithobid",
+        "file": "data/treatments/medications/lithium-v2.json"
+      },
+      "attribute": "clinical_profile.safety.black_box_warning",
+      "apply": {
+        "op": "set",
+        "text": "Lithium toxicity is closely related to serum lithium levels, and can occur at doses close to therapeutic levels. Facilities for prompt and accurate serum lithium determinations should be available before initiating therapy."
+      },
+      "changeKind": "correction",
+      "riskTier": "clinical",
+      "sources": [
+        {
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=f7f5b69a-c2a1-4586-a189-1475d41387c0",
+          "retrievedAt": "2026-12-18T19:03:53Z",
+          "quote": "Lithium toxicity is closely related to serum lithium levels, and can occur at doses close to therapeutic levels.",
+          "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+          "usage": "public-facts-cited",
+          "label": "LITHOBID (LITHIUM CARBONATE) TABLET, FILM COATED, EXTENDED RELEASE [ANI PHARMACEUTICALS, INC.] - DailyMed setid f7f5b69a-c2a1-4586-a189-1475d41387c0, published Aug 24, 2026"
+        },
+        {
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=f7f5b69a-c2a1-4586-a189-1475d41387c0",
+          "retrievedAt": "2026-12-18T19:03:53Z",
+          "quote": "Facilities for prompt and accurate serum lithium determinations should be available before initiating therapy",
+          "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+          "usage": "public-facts-cited",
+          "label": "LITHOBID (LITHIUM CARBONATE) TABLET, FILM COATED, EXTENDED RELEASE [ANI PHARMACEUTICALS, INC.] - DailyMed setid f7f5b69a-c2a1-4586-a189-1475d41387c0, published Aug 24, 2026"
+        },
+        {
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=7dc9c6d2-6d9a-49e4-a8ab-437b0ed5f84e",
+          "retrievedAt": "2026-12-18T19:03:53Z",
+          "quote": "WARNING: LITHIUM TOXICITY",
+          "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+          "usage": "public-facts-cited",
+          "label": "LITHIUM CARBONATE TABLET LITHIUM CARBONATE CAPSULE, GELATIN COATED LITHIUM SOLUTION [HIKMA PHARMACEUTICALS USA INC.] - DailyMed setid 7dc9c6d2-6d9a-49e4-a8ab-437b0ed5f84e, published Nov 29, 2023"
+        },
+        {
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=7dc9c6d2-6d9a-49e4-a8ab-437b0ed5f84e",
+          "retrievedAt": "2026-12-18T19:03:53Z",
+          "quote": "Lithium toxicity is closely related to serum lithium concentrations, and can occur at doses close to therapeutic concentrations.",
+          "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+          "usage": "public-facts-cited",
+          "label": "LITHIUM CARBONATE TABLET LITHIUM CARBONATE CAPSULE, GELATIN COATED LITHIUM SOLUTION [HIKMA PHARMACEUTICALS USA INC.] - DailyMed setid 7dc9c6d2-6d9a-49e4-a8ab-437b0ed5f84e, published Nov 29, 2023"
+        }
+      ],
+      "rationale": "The record's boxed warning was empty; every current lithium label carries this boxed warning. Wording from the Lithobid label (the record's product).",
+      "uncertainty": []
+    },
+    {
+      "id": "clin_disulfiram-antabuse-boxed-warning-2026-12-18",
+      "domain": "boxed-warning",
+      "entity": {
+        "kind": "treatment",
+        "slug": "disulfiram-antabuse",
+        "file": "data/treatments/medications/disulfiram-Antabuse-v2.json"
+      },
+      "attribute": "clinical_profile.safety.black_box_warning",
+      "apply": {
+        "op": "set",
+        "text": "Disulfiram should never be administered to a patient when he is in a state of alcohol intoxication, or without his full knowledge. The physician should instruct relatives accordingly."
+      },
+      "changeKind": "correction",
+      "riskTier": "clinical",
+      "sources": [
+        {
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=b90f8ff4-4fb3-46ab-8149-cb55f24a4044",
+          "retrievedAt": "2026-12-18T19:03:53Z",
+          "quote": "Disulfiram should never be administered to a patient when he is in a state of alcohol intoxication, or without his full knowledge.",
+          "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+          "usage": "public-facts-cited",
+          "label": "DISULFIRAM TABLET [ALVOGEN INC.] - DailyMed setid b90f8ff4-4fb3-46ab-8149-cb55f24a4044, published Oct 16, 2026"
+        },
+        {
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=b90f8ff4-4fb3-46ab-8149-cb55f24a4044",
+          "retrievedAt": "2026-12-18T19:03:53Z",
+          "quote": "The physician should instruct relatives accordingly.",
+          "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+          "usage": "public-facts-cited",
+          "label": "DISULFIRAM TABLET [ALVOGEN INC.] - DailyMed setid b90f8ff4-4fb3-46ab-8149-cb55f24a4044, published Oct 16, 2026"
+        }
+      ],
+      "rationale": "The record's boxed warning was empty; the disulfiram label carries one.",
+      "uncertainty": []
+    },
+    {
+      "id": "clin_clozapine-clozaril-boxed-warning-2026-12-18",
+      "domain": "boxed-warning",
+      "entity": {
+        "kind": "treatment",
+        "slug": "clozapine-clozaril",
+        "file": "data/treatments/medications/clozapine-Clozaril-v2.json"
+      },
+      "attribute": "clinical_profile.safety.black_box_warning",
+      "apply": {
+        "op": "set",
+        "text": "Clozapine has caused severe neutropenia which is associated with an increased risk of serious and potentially fatal infections. Prior to initiating clozapine treatment, obtain baseline ANC(s). Orthostatic hypotension, bradycardia, syncope, and cardiac arrest have occurred with clozapine treatment. The risk is highest during the initial titration period, particularly with rapid dose escalation. Seizures have occurred with clozapine treatment. The risk is dose-related. Fatal myocarditis and cardiomyopathy have occurred with clozapine treatment. Consider the possibility of myocarditis, pericarditis, or cardiomyopathy if chest pain, tachycardia, palpitations, dyspnea, fever, flu-like symptoms, hypotension, or ECG changes occur. Elderly patients with dementia-related psychosis treated with antipsychotic drugs are at an increased risk of death. Clozapine is not approved for use in patients with dementia-related psychosis."
+      },
+      "changeKind": "correction",
+      "riskTier": "clinical",
+      "sources": [
+        {
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=90876802-0e3a-44c9-9ff7-1754dfbe736a",
+          "retrievedAt": "2026-12-18T19:03:53Z",
+          "quote": "WARNING: SEVERE NEUTROPENIA; ORTHOSTATIC HYPOTENSION, BRADYCARDIA, AND SYNCOPE; SEIZURE; MYOCARDITIS, PERICARDITIS AND CARDIOMYOPATHY; INCREASED MORTALITY IN ELDERLY PATIENTS WITH DEMENTIA-RELATED PSYCHOSIS",
+          "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+          "usage": "public-facts-cited",
+          "label": "CLOZARIL (CLOZAPINE) TABLET [HLS THERAPEUTICS (USA), INC.] - DailyMed setid 90876802-0e3a-44c9-9ff7-1754dfbe736a, published Jun 30, 2025"
+        },
+        {
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=90876802-0e3a-44c9-9ff7-1754dfbe736a",
+          "retrievedAt": "2026-12-18T19:03:53Z",
+          "quote": "CLOZARIL has caused severe neutropenia which is associated with an increased risk of serious and potentially fatal infections.",
+          "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+          "usage": "public-facts-cited",
+          "label": "CLOZARIL (CLOZAPINE) TABLET [HLS THERAPEUTICS (USA), INC.] - DailyMed setid 90876802-0e3a-44c9-9ff7-1754dfbe736a, published Jun 30, 2025"
+        },
+        {
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=90876802-0e3a-44c9-9ff7-1754dfbe736a",
+          "retrievedAt": "2026-12-18T19:03:53Z",
+          "quote": "Prior to initiating CLOZARIL treatment, obtain baseline ANC(s).",
+          "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+          "usage": "public-facts-cited",
+          "label": "CLOZARIL (CLOZAPINE) TABLET [HLS THERAPEUTICS (USA), INC.] - DailyMed setid 90876802-0e3a-44c9-9ff7-1754dfbe736a, published Jun 30, 2025"
+        },
+        {
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=90876802-0e3a-44c9-9ff7-1754dfbe736a",
+          "retrievedAt": "2026-12-18T19:03:53Z",
+          "quote": "Orthostatic hypotension, bradycardia, syncope, and cardiac arrest have occurred with CLOZARIL treatment. The risk is highest during the initial titration period, particularly with rapid dose escalation.",
+          "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+          "usage": "public-facts-cited",
+          "label": "CLOZARIL (CLOZAPINE) TABLET [HLS THERAPEUTICS (USA), INC.] - DailyMed setid 90876802-0e3a-44c9-9ff7-1754dfbe736a, published Jun 30, 2025"
+        },
+        {
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=90876802-0e3a-44c9-9ff7-1754dfbe736a",
+          "retrievedAt": "2026-12-18T19:03:53Z",
+          "quote": "Seizures have occurred with CLOZARIL treatment. The risk is dose-related.",
+          "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+          "usage": "public-facts-cited",
+          "label": "CLOZARIL (CLOZAPINE) TABLET [HLS THERAPEUTICS (USA), INC.] - DailyMed setid 90876802-0e3a-44c9-9ff7-1754dfbe736a, published Jun 30, 2025"
+        },
+        {
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=90876802-0e3a-44c9-9ff7-1754dfbe736a",
+          "retrievedAt": "2026-12-18T19:03:53Z",
+          "quote": "Fatal myocarditis and cardiomyopathy have occurred with CLOZARIL treatment.",
+          "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+          "usage": "public-facts-cited",
+          "label": "CLOZARIL (CLOZAPINE) TABLET [HLS THERAPEUTICS (USA), INC.] - DailyMed setid 90876802-0e3a-44c9-9ff7-1754dfbe736a, published Jun 30, 2025"
+        },
+        {
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=90876802-0e3a-44c9-9ff7-1754dfbe736a",
+          "retrievedAt": "2026-12-18T19:03:53Z",
+          "quote": "Consider the possibility of myocarditis, pericarditis, or cardiomyopathy if chest pain, tachycardia, palpitations, dyspnea, fever, flu-like symptoms, hypotension, or ECG changes occur",
+          "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+          "usage": "public-facts-cited",
+          "label": "CLOZARIL (CLOZAPINE) TABLET [HLS THERAPEUTICS (USA), INC.] - DailyMed setid 90876802-0e3a-44c9-9ff7-1754dfbe736a, published Jun 30, 2025"
+        },
+        {
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=90876802-0e3a-44c9-9ff7-1754dfbe736a",
+          "retrievedAt": "2026-12-18T19:03:53Z",
+          "quote": "CLOZARIL is not approved for use in patients with dementia-related psychosis",
+          "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+          "usage": "public-facts-cited",
+          "label": "CLOZARIL (CLOZAPINE) TABLET [HLS THERAPEUTICS (USA), INC.] - DailyMed setid 90876802-0e3a-44c9-9ff7-1754dfbe736a, published Jun 30, 2025"
+        },
+        {
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2592c9a8-fd74-4e0d-a895-b07b014cf355",
+          "retrievedAt": "2026-12-18T19:03:53Z",
+          "quote": "WARNING: SEVERE NEUTROPENIA; ORTHOSTATIC HYPOTENSION, BRADYCARDIA, AND SYNCOPE; SEIZURE; MYOCARDITIS, PERICARDITIS, AND CARDIOMYOPATHY; INCREASED MORTALITY IN ELDERLY PATIENTS WITH DEMENTIA-RELATED PSYCHOSIS",
+          "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+          "usage": "public-facts-cited",
+          "label": "VERSACLOZ (CLOZAPINE) SUSPENSION [TRUPHARMA LLC] - DailyMed setid 2592c9a8-fd74-4e0d-a895-b07b014cf355, published Sep 08, 2026"
+        }
+      ],
+      "rationale": "The record listed neutropenia and dementia mortality only, and said ANC monitoring is 'required'. The current label (June 2025, after the Clozapine REMS was removed) carries five warnings and gives ANC testing as a dosing recommendation. Replaced with the label's sentences.",
+      "uncertainty": []
+    },
+    {
+      "id": "clin_esketamine-spravato-boxed-warning-2026-12-18",
+      "domain": "boxed-warning",
+      "entity": {
+        "kind": "treatment",
+        "slug": "esketamine-spravato",
+        "file": "data/treatments/medications/esketamine-Spravato-v2.json"
+      },
+      "attribute": "clinical_profile.safety.black_box_warning",
+      "apply": {
+        "op": "prepend",
+        "text": "Patients are at risk for sedation and for dissociative or perceptual changes after administration of Spravato, and respiratory depression has been observed in postmarketing experience. Patients must be monitored for at least 2 hours at each treatment session, followed by an assessment to determine when the patient is considered clinically stable and ready to leave the healthcare setting. Spravato has the potential to be abused and misused. Spravato is only available through a restricted program under a Risk Evaluation and Mitigation Strategy (REMS) called the SPRAVATO REMS."
+      },
+      "changeKind": "correction",
+      "riskTier": "clinical",
+      "sources": [
+        {
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=d81a6a79-a74a-44b7-822c-0dfa3036eaed",
+          "retrievedAt": "2026-12-18T19:03:53Z",
+          "quote": "WARNING: SEDATION; DISSOCIATION; RESPIRATORY DEPRESSION; ABUSE AND MISUSE; and SUICIDAL THOUGHTS AND BEHAVIORS",
+          "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+          "usage": "public-facts-cited",
+          "label": "SPRAVATO (ESKETAMINE HYDROCHLORIDE) SOLUTION [JANSSEN PHARMACEUTICALS, INC.] - DailyMed setid d81a6a79-a74a-44b7-822c-0dfa3036eaed, published Sep 24, 2026"
+        },
+        {
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=d81a6a79-a74a-44b7-822c-0dfa3036eaed",
+          "retrievedAt": "2026-12-18T19:03:53Z",
+          "quote": "Patients are at risk for sedation after administration of SPRAVATO",
+          "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+          "usage": "public-facts-cited",
+          "label": "SPRAVATO (ESKETAMINE HYDROCHLORIDE) SOLUTION [JANSSEN PHARMACEUTICALS, INC.] - DailyMed setid d81a6a79-a74a-44b7-822c-0dfa3036eaed, published Sep 24, 2026"
+        },
+        {
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=d81a6a79-a74a-44b7-822c-0dfa3036eaed",
+          "retrievedAt": "2026-12-18T19:03:53Z",
+          "quote": "Patients are at risk for dissociative or perceptual changes after administration of SPRAVATO",
+          "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+          "usage": "public-facts-cited",
+          "label": "SPRAVATO (ESKETAMINE HYDROCHLORIDE) SOLUTION [JANSSEN PHARMACEUTICALS, INC.] - DailyMed setid d81a6a79-a74a-44b7-822c-0dfa3036eaed, published Sep 24, 2026"
+        },
+        {
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=d81a6a79-a74a-44b7-822c-0dfa3036eaed",
+          "retrievedAt": "2026-12-18T19:03:53Z",
+          "quote": "Respiratory depression has been observed in postmarketing experience",
+          "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+          "usage": "public-facts-cited",
+          "label": "SPRAVATO (ESKETAMINE HYDROCHLORIDE) SOLUTION [JANSSEN PHARMACEUTICALS, INC.] - DailyMed setid d81a6a79-a74a-44b7-822c-0dfa3036eaed, published Sep 24, 2026"
+        },
+        {
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=d81a6a79-a74a-44b7-822c-0dfa3036eaed",
+          "retrievedAt": "2026-12-18T19:03:53Z",
+          "quote": "patients must be monitored for at least 2 hours at each treatment session, followed by an assessment to determine when the patient is considered clinically stable and ready to leave the healthcare setting",
+          "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+          "usage": "public-facts-cited",
+          "label": "SPRAVATO (ESKETAMINE HYDROCHLORIDE) SOLUTION [JANSSEN PHARMACEUTICALS, INC.] - DailyMed setid d81a6a79-a74a-44b7-822c-0dfa3036eaed, published Sep 24, 2026"
+        },
+        {
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=d81a6a79-a74a-44b7-822c-0dfa3036eaed",
+          "retrievedAt": "2026-12-18T19:03:53Z",
+          "quote": "SPRAVATO has the potential to be abused and misused.",
+          "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+          "usage": "public-facts-cited",
+          "label": "SPRAVATO (ESKETAMINE HYDROCHLORIDE) SOLUTION [JANSSEN PHARMACEUTICALS, INC.] - DailyMed setid d81a6a79-a74a-44b7-822c-0dfa3036eaed, published Sep 24, 2026"
+        },
+        {
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=d81a6a79-a74a-44b7-822c-0dfa3036eaed",
+          "retrievedAt": "2026-12-18T19:03:53Z",
+          "quote": "SPRAVATO is only available through a restricted program under a Risk Evaluation and Mitigation Strategy (REMS) called the SPRAVATO REMS",
+          "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+          "usage": "public-facts-cited",
+          "label": "SPRAVATO (ESKETAMINE HYDROCHLORIDE) SOLUTION [JANSSEN PHARMACEUTICALS, INC.] - DailyMed setid d81a6a79-a74a-44b7-822c-0dfa3036eaed, published Sep 24, 2026"
+        }
+      ],
+      "rationale": "The record carried the antidepressant suicidality warning only; the label's boxed warning also covers sedation, dissociation, respiratory depression, abuse and misuse, and the REMS. Added before the reviewed suicidality text, which is kept.",
+      "uncertainty": []
+    },
+    {
+      "id": "clin_lurasidone-latuda-boxed-warning-2026-12-18",
+      "domain": "boxed-warning",
+      "entity": {
+        "kind": "treatment",
+        "slug": "lurasidone-latuda",
+        "file": "data/treatments/medications/lurasidone-Latuda-v2.json"
+      },
+      "attribute": "clinical_profile.safety.black_box_warning",
+      "apply": {
+        "op": "append",
+        "text": "Antidepressants increased the risk of suicidal thoughts and behavior in pediatric and young adults in short-term studies. Closely monitor all antidepressant-treated patients for clinical worsening, and for emergence of suicidal thoughts and behaviors."
+      },
+      "changeKind": "correction",
+      "riskTier": "clinical",
+      "sources": [
+        {
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=afad3051-9df2-4c54-9684-e8262a133af8",
+          "retrievedAt": "2026-12-18T19:03:53Z",
+          "quote": "WARNING: INCREASED MORTALITY IN ELDERLY PATIENTS WITH DEMENTIA-RELATED PSYCHOSIS; and SUICIDAL THOUGHTS AND BEHAVIORS",
+          "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+          "usage": "public-facts-cited",
+          "label": "LATUDA (LURASIDONE HYDROCHLORIDE) TABLET, FILM COATED [SUMITOMO PHARMA AMERICA, INC.] - DailyMed setid afad3051-9df2-4c54-9684-e8262a133af8, published Jan 14, 2026"
+        },
+        {
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=afad3051-9df2-4c54-9684-e8262a133af8",
+          "retrievedAt": "2026-12-18T19:03:53Z",
+          "quote": "Antidepressants increased the risk of suicidal thoughts and behavior in pediatric and young adults in short-term studies.",
+          "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+          "usage": "public-facts-cited",
+          "label": "LATUDA (LURASIDONE HYDROCHLORIDE) TABLET, FILM COATED [SUMITOMO PHARMA AMERICA, INC.] - DailyMed setid afad3051-9df2-4c54-9684-e8262a133af8, published Jan 14, 2026"
+        },
+        {
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=afad3051-9df2-4c54-9684-e8262a133af8",
+          "retrievedAt": "2026-12-18T19:03:53Z",
+          "quote": "Closely monitor all antidepressant-treated patients for clinical worsening, and for emergence of suicidal thoughts and behaviors",
+          "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+          "usage": "public-facts-cited",
+          "label": "LATUDA (LURASIDONE HYDROCHLORIDE) TABLET, FILM COATED [SUMITOMO PHARMA AMERICA, INC.] - DailyMed setid afad3051-9df2-4c54-9684-e8262a133af8, published Jan 14, 2026"
+        }
+      ],
+      "rationale": "The record carried the dementia warning only; Latuda (approved for bipolar depression) also carries the suicidality warning.",
+      "uncertainty": []
+    },
+    {
+      "id": "clin_loxapine-adasuve-boxed-warning-2026-12-18",
+      "domain": "boxed-warning",
+      "entity": {
+        "kind": "treatment",
+        "slug": "loxapine-adasuve",
+        "file": "data/treatments/medications/loxapine-Loxitane-v2.json"
+      },
+      "attribute": "clinical_profile.safety.black_box_warning",
+      "apply": {
+        "op": "prepend",
+        "text": "Inhaled loxapine (Adasuve) can cause bronchospasm that has the potential to lead to respiratory distress and respiratory arrest, particularly in patients with lung diseases. Adasuve is administered only in a certified healthcare setting that has immediate access on site to supplies and healthcare professionals competent in the management of acute bronchospasm, and it is available only through a restricted program called the ADASUVE REMS."
+      },
+      "changeKind": "correction",
+      "riskTier": "clinical",
+      "sources": [
+        {
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=50e11732-7387-452d-b3e6-db3a431d5c4a",
+          "retrievedAt": "2026-12-18T19:03:53Z",
+          "quote": "WARNING: BRONCHOSPASM and INCREASED MORTALITY IN ELDERLY PATIENTS WITH DEMENTIA-RELATED PSYCHOSIS",
+          "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+          "usage": "public-facts-cited",
+          "label": "ADASUVE (LOXAPINE) AEROSOL, POWDER [ALEXZA PHARMACEUTICALS, INC.] - DailyMed setid 50e11732-7387-452d-b3e6-db3a431d5c4a, published Oct 05, 2026"
+        },
+        {
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=50e11732-7387-452d-b3e6-db3a431d5c4a",
+          "retrievedAt": "2026-12-18T19:03:53Z",
+          "quote": "ADASUVE can cause bronchospasm that has the potential to lead to respiratory distress and respiratory arrest, particularly in patients with lung diseases",
+          "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+          "usage": "public-facts-cited",
+          "label": "ADASUVE (LOXAPINE) AEROSOL, POWDER [ALEXZA PHARMACEUTICALS, INC.] - DailyMed setid 50e11732-7387-452d-b3e6-db3a431d5c4a, published Oct 05, 2026"
+        },
+        {
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=50e11732-7387-452d-b3e6-db3a431d5c4a",
+          "retrievedAt": "2026-12-18T19:03:53Z",
+          "quote": "Administer ADASUVE only in a certified healthcare setting that has immediate access on site to supplies and healthcare professionals competent in the management of acute bronchospasm",
+          "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+          "usage": "public-facts-cited",
+          "label": "ADASUVE (LOXAPINE) AEROSOL, POWDER [ALEXZA PHARMACEUTICALS, INC.] - DailyMed setid 50e11732-7387-452d-b3e6-db3a431d5c4a, published Oct 05, 2026"
+        },
+        {
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=50e11732-7387-452d-b3e6-db3a431d5c4a",
+          "retrievedAt": "2026-12-18T19:03:53Z",
+          "quote": "ADASUVE is available only through a restricted program called the ADASUVE REMS",
+          "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+          "usage": "public-facts-cited",
+          "label": "ADASUVE (LOXAPINE) AEROSOL, POWDER [ALEXZA PHARMACEUTICALS, INC.] - DailyMed setid 50e11732-7387-452d-b3e6-db3a431d5c4a, published Oct 05, 2026"
+        }
+      ],
+      "rationale": "The record (oral loxapine and Adasuve) carried the dementia warning only; Adasuve's boxed warning also covers bronchospasm.",
+      "uncertainty": []
+    },
+    {
+      "id": "clin_olanzapine-pamoate-zyprexa-relprevv-boxed-warning-2026-12-18",
+      "domain": "boxed-warning",
+      "entity": {
+        "kind": "treatment",
+        "slug": "olanzapine-pamoate-zyprexa-relprevv",
+        "file": "data/treatments/medications/olanzapine-pamoate-zyprexa-relprevv.json"
+      },
+      "attribute": "clinical_profile.safety.black_box_warning",
+      "apply": {
+        "op": "set-v2",
+        "text": "Patients are at risk for severe sedation (including coma) and/or delirium after each injection and must be observed for at least 3 hours in a certified healthcare setting with ready access to emergency response services. Because of this risk, Zyprexa Relprevv is available only through a restricted distribution program called ZYPREXA RELPREVV REMS. Elderly patients with dementia-related psychosis treated with antipsychotic drugs are at an increased risk of death. Zyprexa Relprevv is not approved for the treatment of patients with dementia-related psychosis."
+      },
+      "changeKind": "correction",
+      "riskTier": "clinical",
+      "sources": [
+        {
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=11544cba-64a9-49cb-8d74-da228053b252",
+          "retrievedAt": "2026-12-18T19:03:53Z",
+          "quote": "WARNING: POST-INJECTION DELIRIUM/SEDATION SYNDROME and INCREASED MORTALITY IN ELDERLY PATIENTS WITH DEMENTIA-RELATED PSYCHOSIS",
+          "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+          "usage": "public-facts-cited",
+          "label": "ZYPREXA RELPREVV (OLANZAPINE PAMOATE) KIT [H2-PHARMA LLC] - DailyMed setid 11544cba-64a9-49cb-8d74-da228053b252, published May 21, 2026"
+        },
+        {
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=11544cba-64a9-49cb-8d74-da228053b252",
+          "retrievedAt": "2026-12-18T19:03:53Z",
+          "quote": "Patients are at risk for severe sedation (including coma) and/or delirium after each injection and must be observed for at least 3 hours in a certified healthcare setting with ready access to emergency response services.",
+          "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+          "usage": "public-facts-cited",
+          "label": "ZYPREXA RELPREVV (OLANZAPINE PAMOATE) KIT [H2-PHARMA LLC] - DailyMed setid 11544cba-64a9-49cb-8d74-da228053b252, published May 21, 2026"
+        },
+        {
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=11544cba-64a9-49cb-8d74-da228053b252",
+          "retrievedAt": "2026-12-18T19:03:53Z",
+          "quote": "ZYPREXA RELPREVV is available only through a restricted distribution program called ZYPREXA RELPREVV REMS",
+          "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+          "usage": "public-facts-cited",
+          "label": "ZYPREXA RELPREVV (OLANZAPINE PAMOATE) KIT [H2-PHARMA LLC] - DailyMed setid 11544cba-64a9-49cb-8d74-da228053b252, published May 21, 2026"
+        },
+        {
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=11544cba-64a9-49cb-8d74-da228053b252",
+          "retrievedAt": "2026-12-18T19:03:53Z",
+          "quote": "ZYPREXA RELPREVV is not approved for the treatment of patients with dementia-related psychosis",
+          "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+          "usage": "public-facts-cited",
+          "label": "ZYPREXA RELPREVV (OLANZAPINE PAMOATE) KIT [H2-PHARMA LLC] - DailyMed setid 11544cba-64a9-49cb-8d74-da228053b252, published May 21, 2026"
+        }
+      ],
+      "rationale": "The record (legacy format) stated only the post-injection syndrome, in its own prose; the label's boxed warning also covers dementia mortality. Added as the warnings section's boxed warning.",
+      "uncertainty": []
+    },
+    {
+      "id": "clin_promethazine-phenergan-boxed-warning-2026-12-18",
+      "domain": "boxed-warning",
+      "entity": {
+        "kind": "treatment",
+        "slug": "promethazine-phenergan",
+        "file": "data/treatments/medications/promethazine-Phenergan-v2.json"
+      },
+      "attribute": "clinical_profile.safety.black_box_warning",
+      "apply": {
+        "op": "append",
+        "text": "With the injection, severe chemical irritation and damage to tissues regardless of the route of parenteral administration has been reported, including gangrene, tissue necrosis, and thrombophlebitis; in some cases, surgical intervention including fasciotomy, skin graft, and/or amputation have been required."
+      },
+      "changeKind": "correction",
+      "riskTier": "clinical",
+      "sources": [
+        {
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=5fde5d55-0e0c-1870-e063-6294a90a84aa",
+          "retrievedAt": "2026-12-18T19:03:53Z",
+          "quote": "WARNINGS: RESPIRATORY DEPRESSION IN PEDIATRICS AND SEVERE TISSUE INJURY, INCLUDING GANGRENE",
+          "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+          "usage": "public-facts-cited",
+          "label": "PROMETHAZINE HYDROCHLORIDE INJECTION, SOLUTION [HF ACQUISITION CO LLC, DBA HEALTHFIRST] - DailyMed setid 5fde5d55-0e0c-1870-e063-6294a90a84aa, published Nov 12, 2026"
+        },
+        {
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=5fde5d55-0e0c-1870-e063-6294a90a84aa",
+          "retrievedAt": "2026-12-18T19:03:53Z",
+          "quote": "Severe chemical irritation and damage to tissues regardless of the route of parenteral administration has been reported in patients treated with promethazine hydrochloride injection including gangrene, tissue necrosis, and thrombophlebitis",
+          "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+          "usage": "public-facts-cited",
+          "label": "PROMETHAZINE HYDROCHLORIDE INJECTION, SOLUTION [HF ACQUISITION CO LLC, DBA HEALTHFIRST] - DailyMed setid 5fde5d55-0e0c-1870-e063-6294a90a84aa, published Nov 12, 2026"
+        },
+        {
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=5fde5d55-0e0c-1870-e063-6294a90a84aa",
+          "retrievedAt": "2026-12-18T19:03:53Z",
+          "quote": "in some cases, surgical intervention including fasciotomy, skin graft, and/or amputation have been required",
+          "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+          "usage": "public-facts-cited",
+          "label": "PROMETHAZINE HYDROCHLORIDE INJECTION, SOLUTION [HF ACQUISITION CO LLC, DBA HEALTHFIRST] - DailyMed setid 5fde5d55-0e0c-1870-e063-6294a90a84aa, published Nov 12, 2026"
+        }
+      ],
+      "rationale": "The record carried the under-2 respiratory depression warning (tablets); promethazine injection's boxed warning also covers severe tissue injury.",
+      "uncertainty": []
+    },
+    {
+      "id": "clin_tranylcypromine-parnate-boxed-warning-2026-12-18",
+      "domain": "boxed-warning",
+      "entity": {
+        "kind": "treatment",
+        "slug": "tranylcypromine-parnate",
+        "file": "data/treatments/medications/tranylcypromine-Parnate-v2.json"
+      },
+      "attribute": "clinical_profile.safety.black_box_warning",
+      "apply": {
+        "op": "append",
+        "text": "Excessive consumption of foods or beverages with significant tyramine content or the use of certain drugs with tranylcypromine or after tranylcypromine discontinuation can precipitate hypertensive crisis. Monitor blood pressure and allow for medication-free intervals between administration of tranylcypromine and interacting drugs. Instruct patients to avoid ingestion of foods and beverages with high tyramine content."
+      },
+      "changeKind": "correction",
+      "riskTier": "clinical",
+      "sources": [
+        {
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=b72d8187-dfcc-4ea0-b5e9-c0be95b69a27",
+          "retrievedAt": "2026-12-18T19:03:53Z",
+          "quote": "WARNING: SUICIDAL THOUGHTS AND BEHAVIORS and HYPERTENSIVE CRISIS WITH SIGNIFICANT TYRAMINE USE",
+          "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+          "usage": "public-facts-cited",
+          "label": "PARNATE (TRANYLCYPROMINE SULFATE) TABLET, FILM COATED [ADVANZ PHARMA (US) CORP.] - DailyMed setid b72d8187-dfcc-4ea0-b5e9-c0be95b69a27, published Jul 07, 2025"
+        },
+        {
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=b72d8187-dfcc-4ea0-b5e9-c0be95b69a27",
+          "retrievedAt": "2026-12-18T19:03:53Z",
+          "quote": "Excessive consumption of foods or beverages with significant tyramine content or the use of certain drugs with PARNATE or after PARNATE discontinuation can precipitate hypertensive crisis.",
+          "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+          "usage": "public-facts-cited",
+          "label": "PARNATE (TRANYLCYPROMINE SULFATE) TABLET, FILM COATED [ADVANZ PHARMA (US) CORP.] - DailyMed setid b72d8187-dfcc-4ea0-b5e9-c0be95b69a27, published Jul 07, 2025"
+        },
+        {
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=b72d8187-dfcc-4ea0-b5e9-c0be95b69a27",
+          "retrievedAt": "2026-12-18T19:03:53Z",
+          "quote": "Monitor blood pressure and allow for medication-free intervals between administration of PARNATE and interacting drugs.",
+          "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+          "usage": "public-facts-cited",
+          "label": "PARNATE (TRANYLCYPROMINE SULFATE) TABLET, FILM COATED [ADVANZ PHARMA (US) CORP.] - DailyMed setid b72d8187-dfcc-4ea0-b5e9-c0be95b69a27, published Jul 07, 2025"
+        },
+        {
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=b72d8187-dfcc-4ea0-b5e9-c0be95b69a27",
+          "retrievedAt": "2026-12-18T19:03:53Z",
+          "quote": "Instruct patients to avoid ingestion of foods and beverages with high tyramine content",
+          "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+          "usage": "public-facts-cited",
+          "label": "PARNATE (TRANYLCYPROMINE SULFATE) TABLET, FILM COATED [ADVANZ PHARMA (US) CORP.] - DailyMed setid b72d8187-dfcc-4ea0-b5e9-c0be95b69a27, published Jul 07, 2025"
+        }
+      ],
+      "rationale": "The record carried the suicidality warning only; Parnate's boxed warning also covers hypertensive crisis with tyramine.",
+      "uncertainty": []
+    },
+    {
+      "id": "clin_selegiline-emsam-zelapar-boxed-warning-2026-12-18",
+      "domain": "boxed-warning",
+      "entity": {
+        "kind": "treatment",
+        "slug": "selegiline-emsam-zelapar",
+        "file": "data/treatments/medications/selegiline-Emsam-v2.json"
+      },
+      "attribute": "clinical_profile.safety.black_box_warning",
+      "apply": {
+        "op": "append",
+        "text": "Emsam is contraindicated in patients less than 12 years of age because of an increased risk of hypertensive crisis."
+      },
+      "changeKind": "correction",
+      "riskTier": "clinical",
+      "sources": [
+        {
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=b891bd9f-fdb8-4862-89c5-ecdd700398a3",
+          "retrievedAt": "2026-12-18T19:03:53Z",
+          "quote": "EMSAM is contraindicated in patients less than 12 years of age because of an increased risk of hypertensive crisis",
+          "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+          "usage": "public-facts-cited",
+          "label": "EMSAM (SELEGILINE) PATCH [VIATRIS SPECIALTY LLC] - DailyMed setid b891bd9f-fdb8-4862-89c5-ecdd700398a3, published Feb 10, 2025"
+        }
+      ],
+      "rationale": "Emsam's boxed warning includes the under-12 contraindication, which the record left out.",
+      "uncertainty": []
+    },
+    {
+      "id": "clin_valproate-sodium-boxed-warning-2026-12-18",
+      "domain": "boxed-warning",
+      "entity": {
+        "kind": "treatment",
+        "slug": "valproate-sodium",
+        "file": "data/treatments/medications/valproate-sodium.json"
+      },
+      "attribute": "clinical_profile.safety.black_box_warning",
+      "apply": {
+        "op": "set-v2",
+        "text": "Hepatic failure resulting in fatalities has occurred in patients receiving valproate and its derivatives. These incidents usually have occurred during the first six months of treatment. Children under the age of two years are at a considerably increased risk of developing fatal hepatotoxicity. Valproate can cause major congenital malformations, particularly neural tube defects (e.g., spina bifida). In addition, valproate can cause decreased IQ scores and neurodevelopmental disorders following in utero exposure. Cases of life-threatening pancreatitis have been reported in both children and adults receiving valproate."
+      },
+      "changeKind": "correction",
+      "riskTier": "clinical",
+      "sources": [
+        {
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=8d5fc1c1-d3c0-497e-971b-6c4dba9a3fad",
+          "retrievedAt": "2026-12-18T19:03:53Z",
+          "quote": "WARNING: LIFE THREATENING ADVERSE REACTIONS",
+          "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+          "usage": "public-facts-cited",
+          "label": "VALPROATE SODIUM INJECTION, SOLUTION [SAGENT PHARMACEUTICALS] - DailyMed setid 8d5fc1c1-d3c0-497e-971b-6c4dba9a3fad, published Jun 22, 2026"
+        },
+        {
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=8d5fc1c1-d3c0-497e-971b-6c4dba9a3fad",
+          "retrievedAt": "2026-12-18T19:03:53Z",
+          "quote": "resulting in fatalities has occurred in patients receiving valproate and its derivatives. These incidents usually have occurred during the first six months of treatment.",
+          "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+          "usage": "public-facts-cited",
+          "label": "VALPROATE SODIUM INJECTION, SOLUTION [SAGENT PHARMACEUTICALS] - DailyMed setid 8d5fc1c1-d3c0-497e-971b-6c4dba9a3fad, published Jun 22, 2026"
+        },
+        {
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=8d5fc1c1-d3c0-497e-971b-6c4dba9a3fad",
+          "retrievedAt": "2026-12-18T19:03:53Z",
+          "quote": "Children under the age of two years are at a considerably increased risk of developing fatal hepatotoxicity",
+          "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+          "usage": "public-facts-cited",
+          "label": "VALPROATE SODIUM INJECTION, SOLUTION [SAGENT PHARMACEUTICALS] - DailyMed setid 8d5fc1c1-d3c0-497e-971b-6c4dba9a3fad, published Jun 22, 2026"
+        },
+        {
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=8d5fc1c1-d3c0-497e-971b-6c4dba9a3fad",
+          "retrievedAt": "2026-12-18T19:03:53Z",
+          "quote": "can cause major congenital malformations, particularly neural tube defects (e.g., spina bifida). In addition, valproate can cause decreased IQ scores and neurodevelopmental disorders following in utero exposure.",
+          "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+          "usage": "public-facts-cited",
+          "label": "VALPROATE SODIUM INJECTION, SOLUTION [SAGENT PHARMACEUTICALS] - DailyMed setid 8d5fc1c1-d3c0-497e-971b-6c4dba9a3fad, published Jun 22, 2026"
+        },
+        {
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=8d5fc1c1-d3c0-497e-971b-6c4dba9a3fad",
+          "retrievedAt": "2026-12-18T19:03:53Z",
+          "quote": "Cases of life-threatening pancreatitis have been reported in both children and adults receiving valproate.",
+          "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+          "usage": "public-facts-cited",
+          "label": "VALPROATE SODIUM INJECTION, SOLUTION [SAGENT PHARMACEUTICALS] - DailyMed setid 8d5fc1c1-d3c0-497e-971b-6c4dba9a3fad, published Jun 22, 2026"
+        }
+      ],
+      "rationale": "The record (legacy format) listed hepatotoxicity and teratogenicity only; every valproate label's boxed warning also covers pancreatitis, and the fetal-risk wording is now broader (malformations, decreased IQ, neurodevelopmental disorders).",
+      "uncertainty": []
+    },
+    {
+      "id": "clin_valproic-acid-depakene-boxed-warning-2026-12-18",
+      "domain": "boxed-warning",
+      "entity": {
+        "kind": "treatment",
+        "slug": "valproic-acid-depakene",
+        "file": "data/treatments/medications/valproic-acid-depakene.json"
+      },
+      "attribute": "clinical_profile.safety.black_box_warning",
+      "apply": {
+        "op": "set-v2",
+        "text": "Hepatic failure resulting in fatalities has occurred in patients receiving valproate and its derivatives. These incidents usually have occurred during the first six months of treatment. Children under the age of two years are at a considerably increased risk of developing fatal hepatotoxicity. Valproate can cause major congenital malformations, particularly neural tube defects (e.g., spina bifida). In addition, valproate can cause decreased IQ scores and neurodevelopmental disorders following in utero exposure. Cases of life-threatening pancreatitis have been reported in both children and adults receiving valproate."
+      },
+      "changeKind": "correction",
+      "riskTier": "clinical",
+      "sources": [
+        {
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=ceb52870-76d0-4108-a1d4-ba7096fbacdd",
+          "retrievedAt": "2026-12-18T19:03:53Z",
+          "quote": "WARNING: LIFE THREATENING ADVERSE REACTIONS",
+          "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+          "usage": "public-facts-cited",
+          "label": "VALPROIC ACID CAPSULE, LIQUID FILLED [BIONPHARMA INC.] - DailyMed setid ceb52870-76d0-4108-a1d4-ba7096fbacdd, published Jun 01, 2026"
+        },
+        {
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=ceb52870-76d0-4108-a1d4-ba7096fbacdd",
+          "retrievedAt": "2026-12-18T19:03:53Z",
+          "quote": "resulting in fatalities has occurred in patients receiving valproate and its derivatives. These incidents usually have occurred during the first six months of treatment.",
+          "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+          "usage": "public-facts-cited",
+          "label": "VALPROIC ACID CAPSULE, LIQUID FILLED [BIONPHARMA INC.] - DailyMed setid ceb52870-76d0-4108-a1d4-ba7096fbacdd, published Jun 01, 2026"
+        },
+        {
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=ceb52870-76d0-4108-a1d4-ba7096fbacdd",
+          "retrievedAt": "2026-12-18T19:03:53Z",
+          "quote": "Children under the age of two years are at a considerably increased risk of developing fatal hepatotoxicity",
+          "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+          "usage": "public-facts-cited",
+          "label": "VALPROIC ACID CAPSULE, LIQUID FILLED [BIONPHARMA INC.] - DailyMed setid ceb52870-76d0-4108-a1d4-ba7096fbacdd, published Jun 01, 2026"
+        },
+        {
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=ceb52870-76d0-4108-a1d4-ba7096fbacdd",
+          "retrievedAt": "2026-12-18T19:03:53Z",
+          "quote": "can cause major congenital malformations, particularly neural tube defects (e.g., spina bifida). In addition, valproate can cause decreased IQ scores and neurodevelopmental disorders following in utero exposure.",
+          "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+          "usage": "public-facts-cited",
+          "label": "VALPROIC ACID CAPSULE, LIQUID FILLED [BIONPHARMA INC.] - DailyMed setid ceb52870-76d0-4108-a1d4-ba7096fbacdd, published Jun 01, 2026"
+        },
+        {
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=ceb52870-76d0-4108-a1d4-ba7096fbacdd",
+          "retrievedAt": "2026-12-18T19:03:53Z",
+          "quote": "Cases of life-threatening pancreatitis have been reported in both children and adults receiving valproate.",
+          "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+          "usage": "public-facts-cited",
+          "label": "VALPROIC ACID CAPSULE, LIQUID FILLED [BIONPHARMA INC.] - DailyMed setid ceb52870-76d0-4108-a1d4-ba7096fbacdd, published Jun 01, 2026"
+        }
+      ],
+      "rationale": "As for sodium valproate: pancreatitis was missing and the fetal-risk wording was outdated.",
+      "uncertainty": []
+    },
+    {
+      "id": "clin_alprazolam-xanax-boxed-warning-2026-12-18",
+      "domain": "boxed-warning",
+      "entity": {
+        "kind": "treatment",
+        "slug": "alprazolam-xanax",
+        "file": "data/treatments/medications/alprazolam-Xanax-v2.json"
+      },
+      "attribute": "clinical_profile.safety.black_box_warning",
+      "apply": {
+        "op": "append",
+        "text": "The use of benzodiazepines, including alprazolam, exposes users to risks of abuse, misuse, and addiction, which can lead to overdose or death. The continued use of benzodiazepines, including alprazolam, may lead to clinically significant physical dependence. Abrupt discontinuation or rapid dosage reduction of alprazolam after continued use may precipitate acute withdrawal reactions, which can be life-threatening."
+      },
+      "changeKind": "correction",
+      "riskTier": "clinical",
+      "sources": [
+        {
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=bb5cf72e-3a41-41a8-9a38-80f974eca33f",
+          "retrievedAt": "2026-12-18T19:03:53Z",
+          "quote": "WARNING: RISKS FROM CONCOMITANT USE WITH OPIOIDS; ABUSE, MISUSE, AND ADDICTION; and DEPENDENCE AND WITHDRAWAL REACTIONS",
+          "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+          "usage": "public-facts-cited",
+          "label": "XANAX (ALPRAZOLAM) TABLET [VIATRIS SPECIALTY LLC] - DailyMed setid bb5cf72e-3a41-41a8-9a38-80f974eca33f, published Oct 12, 2026"
+        },
+        {
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=bb5cf72e-3a41-41a8-9a38-80f974eca33f",
+          "retrievedAt": "2026-12-18T19:03:53Z",
+          "quote": "The use of benzodiazepines, including XANAX, exposes users to risks of abuse, misuse, and addiction, which can lead to overdose or death.",
+          "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+          "usage": "public-facts-cited",
+          "label": "XANAX (ALPRAZOLAM) TABLET [VIATRIS SPECIALTY LLC] - DailyMed setid bb5cf72e-3a41-41a8-9a38-80f974eca33f, published Oct 12, 2026"
+        },
+        {
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=bb5cf72e-3a41-41a8-9a38-80f974eca33f",
+          "retrievedAt": "2026-12-18T19:03:53Z",
+          "quote": "The continued use of benzodiazepines, including XANAX, may lead to clinically significant physical dependence.",
+          "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+          "usage": "public-facts-cited",
+          "label": "XANAX (ALPRAZOLAM) TABLET [VIATRIS SPECIALTY LLC] - DailyMed setid bb5cf72e-3a41-41a8-9a38-80f974eca33f, published Oct 12, 2026"
+        },
+        {
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=bb5cf72e-3a41-41a8-9a38-80f974eca33f",
+          "retrievedAt": "2026-12-18T19:03:53Z",
+          "quote": "Abrupt discontinuation or rapid dosage reduction of XANAX after continued use may precipitate acute withdrawal reactions, which can be life-threatening.",
+          "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+          "usage": "public-facts-cited",
+          "label": "XANAX (ALPRAZOLAM) TABLET [VIATRIS SPECIALTY LLC] - DailyMed setid bb5cf72e-3a41-41a8-9a38-80f974eca33f, published Oct 12, 2026"
+        }
+      ],
+      "rationale": "The record carried the opioid-combination part of the benzodiazepine boxed warning only; the label's boxed warning also covers abuse, misuse and addiction, and dependence and withdrawal reactions.",
+      "uncertainty": []
+    },
+    {
+      "id": "clin_clobazam-onfi-boxed-warning-2026-12-18",
+      "domain": "boxed-warning",
+      "entity": {
+        "kind": "treatment",
+        "slug": "clobazam-onfi",
+        "file": "data/treatments/medications/clobazam-Onfi-v2.json"
+      },
+      "attribute": "clinical_profile.safety.black_box_warning",
+      "apply": {
+        "op": "append",
+        "text": "The use of benzodiazepines, including clobazam, exposes users to risks of abuse, misuse, and addiction, which can lead to overdose or death. The continued use of benzodiazepines, including clobazam, may lead to clinically significant physical dependence. Abrupt discontinuation or rapid dosage reduction of clobazam after continued use may precipitate acute withdrawal reactions, which can be life-threatening."
+      },
+      "changeKind": "correction",
+      "riskTier": "clinical",
+      "sources": [
+        {
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=de03bd69-2dca-459c-93b4-541fd3e9571c",
+          "retrievedAt": "2026-12-18T19:03:53Z",
+          "quote": "WARNING: RISKS FROM CONCOMITANT USE WITH OPIOIDS; ABUSE, MISUSE, AND ADDICTION; and DEPENDENCE AND WITHDRAWAL REACTIONS",
+          "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+          "usage": "public-facts-cited",
+          "label": "ONFI (CLOBAZAM) TABLET ONFI (CLOBAZAM) SUSPENSION [LUNDBECK PHARMACEUTICALS LLC] - DailyMed setid de03bd69-2dca-459c-93b4-541fd3e9571c, published Dec 16, 2026"
+        },
+        {
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=de03bd69-2dca-459c-93b4-541fd3e9571c",
+          "retrievedAt": "2026-12-18T19:03:53Z",
+          "quote": "The use of benzodiazepines, including ONFI, exposes users to risks of abuse, misuse, and addiction, which can lead to overdose or death.",
+          "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+          "usage": "public-facts-cited",
+          "label": "ONFI (CLOBAZAM) TABLET ONFI (CLOBAZAM) SUSPENSION [LUNDBECK PHARMACEUTICALS LLC] - DailyMed setid de03bd69-2dca-459c-93b4-541fd3e9571c, published Dec 16, 2026"
+        },
+        {
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=de03bd69-2dca-459c-93b4-541fd3e9571c",
+          "retrievedAt": "2026-12-18T19:03:53Z",
+          "quote": "The continued use of benzodiazepines, including ONFI, may lead to clinically significant physical dependence.",
+          "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+          "usage": "public-facts-cited",
+          "label": "ONFI (CLOBAZAM) TABLET ONFI (CLOBAZAM) SUSPENSION [LUNDBECK PHARMACEUTICALS LLC] - DailyMed setid de03bd69-2dca-459c-93b4-541fd3e9571c, published Dec 16, 2026"
+        },
+        {
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=de03bd69-2dca-459c-93b4-541fd3e9571c",
+          "retrievedAt": "2026-12-18T19:03:53Z",
+          "quote": "Abrupt discontinuation or rapid dosage reduction of ONFI after continued use may precipitate acute withdrawal reactions, which can be life-threatening.",
+          "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+          "usage": "public-facts-cited",
+          "label": "ONFI (CLOBAZAM) TABLET ONFI (CLOBAZAM) SUSPENSION [LUNDBECK PHARMACEUTICALS LLC] - DailyMed setid de03bd69-2dca-459c-93b4-541fd3e9571c, published Dec 16, 2026"
+        }
+      ],
+      "rationale": "The record carried the opioid-combination part of the benzodiazepine boxed warning only; the label's boxed warning also covers abuse, misuse and addiction, and dependence and withdrawal reactions.",
+      "uncertainty": []
+    },
+    {
+      "id": "clin_clonazepam-klonopin-boxed-warning-2026-12-18",
+      "domain": "boxed-warning",
+      "entity": {
+        "kind": "treatment",
+        "slug": "clonazepam-klonopin",
+        "file": "data/treatments/medications/clonazepam-Klonopin-v2.json"
+      },
+      "attribute": "clinical_profile.safety.black_box_warning",
+      "apply": {
+        "op": "append",
+        "text": "The use of benzodiazepines, including clonazepam, exposes users to risks of abuse, misuse, and addiction, which can lead to overdose or death. The continued use of benzodiazepines, including clonazepam, may lead to clinically significant physical dependence. Abrupt discontinuation or rapid dosage reduction of clonazepam after continued use may precipitate acute withdrawal reactions, which can be life-threatening."
+      },
+      "changeKind": "correction",
+      "riskTier": "clinical",
+      "sources": [
+        {
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=cfa0d79a-843c-4b88-95a1-e9511d649ca1",
+          "retrievedAt": "2026-12-18T19:03:53Z",
+          "quote": "WARNING: RISKS FROM CONCOMITANT USE WITH OPIOIDS; ABUSE, MISUSE, AND ADDICTION; and DEPENDENCE AND WITHDRAWAL REACTIONS",
+          "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+          "usage": "public-facts-cited",
+          "label": "KLONOPIN (CLONAZEPAM) TABLET [H2-PHARMA, LLC] - DailyMed setid cfa0d79a-843c-4b88-95a1-e9511d649ca1, published Dec 04, 2026"
+        },
+        {
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=cfa0d79a-843c-4b88-95a1-e9511d649ca1",
+          "retrievedAt": "2026-12-18T19:03:53Z",
+          "quote": "The use of benzodiazepines, including Klonopin, exposes users to risks of abuse, misuse, and addiction, which can lead to overdose or death.",
+          "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+          "usage": "public-facts-cited",
+          "label": "KLONOPIN (CLONAZEPAM) TABLET [H2-PHARMA, LLC] - DailyMed setid cfa0d79a-843c-4b88-95a1-e9511d649ca1, published Dec 04, 2026"
+        },
+        {
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=cfa0d79a-843c-4b88-95a1-e9511d649ca1",
+          "retrievedAt": "2026-12-18T19:03:53Z",
+          "quote": "The continued use of benzodiazepines, including Klonopin, may lead to clinically significant physical dependence.",
+          "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+          "usage": "public-facts-cited",
+          "label": "KLONOPIN (CLONAZEPAM) TABLET [H2-PHARMA, LLC] - DailyMed setid cfa0d79a-843c-4b88-95a1-e9511d649ca1, published Dec 04, 2026"
+        },
+        {
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=cfa0d79a-843c-4b88-95a1-e9511d649ca1",
+          "retrievedAt": "2026-12-18T19:03:53Z",
+          "quote": "Abrupt discontinuation or rapid dosage reduction of Klonopin after continued use may precipitate acute withdrawal reactions, which can be life-threatening.",
+          "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+          "usage": "public-facts-cited",
+          "label": "KLONOPIN (CLONAZEPAM) TABLET [H2-PHARMA, LLC] - DailyMed setid cfa0d79a-843c-4b88-95a1-e9511d649ca1, published Dec 04, 2026"
+        }
+      ],
+      "rationale": "The record carried the opioid-combination part of the benzodiazepine boxed warning only; the label's boxed warning also covers abuse, misuse and addiction, and dependence and withdrawal reactions.",
+      "uncertainty": []
+    },
+    {
+      "id": "clin_diazepam-valium-boxed-warning-2026-12-18",
+      "domain": "boxed-warning",
+      "entity": {
+        "kind": "treatment",
+        "slug": "diazepam-valium",
+        "file": "data/treatments/medications/diazepam-Valium-v2.json"
+      },
+      "attribute": "clinical_profile.safety.black_box_warning",
+      "apply": {
+        "op": "append",
+        "text": "The use of benzodiazepines, including diazepam, exposes users to risks of abuse, misuse, and addiction, which can lead to overdose or death. The continued use of benzodiazepines, including diazepam, may lead to clinically significant physical dependence. Abrupt discontinuation or rapid dosage reduction of diazepam after continued use may precipitate acute withdrawal reactions, which can be life-threatening."
+      },
+      "changeKind": "correction",
+      "riskTier": "clinical",
+      "sources": [
+        {
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=554baee5-b171-4452-a50a-41a0946f956c",
+          "retrievedAt": "2026-12-18T19:03:53Z",
+          "quote": "WARNING: RISKS FROM CONCOMITANT USE WITH OPIOIDS; ABUSE, MISUSE, AND ADDICTION; and DEPENDENCE AND WITHDRAWAL REACTIONS",
+          "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+          "usage": "public-facts-cited",
+          "label": "VALIUM (DIAZEPAM) TABLET [ROCHE LABORATORIES INC.] - DailyMed setid 554baee5-b171-4452-a50a-41a0946f956c, published Nov 26, 2026"
+        },
+        {
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=554baee5-b171-4452-a50a-41a0946f956c",
+          "retrievedAt": "2026-12-18T19:03:53Z",
+          "quote": "The use of benzodiazepines, including VALIUM, exposes users to risks of abuse, misuse, and addiction, which can lead to overdose or death.",
+          "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+          "usage": "public-facts-cited",
+          "label": "VALIUM (DIAZEPAM) TABLET [ROCHE LABORATORIES INC.] - DailyMed setid 554baee5-b171-4452-a50a-41a0946f956c, published Nov 26, 2026"
+        },
+        {
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=554baee5-b171-4452-a50a-41a0946f956c",
+          "retrievedAt": "2026-12-18T19:03:53Z",
+          "quote": "The continued use of benzodiazepines, including VALIUM, may lead to clinically significant physical dependence.",
+          "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+          "usage": "public-facts-cited",
+          "label": "VALIUM (DIAZEPAM) TABLET [ROCHE LABORATORIES INC.] - DailyMed setid 554baee5-b171-4452-a50a-41a0946f956c, published Nov 26, 2026"
+        },
+        {
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=554baee5-b171-4452-a50a-41a0946f956c",
+          "retrievedAt": "2026-12-18T19:03:53Z",
+          "quote": "Abrupt discontinuation or rapid dosage reduction of VALIUM after continued use may precipitate acute withdrawal reactions, which can be life-threatening.",
+          "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+          "usage": "public-facts-cited",
+          "label": "VALIUM (DIAZEPAM) TABLET [ROCHE LABORATORIES INC.] - DailyMed setid 554baee5-b171-4452-a50a-41a0946f956c, published Nov 26, 2026"
+        }
+      ],
+      "rationale": "The record carried the opioid-combination part of the benzodiazepine boxed warning only; the label's boxed warning also covers abuse, misuse and addiction, and dependence and withdrawal reactions.",
+      "uncertainty": []
+    },
+    {
+      "id": "clin_flurazepam-dalmane-boxed-warning-2026-12-18",
+      "domain": "boxed-warning",
+      "entity": {
+        "kind": "treatment",
+        "slug": "flurazepam-dalmane",
+        "file": "data/treatments/medications/flurazepam-Dalmane-v2.json"
+      },
+      "attribute": "clinical_profile.safety.black_box_warning",
+      "apply": {
+        "op": "append",
+        "text": "The use of benzodiazepines, including flurazepam, exposes users to risks of abuse, misuse, and addiction, which can lead to overdose or death. The continued use of benzodiazepines, including flurazepam, may lead to clinically significant physical dependence. Abrupt discontinuation or rapid dosage reduction of flurazepam after continued use may precipitate acute withdrawal reactions, which can be life-threatening."
+      },
+      "changeKind": "correction",
+      "riskTier": "clinical",
+      "sources": [
+        {
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=8f476891-1346-4e8c-ac1b-f8cbdc64f5a1",
+          "retrievedAt": "2026-12-18T19:03:53Z",
+          "quote": "WARNING: RISKS FROM CONCOMITANT USE WITH OPIOIDS; ABUSE, MISUSE, AND ADDICTION; and DEPENDENCE AND WITHDRAWAL REACTIONS",
+          "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+          "usage": "public-facts-cited",
+          "label": "FLURAZEPAM HYDROCHLORIDE CAPSULE [CHARTWELL RX, LLC] - DailyMed setid 8f476891-1346-4e8c-ac1b-f8cbdc64f5a1, published Oct 30, 2024"
+        },
+        {
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=8f476891-1346-4e8c-ac1b-f8cbdc64f5a1",
+          "retrievedAt": "2026-12-18T19:03:53Z",
+          "quote": "The use of benzodiazepines, including flurazepam hydrochloride capsules, exposes users to risks of abuse, misuse, and addiction, which can lead to overdose or death.",
+          "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+          "usage": "public-facts-cited",
+          "label": "FLURAZEPAM HYDROCHLORIDE CAPSULE [CHARTWELL RX, LLC] - DailyMed setid 8f476891-1346-4e8c-ac1b-f8cbdc64f5a1, published Oct 30, 2024"
+        },
+        {
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=8f476891-1346-4e8c-ac1b-f8cbdc64f5a1",
+          "retrievedAt": "2026-12-18T19:03:53Z",
+          "quote": "The continued use of benzodiazepines, including flurazepam hydrochloride capsules, may lead to clinically significant physical dependence.",
+          "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+          "usage": "public-facts-cited",
+          "label": "FLURAZEPAM HYDROCHLORIDE CAPSULE [CHARTWELL RX, LLC] - DailyMed setid 8f476891-1346-4e8c-ac1b-f8cbdc64f5a1, published Oct 30, 2024"
+        },
+        {
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=8f476891-1346-4e8c-ac1b-f8cbdc64f5a1",
+          "retrievedAt": "2026-12-18T19:03:53Z",
+          "quote": "Abrupt discontinuation or rapid dosage reduction of flurazepam hydrochloride capsules after continued use may precipitate acute withdrawal reactions, which can be life-threatening.",
+          "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+          "usage": "public-facts-cited",
+          "label": "FLURAZEPAM HYDROCHLORIDE CAPSULE [CHARTWELL RX, LLC] - DailyMed setid 8f476891-1346-4e8c-ac1b-f8cbdc64f5a1, published Oct 30, 2024"
+        }
+      ],
+      "rationale": "The record carried the opioid-combination part of the benzodiazepine boxed warning only; the label's boxed warning also covers abuse, misuse and addiction, and dependence and withdrawal reactions.",
+      "uncertainty": []
+    },
+    {
+      "id": "clin_lorazepam-ativan-boxed-warning-2026-12-18",
+      "domain": "boxed-warning",
+      "entity": {
+        "kind": "treatment",
+        "slug": "lorazepam-ativan",
+        "file": "data/treatments/medications/lorazepam-Ativan-v2.json"
+      },
+      "attribute": "clinical_profile.safety.black_box_warning",
+      "apply": {
+        "op": "append",
+        "text": "The use of benzodiazepines, including lorazepam, exposes users to risks of abuse, misuse, and addiction, which can lead to overdose or death. The continued use of benzodiazepines, including lorazepam, may lead to clinically significant physical dependence. Abrupt discontinuation or rapid dosage reduction of lorazepam after continued use may precipitate acute withdrawal reactions, which can be life-threatening."
+      },
+      "changeKind": "correction",
+      "riskTier": "clinical",
+      "sources": [
+        {
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=89057c93-8155-4040-acec-64e877bd2b4c",
+          "retrievedAt": "2026-12-18T19:03:53Z",
+          "quote": "WARNING: RISKS FROM CONCOMITANT USE WITH OPIOIDS; ABUSE, MISUSE, AND ADDICTION; and DEPENDENCE AND WITHDRAWAL REACTIONS",
+          "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+          "usage": "public-facts-cited",
+          "label": "ATIVAN (LORAZEPAM) TABLET [BAUSCH HEALTH US LLC] - DailyMed setid 89057c93-8155-4040-acec-64e877bd2b4c, published Nov 26, 2025"
+        },
+        {
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=89057c93-8155-4040-acec-64e877bd2b4c",
+          "retrievedAt": "2026-12-18T19:03:53Z",
+          "quote": "The use of benzodiazepines, including Ativan, exposes users to risks of abuse, misuse, and addiction, which can lead to overdose or death.",
+          "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+          "usage": "public-facts-cited",
+          "label": "ATIVAN (LORAZEPAM) TABLET [BAUSCH HEALTH US LLC] - DailyMed setid 89057c93-8155-4040-acec-64e877bd2b4c, published Nov 26, 2025"
+        },
+        {
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=89057c93-8155-4040-acec-64e877bd2b4c",
+          "retrievedAt": "2026-12-18T19:03:53Z",
+          "quote": "The continued use of benzodiazepines, including Ativan, may lead to clinically significant physical dependence.",
+          "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+          "usage": "public-facts-cited",
+          "label": "ATIVAN (LORAZEPAM) TABLET [BAUSCH HEALTH US LLC] - DailyMed setid 89057c93-8155-4040-acec-64e877bd2b4c, published Nov 26, 2025"
+        },
+        {
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=89057c93-8155-4040-acec-64e877bd2b4c",
+          "retrievedAt": "2026-12-18T19:03:53Z",
+          "quote": "Abrupt discontinuation or rapid dosage reduction of Ativan after continued use may precipitate acute withdrawal reactions, which can be life-threatening.",
+          "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+          "usage": "public-facts-cited",
+          "label": "ATIVAN (LORAZEPAM) TABLET [BAUSCH HEALTH US LLC] - DailyMed setid 89057c93-8155-4040-acec-64e877bd2b4c, published Nov 26, 2025"
+        }
+      ],
+      "rationale": "The record carried the opioid-combination part of the benzodiazepine boxed warning only; the label's boxed warning also covers abuse, misuse and addiction, and dependence and withdrawal reactions.",
+      "uncertainty": []
+    },
+    {
+      "id": "clin_oxazepam-serax-boxed-warning-2026-12-18",
+      "domain": "boxed-warning",
+      "entity": {
+        "kind": "treatment",
+        "slug": "oxazepam-serax",
+        "file": "data/treatments/medications/oxazepam-Serax-v2.json"
+      },
+      "attribute": "clinical_profile.safety.black_box_warning",
+      "apply": {
+        "op": "append",
+        "text": "The use of benzodiazepines, including oxazepam, exposes users to risks of abuse, misuse, and addiction, which can lead to overdose or death. The continued use of benzodiazepines, including oxazepam, may lead to clinically significant physical dependence. Abrupt discontinuation or rapid dosage reduction of oxazepam after continued use may precipitate acute withdrawal reactions, which can be life-threatening."
+      },
+      "changeKind": "correction",
+      "riskTier": "clinical",
+      "sources": [
+        {
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=bb6d9142-3647-4591-8f84-31b61b755634",
+          "retrievedAt": "2026-12-18T19:03:53Z",
+          "quote": "WARNING: RISKS FROM CONCOMITANT USE WITH OPIOIDS; ABUSE, MISUSE, AND ADDICTION; and DEPENDENCE AND WITHDRAWAL REACTIONS",
+          "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+          "usage": "public-facts-cited",
+          "label": "OXAZEPAM CAPSULE [EPIC PHARMA, LLC] - DailyMed setid bb6d9142-3647-4591-8f84-31b61b755634, published Oct 02, 2026"
+        },
+        {
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=bb6d9142-3647-4591-8f84-31b61b755634",
+          "retrievedAt": "2026-12-18T19:03:53Z",
+          "quote": "The use of benzodiazepines, including oxazepam, exposes users to risks of abuse, misuse, and addiction, which can lead to overdose or death.",
+          "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+          "usage": "public-facts-cited",
+          "label": "OXAZEPAM CAPSULE [EPIC PHARMA, LLC] - DailyMed setid bb6d9142-3647-4591-8f84-31b61b755634, published Oct 02, 2026"
+        },
+        {
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=bb6d9142-3647-4591-8f84-31b61b755634",
+          "retrievedAt": "2026-12-18T19:03:53Z",
+          "quote": "The continued use of benzodiazepines, including oxazepam, may lead to clinically significant physical dependence.",
+          "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+          "usage": "public-facts-cited",
+          "label": "OXAZEPAM CAPSULE [EPIC PHARMA, LLC] - DailyMed setid bb6d9142-3647-4591-8f84-31b61b755634, published Oct 02, 2026"
+        },
+        {
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=bb6d9142-3647-4591-8f84-31b61b755634",
+          "retrievedAt": "2026-12-18T19:03:53Z",
+          "quote": "Abrupt discontinuation or rapid dosage reduction of oxazepam after continued use may precipitate acute withdrawal reactions, which can be life-threatening.",
+          "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+          "usage": "public-facts-cited",
+          "label": "OXAZEPAM CAPSULE [EPIC PHARMA, LLC] - DailyMed setid bb6d9142-3647-4591-8f84-31b61b755634, published Oct 02, 2026"
+        }
+      ],
+      "rationale": "The record carried the opioid-combination part of the benzodiazepine boxed warning only; the label's boxed warning also covers abuse, misuse and addiction, and dependence and withdrawal reactions.",
+      "uncertainty": []
+    },
+    {
+      "id": "clin_quazepam-boxed-warning-2026-12-18",
+      "domain": "boxed-warning",
+      "entity": {
+        "kind": "treatment",
+        "slug": "quazepam",
+        "file": "data/treatments/medications/quazepam-Doral-v2.json"
+      },
+      "attribute": "clinical_profile.safety.black_box_warning",
+      "apply": {
+        "op": "append",
+        "text": "The use of benzodiazepines, including quazepam, exposes users to risks of abuse, misuse, and addiction, which can lead to overdose or death. The continued use of benzodiazepines, including quazepam, may lead to clinically significant physical dependence. Abrupt discontinuation or rapid dosage reduction of quazepam after continued use may precipitate acute withdrawal reactions, which can be life-threatening."
+      },
+      "changeKind": "correction",
+      "riskTier": "clinical",
+      "sources": [
+        {
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=f7d63f3f-5303-48ab-bce2-35fd62c45799",
+          "retrievedAt": "2026-12-18T19:03:53Z",
+          "quote": "WARNING: RISKS FROM CONCOMITANT USE WITH OPIOIDS; ABUSE, MISUSE, AND ADDICTION; and DEPENDENCE AND WITHDRAWAL REACTIONS",
+          "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+          "usage": "public-facts-cited",
+          "label": "QUAZEPAM TABLET [ATLAND PHARMACEUTICALS, LLC] - DailyMed setid f7d63f3f-5303-48ab-bce2-35fd62c45799, published Dec 14, 2026"
+        },
+        {
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=f7d63f3f-5303-48ab-bce2-35fd62c45799",
+          "retrievedAt": "2026-12-18T19:03:53Z",
+          "quote": "The use of benzodiazepines, including Quazepam Tablets, exposes users to risks of abuse, misuse, and addiction, which can lead to overdose or death.",
+          "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+          "usage": "public-facts-cited",
+          "label": "QUAZEPAM TABLET [ATLAND PHARMACEUTICALS, LLC] - DailyMed setid f7d63f3f-5303-48ab-bce2-35fd62c45799, published Dec 14, 2026"
+        },
+        {
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=f7d63f3f-5303-48ab-bce2-35fd62c45799",
+          "retrievedAt": "2026-12-18T19:03:53Z",
+          "quote": "The continued use of benzodiazepines, including Quazepam Tablets, may lead to clinically significant physical dependence.",
+          "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+          "usage": "public-facts-cited",
+          "label": "QUAZEPAM TABLET [ATLAND PHARMACEUTICALS, LLC] - DailyMed setid f7d63f3f-5303-48ab-bce2-35fd62c45799, published Dec 14, 2026"
+        },
+        {
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=f7d63f3f-5303-48ab-bce2-35fd62c45799",
+          "retrievedAt": "2026-12-18T19:03:53Z",
+          "quote": "Abrupt discontinuation or rapid dosage reduction of Quazepam Tablets after continued use may precipitate acute withdrawal reactions, which can be life-threatening.",
+          "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+          "usage": "public-facts-cited",
+          "label": "QUAZEPAM TABLET [ATLAND PHARMACEUTICALS, LLC] - DailyMed setid f7d63f3f-5303-48ab-bce2-35fd62c45799, published Dec 14, 2026"
+        }
+      ],
+      "rationale": "The record carried the opioid-combination part of the benzodiazepine boxed warning only; the label's boxed warning also covers abuse, misuse and addiction, and dependence and withdrawal reactions.",
+      "uncertainty": []
+    },
+    {
+      "id": "clin_temazepam-restoril-boxed-warning-2026-12-18",
+      "domain": "boxed-warning",
+      "entity": {
+        "kind": "treatment",
+        "slug": "temazepam-restoril",
+        "file": "data/treatments/medications/temazepam-Restoril-v2.json"
+      },
+      "attribute": "clinical_profile.safety.black_box_warning",
+      "apply": {
+        "op": "append",
+        "text": "The use of benzodiazepines, including temazepam, exposes users to risks of abuse, misuse, and addiction, which can lead to overdose or death. The continued use of benzodiazepines, including temazepam, may lead to clinically significant physical dependence. Abrupt discontinuation or rapid dosage reduction of temazepam after continued use may precipitate acute withdrawal reactions, which can be life-threatening."
+      },
+      "changeKind": "correction",
+      "riskTier": "clinical",
+      "sources": [
+        {
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=bc56f7fd-1aaf-48ff-8aa7-d467e59e1015",
+          "retrievedAt": "2026-12-18T19:03:53Z",
+          "quote": "WARNING: RISKS FROM CONCOMITANT USE WITH OPIOIDS; ABUSE, MISUSE, AND ADDICTION; and DEPENDENCE AND WITHDRAWAL REACTIONS",
+          "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+          "usage": "public-facts-cited",
+          "label": "RESTORIL (TEMAZEPAM) CAPSULE [SPECGX LLC] - DailyMed setid bc56f7fd-1aaf-48ff-8aa7-d467e59e1015, published Jun 15, 2026"
+        },
+        {
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=bc56f7fd-1aaf-48ff-8aa7-d467e59e1015",
+          "retrievedAt": "2026-12-18T19:03:53Z",
+          "quote": "The use of benzodiazepines, including Restoril, exposes users to risks of abuse, misuse, and addiction, which can lead to overdose or death.",
+          "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+          "usage": "public-facts-cited",
+          "label": "RESTORIL (TEMAZEPAM) CAPSULE [SPECGX LLC] - DailyMed setid bc56f7fd-1aaf-48ff-8aa7-d467e59e1015, published Jun 15, 2026"
+        },
+        {
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=bc56f7fd-1aaf-48ff-8aa7-d467e59e1015",
+          "retrievedAt": "2026-12-18T19:03:53Z",
+          "quote": "The continued use of benzodiazepines, including Restoril, may lead to clinically significant physical dependence.",
+          "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+          "usage": "public-facts-cited",
+          "label": "RESTORIL (TEMAZEPAM) CAPSULE [SPECGX LLC] - DailyMed setid bc56f7fd-1aaf-48ff-8aa7-d467e59e1015, published Jun 15, 2026"
+        },
+        {
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=bc56f7fd-1aaf-48ff-8aa7-d467e59e1015",
+          "retrievedAt": "2026-12-18T19:03:53Z",
+          "quote": "Abrupt discontinuation or rapid dosage reduction of Restoril after continued use may precipitate acute withdrawal reactions, which can be life-threatening.",
+          "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+          "usage": "public-facts-cited",
+          "label": "RESTORIL (TEMAZEPAM) CAPSULE [SPECGX LLC] - DailyMed setid bc56f7fd-1aaf-48ff-8aa7-d467e59e1015, published Jun 15, 2026"
+        }
+      ],
+      "rationale": "The record carried the opioid-combination part of the benzodiazepine boxed warning only; the label's boxed warning also covers abuse, misuse and addiction, and dependence and withdrawal reactions.",
+      "uncertainty": []
+    },
+    {
+      "id": "clin_triazolam-halcion-boxed-warning-2026-12-18",
+      "domain": "boxed-warning",
+      "entity": {
+        "kind": "treatment",
+        "slug": "triazolam-halcion",
+        "file": "data/treatments/medications/triazolam-Halcion-v2.json"
+      },
+      "attribute": "clinical_profile.safety.black_box_warning",
+      "apply": {
+        "op": "append",
+        "text": "The use of benzodiazepines, including triazolam, exposes users to risks of abuse, misuse, and addiction, which can lead to overdose or death. The continued use of benzodiazepines, including triazolam, may lead to clinically significant physical dependence. Abrupt discontinuation or rapid dosage reduction of triazolam after continued use may precipitate acute withdrawal reactions, which can be life-threatening."
+      },
+      "changeKind": "correction",
+      "riskTier": "clinical",
+      "sources": [
+        {
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=a0c99f0b-4122-4611-9b53-80fadfceacb6",
+          "retrievedAt": "2026-12-18T19:03:53Z",
+          "quote": "WARNING: RISKS FROM CONCOMITANT USE WITH OPIOIDS; ABUSE, MISUSE, AND ADDICTION; and DEPENDENCE AND WITHDRAWAL REACTIONS",
+          "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+          "usage": "public-facts-cited",
+          "label": "TRIAZOLAM TABLET [INGENUS PHARMACEUTICALS, LLC] - DailyMed setid a0c99f0b-4122-4611-9b53-80fadfceacb6, published Dec 11, 2026"
+        },
+        {
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=a0c99f0b-4122-4611-9b53-80fadfceacb6",
+          "retrievedAt": "2026-12-18T19:03:53Z",
+          "quote": "The use of benzodiazepines, including triazolam, exposes users to risks of abuse, misuse, and addiction, which can lead to overdose or death.",
+          "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+          "usage": "public-facts-cited",
+          "label": "TRIAZOLAM TABLET [INGENUS PHARMACEUTICALS, LLC] - DailyMed setid a0c99f0b-4122-4611-9b53-80fadfceacb6, published Dec 11, 2026"
+        },
+        {
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=a0c99f0b-4122-4611-9b53-80fadfceacb6",
+          "retrievedAt": "2026-12-18T19:03:53Z",
+          "quote": "The continued use of benzodiazepines, including triazolam, may lead to clinically significant physical dependence.",
+          "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+          "usage": "public-facts-cited",
+          "label": "TRIAZOLAM TABLET [INGENUS PHARMACEUTICALS, LLC] - DailyMed setid a0c99f0b-4122-4611-9b53-80fadfceacb6, published Dec 11, 2026"
+        },
+        {
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=a0c99f0b-4122-4611-9b53-80fadfceacb6",
+          "retrievedAt": "2026-12-18T19:03:53Z",
+          "quote": "Abrupt discontinuation or rapid dosage reduction of triazolam after continued use may precipitate acute withdrawal reactions, which can be life-threatening.",
+          "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+          "usage": "public-facts-cited",
+          "label": "TRIAZOLAM TABLET [INGENUS PHARMACEUTICALS, LLC] - DailyMed setid a0c99f0b-4122-4611-9b53-80fadfceacb6, published Dec 11, 2026"
+        }
+      ],
+      "rationale": "The record carried the opioid-combination part of the benzodiazepine boxed warning only; the label's boxed warning also covers abuse, misuse and addiction, and dependence and withdrawal reactions.",
+      "uncertainty": []
+    },
+    {
+      "id": "clin_clorazepate-tranxene-boxed-warning-2026-12-18",
+      "domain": "boxed-warning",
+      "entity": {
+        "kind": "treatment",
+        "slug": "clorazepate-tranxene",
+        "file": "data/treatments/medications/clorazepate-Tranxene-v2.json"
+      },
+      "attribute": "clinical_profile.safety.black_box_warning",
+      "apply": {
+        "op": "set",
+        "text": "Concomitant use of benzodiazepines and opioids may result in profound sedation, respiratory depression, coma, and death. The use of benzodiazepines, including clorazepate, exposes users to risks of abuse, misuse, and addiction, which can lead to overdose or death. The continued use of benzodiazepines, including clorazepate, may lead to clinically significant physical dependence. Abrupt discontinuation or rapid dosage reduction of clorazepate after continued use may precipitate acute withdrawal reactions, which can be life-threatening."
+      },
+      "changeKind": "correction",
+      "riskTier": "clinical",
+      "sources": [
+        {
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=499a6989-8912-44b7-b1eb-ee8f85ae378f",
+          "retrievedAt": "2026-12-18T19:03:53Z",
+          "quote": "WARNING: RISKS FROM CONCOMITANT USE WITH OPIOIDS; ABUSE, MISUSE, AND ADDICTION; and DEPENDENCE AND WITHDRAWAL REACTIONS",
+          "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+          "usage": "public-facts-cited",
+          "label": "CLORAZEPATE DIPOTASSIUM TABLET [SUN PHARMACEUTICAL INDUSTRIES, INC.] - DailyMed setid 499a6989-8912-44b7-b1eb-ee8f85ae378f, published n/a"
+        },
+        {
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=499a6989-8912-44b7-b1eb-ee8f85ae378f",
+          "retrievedAt": "2026-12-18T19:03:53Z",
+          "quote": "Concomitant use of benzodiazepines and opioids may result in profound sedation, respiratory depression, coma, and death.",
+          "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+          "usage": "public-facts-cited",
+          "label": "CLORAZEPATE DIPOTASSIUM TABLET [SUN PHARMACEUTICAL INDUSTRIES, INC.] - DailyMed setid 499a6989-8912-44b7-b1eb-ee8f85ae378f, published n/a"
+        },
+        {
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=499a6989-8912-44b7-b1eb-ee8f85ae378f",
+          "retrievedAt": "2026-12-18T19:03:53Z",
+          "quote": "The use of benzodiazepines, including clorazepate dipotassium, exposes users to risks of abuse, misuse, and addiction, which can lead to overdose or death.",
+          "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+          "usage": "public-facts-cited",
+          "label": "CLORAZEPATE DIPOTASSIUM TABLET [SUN PHARMACEUTICAL INDUSTRIES, INC.] - DailyMed setid 499a6989-8912-44b7-b1eb-ee8f85ae378f, published n/a"
+        },
+        {
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=499a6989-8912-44b7-b1eb-ee8f85ae378f",
+          "retrievedAt": "2026-12-18T19:03:53Z",
+          "quote": "The continued use of benzodiazepines, including clorazepate dipotassium, may lead to clinically significant physical dependence.",
+          "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+          "usage": "public-facts-cited",
+          "label": "CLORAZEPATE DIPOTASSIUM TABLET [SUN PHARMACEUTICAL INDUSTRIES, INC.] - DailyMed setid 499a6989-8912-44b7-b1eb-ee8f85ae378f, published n/a"
+        },
+        {
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=499a6989-8912-44b7-b1eb-ee8f85ae378f",
+          "retrievedAt": "2026-12-18T19:03:53Z",
+          "quote": "Abrupt discontinuation or rapid dosage reduction of clorazepate dipotassium after continued use may precipitate acute withdrawal reactions, which can be life-threatening.",
+          "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+          "usage": "public-facts-cited",
+          "label": "CLORAZEPATE DIPOTASSIUM TABLET [SUN PHARMACEUTICAL INDUSTRIES, INC.] - DailyMed setid 499a6989-8912-44b7-b1eb-ee8f85ae378f, published n/a"
+        }
+      ],
+      "rationale": "The record said clorazepate 'does not carry a separate boxed warning beyond the class warnings'; its label carries the benzodiazepine boxed warning itself. Replaced with the label's sentences.",
+      "uncertainty": []
+    },
+    {
+      "id": "clin_amitriptyline-chlordiazepoxide-limbitrol-boxed-warning-2026-12-18",
+      "domain": "boxed-warning",
+      "entity": {
+        "kind": "treatment",
+        "slug": "amitriptyline-chlordiazepoxide-limbitrol",
+        "file": "data/treatments/medications/amitriptyline-chlordiazepoxide-Limbitrol-v2.json"
+      },
+      "attribute": "clinical_profile.safety.black_box_warning",
+      "apply": {
+        "op": "prepend",
+        "text": "Concomitant use of benzodiazepines and opioids may result in profound sedation, respiratory depression, coma, and death. The use of benzodiazepines, including chlordiazepoxide and amitriptyline, exposes users to risks of abuse, misuse, and addiction, which can lead to overdose or death. The continued use of benzodiazepines, including chlordiazepoxide and amitriptyline, may lead to clinically significant physical dependence. Abrupt discontinuation or rapid dosage reduction after continued use may precipitate acute withdrawal reactions, which can be life-threatening."
+      },
+      "changeKind": "correction",
+      "riskTier": "clinical",
+      "sources": [
+        {
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=66a756f2-ac77-451c-a19a-08896d73b15c",
+          "retrievedAt": "2026-12-18T19:03:53Z",
+          "quote": "WARNING: RISKS FROM CONCOMITANT USE WITH OPIOIDS; ABUSE, MISUSE, AND ADDICTION; DEPENDENCE AND WITHDRAWAL REACTIONS; and SUICIDAL THOUGHTS AND BEHAVIORS",
+          "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+          "usage": "public-facts-cited",
+          "label": "CHLORDIAZEPOXIDE AND AMITRIPTYLINE HYDROCHLORIDE TABLET, FILM COATED [MYLAN PHARMACEUTICALS INC.] - DailyMed setid 66a756f2-ac77-451c-a19a-08896d73b15c, published Apr 17, 2026"
+        },
+        {
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=66a756f2-ac77-451c-a19a-08896d73b15c",
+          "retrievedAt": "2026-12-18T19:03:53Z",
+          "quote": "Concomitant use of benzodiazepines and opioids may result in profound sedation, respiratory depression, coma, and death.",
+          "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+          "usage": "public-facts-cited",
+          "label": "CHLORDIAZEPOXIDE AND AMITRIPTYLINE HYDROCHLORIDE TABLET, FILM COATED [MYLAN PHARMACEUTICALS INC.] - DailyMed setid 66a756f2-ac77-451c-a19a-08896d73b15c, published Apr 17, 2026"
+        },
+        {
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=66a756f2-ac77-451c-a19a-08896d73b15c",
+          "retrievedAt": "2026-12-18T19:03:53Z",
+          "quote": "The use of benzodiazepines, including chlordiazepoxide and amitriptyline hydrochloride tablets, exposes users to risks of abuse, misuse, and addiction, which can lead to overdose or death.",
+          "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+          "usage": "public-facts-cited",
+          "label": "CHLORDIAZEPOXIDE AND AMITRIPTYLINE HYDROCHLORIDE TABLET, FILM COATED [MYLAN PHARMACEUTICALS INC.] - DailyMed setid 66a756f2-ac77-451c-a19a-08896d73b15c, published Apr 17, 2026"
+        },
+        {
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=66a756f2-ac77-451c-a19a-08896d73b15c",
+          "retrievedAt": "2026-12-18T19:03:53Z",
+          "quote": "The continued use of benzodiazepines, including chlordiazepoxide and amitriptyline hydrochloride tablets, may lead to clinically significant physical dependence.",
+          "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+          "usage": "public-facts-cited",
+          "label": "CHLORDIAZEPOXIDE AND AMITRIPTYLINE HYDROCHLORIDE TABLET, FILM COATED [MYLAN PHARMACEUTICALS INC.] - DailyMed setid 66a756f2-ac77-451c-a19a-08896d73b15c, published Apr 17, 2026"
+        },
+        {
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=66a756f2-ac77-451c-a19a-08896d73b15c",
+          "retrievedAt": "2026-12-18T19:03:53Z",
+          "quote": "Abrupt discontinuation or rapid dosage reduction of chlordiazepoxide and amitriptyline hydrochloride tablets after continued use may precipitate acute withdrawal reactions, which can be life-threatening.",
+          "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+          "usage": "public-facts-cited",
+          "label": "CHLORDIAZEPOXIDE AND AMITRIPTYLINE HYDROCHLORIDE TABLET, FILM COATED [MYLAN PHARMACEUTICALS INC.] - DailyMed setid 66a756f2-ac77-451c-a19a-08896d73b15c, published Apr 17, 2026"
+        }
+      ],
+      "rationale": "The record carried the antidepressant suicidality warning only; the chlordiazepoxide-amitriptyline label's boxed warning also carries the full benzodiazepine warning.",
+      "uncertainty": []
+    },
+    {
+      "id": "clin_midazolam-versed-nayzilam-boxed-warning-2026-12-18",
+      "domain": "boxed-warning",
+      "entity": {
+        "kind": "treatment",
+        "slug": "midazolam-versed-nayzilam",
+        "file": "data/treatments/medications/midazolam-Versed-v2.json"
+      },
+      "attribute": "clinical_profile.safety.black_box_warning",
+      "apply": {
+        "op": "append",
+        "text": "The use of benzodiazepines, including midazolam (Nayzilam), exposes users to risks of abuse, misuse, and addiction, which can lead to overdose or death. The continued use of benzodiazepines may lead to clinically significant physical dependence; if the nasal spray is used more frequently than recommended, abrupt discontinuation or rapid dosage reduction may precipitate acute withdrawal reactions, which can be life-threatening. Intravenous midazolam has been associated with respiratory depression and respiratory arrest, especially when used for sedation in noncritical care settings, and should be used only in hospital or ambulatory care settings, including physicians' and dental offices, that provide for continuous monitoring of respiratory and cardiac function."
+      },
+      "changeKind": "correction",
+      "riskTier": "clinical",
+      "sources": [
+        {
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2b29422e-54d5-4a49-8522-e9cf752368c3",
+          "retrievedAt": "2026-12-18T19:03:53Z",
+          "quote": "WARNING: RISKS FROM CONCOMITANT USE WITH OPIOIDS; ABUSE, MISUSE, AND ADDICTION; and DEPENDENCE AND WITHDRAWAL REACTIONS",
+          "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+          "usage": "public-facts-cited",
+          "label": "NAYZILAM (MIDAZOLAM) SPRAY [UCB, INC.] - DailyMed setid 2b29422e-54d5-4a49-8522-e9cf752368c3, published Oct 19, 2026"
+        },
+        {
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2b29422e-54d5-4a49-8522-e9cf752368c3",
+          "retrievedAt": "2026-12-18T19:03:53Z",
+          "quote": "The use of benzodiazepines, including NAYZILAM, exposes users to risks of abuse, misuse, and addiction, which can lead to overdose or death.",
+          "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+          "usage": "public-facts-cited",
+          "label": "NAYZILAM (MIDAZOLAM) SPRAY [UCB, INC.] - DailyMed setid 2b29422e-54d5-4a49-8522-e9cf752368c3, published Oct 19, 2026"
+        },
+        {
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2b29422e-54d5-4a49-8522-e9cf752368c3",
+          "retrievedAt": "2026-12-18T19:03:53Z",
+          "quote": "The continued use of benzodiazepines may lead to clinically significant physical dependence.",
+          "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+          "usage": "public-facts-cited",
+          "label": "NAYZILAM (MIDAZOLAM) SPRAY [UCB, INC.] - DailyMed setid 2b29422e-54d5-4a49-8522-e9cf752368c3, published Oct 19, 2026"
+        },
+        {
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2b29422e-54d5-4a49-8522-e9cf752368c3",
+          "retrievedAt": "2026-12-18T19:03:53Z",
+          "quote": "if used more frequently than recommended abrupt discontinuation or rapid dosage reduction of NAYZILAM may precipitate acute withdrawal reactions, which can be life-threatening",
+          "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+          "usage": "public-facts-cited",
+          "label": "NAYZILAM (MIDAZOLAM) SPRAY [UCB, INC.] - DailyMed setid 2b29422e-54d5-4a49-8522-e9cf752368c3, published Oct 19, 2026"
+        },
+        {
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=8b690f5c-2923-4c34-a8f7-11af5f546b62",
+          "retrievedAt": "2026-12-18T19:03:53Z",
+          "quote": "Intravenous midazolam hydrochloride has been associated with respiratory depression and respiratory arrest, especially when used for sedation in noncritical care settings.",
+          "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+          "usage": "public-facts-cited",
+          "label": "MIDAZOLAM HYDROCHLORIDE INJECTION, SOLUTION [HERITAGE PHARMACEUTICALS INC. D/B/A AVET PHARMACEUTICALS INC.] - DailyMed setid 8b690f5c-2923-4c34-a8f7-11af5f546b62, published Aug 31, 2026"
+        },
+        {
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=8b690f5c-2923-4c34-a8f7-11af5f546b62",
+          "retrievedAt": "2026-12-18T19:03:53Z",
+          "quote": "Intravenous midazolam hydrochloride should be used only in hospital or ambulatory care settings, including physicians' and dental offices, that provide for continuous monitoring of respiratory and cardiac function",
+          "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+          "usage": "public-facts-cited",
+          "label": "MIDAZOLAM HYDROCHLORIDE INJECTION, SOLUTION [HERITAGE PHARMACEUTICALS INC. D/B/A AVET PHARMACEUTICALS INC.] - DailyMed setid 8b690f5c-2923-4c34-a8f7-11af5f546b62, published Aug 31, 2026"
+        }
+      ],
+      "rationale": "The record carried the opioid-combination warning only; Nayzilam's boxed warning also covers abuse and dependence, and the injection's boxed warning requires a setting with continuous monitoring.",
+      "uncertainty": []
+    },
+    {
+      "id": "clin_phenobarbital-sezaby-boxed-warning-2026-12-18",
+      "domain": "boxed-warning",
+      "entity": {
+        "kind": "treatment",
+        "slug": "phenobarbital-sezaby",
+        "file": "data/treatments/medications/phenobarbital-v2.json"
+      },
+      "attribute": "clinical_profile.safety.black_box_warning",
+      "apply": {
+        "op": "append",
+        "text": "The continued use of phenobarbital may lead to clinically significant physical dependence; if Sezaby is used for a longer duration than recommended, abrupt discontinuation or rapid dosage reduction may precipitate acute withdrawal reactions, which can be life-threatening. Sezaby is not approved for use in adolescents or adults; its unapproved use in adolescents and adults exposes them to risks of abuse, misuse, and addiction, which can lead to overdose or death."
+      },
+      "changeKind": "correction",
+      "riskTier": "clinical",
+      "sources": [
+        {
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=8c7d0402-4977-4c25-bc4b-11db91339e9a",
+          "retrievedAt": "2026-12-18T19:03:53Z",
+          "quote": "WARNING: RISKS FROM CONCOMITANT USE WITH OPIOIDS; DEPENDENCE AND WITHDRAWAL REACTIONS AFTER USE OF SEZABY FOR A LONGER DURATION THAN RECOMMENDED; and ABUSE, MISUSE AND ADDICTION WITH UNAPPROVED USE IN ADOLESCENTS AND ADULTS",
+          "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+          "usage": "public-facts-cited",
+          "label": "SEZABY (PHENOBARBITAL SODIUM) INJECTION [SUN PHARMACEUTICAL INDUSTRIES, INC.] - DailyMed setid 8c7d0402-4977-4c25-bc4b-11db91339e9a, published Oct 28, 2026"
+        },
+        {
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=8c7d0402-4977-4c25-bc4b-11db91339e9a",
+          "retrievedAt": "2026-12-18T19:03:53Z",
+          "quote": "The continued use of phenobarbital may lead to clinically significant physical dependence.",
+          "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+          "usage": "public-facts-cited",
+          "label": "SEZABY (PHENOBARBITAL SODIUM) INJECTION [SUN PHARMACEUTICAL INDUSTRIES, INC.] - DailyMed setid 8c7d0402-4977-4c25-bc4b-11db91339e9a, published Oct 28, 2026"
+        },
+        {
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=8c7d0402-4977-4c25-bc4b-11db91339e9a",
+          "retrievedAt": "2026-12-18T19:03:53Z",
+          "quote": "if used for a longer duration than recommended, abrupt discontinuation or rapid dosage reduction of SEZABY may precipitate acute withdrawal reactions, which can be life-threatening",
+          "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+          "usage": "public-facts-cited",
+          "label": "SEZABY (PHENOBARBITAL SODIUM) INJECTION [SUN PHARMACEUTICAL INDUSTRIES, INC.] - DailyMed setid 8c7d0402-4977-4c25-bc4b-11db91339e9a, published Oct 28, 2026"
+        },
+        {
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=8c7d0402-4977-4c25-bc4b-11db91339e9a",
+          "retrievedAt": "2026-12-18T19:03:53Z",
+          "quote": "SEZABY is not approved for use in adolescents or adults.",
+          "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+          "usage": "public-facts-cited",
+          "label": "SEZABY (PHENOBARBITAL SODIUM) INJECTION [SUN PHARMACEUTICAL INDUSTRIES, INC.] - DailyMed setid 8c7d0402-4977-4c25-bc4b-11db91339e9a, published Oct 28, 2026"
+        },
+        {
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=8c7d0402-4977-4c25-bc4b-11db91339e9a",
+          "retrievedAt": "2026-12-18T19:03:53Z",
+          "quote": "exposes them to risks of abuse, misuse, and addiction, which can lead to overdose or death",
+          "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+          "usage": "public-facts-cited",
+          "label": "SEZABY (PHENOBARBITAL SODIUM) INJECTION [SUN PHARMACEUTICAL INDUSTRIES, INC.] - DailyMed setid 8c7d0402-4977-4c25-bc4b-11db91339e9a, published Oct 28, 2026"
+        }
+      ],
+      "rationale": "The record carried the opioid-combination warning only; Sezaby's boxed warning also covers dependence and withdrawal, and abuse with unapproved use.",
+      "uncertainty": []
+    },
+    {
+      "id": "clin_methadone-boxed-warning-2026-12-18",
+      "domain": "boxed-warning",
+      "entity": {
+        "kind": "treatment",
+        "slug": "methadone",
+        "file": "data/treatments/medications/methadone-Dolophine-v2.json"
+      },
+      "attribute": "clinical_profile.safety.black_box_warning",
+      "apply": {
+        "op": "append",
+        "text": "Accidental ingestion of even one dose of methadone, especially by children, can result in a fatal overdose of methadone. Neonatal opioid withdrawal syndrome (NOWS) is an expected and treatable outcome of use of methadone during pregnancy; NOWS may be life-threatening if not recognized and treated in the neonate. The concomitant use of methadone with all cytochrome P450 3A4, 2B6, 2C19, 2C9 or 2D6 inhibitors may result in an increase in methadone plasma concentrations, which could cause potentially fatal respiratory depression; discontinuation of concomitantly used cytochrome P450 3A4, 2B6, 2C19, or 2C9 inducers may also result in an increase in methadone plasma concentration. For detoxification and maintenance of opioid dependence, methadone should be administered in accordance with the treatment standards cited in 42 CFR Section 8, including limitations on unsupervised administration."
+      },
+      "changeKind": "correction",
+      "riskTier": "clinical",
+      "sources": [
+        {
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=50f14803-78c0-4d19-8b5d-9a9c17582ac1",
+          "retrievedAt": "2026-12-18T19:03:53Z",
+          "quote": "Accidental ingestion of even one dose of Methadone Hydrochloride Tablets, especially by children, can result in a fatal overdose of methadone",
+          "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+          "usage": "public-facts-cited",
+          "label": "METHADONE HYDROCHLORIDE TABLET [HIKMA PHARMACEUTICALS USA INC.] - DailyMed setid 50f14803-78c0-4d19-8b5d-9a9c17582ac1, published n/a"
+        },
+        {
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=50f14803-78c0-4d19-8b5d-9a9c17582ac1",
+          "retrievedAt": "2026-12-18T19:03:53Z",
+          "quote": "Neonatal opioid withdrawal syndrome (NOWS) is an expected and treatable outcome of use of Methadone Hydrochloride Tablets during pregnancy. NOWS may be life-threatening if not recognized and treated in the neonate.",
+          "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+          "usage": "public-facts-cited",
+          "label": "METHADONE HYDROCHLORIDE TABLET [HIKMA PHARMACEUTICALS USA INC.] - DailyMed setid 50f14803-78c0-4d19-8b5d-9a9c17582ac1, published n/a"
+        },
+        {
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=50f14803-78c0-4d19-8b5d-9a9c17582ac1",
+          "retrievedAt": "2026-12-18T19:03:53Z",
+          "quote": "The concomitant use of Methadone Hydrochloride Tablets with all cytochrome P450 3A4, 2B6, 2C19, 2C9 or 2D6 inhibitors may result in an increase in methadone plasma concentrations, which could cause potentially fatal respiratory depression.",
+          "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+          "usage": "public-facts-cited",
+          "label": "METHADONE HYDROCHLORIDE TABLET [HIKMA PHARMACEUTICALS USA INC.] - DailyMed setid 50f14803-78c0-4d19-8b5d-9a9c17582ac1, published n/a"
+        },
+        {
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=50f14803-78c0-4d19-8b5d-9a9c17582ac1",
+          "retrievedAt": "2026-12-18T19:03:53Z",
+          "quote": "discontinuation of concomitantly used cytochrome P450 3A4 2B6, 2C19, or 2C9 inducers may also result in an increase in methadone plasma concentration",
+          "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+          "usage": "public-facts-cited",
+          "label": "METHADONE HYDROCHLORIDE TABLET [HIKMA PHARMACEUTICALS USA INC.] - DailyMed setid 50f14803-78c0-4d19-8b5d-9a9c17582ac1, published n/a"
+        },
+        {
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=50f14803-78c0-4d19-8b5d-9a9c17582ac1",
+          "retrievedAt": "2026-12-18T19:03:53Z",
+          "quote": "For detoxification and maintenance of opioid dependence, methadone should be administered in accordance with the treatment standards cited in 42 CFR Section 8, including limitations on unsupervised administration",
+          "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+          "usage": "public-facts-cited",
+          "label": "METHADONE HYDROCHLORIDE TABLET [HIKMA PHARMACEUTICALS USA INC.] - DailyMed setid 50f14803-78c0-4d19-8b5d-9a9c17582ac1, published n/a"
+        }
+      ],
+      "rationale": "The record carried addiction and misuse, respiratory depression, QT prolongation and benzodiazepines; the current methadone tablet label's boxed warning also covers accidental ingestion, neonatal opioid withdrawal syndrome, cytochrome P450 interactions and the conditions for opioid-addiction treatment.",
+      "uncertainty": [
+        "The Dolophine brand label is no longer on DailyMed; the source is a current generic methadone hydrochloride tablet label (Hikma). The label's Opioid Analgesic REMS item (prescriber education) is not added."
+      ]
+    },
+    {
+      "id": "clin_lisdexamfetamine-vyvanse-boxed-warning-2026-12-18",
+      "domain": "boxed-warning",
+      "entity": {
+        "kind": "treatment",
+        "slug": "lisdexamfetamine-vyvanse",
+        "file": "data/treatments/medications/lisdexamfetamine-Vyvanse-v2.json"
+      },
+      "attribute": "clinical_profile.safety.black_box_warning",
+      "apply": {
+        "op": "set",
+        "text": "Vyvanse has a high potential for abuse and misuse, which can lead to the development of a substance use disorder, including addiction. Misuse and abuse of CNS stimulants, including Vyvanse, can result in overdose and death, and this risk is increased with higher doses or unapproved methods of administration, such as snorting or injection."
+      },
+      "changeKind": "correction",
+      "riskTier": "clinical",
+      "sources": [
+        {
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=704e4378-ca83-445c-8b45-3cfa51c1ecad",
+          "retrievedAt": "2026-12-18T19:03:53Z",
+          "quote": "WARNING: ABUSE, MISUSE, AND ADDICTION",
+          "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+          "usage": "public-facts-cited",
+          "label": "VYVANSE (LISDEXAMFETAMINE DIMESYLATE) CAPSULE VYVANSE (LISDEXAMFETAMINE DIMESYLATE) TABLET, CHEWABLE [TAKEDA PHARMACEUTICALS AMERICA, INC.] - DailyMed setid 704e4378-ca83-445c-8b45-3cfa51c1ecad, published May 06, 2026"
+        },
+        {
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=704e4378-ca83-445c-8b45-3cfa51c1ecad",
+          "retrievedAt": "2026-12-18T19:03:53Z",
+          "quote": "VYVANSE has a high potential for abuse and misuse, which can lead to the development of a substance use disorder, including addiction.",
+          "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+          "usage": "public-facts-cited",
+          "label": "VYVANSE (LISDEXAMFETAMINE DIMESYLATE) CAPSULE VYVANSE (LISDEXAMFETAMINE DIMESYLATE) TABLET, CHEWABLE [TAKEDA PHARMACEUTICALS AMERICA, INC.] - DailyMed setid 704e4378-ca83-445c-8b45-3cfa51c1ecad, published May 06, 2026"
+        },
+        {
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=704e4378-ca83-445c-8b45-3cfa51c1ecad",
+          "retrievedAt": "2026-12-18T19:03:53Z",
+          "quote": "Misuse and abuse of CNS stimulants, including VYVANSE, can result in overdose and death",
+          "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+          "usage": "public-facts-cited",
+          "label": "VYVANSE (LISDEXAMFETAMINE DIMESYLATE) CAPSULE VYVANSE (LISDEXAMFETAMINE DIMESYLATE) TABLET, CHEWABLE [TAKEDA PHARMACEUTICALS AMERICA, INC.] - DailyMed setid 704e4378-ca83-445c-8b45-3cfa51c1ecad, published May 06, 2026"
+        },
+        {
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=704e4378-ca83-445c-8b45-3cfa51c1ecad",
+          "retrievedAt": "2026-12-18T19:03:53Z",
+          "quote": "this risk is increased with higher doses or unapproved methods of administration, such as snorting or injection",
+          "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+          "usage": "public-facts-cited",
+          "label": "VYVANSE (LISDEXAMFETAMINE DIMESYLATE) CAPSULE VYVANSE (LISDEXAMFETAMINE DIMESYLATE) TABLET, CHEWABLE [TAKEDA PHARMACEUTICALS AMERICA, INC.] - DailyMed setid 704e4378-ca83-445c-8b45-3cfa51c1ecad, published May 06, 2026"
+        }
+      ],
+      "rationale": "The record used the boxed warning wording replaced in 2023 ('abuse and dependence'); the current label says abuse, misuse and addiction, and overdose and death.",
+      "uncertainty": []
+    },
+    {
+      "id": "clin_methylphenidate-transdermal-daytrana-boxed-warning-2026-12-18",
+      "domain": "boxed-warning",
+      "entity": {
+        "kind": "treatment",
+        "slug": "methylphenidate-transdermal-daytrana",
+        "file": "data/treatments/medications/methylphenidate-transdermal-daytrana.json"
+      },
+      "attribute": "clinical_profile.safety.black_box_warning",
+      "apply": {
+        "op": "set-v2",
+        "text": "Daytrana has a high potential for abuse and misuse, which can lead to the development of substance use disorder, including addiction. Misuse and abuse of CNS stimulants, including Daytrana, can result in overdose and death, and this risk is increased with higher doses or unapproved methods of administration, such as snorting or injection."
+      },
+      "changeKind": "correction",
+      "riskTier": "clinical",
+      "sources": [
+        {
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2c312c31-3198-4775-91ab-294e0b4b9e7f",
+          "retrievedAt": "2026-12-18T19:03:53Z",
+          "quote": "WARNING: ABUSE, MISUSE, AND ADDICTION",
+          "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+          "usage": "public-facts-cited",
+          "label": "DAYTRANA (METHYLPHENIDATE) PATCH DAYTRANA (METHYLPHENIDATE) PATCH [NOVEN THERAPEUTICS, LLC] - DailyMed setid 2c312c31-3198-4775-91ab-294e0b4b9e7f, published Nov 19, 2026"
+        },
+        {
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2c312c31-3198-4775-91ab-294e0b4b9e7f",
+          "retrievedAt": "2026-12-18T19:03:53Z",
+          "quote": "DAYTRANA has a high potential for abuse and misuse, which can lead to the development of substance use disorder, including addiction.",
+          "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+          "usage": "public-facts-cited",
+          "label": "DAYTRANA (METHYLPHENIDATE) PATCH DAYTRANA (METHYLPHENIDATE) PATCH [NOVEN THERAPEUTICS, LLC] - DailyMed setid 2c312c31-3198-4775-91ab-294e0b4b9e7f, published Nov 19, 2026"
+        },
+        {
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2c312c31-3198-4775-91ab-294e0b4b9e7f",
+          "retrievedAt": "2026-12-18T19:03:53Z",
+          "quote": "Misuse and abuse of CNS stimulants, including DAYTRANA, can result in overdose and death",
+          "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+          "usage": "public-facts-cited",
+          "label": "DAYTRANA (METHYLPHENIDATE) PATCH DAYTRANA (METHYLPHENIDATE) PATCH [NOVEN THERAPEUTICS, LLC] - DailyMed setid 2c312c31-3198-4775-91ab-294e0b4b9e7f, published Nov 19, 2026"
+        },
+        {
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2c312c31-3198-4775-91ab-294e0b4b9e7f",
+          "retrievedAt": "2026-12-18T19:03:53Z",
+          "quote": "this risk is increased with higher doses or unapproved methods of administration, such as snorting or injection",
+          "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+          "usage": "public-facts-cited",
+          "label": "DAYTRANA (METHYLPHENIDATE) PATCH DAYTRANA (METHYLPHENIDATE) PATCH [NOVEN THERAPEUTICS, LLC] - DailyMed setid 2c312c31-3198-4775-91ab-294e0b4b9e7f, published Nov 19, 2026"
+        }
+      ],
+      "rationale": "The record said only 'High potential for abuse and dependence' (pre-2023 wording); the current label says abuse, misuse and addiction, and overdose and death.",
+      "uncertainty": []
+    },
+    {
+      "id": "clin_buprenorphine-naloxone-suboxone-boxed-warning-2026-12-18",
+      "domain": "boxed-warning",
+      "entity": {
+        "kind": "treatment",
+        "slug": "buprenorphine-naloxone-suboxone",
+        "file": "data/treatments/medications/buprenorphine-naloxone-Suboxone-v2.json"
+      },
+      "attribute": "clinical_profile.safety.black_box_warning",
+      "apply": {
+        "op": "remove-to-precautions",
+        "text": ""
+      },
+      "changeKind": "correction",
+      "riskTier": "clinical",
+      "sources": [
+        {
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=8a5edcf9-828c-4f97-b671-268ab13a8ecd",
+          "retrievedAt": "2026-12-18T19:03:53Z",
+          "quote": "5.3 Managing Risks from Concomitant Use of Benzodiazepines or Other CNS Depressants",
+          "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+          "usage": "public-facts-cited",
+          "label": "SUBOXONE (BUPRENORPHINE HYDROCHLORIDE, NALOXONE HYDROCHLORIDE) FILM, SOLUBLE [INDIVIOR INC.] - DailyMed setid 8a5edcf9-828c-4f97-b671-268ab13a8ecd, published Feb 11, 2026"
+        },
+        {
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=57583c1d-9c44-4503-917d-68dba7377bd1",
+          "retrievedAt": "2026-12-18T19:03:53Z",
+          "quote": "5.3 Managing Risks from Concomitant Use of Benzodiazepines or Other CNS Depressants",
+          "publisher": "DailyMed (U.S. National Library of Medicine), current FDA label",
+          "usage": "public-facts-cited",
+          "label": "ZUBSOLV (BUPRENORPHINE HYDROCHLORIDE AND NALOXONE HYDROCHLORIDE) TABLET, ORALLY DISINTEGRATING [EDENBRIDGE PHARMACEUTICALS LLC.] - DailyMed setid 57583c1d-9c44-4503-917d-68dba7377bd1, published Jun 15, 2026"
+        }
+      ],
+      "rationale": "Neither current label (Suboxone sublingual film; Zubsolv sublingual tablet) has a boxed warning section (the validator checks each SPL for section code 34066-1). The record's 'boxed warning' is the Warnings and Precautions item on CNS depressants (5.3); its sentence moves to the precautions, so nothing is lost.",
+      "uncertainty": [],
+      "absenceChecks": [
+        {
+          "setid": "8a5edcf9-828c-4f97-b671-268ab13a8ecd",
+          "loinc": "34066-1",
+          "expect": "absent"
+        },
+        {
+          "setid": "57583c1d-9c44-4503-917d-68dba7377bd1",
+          "loinc": "34066-1",
+          "expect": "absent"
+        }
+      ]
+    },
+    {
+      "id": "clin_dapoxetine-priligy-boxed-warning-2026-12-18",
+      "domain": "boxed-warning",
+      "entity": {
+        "kind": "treatment",
+        "slug": "dapoxetine-priligy",
+        "file": "data/treatments/medications/dapoxetine-Priligy-v2.json"
+      },
+      "attribute": "clinical_profile.safety.black_box_warning",
+      "apply": {
+        "op": "remove-to-precautions",
+        "text": ""
+      },
+      "changeKind": "correction",
+      "riskTier": "clinical",
+      "sources": [],
+      "rationale": "Dapoxetine is not approved in the US, so it has no FDA label or boxed warning. The text in the boxed-warning field is a dosing precaution from consumer information; it moves, unchanged, to the precautions.",
+      "uncertainty": [],
+      "verification": "classification"
+    },
+    {
+      "id": "clin_amisulpride-solian-boxed-warning-2026-12-18",
+      "domain": "boxed-warning",
+      "entity": {
+        "kind": "treatment",
+        "slug": "amisulpride-solian",
+        "file": "data/treatments/medications/amisulpride-Solian-v2.json"
+      },
+      "attribute": "clinical_profile.safety.black_box_warning",
+      "apply": {
+        "op": "remove-to-precautions",
+        "text": ""
+      },
+      "changeKind": "correction",
+      "riskTier": "clinical",
+      "sources": [],
+      "rationale": "The field's own text says amisulpride has no US boxed warning (the antipsychotic is not FDA-approved; the FDA-approved amisulpride injection, Barhemsys, has none). Shown as 'Boxed warning: ...' it read as one; it moves, unchanged, to the precautions.",
+      "uncertainty": [],
+      "verification": "classification"
+    }
+  ]
+}

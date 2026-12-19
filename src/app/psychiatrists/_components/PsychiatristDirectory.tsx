@@ -52,8 +52,8 @@ const button =
 
 const OTHER_WAYS = [
   { title: "See a psychiatrist online", line: "Online psychiatry services, with what each costs and whether it takes insurance.", href: "/tools/online-psychiatry" },
-  { title: "Start with your regular doctor", line: "A primary care doctor can prescribe some mental health medications and refer you to a psychiatrist.", href: "/find-support#who-does-what" },
-  { title: "Not sure a psychiatrist is the right first step?", line: "What each kind of help does, side by side, or a few questions for a next step.", href: "/find-support" },
+  { title: "Start with your regular doctor", line: "A primary care doctor can prescribe some mental health medications and refer you to a psychiatrist.", href: "/find-support#kind-psychiatry" },
+  { title: "Not sure a psychiatrist is the right first step?", line: "What each kind of help does, side by side, or a few questions for a next step.", href: "/find-support#compare-therapy-psychiatry" },
 ];
 
 function OtherWays({ title = "Other ways to find care" }: { title?: string }) {

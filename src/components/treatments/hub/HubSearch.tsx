@@ -36,7 +36,8 @@ export function HubSearch({ items, label, placeholder, noun, aside, children }: 
               placeholder={placeholder}
               autoComplete="off"
               enterKeyHint="search"
-              aria-controls="treatment-hub-results"
+              // The results exist only while searching; a reference to nothing is not one.
+              aria-controls={searching ? "treatment-hub-results" : undefined}
               className="hp-field h-14 w-full rounded-full border border-separator-opaque bg-surface pl-[3.25rem] pr-12 text-[16.5px] text-label-primary shadow-control placeholder:text-label-tertiary focus:border-evergreen-600 focus:outline-none [&::-webkit-search-cancel-button]:hidden"
             />
             {query && (

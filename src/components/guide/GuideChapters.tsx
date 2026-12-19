@@ -173,10 +173,14 @@ export function GuideChapters({
         // Closed, the sheet sits off-screen: keyboard focus and screen readers must not reach it.
         inert={!current}
         tabIndex={-1}
-        className={`bg-canvas fixed z-50 overflow-y-auto overscroll-contain transition-transform duration-[420ms] [transition-timing-function:cubic-bezier(0.22,0.61,0.36,1)] focus:outline-none motion-reduce:transition-none
+        // Closed, it is also invisible once it has slid away: parked just past the
+        // edge of the screen it would otherwise show in full-page captures and
+        // print. Visibility changes at once on opening (so focus can land in the
+        // sheet) and only after the slide on closing.
+        className={`bg-canvas fixed z-50 overflow-y-auto overscroll-contain duration-[420ms] [transition-timing-function:cubic-bezier(0.22,0.61,0.36,1)] focus:outline-none motion-reduce:transition-none
           inset-x-0 bottom-0 max-h-[88vh] rounded-t-3xl
           sm:inset-y-0 sm:right-0 sm:left-auto sm:max-h-none sm:w-[min(640px,92vw)] sm:rounded-none sm:rounded-l-3xl
-          ${current ? "translate-x-0 translate-y-0 shadow-[0_24px_64px_rgba(37,41,37,0.18)]" : "translate-y-full shadow-none sm:translate-x-full sm:translate-y-0"}`}
+          ${current ? "visible translate-x-0 translate-y-0 shadow-[0_24px_64px_rgba(37,41,37,0.18)] transition-transform" : "invisible translate-y-full shadow-none transition-[transform,visibility] sm:translate-x-full sm:translate-y-0"}`}
       >
         <div className="bg-canvas/95 border-separator sticky top-0 z-10 flex items-center justify-between gap-4 border-b px-6 py-3 backdrop-blur sm:px-10">
           <p className="text-label-tertiary truncate text-[13px]">

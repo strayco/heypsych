@@ -34,6 +34,8 @@ export interface SymptomExperience {
   related: { slug: string; name: string }[];
   assessments: { label: string; href: string; relevance: string | null }[];
   whenToSeekHelp: string[];
+  /** The record names thoughts of self-harm or suicide among when to get help: urgent help shows at the top. */
+  urgent: boolean;
   lastReviewed: string | null;
 }
 
@@ -97,6 +99,7 @@ export function buildSymptomExperience(symptom: SymptomEntity): SymptomExperienc
       .filter((r): r is { slug: string; name: string } => r !== null),
     assessments: (symptom.assessmentLinks ?? []).map((a) => ({ label: a.label, href: a.href, relevance: a.relevance ?? null })),
     whenToSeekHelp: help,
+    urgent: help.some((h) => /\b(self-harm|suicid\w*|harm(?:ing)? (?:yourself|themselves)|ending (?:your|their) life)\b/i.test(h)),
     lastReviewed: symptom.lastReviewed ?? null,
   };
 }

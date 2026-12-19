@@ -256,6 +256,38 @@ export function AssessmentRenderer({ resource }: ResourceRendererProps) {
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-6">
+            {/* Crisis resources come first: a positive suicide-risk item matters more than the total or its band. */}
+            {(result.alerts ?? []).some((a: AssessmentAlert) => a.severity === "critical" || a.action === "show_crisis_resources") && (
+              <div role="alert" className="rounded-lg border border-negative-border bg-negative-tint p-4">
+                <div className="flex items-start gap-3">
+                  <AlertTriangle className="h-5 w-5 text-negative mt-0.5 shrink-0" />
+                  <div className="flex-1">
+                    <div className="mb-2 font-semibold text-negative-700">
+                      If you&apos;re having thoughts of harming yourself, help is available now
+                    </div>
+                    <div className="space-y-2 text-sm">
+                      <div className="flex items-center gap-2">
+                        <Phone className="h-4 w-4 text-negative-600" />
+                        <a href="tel:988" className="font-medium text-negative underline hover:no-underline">
+                          Call 988
+                        </a>
+                        <span className="text-negative-600">Suicide & Crisis Lifeline (24/7)</span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <MessageSquare className="h-4 w-4 text-negative-600" />
+                        <a href="sms:741741&body=HOME" className="font-medium text-negative underline hover:no-underline">
+                          Text HOME to 741741
+                        </a>
+                        <span className="text-negative-600">Crisis Text Line (24/7)</span>
+                      </div>
+                    </div>
+                    {/* The resources, not the engine's wording: HeyPsych makes no clinical risk determination. */}
+                    <p className="mt-3 text-sm text-negative-700">In immediate danger, call 911.</p>
+                  </div>
+                </div>
+              </div>
+            )}
+
             <div className="rounded-lg bg-fill-tertiary/30 py-6 text-center">
               <div className="mb-1 text-3xl font-bold text-label-primary">
                 {result.score} / {result.max}
@@ -290,45 +322,10 @@ export function AssessmentRenderer({ resource }: ResourceRendererProps) {
             {/* Typed clinical alerts with severity-based styling */}
             {result.alerts && result.alerts.length > 0 && (
               <>
-                {/* Critical alerts - Show crisis resources */}
-                {result.alerts.some((a: AssessmentAlert) => a.severity === "critical" || a.action === "show_crisis_resources") && (
-                  <div className="rounded-lg border border-negative-border bg-negative-tint p-4">
-                    <div className="flex items-start gap-3">
-                      <AlertTriangle className="h-5 w-5 text-negative mt-0.5 shrink-0" />
-                      <div className="flex-1">
-                        <div className="mb-2 font-semibold text-negative-700">
-                          If you&apos;re having thoughts of harming yourself, help is available now
-                        </div>
-                        <div className="space-y-2 text-sm">
-                          <div className="flex items-center gap-2">
-                            <Phone className="h-4 w-4 text-negative-600" />
-                            <a href="tel:988" className="font-medium text-negative underline hover:no-underline">
-                              Call 988
-                            </a>
-                            <span className="text-negative-600">Suicide & Crisis Lifeline (24/7)</span>
-                          </div>
-                          <div className="flex items-center gap-2">
-                            <MessageSquare className="h-4 w-4 text-negative-600" />
-                            <a href="sms:741741&body=HOME" className="font-medium text-negative underline hover:no-underline">
-                              Text HOME to 741741
-                            </a>
-                            <span className="text-negative-600">Crisis Text Line (24/7)</span>
-                          </div>
-                        </div>
-                        {result.alerts
-                          .filter((a: AssessmentAlert) => a.severity === "critical")
-                          .map((alert: AssessmentAlert, idx: number) => (
-                            <p key={idx} className="mt-3 text-sm text-negative-700">{alert.message}</p>
-                          ))}
-                      </div>
-                    </div>
-                  </div>
-                )}
-
                 {/* Warning alerts - Clinical attention recommended */}
                 {result.alerts.some((a: AssessmentAlert) => a.severity === "warning" && a.action !== "show_crisis_resources") && (
                   <div className="rounded-lg border border-caution-border bg-caution-tint p-4">
-                    <div className="mb-2 font-medium text-caution-700">Clinical Alert</div>
+                    <div className="mb-2 font-medium text-caution-700">About your answers</div>
                     <div className="text-sm text-caution space-y-1">
                       {result.alerts
                         .filter((a: AssessmentAlert) => a.severity === "warning")
@@ -362,7 +359,7 @@ export function AssessmentRenderer({ resource }: ResourceRendererProps) {
               result.details.alerts &&
               result.details.alerts.length > 0 && (
                 <div className="rounded-lg border border-caution-border bg-caution-tint p-4">
-                  <div className="mb-2 font-medium text-caution-700">Clinical Alert</div>
+                  <div className="mb-2 font-medium text-caution-700">About your answers</div>
                   <div className="text-sm text-caution">{result.details.alerts.join("; ")}</div>
                 </div>
               )}

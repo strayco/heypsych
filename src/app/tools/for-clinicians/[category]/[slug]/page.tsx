@@ -16,9 +16,8 @@ import {
 import { SCHEMA_TO_TAXONOMY_CATEGORY } from "@/lib/schemas/clinician-tool-v4";
 import clinicianCategoriesData from "../../../../../../data/tools-v4/taxonomies/clinician-categories.json";
 import { ClinicianToolExperience, type Replaces } from "@/components/tools/clinician/experience/ClinicianToolExperience";
+import { buildProfileChapters } from "@/components/tools/clinician/experience/profile-chapters";
 import { buildClinicianToolExperience, ESTIMATE_MAX_PROVIDERS, priceSentence, priceSummaryFor } from "@/domains/tools/clinician-experience/model";
-import type { GuideChapter } from "@/components/guide/GuideChapters";
-import { readingMinutes, teaserFrom } from "@/components/guide/guide-text";
 import {
   getSpecializedRecommendations,
   isSensibleAlternative,
@@ -182,7 +181,6 @@ export default async function ToolDetailPage({ params }: PageProps) {
   const x = buildClinicianToolExperience(tool, categoryLabel);
   const [consensusAll, { metadataMap, displayMap }, allTools] = await Promise.all([getPublicConsensus(), loadArchitectCatalog(), ClinicianToolService.loadClinicianTools()]);
   const consensus = consensusAll[slug] ?? null;
-  const guide = buildGuide(tool, x);
 
   // Where it sits in the work of a practice: the atlas's needs, the atlas's platform rule.
   const landscape = buildLandscape(metadataMap, displayMap, allTools.map((t) => ({ slug: t.slug, name: t.name, category: t.primary_category })));
@@ -229,155 +227,30 @@ export default async function ToolDetailPage({ params }: PageProps) {
           category={{ label: categoryLabel, href: `/tools/for-clinicians/${categorySlug}` }}
           categorySlug={categorySlug}
           visit={visit}
-          alternatives={alternatives}
-          recommendations={recommendations}
-          recommendationHref={(s, primary) =>
-            `/tools/for-clinicians/${SCHEMA_TO_TAXONOMY_CATEGORY[primary as ClinicianToolV4["primary_category"]] || primary}/${s}`
-          }
-          comparisons={comparisons}
-          guide={guide}
-          consensus={consensus}
+          chapters={buildProfileChapters({
+            tool,
+            x,
+            slug,
+            maxProviders: ESTIMATE_MAX_PROVIDERS,
+            alternatives,
+            recommendations,
+            recommendationHref: (s, primary) =>
+              `/tools/for-clinicians/${SCHEMA_TO_TAXONOMY_CATEGORY[primary as ClinicianToolV4["primary_category"]] || primary}/${s}`,
+            comparisons,
+            compareHref,
+            consensus,
+            lastReviewed: formatReviewDate(tool.governance?.last_reviewed ?? null),
+          })}
           coverage={coverage}
           isPlatform={isPlatform}
           replaces={replaces}
           architectHref={architectHref}
           compareHref={compareHref}
           maxProviders={ESTIMATE_MAX_PROVIDERS}
-          lastReviewed={formatReviewDate(tool.governance?.last_reviewed ?? null)}
         />
       </div>
     </>
   );
-}
-
-// ---------------------------------------------------------------------------
-// The full guide: everything that is not an explorer above.
-// ---------------------------------------------------------------------------
-
-function Prose({ children }: { children: React.ReactNode }) {
-  return <div className="text-label-secondary max-w-3xl space-y-4 text-[16px] leading-relaxed">{children}</div>;
-}
-
-function buildGuide(tool: ClinicianToolV4, x: ReturnType<typeof buildClinicianToolExperience>): GuideChapter[] {
-  const chapters: GuideChapter[] = [];
-  const about = tool.long_description || tool.short_description;
-  const audience = x.audience;
-
-  if (about) {
-    chapters.push({
-      id: "about",
-      title: `About ${tool.name}`,
-      teaser: teaserFrom([about]),
-      group: "About",
-      minutes: readingMinutes(about),
-      content: (
-        <Prose>
-          {about.split(/\n{2,}/).map((para, i) => (
-            <p key={i}>{para}</p>
-          ))}
-        </Prose>
-      ),
-    });
-  }
-
-  if (x.capabilities.length > 0) {
-    chapters.push({
-      id: "features",
-      title: "Features the vendor lists",
-      teaser: x.capabilities.slice(0, 3).map((g) => g.label).join(" · "),
-      group: "About",
-      minutes: 1,
-      content: (
-        <dl className="grid max-w-3xl gap-x-8 gap-y-5 sm:grid-cols-2">
-          {x.capabilities.map((g) => (
-            <div key={g.id}>
-              <dt className="text-label-primary text-[15px] font-semibold">{g.label}</dt>
-              <dd className="text-label-secondary mt-1 text-[15px] leading-relaxed">{g.items.join(", ")}</dd>
-            </div>
-          ))}
-        </dl>
-      ),
-    });
-  }
-
-  if (audience.roles.length > 0 || audience.settings.length > 0 || audience.sizes.length > 0) {
-    const rows = [
-      { label: "Roles", items: audience.roles },
-      { label: "Settings", items: audience.settings },
-      { label: "Practice size", items: audience.sizes },
-    ].filter((r) => r.items.length > 0);
-    chapters.push({
-      id: "audience",
-      title: "Who uses it",
-      teaser: teaserFrom([[...audience.roles, ...audience.settings].join(", ")]),
-      group: "About",
-      minutes: 1,
-      content: (
-        <dl className="max-w-3xl space-y-4">
-          {rows.map((row) => (
-            <div key={row.label}>
-              <dt className="text-label-primary text-[15px] font-semibold">{row.label}</dt>
-              <dd className="text-label-secondary mt-1 text-[15px] leading-relaxed">{row.items.join(", ")}</dd>
-            </div>
-          ))}
-        </dl>
-      ),
-    });
-  }
-
-  const company = tool.company;
-  const companyRows = company
-    ? [
-        { label: "Founded", value: company.founded_year ? String(company.founded_year) : null },
-        { label: "Headquarters", value: company.headquarters ?? null },
-        { label: "Employees", value: company.employee_count ?? null },
-        { label: "Funding", value: [company.funding_total, company.funding_stage].filter(Boolean).join(" · ") || null },
-        { label: "Customers", value: company.customer_count ?? null },
-        { label: "Investors", value: company.notable_investors?.join(", ") || null },
-      ].filter((r): r is { label: string; value: string } => Boolean(r.value))
-    : [];
-  if (companyRows.length > 0) {
-    chapters.push({
-      id: "company",
-      title: tool.company_name ? `The company: ${tool.company_name}` : "The company",
-      teaser: companyRows.slice(0, 2).map((r) => `${r.label}: ${r.value}`).join(" · "),
-      group: "About",
-      minutes: 1,
-      content: (
-        <dl className="border-separator divide-y divide-[var(--color-separator)] border-y">
-          {companyRows.map((r) => (
-            <div key={r.label} className="flex justify-between gap-6 py-3 text-[15px]">
-              <dt className="text-label-secondary">{r.label}</dt>
-              <dd className="text-label-primary text-right">{r.value}</dd>
-            </div>
-          ))}
-        </dl>
-      ),
-    });
-  }
-
-  const faqs = tool.seo?.faqs ?? [];
-  if (faqs.length > 0) {
-    chapters.push({
-      id: "questions",
-      title: "Questions clinicians ask",
-      teaser: faqs.slice(0, 2).map((f) => f.q).join(" · "),
-      group: "Questions",
-      minutes: readingMinutes(faqs.map((f) => `${f.q} ${f.a}`).join(" ")),
-      content: (
-        <dl className="max-w-3xl space-y-6">
-          {faqs.map((faq) => (
-            <div key={faq.q}>
-              <dt className="text-label-primary text-[17px] font-medium">{faq.q}</dt>
-              <dd className="text-label-secondary mt-1.5 text-[16px] leading-relaxed">{faq.a}</dd>
-            </div>
-          ))}
-        </dl>
-      ),
-    });
-  }
-
-  return chapters;
 }
 
 // Structured Data - Nuclear SEO Implementation

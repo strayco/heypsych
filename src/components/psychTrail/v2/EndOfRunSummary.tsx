@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { RotateCcw, ArrowLeft, ArrowRight, Check } from "lucide-react";
 import { InterpretationDisplay } from "./InterpretationDisplay";
 import { UsefulnessSignal } from "./UsefulnessSignal";
@@ -54,123 +55,122 @@ export function EndOfRunSummary(props: EndOfRunSummaryProps) {
     }
   }, []);
 
+  const primary =
+    "inline-flex min-h-12 w-full items-center justify-center gap-2.5 rounded-full bg-evergreen-800 px-7 text-[16px] font-semibold text-white transition-colors hover:bg-evergreen-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas sm:w-auto";
+  const secondary =
+    "inline-flex min-h-12 w-full items-center justify-center gap-2.5 rounded-full bg-white px-6 text-[16px] font-medium text-label-primary ring-1 ring-separator-opaque transition-shadow hover:shadow-elevated focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent sm:w-auto";
+
   return (
     <div className="min-h-screen bg-canvas">
-      <div className="mx-auto max-w-xl px-4 py-10 sm:py-12">
-        {/* Header */}
-        <div className="mb-8 text-center">
-          <p className="text-sm font-medium text-label-tertiary mb-3">Practice Complete</p>
-          <h1 className="text-2xl font-semibold text-label-primary sm:text-3xl">{endingTitle}</h1>
-        </div>
+      <div className="mx-auto max-w-[1320px] px-5 pb-20 pt-8 sm:px-8 sm:pt-12">
+        <div className="mx-auto max-w-[40rem]">
+          {/* Header */}
+          <p className="text-[14.5px] font-medium text-label-secondary">Practice complete</p>
+          <h1 className="hp-title mt-2">{endingTitle}</h1>
 
-        {/* Ending Narrative */}
-        <div className="rounded-2xl bg-surface-grouped border border-separator p-6 mb-8 shadow-card-2">
-          <p className="text-label-secondary leading-relaxed">{endingText}</p>
-        </div>
-
-        {/* Observations - What You Practiced */}
-        {observations.length > 0 && (
-          <div className="mb-8">
-            <h2 className="text-sm font-medium text-label-tertiary mb-4">
-              What you practiced
-            </h2>
-            <div className="space-y-2.5">
-              {observations.map((observation, index) => (
-                <div
-                  key={index}
-                  className="flex items-start gap-3 rounded-xl bg-surface border border-separator/30 px-4 py-3.5"
-                >
-                  <div className="flex h-5 w-5 items-center justify-center rounded-full bg-positive-600/20 shrink-0 mt-0.5">
-                    <Check className="h-3 w-3 text-positive-600" />
-                  </div>
-                  <p className="text-sm text-label-secondary">{observation}</p>
-                </div>
-              ))}
-            </div>
+          {/* Ending Narrative */}
+          <div className="mt-7 rounded-[24px] bg-white p-6 ring-1 ring-separator sm:p-7">
+            <p className="text-[17px] leading-[1.65] text-label-primary">{endingText}</p>
           </div>
-        )}
 
-        {/* Interpretation - Therapeutic Reflection */}
-        {interpretation && (
-          <div className="mb-8">
-            <InterpretationDisplay
-              interpretation={interpretation}
-              onTryNextRep={onCommitToRep}
-            />
-          </div>
-        )}
-
-        {/* PMF Signal */}
-        {showUsefulnessSignal && scenarioId && !usefulnessDismissed && (
-          <div className="mb-8">
-            <UsefulnessSignal
-              scenarioId={scenarioId}
-              isFirstCompletion={isFirstScenarioCompletion ?? true}
-              onComplete={() => setUsefulnessDismissed(true)}
-            />
-          </div>
-        )}
-
-        {/* CTAs */}
-        <div className="space-y-3 pt-4">
-          {showTransferButton && onProceedToTransfer ? (
-            <>
-              {/* Campus Mode: Transfer first */}
-              <button
-                onClick={onProceedToTransfer}
-                className="w-full flex items-center justify-center gap-2.5 py-3.5 rounded-xl bg-canvas-elevated text-label-primary font-semibold transition-all hover:bg-white shadow-medium hover:shadow-large"
-              >
-                <span>Continue</span>
-                <ArrowRight className="h-4 w-4" />
-              </button>
-              <button
-                onClick={onReplay}
-                className="w-full flex items-center justify-center gap-2.5 py-3.5 rounded-xl bg-surface-grouped border border-separator text-label-secondary font-medium transition-all hover:bg-fill-secondary hover:border-separator"
-              >
-                <RotateCcw className="h-4 w-4" />
-                <span>Practice Again</span>
-              </button>
-            </>
-          ) : (
-            <>
-              {/* Primary: Practice Again */}
-              <button
-                onClick={onReplay}
-                className="w-full flex items-center justify-center gap-2.5 py-3.5 rounded-xl bg-canvas-elevated text-label-primary font-semibold transition-all hover:bg-white shadow-medium hover:shadow-large"
-              >
-                <RotateCcw className="h-4 w-4" />
-                <span>Practice Again</span>
-              </button>
-
-              {/* Secondary: Try Another Scenario */}
-              {relatedScenario && onPlayRelated && (
-                <button
-                  onClick={() => {
-                    if (scenarioId) {
-                      trackRelatedClick(scenarioId, relatedScenario.id);
-                    }
-                    onPlayRelated();
-                  }}
-                  className="w-full flex items-center justify-between py-3.5 px-5 rounded-xl bg-surface-grouped border border-separator text-label-secondary transition-all hover:bg-fill-secondary hover:border-separator group"
-                >
-                  <div className="flex flex-col items-start">
-                    <span className="text-xs text-label-tertiary mb-0.5">Try another scenario</span>
-                    <span className="font-medium text-label-primary group-hover:text-label-primary">{relatedScenario.title}</span>
-                  </div>
-                  <span className="text-sm text-label-tertiary">{relatedScenario.estimatedMinutes} min</span>
-                </button>
-              )}
-
-              {/* Back Link */}
-              <button
-                onClick={onBackToScenarios}
-                className="w-full flex items-center justify-center gap-2 py-3 text-sm text-label-tertiary hover:text-label-secondary transition-colors"
-              >
-                <ArrowLeft className="h-4 w-4" />
-                <span>Back to Scenarios</span>
-              </button>
-            </>
+          {/* Observations - What You Practiced */}
+          {observations.length > 0 && (
+            <section aria-labelledby="practiced-title" className="mt-9">
+              <h2 id="practiced-title" data-heading="sans" className="text-[15px] font-semibold text-label-primary">
+                What you practiced
+              </h2>
+              <ul className="mt-3 divide-y divide-separator border-y border-separator">
+                {observations.map((observation, index) => (
+                  <li key={index} className="flex items-start gap-3 py-3.5">
+                    <span aria-hidden className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-evergreen-50 text-evergreen-700">
+                      <Check className="h-3 w-3" strokeWidth={2.5} />
+                    </span>
+                    <p className="text-[15.5px] leading-relaxed text-label-primary">{observation}</p>
+                  </li>
+                ))}
+              </ul>
+            </section>
           )}
+
+          {/* Interpretation - Therapeutic Reflection */}
+          {interpretation && (
+            <div className="mt-9">
+              <InterpretationDisplay interpretation={interpretation} onTryNextRep={onCommitToRep} />
+            </div>
+          )}
+
+          {/* PMF Signal */}
+          {showUsefulnessSignal && scenarioId && !usefulnessDismissed && (
+            <div className="mt-9">
+              <UsefulnessSignal scenarioId={scenarioId} isFirstCompletion={isFirstScenarioCompletion ?? true} onComplete={() => setUsefulnessDismissed(true)} />
+            </div>
+          )}
+
+          {/* CTAs */}
+          <div className="mt-10">
+            {showTransferButton && onProceedToTransfer ? (
+              <div className="flex flex-col gap-3 sm:flex-row">
+                {/* Campus Mode: Transfer first */}
+                <button type="button" onClick={onProceedToTransfer} className={primary}>
+                  <span>Continue</span>
+                  <ArrowRight aria-hidden className="h-4 w-4" />
+                </button>
+                <button type="button" onClick={onReplay} className={secondary}>
+                  <RotateCcw aria-hidden className="h-4 w-4" />
+                  <span>Practice again</span>
+                </button>
+              </div>
+            ) : (
+              <>
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+                  <button type="button" onClick={onReplay} className={primary}>
+                    <RotateCcw aria-hidden className="h-4 w-4" />
+                    <span>Practice again</span>
+                  </button>
+                  <button type="button" onClick={onBackToScenarios} className={secondary}>
+                    <ArrowLeft aria-hidden className="h-4 w-4" />
+                    <span>All scenarios</span>
+                  </button>
+                </div>
+
+                {/* Another trail, named, with its length */}
+                {relatedScenario && onPlayRelated && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (scenarioId) {
+                        trackRelatedClick(scenarioId, relatedScenario.id);
+                      }
+                      onPlayRelated();
+                    }}
+                    className="group mt-6 flex w-full items-center justify-between gap-4 border-y border-separator py-4 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent"
+                  >
+                    <span className="min-w-0">
+                      <span className="block text-[14px] text-label-secondary">Try another scenario</span>
+                      <span className="mt-0.5 block font-display text-[21px] font-semibold leading-tight text-label-primary group-hover:text-evergreen-800">{relatedScenario.title}</span>
+                    </span>
+                    <span className="flex shrink-0 items-center gap-2 text-[14px] text-label-secondary">
+                      {relatedScenario.estimatedMinutes} min
+                      <ArrowRight aria-hidden className="h-4 w-4 text-evergreen-700 transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none" />
+                    </span>
+                  </button>
+                )}
+              </>
+            )}
+          </div>
+
+          {/* When the moment is hard in real life: the way on to care, and help now. */}
+          <p className="mt-10 text-[14.5px] leading-relaxed text-label-secondary">
+            Want to talk a moment like this through with someone?{" "}
+            <Link href="/find-support" className="font-medium text-evergreen-800 underline decoration-evergreen-200 underline-offset-4 hover:decoration-evergreen-700">
+              Find care
+            </Link>
+            . Struggling right now? Call or text{" "}
+            <a href="tel:988" className="font-semibold text-terracotta-800 underline decoration-terracotta-300 underline-offset-4">
+              988
+            </a>
+            , any time.
+          </p>
         </div>
       </div>
     </div>

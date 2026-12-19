@@ -105,8 +105,9 @@ export function ResourcesAlphabeticalDirectory({ resources, page = 1 }: Resource
 
       {/* Letter Navigation Bar */}
       <div className="mb-6">
-        <div className="mb-3 overflow-x-auto pb-2">
-          <div className="flex gap-2 min-w-max">
+        {/* Every letter in view at every width: the row wraps rather than scrolling off the edge. */}
+        <div className="mb-3 pb-2">
+          <div className="flex flex-wrap gap-2">
             {allLetters.map((letter) => {
               const hasResources = letterIndex[letter] !== undefined;
               const isVisibleOnPage = lettersOnCurrentPage.has(letter);
@@ -197,7 +198,9 @@ export function ResourcesAlphabeticalDirectory({ resources, page = 1 }: Resource
               >
                 <span className="hp-heading text-[22px] text-evergreen-800">{letter}</span>
                 <span className="flex items-center gap-2 text-sm text-label-tertiary">
-                  <span>{groupedResources[letter].length} resources</span>
+                  <span>
+                    {groupedResources[letter].length} {groupedResources[letter].length === 1 ? "resource" : "resources"}
+                  </span>
                   {isExpanded ? (
                     <ChevronUp className="h-4 w-4" />
                   ) : (
