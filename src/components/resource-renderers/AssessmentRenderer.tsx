@@ -281,11 +281,8 @@ export function AssessmentRenderer({ resource }: ResourceRendererProps) {
                         <span className="text-negative-600">Crisis Text Line (24/7)</span>
                       </div>
                     </div>
-                    {(result.alerts ?? [])
-                      .filter((a: AssessmentAlert) => a.severity === "critical")
-                      .map((alert: AssessmentAlert, idx: number) => (
-                        <p key={idx} className="mt-3 text-sm text-negative-700">{alert.message}</p>
-                      ))}
+                    {/* The resources, not the engine's wording: HeyPsych makes no clinical risk determination. */}
+                    <p className="mt-3 text-sm text-negative-700">In immediate danger, call 911.</p>
                   </div>
                 </div>
               </div>
@@ -328,7 +325,7 @@ export function AssessmentRenderer({ resource }: ResourceRendererProps) {
                 {/* Warning alerts - Clinical attention recommended */}
                 {result.alerts.some((a: AssessmentAlert) => a.severity === "warning" && a.action !== "show_crisis_resources") && (
                   <div className="rounded-lg border border-caution-border bg-caution-tint p-4">
-                    <div className="mb-2 font-medium text-caution-700">Clinical Alert</div>
+                    <div className="mb-2 font-medium text-caution-700">About your answers</div>
                     <div className="text-sm text-caution space-y-1">
                       {result.alerts
                         .filter((a: AssessmentAlert) => a.severity === "warning")
@@ -362,7 +359,7 @@ export function AssessmentRenderer({ resource }: ResourceRendererProps) {
               result.details.alerts &&
               result.details.alerts.length > 0 && (
                 <div className="rounded-lg border border-caution-border bg-caution-tint p-4">
-                  <div className="mb-2 font-medium text-caution-700">Clinical Alert</div>
+                  <div className="mb-2 font-medium text-caution-700">About your answers</div>
                   <div className="text-sm text-caution">{result.details.alerts.join("; ")}</div>
                 </div>
               )}

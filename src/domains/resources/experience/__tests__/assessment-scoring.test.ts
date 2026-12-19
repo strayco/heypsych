@@ -121,4 +121,14 @@ describe("sum-with-bands questionnaires (PHQ-9, GAD-7)", () => {
     // Answered on its own, before the rest: the alert is there as soon as the answer is.
     expect((run(r, { q9: 1 }).alerts ?? []).some((a) => a.action === "show_crisis_resources")).toBe(true);
   });
+
+  it("explains each band neutrally: no diagnosis, no treatment advice, no risk determination", () => {
+    for (const slug of ["phq-9", "gad-7"]) {
+      const record = JSON.parse(fs.readFileSync(path.join(process.cwd(), "data/resources/assessments-screeners", `${slug}.json`), "utf8"));
+      for (const text of Object.values(record.clinical_interpretations as Record<string, string>)) {
+        expect(text, slug).toMatch(/not a diagnosis/);
+        expect(text, slug).not.toMatch(/recommend|medication|treatment|therapy|indicates|requires|intervention/i);
+      }
+    }
+  });
 });
