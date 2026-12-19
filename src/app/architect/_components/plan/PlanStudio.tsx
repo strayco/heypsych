@@ -858,7 +858,9 @@ export function PlanStudio({ live }: { live: ArchitectLive }) {
     if (!sheetEl || !box) return;
     const top = box.getBoundingClientRect().top + window.scrollY;
     const room = Math.floor(window.innerHeight - top - sheetEl.offsetHeight - 10);
-    const least = 330;
+    // A preview's sheet holds the change's title, figure and decision: the ring gives way further for it
+    // (labels at 14px, nodes above 44px) before the sheet has to scroll.
+    const least = sheetEl.querySelector("[data-preview]") ? 260 : 330;
     setSheetFit(room >= least ? { key: fitKey, max: room, sheetCap: null } : { key: fitKey, max: least, sheetCap: Math.max(200, Math.floor(window.innerHeight - top - least - 10)) });
   }, [fitKey, sheetFit]);
 

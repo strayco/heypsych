@@ -669,6 +669,36 @@ function Preview({ p, a, sheet, focus }: { p: PreviewModel; a: PanelActions; she
     const top = el.getBoundingClientRect().top - scroller.getBoundingClientRect().top + scroller.scrollTop - 8;
     scroller.scrollTo({ top: Math.max(0, top), behavior: reduce ? "auto" : "smooth" });
   }, [rowsOpen, sheet]);
+  // Phones: on a short screen the change's figure (its answer) stays in view above the sheet's footer;
+  // the title may scroll under the top. Kept until the visitor scrolls the sheet themselves.
+  const figureRef = useRef<HTMLDivElement>(null);
+  const footerRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!sheet) return;
+    const fig = figureRef.current;
+    const foot = footerRef.current;
+    const scroller = fig?.closest<HTMLElement>("[data-sheet-scroller]");
+    if (!fig || !foot || !scroller) return;
+    let touched = false;
+    const stop = () => {
+      touched = true;
+    };
+    const fit = () => {
+      if (touched) return;
+      const over = fig.getBoundingClientRect().bottom - foot.getBoundingClientRect().top + 4;
+      if (over > 0) scroller.scrollTop += over;
+    };
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(scroller);
+    scroller.addEventListener("touchstart", stop, { passive: true });
+    scroller.addEventListener("wheel", stop, { passive: true });
+    return () => {
+      ro.disconnect();
+      scroller.removeEventListener("touchstart", stop);
+      scroller.removeEventListener("wheel", stop);
+    };
+  }, [sheet, p.id]);
   const s = p.summary;
   const rows = (
     <ul className="space-y-2.5">
@@ -723,7 +753,7 @@ function Preview({ p, a, sheet, focus }: { p: PreviewModel; a: PanelActions; she
 
   const rule = sheet ? <hr className="my-2 border-separator" /> : <Rule />;
   return (
-    <div>
+    <div data-preview>
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0">
           <p className={`${eyebrow} text-terracotta-700`}>Preview</p>
@@ -737,16 +767,18 @@ function Preview({ p, a, sheet, focus }: { p: PreviewModel; a: PanelActions; she
         </button>
       </div>
       {rule}
-      {p.withheld ? (
-        <div>
-          <p className="text-[15px] text-label-secondary">The money is shown once you set your own visits and fees.</p>
-          <button type="button" onClick={a.onSetVisits} className="mt-3 min-h-[44px] rounded-full bg-evergreen-800 px-4 text-[14.5px] font-semibold text-white hover:bg-evergreen-900">
-            Set visits and fees
-          </button>
-        </div>
-      ) : (
-        <Figure p={p} compact={sheet} />
-      )}
+      <div ref={figureRef}>
+        {p.withheld ? (
+          <div>
+            <p className="text-[15px] text-label-secondary">The money is shown once you set your own visits and fees.</p>
+            <button type="button" onClick={a.onSetVisits} className="mt-3 min-h-[44px] rounded-full bg-evergreen-800 px-4 text-[14.5px] font-semibold text-white hover:bg-evergreen-900">
+              Set visits and fees
+            </button>
+          </div>
+        ) : (
+          <Figure p={p} compact={sheet} />
+        )}
+      </div>
       {rule}
       {sheet ? (
         <>
@@ -757,7 +789,7 @@ function Preview({ p, a, sheet, focus }: { p: PreviewModel; a: PanelActions; she
             <div className="mt-1">{links}</div>
           </div>
           {/* The footer: the workflow changes and the decision, never cut by the sheet's edge. */}
-          <div className="sticky -bottom-[calc(12px+env(safe-area-inset-bottom))] -mx-5 px-5 pb-[calc(12px+env(safe-area-inset-bottom))] pt-1 sm:-mx-7 sm:px-7" style={{ background: "linear-gradient(to bottom, rgba(251,249,244,0), var(--color-paper) 10px)" }}>
+          <div ref={footerRef} className="sticky -bottom-[calc(12px+env(safe-area-inset-bottom))] -mx-5 px-5 pb-[calc(12px+env(safe-area-inset-bottom))] pt-1 sm:-mx-7 sm:px-7" style={{ background: "linear-gradient(to bottom, rgba(251,249,244,0), var(--color-paper) 10px)" }}>
           <button type="button" aria-expanded={rowsOpen} aria-controls={rowsId} onClick={() => setRowsOpen((o) => !o)} className="flex min-h-[44px] w-full items-center justify-between gap-3 text-left focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-evergreen-500/50 rounded">
             {/* The amber dot is the phone's legend: these are the domains lit on the model. */}
             <span className="flex items-center gap-2.5 font-display text-[19px] font-semibold tracking-[-0.01em] text-label-primary">
