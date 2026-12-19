@@ -195,10 +195,15 @@ export function KindsOfHelp({ kinds = KINDS_OF_HELP, lines }: { kinds?: KindOfHe
       }
       return false;
     };
-    if (fromHash()) {
-      requestAnimationFrame(() => document.getElementById("who-does-what")?.scrollIntoView({ block: "start" }));
-    }
-    const onHash = () => fromHash();
+    // Arriving with, or following a link to, a view of this explanation brings it into view.
+    const reveal = (smooth: boolean) => {
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      requestAnimationFrame(() => document.getElementById("who-does-what")?.scrollIntoView({ block: "start", behavior: smooth && !reduce ? "smooth" : "auto" }));
+    };
+    if (fromHash()) reveal(false);
+    const onHash = () => {
+      if (fromHash()) reveal(true);
+    };
     window.addEventListener("hashchange", onHash);
     return () => window.removeEventListener("hashchange", onHash);
   }, [kinds]);
