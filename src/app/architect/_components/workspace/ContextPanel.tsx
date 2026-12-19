@@ -91,7 +91,35 @@ export interface PreviewModel {
   editable: boolean;
 }
 
-export type PanelView = { kind: "overview"; overview: OverviewModel } | { kind: "domain"; domain: DomainModel; preview: PreviewModel | null; selectedOption: string | null } | { kind: "preview"; preview: PreviewModel };
+export interface FunctionOption {
+  slug: string;
+  name: string;
+  /** "$39 a month", "Price not published", "Quote required". */
+  price: string;
+  fit: string;
+  note: string | null;
+}
+
+/** One function of the practice, with what does it now and every other way to cover it; each one previews first. */
+export interface FunctionModel {
+  objectId: WorldObjectId;
+  stageId: JourneyStageId;
+  name: string;
+  description: string;
+  state: { text: string; tone: string };
+  inUse: { slug: string; name: string; price: string }[];
+  options: FunctionOption[];
+  /** Handled outside software or not needed, when the clinician has said so. */
+  decided: "handled-elsewhere" | "not-needed" | null;
+  /** Marking it handled outside software or not needed makes sense (it is software work). */
+  canDecide: boolean;
+}
+
+export type PanelView =
+  | { kind: "overview"; overview: OverviewModel }
+  | { kind: "domain"; domain: DomainModel; preview: PreviewModel | null; selectedOption: string | null }
+  | { kind: "preview"; preview: PreviewModel }
+  | { kind: "function"; fn: FunctionModel };
 
 export interface PanelActions {
   onDecide: (id: EntryId) => void;
@@ -108,6 +136,11 @@ export interface PanelActions {
   onBackToPreview: () => void;
   onUndo: () => void;
   onDismissApplied: () => void;
+  /** The function view: back to its domain, and the changes it offers (each previews first). */
+  onBackToDomain: () => void;
+  onPreviewPick: (slug: string) => void;
+  onPreviewRemove: (slug: string) => void;
+  onPreviewDecision: (decision: "handled-elsewhere" | "not-needed" | "reopen") => void;
 }
 
 const eyebrow = "text-[12.5px] font-semibold uppercase tracking-[0.22em]";
@@ -401,6 +434,107 @@ function Domain({ d, preview, selectedOption, a, focus }: { d: DomainModel; prev
 }
 
 // ============================================================================
+// ONE FUNCTION: WHAT DOES IT, AND THE OTHER WAYS TO COVER IT
+// ============================================================================
+
+function FunctionView({ f, a, focus }: { f: FunctionModel; a: PanelActions; focus: Focus }) {
+  const heading = useFocusHeading(focus);
+  const [all, setAll] = useState(false);
+  const shown = all ? f.options : f.options.slice(0, 4);
+  const row = "flex min-h-[52px] w-full items-center gap-3 rounded-[14px] bg-white px-3.5 py-2.5 text-left ring-1 ring-separator transition-[box-shadow] hover:ring-evergreen-300 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-evergreen-500/50";
+  return (
+    <div>
+      <button type="button" onClick={a.onBackToDomain} className={`${eyebrow} -ml-1 inline-flex min-h-[44px] items-center gap-1 rounded text-evergreen-800 hover:text-evergreen-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-evergreen-500/60`}>
+        <ChevronLeft aria-hidden className="h-4 w-4" /> {STAGE_UI[f.stageId].title}
+      </button>
+      <h2 ref={heading} tabIndex={-1} className="mt-1 font-display text-[32px] font-semibold leading-[1.05] tracking-[-0.018em] text-label-primary focus:outline-none">
+        {f.name}
+      </h2>
+      <p className="mt-1.5 text-[16px] leading-snug text-label-secondary">{f.description}</p>
+      <p className={`mt-1.5 text-[14.5px] font-medium ${f.state.tone}`}>{f.state.text}</p>
+
+      <Rule />
+      <h3 className="text-[13px] font-semibold uppercase tracking-[0.14em] text-label-secondary">In use</h3>
+      {f.inUse.length ? (
+        <ul className="mt-1 divide-y divide-separator">
+          {f.inUse.map((t) => (
+            <li key={t.slug} className="flex items-center justify-between gap-3 py-2.5">
+              <span className="min-w-0">
+                <span className="block text-[16px] font-semibold text-label-primary">{t.name}</span>
+                <span className="block text-[14px] text-label-secondary">{t.price}</span>
+              </span>
+              <button type="button" onClick={() => a.onPreviewRemove(t.slug)} className="min-h-[44px] shrink-0 rounded-full px-4 text-[14.5px] font-medium text-evergreen-800 ring-1 ring-separator hover:bg-white focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-evergreen-500/50">
+                Remove<span className="sr-only"> {t.name} from {f.name.toLowerCase()}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="mt-1.5 text-[15px] text-label-secondary">{f.decided === "handled-elsewhere" ? "Handled outside software." : f.decided === "not-needed" ? "Marked not needed." : "No tool does this yet."}</p>
+      )}
+
+      <Rule />
+      <h3 className="text-[13px] font-semibold uppercase tracking-[0.14em] text-label-secondary">Other tools for this work</h3>
+      {f.options.length ? (
+        <>
+          <p className="mt-1 text-[13.5px] leading-snug text-label-secondary">Each is previewed across the whole practice before anything changes. Ordered by how well it fits; no vendor pays to appear here.</p>
+          <ul className="mt-2.5 grid gap-2">
+            {shown.map((o) => (
+              <li key={o.slug}>
+                <button type="button" onClick={() => a.onPreviewPick(o.slug)} className={row}>
+                  <span className="min-w-0 flex-1">
+                    <span className="flex flex-wrap items-baseline justify-between gap-x-3">
+                      <span className="text-[16px] font-semibold text-label-primary">{o.name}</span>
+                      <span className="text-[14.5px] tabular-nums text-label-secondary">{o.price}</span>
+                    </span>
+                    <span className="mt-0.5 block text-[14px] leading-snug text-label-secondary">
+                      {o.fit}
+                      {o.note ? ` · ${o.note}` : ""}
+                    </span>
+                  </span>
+                  <span className="shrink-0 text-[14.5px] font-semibold text-evergreen-800">Preview</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+          {f.options.length > 4 && (
+            <button type="button" aria-expanded={all} onClick={() => setAll((v) => !v)} className={`${quietLink} mt-1 no-underline hover:underline`}>
+              {all ? "Fewer tools" : `All ${f.options.length} tools`}
+              <ChevronDown aria-hidden className={`h-4 w-4 transition-transform ${all ? "rotate-180" : ""}`} />
+            </button>
+          )}
+        </>
+      ) : (
+        <p className="mt-1.5 text-[15px] text-label-secondary">No other product in HeyPsych’s catalog does this for a practice like this one.</p>
+      )}
+
+      {f.canDecide && (
+        <>
+          <Rule />
+          <h3 className="text-[13px] font-semibold uppercase tracking-[0.14em] text-label-secondary">Without software</h3>
+          <div className="mt-2 flex flex-wrap gap-2">
+            {f.decided ? (
+              <button type="button" onClick={() => a.onPreviewDecision("reopen")} className="min-h-[44px] rounded-full px-4 text-[14.5px] font-medium text-evergreen-800 ring-1 ring-separator hover:bg-white focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-evergreen-500/50">
+                Decide it again
+              </button>
+            ) : (
+              <>
+                <button type="button" onClick={() => a.onPreviewDecision("handled-elsewhere")} className="min-h-[44px] rounded-full px-4 text-[14.5px] font-medium text-evergreen-800 ring-1 ring-separator hover:bg-white focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-evergreen-500/50">
+                  Handled outside software
+                </button>
+                <button type="button" onClick={() => a.onPreviewDecision("not-needed")} className="min-h-[44px] rounded-full px-4 text-[14.5px] font-medium text-evergreen-800 ring-1 ring-separator hover:bg-white focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-evergreen-500/50">
+                  Not needed
+                </button>
+              </>
+            )}
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
+// ============================================================================
 // A CHANGE, PREVIEWED
 // ============================================================================
 
@@ -595,6 +729,7 @@ export function ContextPanel({
       {view.kind === "overview" && <Overview o={view.overview} a={actions} sheet={sheet} focus={focus} />}
       {view.kind === "domain" && <Domain d={view.domain} preview={view.preview} selectedOption={view.selectedOption} a={actions} focus={focus} />}
       {view.kind === "preview" && <Preview p={view.preview} a={actions} sheet={sheet} focus={focus} />}
+      {view.kind === "function" && <FunctionView f={view.fn} a={actions} focus={focus} />}
     </div>
   );
 }

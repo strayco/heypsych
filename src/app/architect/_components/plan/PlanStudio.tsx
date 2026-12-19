@@ -33,8 +33,9 @@ import { isCapabilityApplicable } from "@/domains/architect/adapters/profile-to-
 import { deriveWorldState } from "@/domains/architect/world/world-state";
 import { gapFillCapabilities, reconcileCoverage } from "@/domains/architect/world/coverage";
 import { composeMove, withProductSet, type ArchitectureMove } from "@/domains/architect/services/architecture-moves";
-import type { ProductOption } from "@/domains/architect/services/capability-recommendation-service";
-import { previewSelectionCost, type SelectionPlan } from "@/domains/architect/services/selection-preview";
+import { recommendProductsForCapabilities, type ProductOption } from "@/domains/architect/services/capability-recommendation-service";
+import { withProductAssigned, withoutProductOnCapabilities, type SelectionPlan } from "@/domains/architect/services/selection-preview";
+import type { ProductCostResult } from "@/domains/architect/engines/cost-engine";
 import {
   answerPractice,
   bestVersionId,
@@ -83,7 +84,6 @@ import { environmentFor } from "@/lib/illustrations/practice-environments";
 import { PracticeModel, type ModelDomain } from "@/components/practice-canvas/PracticeModel";
 import { PracticeEnvironment } from "@/components/practice-canvas/PracticeEnvironment";
 import { usePracticeProject } from "../world/usePracticeProject";
-import { ObjectInspector } from "../world/ObjectInspector";
 import { PracticeOnboarding } from "../world/PracticeOnboarding";
 import { EconomicsPanel } from "../world/EconomicsPanel";
 import { SetupsPerspective } from "../world/SetupsPerspective";
@@ -102,7 +102,7 @@ import { ScenarioControls } from "../workspace/ScenarioControls";
 import { stageNumbers, type StageNumber } from "../workspace/stage-numbers";
 import { plainFragment, STAGE_UI, STATE_WORDS } from "../workspace/stage-ui";
 import { StudioHeader } from "../workspace/StudioHeader";
-import { ContextPanel, type DecisionItem, type DomainModel, type OptionItem, type OverviewModel, type PanelActions, type PanelView, type PreviewModel } from "../workspace/ContextPanel";
+import { ContextPanel, type DecisionItem, type DomainModel, type FunctionModel, type OptionItem, type OverviewModel, type PanelActions, type PanelView, type PreviewModel } from "../workspace/ContextPanel";
 import { BottomSheet } from "../workspace/BottomSheet";
 import { BlueprintView } from "../workspace/BlueprintView";
 import { ChangeCalculation, MODEL_NOTE, PracticeCalculation } from "../workspace/CalculationView";
@@ -176,7 +176,7 @@ interface Preview {
   arrival?: boolean;
 }
 
-type PanelKind = "overview" | "domain" | "preview";
+type PanelKind = "overview" | "domain" | "preview" | "function";
 
 /**
  * Tablets and wider: the model beside the panel, so a previewed change and
@@ -237,11 +237,6 @@ export function PlanStudio({ live }: { live: ArchitectLive }) {
     replacePractice,
     setTaskStatus,
     reset,
-    assignProduct,
-    removeProductFromCapabilities,
-    recordDecision,
-    clearDecision,
-    confirmSuggestion,
     extendCoverage,
   } = usePracticeProject({ catalogVersion: live.catalogVersion });
   const { metadataMap, displayMap, isInitialLoading, error } = useArchitectProducts(live.catalogVersion);
@@ -251,7 +246,8 @@ export function PlanStudio({ live }: { live: ArchitectLive }) {
   const viewport = useViewport();
 
   const [compared, setCompared] = useState<string[]>([]);
-  const [adhocs, setAdhocs] = useState<Record<string, { phrase: string; name: string; project: PracticeProject }>>({});
+  /** Changes made in the panel itself (a tool for one function, a tool removed, work marked outside software), each previewed first. */
+  const [adhocs, setAdhocs] = useState<Record<string, { phrase: string; name: string; project: PracticeProject; kind?: WhatIfKind | "option"; group?: string }>>({});
   const [history, setHistory] = useState<{ phrase: string; saved: Saved }[]>([]);
   const [lastChange, setLastChange] = useState<{ phrase: string } | null>(null);
   const [sheet, setSheet] = useState<SheetId | "compare" | null>(null);
@@ -368,7 +364,7 @@ export function PlanStudio({ live }: { live: ArchitectLive }) {
     }
     for (const [id, a] of Object.entries(adhocs)) {
       const after = snapshotOf(a.project, metadataMap);
-      out.set(id, { id, kind: "tools", name: a.name, phrase: a.phrase, group: "From a tool’s page", project: a.project, after, change: explainChange(before, after, "tools") });
+      out.set(id, { id, kind: a.kind ?? "tools", name: a.name, phrase: a.phrase, group: a.group ?? "From a tool’s page", project: a.project, after, change: explainChange(before, after, "tools") });
     }
     if (placedProduct) {
       const after = snapshotOf(placedProduct.project, metadataMap);
@@ -794,14 +790,14 @@ export function PlanStudio({ live }: { live: ArchitectLive }) {
     },
     [stationState, project, metadataMap, applicable]
   );
-  const previewSelection = useCallback(
-    (option: ProductOption) => {
-      const plan = planSelection(option);
-      if (!plan || !project || !before) return null;
-      return previewSelectionCost(project, plan, before.model.fingerprint, metadataMap);
-    },
-    [planSelection, project, before, metadataMap]
-  );
+  // The other tools for the function open in the panel: the recommendation service's options, minus what already does it.
+  const fnOptions = useMemo<ProductOption[]>(() => {
+    if (!stationState || stationState.definition.isExternal || !before) return [];
+    const products = [...metadataMap.entries()].map(([slug, metadata]) => ({ metadata, name: displayMap.get(slug)?.name ?? slug, tagline: displayMap.get(slug)?.tagline }));
+    const r = recommendProductsForCapabilities({ capabilityIds: stationState.definition.capabilityIds, fingerprint: before.model.fingerprint, products, assignedSlugs: before.project.assignments.map((a) => a.productSlug), alternativeCount: 2 });
+    const inUse = new Set(stationState.assignments.map((a) => a.productSlug));
+    return [r.recommended, ...r.alternatives, ...r.others].filter((o): o is ProductOption => !!o && !inUse.has(o.productSlug));
+  }, [stationState, before, metadataMap, displayMap]);
   const stationTargets = () => (stationState ? (stationState.definition.isExternal ? [stationState.definition.objectId as unknown as never] : stationState.definition.capabilityIds) : []);
 
   // Product colors for the coverage detail and a tool's inspector (stable for the session).
@@ -967,6 +963,7 @@ export function PlanStudio({ live }: { live: ArchitectLive }) {
     const from = preview?.from;
     become(s.phrase, s.project, `preview:${id}`);
     if (from === "overview") setStageSel(null);
+    if (/^(pick|remove|decide):/.test(id)) setStation(null);
     setFocusPanel(from === "domain" && stageSel ? "domain" : "overview");
     setAnnounce(`Applied: you ${s.phrase}. Undo is available.`);
   };
@@ -982,6 +979,46 @@ export function PlanStudio({ live }: { live: ArchitectLive }) {
     setPreview(id ? { id, from } : null);
     setFocusPanel(id ? "preview" : from === "domain" ? "domain" : "overview");
     if (id) trackArchitectEvent("architect_area_view", { source: `preview:${id}` });
+  };
+
+  // --- A function's own changes, each previewed across the practice first -----------
+  const fnName = stationState?.definition.name ?? "";
+  const previewChange = (id: string, phrase: string, name: string, next: PracticeProject, group?: string, kind: WhatIfKind | "option" = "tools") => {
+    setAdhocs((a) => ({ ...a, [id]: { phrase, name, project: next, kind, group } }));
+    setDrill(false);
+    setPreview({ id, from: "domain" });
+    setFocusPanel("preview");
+    trackArchitectEvent("architect_area_view", { source: `preview:${id}` });
+  };
+  /** A tool for this function, in place of what does it here now (a tool doing other work too keeps that work). */
+  const previewPick = (slug: string) => {
+    const option = fnOptions.find((o) => o.productSlug === slug);
+    const plan = option ? planSelection(option) : null;
+    if (!option || !plan || !stationState) return;
+    const requested = option.coversRequested.map((c) => c.capabilityId);
+    let next: PracticeProject = project;
+    for (const a of stationState.assignments) if (a.productSlug !== slug) next = withoutProductOnCapabilities(next, a.productSlug, requested);
+    next = withProductAssigned(next, plan.assignment, new Date().toISOString());
+    previewChange(`pick:${stationState.definition.objectId}:${slug}`, `chose ${option.productName} for ${fnName.toLowerCase()}`, option.productName, next, `A tool for ${workName(stationState.definition.objectId, p)}`, "option");
+  };
+  const previewRemove = (slug: string) => {
+    if (!stationState) return;
+    const name = displayMap.get(slug)?.name ?? slug;
+    previewChange(`remove:${stationState.definition.objectId}:${slug}`, `removed ${name} from ${fnName.toLowerCase()}`, `Remove ${name} from ${fnName.toLowerCase()}`, withoutProductOnCapabilities(project, slug, stationState.definition.capabilityIds));
+  };
+  const previewDecision = (d: "handled-elsewhere" | "not-needed" | "reopen") => {
+    if (!stationState) return;
+    const targets = stationTargets() as string[];
+    const at = new Date().toISOString();
+    const kept = project.decisions.filter((x) => !targets.includes(x.capabilityId as string));
+    const decisions = d === "reopen" ? kept : [...kept, ...targets.map((capabilityId) => ({ capabilityId: capabilityId as CapabilityId, decision: d, decidedAt: at }))];
+    const lower = fnName.toLowerCase();
+    previewChange(
+      `decide:${stationState.definition.objectId}:${d}`,
+      d === "reopen" ? `reopened ${lower}` : d === "handled-elsewhere" ? `marked ${lower} as handled outside software` : `marked ${lower} as not needed`,
+      d === "reopen" ? `Decide ${lower} again` : d === "handled-elsewhere" ? `${fnName} outside software` : `${fnName} not needed`,
+      { ...project, decisions }
+    );
   };
 
   // A change's consequence in a few words, once it is worked out.
@@ -1252,16 +1289,41 @@ export function PlanStudio({ live }: { live: ArchitectLive }) {
     };
   };
 
+  const priceOf = (c: ProductCostResult) => (c.minMonthlyCents !== null ? `${c.maxMonthlyCents !== null && c.maxMonthlyCents > c.minMonthlyCents ? "From " : ""}${formatDollars(c.minMonthlyCents)} a month` : c.requiresQuote ? "Quote required" : "Price not published");
+  const lineOf = (slug: string) => before.model.cost.lines.find((l) => l.productSlug === slug);
+  const FIT_WORDS: Record<ProductOption["fitTier"], string> = { strong: "Strong fit", good: "Good fit", possible: "Possible fit", weak: "Weak fit" };
+  const fnStation = stationState ? before.map.stations.find((s) => s.objectId === stationState.definition.objectId) : undefined;
+  const fnModel: FunctionModel | null =
+    stationState && fnStation && !stationState.definition.isExternal
+      ? {
+          objectId: stationState.definition.objectId,
+          stageId: fnStation.stageId,
+          name: stationState.definition.name,
+          description: stationState.definition.description,
+          state: STATE_WORDS[fnStation.state],
+          inUse: fnStation.carriers.map((slug) => {
+            const line = lineOf(slug);
+            return { slug, name: names.get(slug) ?? slug, price: line ? (line.monthlyCents !== null ? `${formatDollars(line.monthlyCents)} a month` : line.requiresQuote ? "Quote required" : "Price not published") : "" };
+          }),
+          options: fnOptions.map((o) => ({ slug: o.productSlug, name: o.productName, price: priceOf(o.cost), fit: FIT_WORDS[o.fitTier], note: o.tradeoff ?? o.reasons[0] ?? null })),
+          decided: fnStation.state === "elsewhere" ? "handled-elsewhere" : fnStation.state === "not-needed" ? "not-needed" : null,
+          canDecide: true,
+        }
+      : null;
+
   const panelView: PanelView =
     previewModel && !(drill && stageSel)
       ? { kind: "preview", preview: previewModel }
-      : stageSel
+      : fnModel
+        ? { kind: "function", fn: fnModel }
+        : stageSel
         ? { kind: "domain", domain: domainOf(stageSel), preview: previewModel, selectedOption: preview?.from === "domain" ? preview.id : null }
         : { kind: "overview", overview };
 
   const actions: PanelActions = {
     onDecide: decide,
     onSelectDomain: (id) => {
+      setStation(null);
       setStageSel(id);
       setDrill(!!id && previewing);
       setFocusPanel(id ? "domain" : "overview");
@@ -1271,7 +1333,17 @@ export function PlanStudio({ live }: { live: ArchitectLive }) {
       }
     },
     onOption: (id) => choose(id, "domain"),
-    onChangeFunction: (id) => setStation(id),
+    onChangeFunction: (id) => {
+      setStation(id);
+      setFocusPanel("function");
+    },
+    onBackToDomain: () => {
+      setStation(null);
+      setFocusPanel("domain");
+    },
+    onPreviewPick: previewPick,
+    onPreviewRemove: previewRemove,
+    onPreviewDecision: previewDecision,
     onEditNumber: editStageNumber,
     onApply: () => shownPreview && adopt(shownPreview.id),
     onDiscard: discard,
@@ -1297,6 +1369,7 @@ export function PlanStudio({ live }: { live: ArchitectLive }) {
 
   const onNode = (id: string | null) => {
     const next = id as JourneyStageId | null;
+    setStation(null);
     setStageSel(next);
     setDrill(!!next && previewing);
     if (next) {
@@ -1345,7 +1418,7 @@ export function PlanStudio({ live }: { live: ArchitectLive }) {
   const panelKey = panelView.kind;
   const panel = (
     <ContextPanel
-      key={panelKey === "domain" ? `domain-${stageSel}` : panelKey}
+      key={panelKey === "domain" ? `domain-${stageSel}` : panelKey === "function" ? `function-${station}` : panelKey}
       view={panelView}
       actions={actions}
       applied={!shownPreview ? lastChange : null}
@@ -1406,7 +1479,7 @@ export function PlanStudio({ live }: { live: ArchitectLive }) {
           <section ref={modelBox} aria-label="The practice" className="mt-0.5 px-4 sm:mt-4 sm:px-8">
             {model}
           </section>
-          <BottomSheet resting={panelView.kind === "overview"} expanded={sheetOpen} onExpandedChange={setSheetOpen} onClose={closeAll} label="About the practice" maxOpen={panelView.kind === "overview" ? "min(76dvh,760px)" : panelView.kind === "domain" ? "min(52dvh,520px)" : previewFit?.sheetCap ? `${previewFit.sheetCap - 28}px` : "min(44dvh,400px)"}>
+          <BottomSheet resting={panelView.kind === "overview"} expanded={sheetOpen} onExpandedChange={setSheetOpen} onClose={closeAll} label="About the practice" maxOpen={panelView.kind === "overview" ? "min(76dvh,760px)" : panelView.kind === "domain" || panelView.kind === "function" ? "min(52dvh,520px)" : previewFit?.sheetCap ? `${previewFit.sheetCap - 28}px` : "min(44dvh,400px)"}>
             {panel}
           </BottomSheet>
         </div>
@@ -1506,52 +1579,6 @@ export function PlanStudio({ live }: { live: ArchitectLive }) {
         ) : null;
       })()}
 
-      <ObjectInspector
-        object={stationState}
-        fingerprint={before.model.fingerprint}
-        metadataMap={metadataMap}
-        displayMap={displayMap}
-        consensus={live.consensus}
-        isLoadingProducts={isInitialLoading}
-        assignedSlugs={project.assignments.map((a) => a.productSlug)}
-        onClose={() => setStation(null)}
-        onSelectProduct={(option) => {
-          const plan = planSelection(option);
-          if (!plan) return;
-          setHistory((h) => [...h.slice(-11), { phrase: `chose ${option.productName}`, saved: saveOf(project) }]);
-          if (plan.replaced) removeProductFromCapabilities(plan.replaced.productSlug, plan.replaced.capabilityIds);
-          assignProduct(plan.assignment);
-          replacePractice({ plan: ownPlan(project) });
-          setLastChange({ phrase: `chose ${option.productName} for ${stationState?.definition.name.toLowerCase()}` });
-          trackArchitectEvent(plan.replaced ? "architect_product_replace" : "architect_product_add", { productSlug: option.productSlug, previousProductSlug: plan.replaced?.productSlug });
-        }}
-        previewSelection={previewSelection}
-        onRemoveProduct={(slug) => {
-          if (!stationState) return;
-          record(`removed a tool from ${stationState.definition.name.toLowerCase()}`);
-          removeProductFromCapabilities(slug, stationState.definition.capabilityIds);
-          replacePractice({ plan: ownPlan(project) });
-        }}
-        objectNamesByProduct={new Map(before.map.lanes.map((l) => [l.slug, l.carries.map((id) => before.map.stations.find((s) => s.objectId === id)?.name ?? id)]))}
-        onMarkHandledElsewhere={() => {
-          record(`marked ${stationState?.definition.name.toLowerCase()} as handled elsewhere`);
-          stationTargets().forEach((capabilityId) => recordDecision({ capabilityId, decision: "handled-elsewhere" }));
-          replacePractice({ plan: ownPlan(project) });
-        }}
-        onMarkNotNeeded={() => {
-          record(`marked ${stationState?.definition.name.toLowerCase()} as not needed`);
-          stationTargets().forEach((capabilityId) => recordDecision({ capabilityId, decision: "not-needed" }));
-          replacePractice({ plan: ownPlan(project) });
-        }}
-        onClearDecision={() => {
-          record(`reopened ${stationState?.definition.name.toLowerCase()}`);
-          stationTargets().forEach((capabilityId) => clearDecision(capabilityId));
-        }}
-        onKeepSuggestion={(slug) => {
-          confirmSuggestion(slug);
-          trackArchitectEvent("architect_recommendation_accepted", { productSlug: slug, recommendationType: "primary" });
-        }}
-      />
     </div>
   );
 }
