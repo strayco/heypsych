@@ -99,7 +99,7 @@ export default function PsychTrailsPage() {
         <header className="grid items-center gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)] lg:gap-14">
           <div>
             <h1 className="hp-display">PsychTrails</h1>
-            <p className="hp-lede mt-4 max-w-[34rem]">{isReturning ? "Welcome back. Pick up a trail, or try a new one." : "Practise a hard moment before you meet it: a dining hall alone, a morning you cannot get up, asking for help."}</p>
+            <p className="hp-lede mt-4 max-w-[34rem]">{isReturning ? "Welcome back. Pick up a trail, or try a new one." : "Practice a hard moment before you meet it: a dining hall alone, a morning you cannot get up, asking for help."}</p>
             <p className="mt-5 max-w-[34rem] text-[15.5px] leading-relaxed text-label-secondary">
               Choose a moment, make choices as it unfolds, and see which ones helped and why. Each trail takes a few minutes, needs no account, and keeps your progress in this browser.
             </p>

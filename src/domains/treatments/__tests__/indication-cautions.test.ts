@@ -12,7 +12,7 @@ import { describe, expect, it } from "vitest";
 
 const ROOT = join(process.cwd(), "data/treatments");
 const NOT_A_USE =
-  /\b(use with (care|caution)|use caution|used with caution|has been reported as a side effect|not used to treat|not indicated|not approved for|not an approved use|is not a treatment|not a treatment for|not an anti-anxiety)\b/i;
+  /\b(use with (care|caution)|use caution|used with caution|has been reported as a side effect|not used to treat|not indicated|not approved for|not fda[- ]approved for|not an approved use|is not a treatment|not a treatment for|not an anti-anxiety)\b/i;
 
 function files(dir: string): string[] {
   return readdirSync(dir).flatMap((f) => {

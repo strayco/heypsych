@@ -63,6 +63,84 @@ describe("treatment page wording", () => {
     expect(valproate).toMatch(/pancreas/);
     expect(valproate.match(/liver/g)).toHaveLength(1);
   });
+
+  // Rules added 2026-12-18 with the label corrections (see data/intelligence/research/2026-12-18-clinical-boxed-warnings-*).
+  it("says lithium's and disulfiram's boxed warnings plainly", () => {
+    expect(
+      plainBoxedWarning(
+        "Lithium toxicity is closely related to serum lithium levels, and can occur at doses close to therapeutic levels. Facilities for prompt and accurate serum lithium determinations should be available before initiating therapy.",
+        "Lithium (Lithobid)"
+      )
+    ).toBe("Can become toxic at doses close to the ones that work, so regular blood tests of the lithium level are needed.");
+    expect(plainBoxedWarning("Disulfiram should never be administered to a patient when he is in a state of alcohol intoxication, or without his full knowledge.")).toMatch(
+      /^Must never be given to someone who is intoxicated with alcohol, or without their full knowledge\.$/
+    );
+  });
+
+  it("keeps all five of clozapine's boxed warnings", () => {
+    const clozapine = plainBoxedWarning(
+      "Clozapine has caused severe neutropenia which is associated with an increased risk of serious and potentially fatal infections. Orthostatic hypotension, bradycardia, syncope, and cardiac arrest have occurred with clozapine treatment. Seizures have occurred with clozapine treatment. The risk is dose-related. Fatal myocarditis and cardiomyopathy have occurred with clozapine treatment. Elderly patients with dementia-related psychosis treated with antipsychotic drugs are at an increased risk of death.",
+      "Clozapine (Clozaril, Versacloz)"
+    );
+    for (const said of [/white blood cells/, /blood pressure.*fainting/, /seizures/, /heart muscle/, /dementia-related psychosis/]) expect(clozapine).toMatch(said);
+    // ANC testing is a recommendation since the 2025 label (the REMS that required it was removed).
+    expect(clozapine).not.toMatch(/required/);
+  });
+
+  it("adds misuse to a benzodiazepine's opioid warning, and the antidepressant warning keeps the rest of Limbitrol's", () => {
+    const benzo = plainBoxedWarning(
+      "Concomitant use of benzodiazepines and opioids may result in profound sedation, respiratory depression, coma, and death. The use of benzodiazepines, including alprazolam, exposes users to risks of abuse, misuse, and addiction, which can lead to overdose or death.",
+      "Alprazolam (Xanax)"
+    );
+    expect(benzo).toMatch(/^Taking it with opioids.*Can be misused and lead to addiction\.$/);
+    const limbitrol = plainBoxedWarning(
+      "Concomitant use of benzodiazepines and opioids may result in profound sedation, respiratory depression, coma, and death. The use of benzodiazepines exposes users to risks of abuse, misuse, and addiction. Antidepressants increase the risk of suicidal thoughts and behaviors in children, teenagers and young adults.",
+      "Amitriptyline + Chlordiazepoxide (Limbitrol)"
+    );
+    expect(limbitrol).toMatch(/^Taking it with opioids.*misused.*suicidal thoughts/);
+    // An opioid's or stimulant's own rule already says misuse: not said twice.
+    const methadone = plainBoxedWarning("Methadone exposes patients to the risks of opioid addiction, abuse, and misuse. Abuse of methadone can lead to overdose.", "Methadone");
+    expect(methadone.match(/misuse/gi)).toHaveLength(1);
+  });
+
+  it("keeps esketamine's sedation, misuse and suicidality warnings", () => {
+    const esketamine = plainBoxedWarning(
+      "Patients are at risk for sedation and for dissociative or perceptual changes after administration of Spravato, and respiratory depression has been observed in postmarketing experience. Spravato has the potential to be abused and misused. Antidepressants, including esketamine, raise the risk of suicidal thoughts and behaviors in children, teens and young adults.",
+      "Esketamine (Spravato)"
+    );
+    expect(esketamine).toMatch(/^Can cause heavy sleepiness, a feeling of being disconnected \(dissociation\).*Can be misused\. In people under 25/);
+  });
+
+  it("keeps methadone's newborn, accidental-dose, drug-level and treatment-program warnings", () => {
+    const methadone = plainBoxedWarning(
+      "Because the use of methadone exposes patients to the risks of opioid addiction, abuse, and misuse, which can lead to overdose and death. Accidental ingestion of even one dose of methadone, especially by children, can result in a fatal overdose of methadone. Neonatal opioid withdrawal syndrome (NOWS) is an expected and treatable outcome of use of methadone during pregnancy. The concomitant use of methadone with cytochrome P450 3A4 inhibitors may result in an increase in methadone plasma concentrations. For detoxification and maintenance of opioid dependence, methadone should be administered in accordance with the treatment standards cited in 42 CFR Section 8.",
+      "Methadone (Dolophine, Methadose)"
+    );
+    for (const said of [/^Carries opioid risks/, /accidental dose/, /newborn/, /other medicines can raise its level/, /certified opioid treatment programs/]) expect(methadone).toMatch(said);
+  });
+
+  it("says the formulation-specific warnings plainly", () => {
+    expect(plainBoxedWarning("Inhaled loxapine (Adasuve) can cause bronchospasm. Elderly patients with dementia-related psychosis treated with antipsychotic drugs are at an increased risk of death.")).toMatch(
+      /^The inhaled form can tighten the airways.*dementia-related psychosis/
+    );
+    expect(plainBoxedWarning("Patients are at risk for severe sedation (including coma) and/or delirium after each injection.")).toMatch(/^After each injection/);
+    expect(
+      plainBoxedWarning("Promethazine must not be used in children younger than 2. With the injection, severe chemical irritation and damage to tissues has been reported, including gangrene.")
+    ).toMatch(/^Not for children under 2.*severe tissue damage, including gangrene\.$/);
+    expect(plainBoxedWarning("Antidepressants increased the risk of suicidal thoughts. Excessive consumption of foods or beverages with significant tyramine content can precipitate hypertensive crisis.")).toMatch(
+      /suicidal thoughts.*tyramine/
+    );
+    expect(plainBoxedWarning("Antidepressants increased the risk of suicidal thoughts. Emsam is contraindicated in patients less than 12 years of age because of an increased risk of hypertensive crisis.")).toMatch(
+      /Not for children under 12/
+    );
+    // Midazolam: the nasal spray is used at home; only the intravenous form needs a monitored setting.
+    expect(
+      plainBoxedWarning(
+        "Concomitant use of benzodiazepines and opioids may result in profound sedation. Intravenous midazolam should be used only in hospital or ambulatory care settings that provide for continuous monitoring of respiratory and cardiac function.",
+        "Midazolam (Versed, Nayzilam)"
+      )
+    ).toMatch(/By vein, it is given only in hospitals/);
+  });
 });
 
 describe("condition aliases", () => {

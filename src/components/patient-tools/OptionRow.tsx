@@ -10,9 +10,18 @@
 import Link from "next/link";
 import { CARE_KIND_LABEL, type FinderApp } from "@/domains/patient-tools/finder/model";
 import { GRADE_MEANING } from "@/domains/patient-tools/privacy";
+import { CARE_KIND_ICON } from "@/components/care/kind-icons";
 import { SaveButton } from "./shelves/SaveButton";
 
-const HUMAN_KINDS = new Set(["peer", "coaching", "therapy", "psychiatry", "therapy-psychiatry"]);
+/** Each kind in its own ink, with its icon, so self-guided, peer, coaching, therapy and psychiatry never blur together. */
+const KIND_INK: Record<FinderApp["kind"], string> = {
+  "self-guided": "text-botanical-800",
+  peer: "text-caution-800",
+  coaching: "text-mist-700",
+  therapy: "text-evergreen-700",
+  psychiatry: "text-sky-700",
+  "therapy-psychiatry": "text-sky-700",
+};
 
 const RESEARCH_SHORT: Record<string, string> = {
   "Strong research support": "Strong support",
@@ -28,7 +37,7 @@ export function kindLabel(app: Pick<FinderApp, "kind" | "ai"> & Partial<Pick<Fin
 
 export function OptionRow({ app, headingLevel = 3 }: { app: FinderApp; headingLevel?: 3 | 4 | 5 }) {
   const H = (`h${headingLevel}` as "h3" | "h4" | "h5");
-  const human = HUMAN_KINDS.has(app.kind);
+  const KindIcon = CARE_KIND_ICON[app.kind];
   return (
     <article className="group relative py-4">
       <div className="min-w-0">
@@ -42,7 +51,10 @@ export function OptionRow({ app, headingLevel = 3 }: { app: FinderApp; headingLe
                 {app.name}
               </Link>
             </H>
-            <p className={`mt-0.5 text-[13.5px] font-medium ${human ? "text-sky-700" : "text-evergreen-700"}`}>{kindLabel(app)}</p>
+            <p className={`mt-0.5 flex items-center gap-1.5 text-[13.5px] font-medium ${KIND_INK[app.kind]}`}>
+              <KindIcon aria-hidden className="h-3.5 w-3.5 shrink-0" strokeWidth={1.9} />
+              {kindLabel(app)}
+            </p>
           </div>
           <SaveButton slug={app.slug} name={app.name} className="-mr-2 -mt-1.5" />
         </div>

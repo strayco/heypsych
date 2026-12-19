@@ -72,7 +72,7 @@ const STAGES = [
   { id: "stage-access" as const, label: "Access" },
   { id: "stage-intake" as const, label: "Intake" },
   { id: "stage-care" as const, label: "Care" },
-  { id: "stage-payment" as const, label: "Payment" },
+  { id: "stage-payment" as const, label: "Billing" },
   { id: "stage-operations" as const, label: "Operations" },
 ];
 
@@ -82,8 +82,15 @@ const DECISIONS = [
   { label: "Add a clinician", href: "/architect?plan=add-clinician" },
 ];
 
+/** The lede's first sentence, and the rest (shown from a tablet up). The copy itself is live config. */
+function splitLede(text: string): { first: string; rest: string } {
+  const m = text.match(/^(.+?[.!?])\s+(.+)$/);
+  return m ? { first: m[1], rest: m[2] } : { first: text, rest: "" };
+}
+
 export default async function HomePage() {
   const live = await getLiveConfig();
+  const lede = splitLede(live.copy["home.hero.subtitle"]);
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationSchema) }} />
@@ -91,7 +98,7 @@ export default async function HomePage() {
 
       <div className="bg-canvas">
         {/* Identity, positioning, search ------------------------------------------- */}
-        <section className="mx-auto max-w-[1320px] px-5 pb-9 pt-10 sm:px-8 lg:pb-12 lg:pt-16">
+        <section className="mx-auto max-w-[1320px] px-5 pb-7 pt-6 sm:px-8 sm:pb-9 sm:pt-10 lg:pb-11 lg:pt-14">
           <h1 className="hp-display hp-rise">
             Mental health, made{" "}
             <span className="relative inline-block whitespace-nowrap">
@@ -102,25 +109,33 @@ export default async function HomePage() {
             </span>
             .
           </h1>
-          <p className="hp-lede hp-rise mt-5 max-w-[36rem] [animation-delay:60ms]">{live.copy["home.hero.subtitle"]}</p>
+          {/* On a phone the lede keeps to its first sentence, so the search and all four destinations fit the first screen. */}
+          <p className="hp-lede hp-rise mt-4 max-w-[44rem] [animation-delay:60ms] sm:mt-5">
+            {lede.first}
+            {lede.rest && <span className="hidden sm:inline"> {lede.rest}</span>}
+          </p>
           {/* Raised above the tiles that follow: the entrance animation makes this a layer of its own. */}
-          <div className="hp-rise relative z-30 mt-8 max-w-[46rem] [animation-delay:120ms]">
+          <div className="hp-rise relative z-30 mt-6 max-w-[50rem] [animation-delay:120ms] sm:mt-8">
             <SearchBox variant="hero" placeholder="Try ADHD or Zoloft" />
           </div>
-          <div className="mt-4 flex max-w-[46rem] flex-wrap items-baseline gap-x-4 gap-y-1.5 text-[14.5px]">
-            <span className="text-label-tertiary">Common starting points</span>
+          <div className="mt-3 flex max-w-[50rem] flex-wrap items-baseline gap-x-3.5 text-[15px] sm:mt-3.5 sm:gap-x-4">
+            <span className="text-label-tertiary">
+              <span className="sm:hidden">Start with</span>
+              <span className="hidden sm:inline">Common starting points</span>
+            </span>
             {STARTING_POINTS.map((s) => (
-              <Link key={s.href + s.label} href={s.href} className="font-medium text-evergreen-700 underline decoration-evergreen-200 underline-offset-4 transition-colors hover:decoration-evergreen-700">
+              <Link key={s.href + s.label} href={s.href} className="inline-flex min-h-8 items-center font-medium text-evergreen-700 underline decoration-evergreen-200 underline-offset-4 transition-colors hover:decoration-evergreen-700">
                 {s.label}
               </Link>
             ))}
           </div>
-          <p className="mt-3 text-[14px] text-label-tertiary">
-            Need help right now?{" "}
+          <p className="mt-1.5 text-[14px] text-label-tertiary sm:mt-2">
+            <span className="sm:hidden">In crisis? </span>
+            <span className="hidden sm:inline">Need help right now? </span>
             <a href="tel:988" className="font-medium text-label-primary underline decoration-separator-opaque underline-offset-4 hover:decoration-label-primary">
               Call or text 988
-            </a>{" "}
-            in the US, any time.
+            </a>
+            <span className="hidden sm:inline"> in the US</span>, any time.
           </p>
         </section>
 
@@ -136,15 +151,15 @@ export default async function HomePage() {
                 <article
                   key={d.id}
                   className={`group relative isolate overflow-hidden rounded-[30px] ${d.ground} ${
-                    i === 0 ? "min-h-[220px] sm:min-h-[400px] lg:col-span-5 lg:row-span-2" : i === 1 ? "min-h-[220px] sm:min-h-[400px] lg:col-span-3 lg:row-span-2" : "min-h-[220px] sm:min-h-[260px] lg:col-span-4"
+                    i === 0 ? "min-h-[184px] sm:min-h-[300px] lg:col-span-5 lg:row-span-2" : i === 1 ? "min-h-[184px] sm:min-h-[300px] lg:col-span-3 lg:row-span-2" : "min-h-[184px] sm:min-h-[260px] lg:col-span-4"
                   }`}
                 >
                   {/* Tall tiles hold a whole scene; wide ones keep it to the right, fading into the ground, so the words sit on clear space. */}
                   <Illustration
                     id={d.illustration}
                     priority={tall}
-                    className={`absolute inset-x-0 bottom-0 -z-10 h-[62%] w-full object-cover transition-transform duration-700 ease-out motion-reduce:transition-none ${
-                      tall ? "sm:inset-0 sm:h-full group-hover:scale-[1.02]" : "sm:inset-y-0 sm:left-auto sm:right-0 sm:h-full sm:w-[52%] sm:[mask-image:linear-gradient(to_right,transparent,black_30%)] group-hover:scale-[1.03]"
+                    className={`absolute inset-x-0 bottom-0 -z-10 h-[57%] w-full object-cover transition-transform duration-700 ease-out motion-reduce:transition-none ${
+                      tall ? "sm:h-[68%] lg:inset-0 lg:h-full group-hover:scale-[1.02]" : "sm:inset-y-0 sm:left-auto sm:right-0 sm:h-full sm:w-[52%] sm:[mask-image:linear-gradient(to_right,transparent,black_30%)] group-hover:scale-[1.03]"
                     }`}
                     style={{ objectPosition: art.focus }}
                     sizes={tall ? "(min-width: 1024px) 42vw, 50vw" : "(min-width: 1024px) 34vw, 50vw"}
@@ -213,7 +228,7 @@ export default async function HomePage() {
         </section>
 
         {/* Credibility, said once ------------------------------------------------- */}
-        <section aria-label="How HeyPsych works" className="mx-auto max-w-[1320px] px-5 pb-24 pt-14 sm:px-8 lg:pt-16">
+        <section aria-label="How HeyPsych works" className="mx-auto max-w-[1320px] px-5 pb-16 pt-12 sm:px-8 sm:pb-24 lg:pt-16">
           <div className="flex flex-col gap-4 border-t border-separator pt-8 lg:flex-row lg:items-baseline lg:justify-between lg:gap-10">
             <p className="max-w-[50rem] text-[16.5px] leading-relaxed text-label-secondary">
               <strong className="font-semibold text-label-primary">Plain language, with its sources.</strong> Clinical pages cite the guidelines, labels and studies behind them and show when they were last reviewed. No one can pay for a place in a list, a comparison or a search result, and there is nothing to sign up for.
