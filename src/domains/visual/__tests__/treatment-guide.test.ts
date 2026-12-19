@@ -73,6 +73,9 @@ describe("the opening", () => {
 
   it("never opens with a sentence that leans on a missing one, nor drops the only sentence saying what it is", () => {
     for (const t of records) expect(ledeOf(t) ?? "", t.identity.slug).not.toMatch(/^(But|And|However|So|Yet)\b/);
+    // "It can also…" adds to a sentence the lede left out (methylphenidate opened on side effects alone).
+    for (const t of records) expect(ledeOf(t) ?? "", t.identity.slug).not.toMatch(/^(?:\S+\s+){0,3}also\b(?!\s+(?:known|called|sold|marketed)\b)/i);
+    expect(ledeOf(bySlug("methylphenidate-ritalin-concerta")) ?? "").not.toMatch(/^It can also/);
     // Clozapine's lede does not restate its neutropenia warning, nor do its named serious risks.
     const cloz = bySlug("clozapine-clozaril");
     const x = buildTreatmentExperience(cloz);
