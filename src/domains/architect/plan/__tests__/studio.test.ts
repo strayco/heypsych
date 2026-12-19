@@ -77,6 +77,33 @@ describe("taking insurance, previewed", () => {
   });
 });
 
+describe("the calculation adds up", () => {
+  it("every difference is the difference of the figures shown, and collected plus late fees less expenses is the profit", async () => {
+    const { summary } = await example();
+    const dollars = (t: string) => Number(t.replace(/[^0-9]/g, "")) * (t.trim().startsWith("−") ? -1 : 1);
+    for (const id of ["payment:both", "team:+1", "delivery:telehealth"]) {
+      const { view } = summary(id);
+      for (const f of view.figures) {
+        if (!f.delta || f.delta === "No change") continue;
+        expect(dollars(f.delta), `${id} ${f.label}`).toBe(Math.abs(dollars(f.next) - dollars(f.now)));
+      }
+      const row = (fid: string) => view.figures.find((f) => f.id === fid);
+      const profit = row("profit");
+      const collected = row("collected");
+      const expenses = row("expenses");
+      const late = row("late-fees");
+      // Whenever profit moves, the rows that make it are there, and they add up (to the dollar, rounding aside).
+      if (profit) {
+        expect(collected && expenses, `${id}: collected and expenses shown beside profit`).toBeTruthy();
+        const lateNow = late ? dollars(late.now) : 0;
+        expect(Math.abs(dollars(collected!.now) + lateNow - dollars(expenses!.now) - dollars(profit.now))).toBeLessThanOrEqual(1);
+        const lateNext = late ? dollars(late.next) : 0;
+        expect(Math.abs(dollars(collected!.next) + lateNext - dollars(expenses!.next) - dollars(profit.next))).toBeLessThanOrEqual(1);
+      }
+    }
+  });
+});
+
 describe("offering telehealth, previewed", () => {
   it("states the subscription finding and the work it takes, though no money moves", async () => {
     const { summary } = await example();

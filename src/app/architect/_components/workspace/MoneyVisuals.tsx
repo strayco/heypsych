@@ -229,12 +229,16 @@ interface Segment {
 /** A year at a full caseload as one bar: billed, never collected, where the rest goes, and the profit left. */
 export function MoneyBar({ figures, ghost }: { figures: EconomicsFigures; ghost?: EconomicsFigures | null }) {
   const a = figures.annual;
-  const pay = clinicianPayCents(figures);
-  const software = a.expenses.find((e) => e.id === "technology")?.annualCents ?? 0;
-  const other = a.totalExpensesCents - pay - software;
+  // Every figure shown in whole dollars; "Other costs" is what the shown figures leave, so collected plus
+  // late fees, less pay, software and other costs, is exactly the profit shown.
+  const r = (cents: number) => Math.round(cents / 100) * 100;
+  const pay = r(clinicianPayCents(figures));
+  const software = r(a.expenses.find((e) => e.id === "technology")?.annualCents ?? 0);
+  const late = r(a.lateFeeCents);
+  const profit = r(a.operatingProfitCents);
+  const other = r(a.collectedCents) + late - pay - software - profit;
   const uncollected = a.billedCents - a.collectedCents;
   const total = a.billedCents + a.lateFeeCents;
-  const profit = a.operatingProfitCents;
   if (total <= 0) return null;
   const segments: Segment[] = [
     { id: "uncollected", label: "Never collected", cents: uncollected, className: "bg-[repeating-linear-gradient(45deg,#C9C5BA_0_2px,#EFECE5_2px_6px)]", swatch: "bg-[repeating-linear-gradient(45deg,#C9C5BA_0_2px,#EFECE5_2px_6px)]" },
@@ -244,7 +248,7 @@ export function MoneyBar({ figures, ghost }: { figures: EconomicsFigures; ghost?
     { id: "profit", label: "Operating profit", cents: Math.max(0, profit), className: "bg-evergreen-700", swatch: "bg-evergreen-700" },
   ].filter((s) => s.cents > 0);
   const loss = profit < 0;
-  const summary = `A year at a full caseload: ${formatDollars(a.billedCents)} billed, ${formatDollars(a.collectedCents)} collected, ${formatDollars(a.totalExpensesCents)} in operating expenses, ${loss ? `an operating loss of ${formatDollars(-profit)}` : `${formatDollars(profit)} operating profit`}.`;
+  const summary = `A year at a full caseload: ${formatDollars(a.billedCents)} billed, ${formatDollars(a.collectedCents)} collected${late ? ` and ${formatDollars(late)} in late-cancellation fees` : ""}, ${formatDollars(a.totalExpensesCents)} in operating expenses, ${loss ? `an operating loss of ${formatDollars(-profit)}` : `${formatDollars(profit)} operating profit`}.`;
   const was = (cents: number, before: number | undefined) => (ghost && before !== undefined && Math.abs(before - cents) >= 100 ? <span className="ml-1 font-normal text-label-tertiary">(now {formatDollars(before)})</span> : null);
   const gPay = ghost ? clinicianPayCents(ghost) : undefined;
   const gSoftware = ghost ? (ghost.annual.expenses.find((e) => e.id === "technology")?.annualCents ?? 0) : undefined;
@@ -256,7 +260,7 @@ export function MoneyBar({ figures, ghost }: { figures: EconomicsFigures; ghost?
         ))}
       </div>
       <figcaption>
-        <dl className="mt-3 grid grid-cols-2 gap-x-5 gap-y-2.5 text-[13px] sm:grid-cols-3 lg:grid-cols-6">
+        <dl className="mt-3 grid grid-cols-2 gap-x-5 gap-y-2.5 text-[13px] sm:grid-cols-4">
           <div>
             <dt className="text-label-tertiary">Billed</dt>
             <dd className="font-semibold tabular-nums text-label-primary">
@@ -274,6 +278,15 @@ export function MoneyBar({ figures, ghost }: { figures: EconomicsFigures; ghost?
               {was(a.collectedCents, ghost?.annual.collectedCents)}
             </dd>
           </div>
+          {late > 0 && (
+            <div>
+              <dt className="text-label-tertiary">Late-cancellation fees</dt>
+              <dd className="font-semibold tabular-nums text-label-primary">
+                +{formatDollars(late)}
+                {was(late, ghost ? r(ghost.annual.lateFeeCents) : undefined)}
+              </dd>
+            </div>
+          )}
           {pay > 0 && (
             <div>
               <dt className="flex items-center gap-1.5 text-label-tertiary">

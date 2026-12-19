@@ -40,7 +40,7 @@ export interface StageImpact {
 }
 
 export interface ConsequenceFigure {
-  id: "profit" | "collected" | "expenses" | "open" | "break-even" | "software";
+  id: "profit" | "collected" | "late-fees" | "expenses" | "open" | "break-even" | "software";
   label: string;
   now: string;
   next: string;
@@ -126,22 +126,30 @@ function figureRows(before: PracticeSnapshot, after: PracticeSnapshot, withheld:
   const out: ConsequenceFigure[] = [];
   const fb = figuresOf(before);
   const fa = figuresOf(after);
-  const money = (id: ConsequenceFigure["id"], label: string, b: number, a: number, higherIsBetter: boolean, min = 100) => {
+  // Shown in whole dollars, so each difference is the difference of the two figures shown.
+  const dollarsOf = (cents: number) => Math.round(cents / 100) * 100;
+  const money = (id: ConsequenceFigure["id"], label: string, bRaw: number, aRaw: number, higherIsBetter: boolean, min = 100, always = false) => {
+    const b = dollarsOf(bRaw);
+    const a = dollarsOf(aRaw);
     const d = a - b;
-    if (Math.abs(d) < min) return;
+    if (Math.abs(d) < min && !always) return;
     out.push({
       id,
       label,
       now: formatDollars(b),
       next: formatDollars(a),
-      delta: `${formatDollars(Math.abs(d))} ${d > 0 ? "more" : "less"}`,
-      tone: (d > 0) === higherIsBetter ? "better" : "worse",
+      delta: d === 0 ? "No change" : `${formatDollars(Math.abs(d))} ${d > 0 ? "more" : "less"}`,
+      tone: d === 0 ? "neutral" : (d > 0) === higherIsBetter ? "better" : "worse",
     });
   };
   if (fb && fa && !withheld) {
+    // When profit moves, the rows that make it are all shown (collected, late fees, expenses), moved or not,
+    // so the table adds up: collected plus late fees, less operating expenses, is the operating profit.
+    const profitMoves = Math.abs(dollarsOf(fa.annual.operatingProfitCents) - dollarsOf(fb.annual.operatingProfitCents)) >= 100;
     money("profit", "Operating profit, a year at a full caseload", fb.annual.operatingProfitCents, fa.annual.operatingProfitCents, true);
-    money("collected", "Collected, a year at a full caseload", fb.annual.collectedCents, fa.annual.collectedCents, true);
-    money("expenses", "Operating expenses, a year", fb.annual.totalExpensesCents, fa.annual.totalExpensesCents, false);
+    money("collected", "Collected, a year at a full caseload", fb.annual.collectedCents, fa.annual.collectedCents, true, 100, profitMoves);
+    if (fb.annual.lateFeeCents > 0 || fa.annual.lateFeeCents > 0) money("late-fees", "Late-cancellation fees, a year", fb.annual.lateFeeCents, fa.annual.lateFeeCents, true, 100, profitMoves);
+    money("expenses", "Operating expenses, a year", fb.annual.totalExpensesCents, fa.annual.totalExpensesCents, false, 100, profitMoves);
     const opening = after.project.profile.stage === "new" || after.project.profile.stage === undefined;
     if (fb.startup.totalCents > 0 || fa.startup.totalCents > 0) {
       money("open", opening ? "Cash to open" : "Cash to carry the change", fb.startup.totalCents, fa.startup.totalCents, false, 10_000);
