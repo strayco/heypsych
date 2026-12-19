@@ -837,49 +837,34 @@ export function PlanStudio({ live }: { live: ArchitectLive }) {
     setSheetOpen(!!preview || !!stageSel);
   }, [preview?.id, stageSel]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Phones: a domain the clinician chose on the model stays in view above the sheet it opened (a short
-  // scroll, their own doing). A decision's preview needs none: the model is fitted above its sheet.
-  const [keepInView, setKeepInView] = useState(0);
-  useEffect(() => {
-    if (wide || !stageSel || preview || !keepInView) return;
-    const frame = window.requestAnimationFrame(() => {
-      const node = document.querySelector<HTMLElement>('[aria-label="Practice domains"] button[aria-pressed="true"]');
-      const sheetEl = document.querySelector<HTMLElement>('section[aria-label="About the practice"]');
-      if (!node || !sheetEl) return;
-      const over = node.getBoundingClientRect().bottom + 28 - sheetEl.getBoundingClientRect().top;
-      if (over > 0) window.scrollBy({ top: over, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
-    });
-    return () => window.cancelAnimationFrame(frame);
-  }, [keepInView]); // eslint-disable-line react-hooks/exhaustive-deps
-
   // Phones: a change previewed shows the whole practice above its sheet, so the page returns to the top.
   useEffect(() => {
     if (wide || !preview?.id || window.scrollY === 0) return;
     window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   }, [preview?.id, wide]);
 
-  // Phones: while a change is previewed, the whole model shares the first screen with the sheet. The
-  // space above the sheet is measured once per preview, before paint, and the model is sized to it
-  // (its nodes stay above a 44px touch target); the sheet's own content scrolls if it must.
+  // Phones: in every state of the sheet (resting, opened, a domain, a function, a preview) the whole
+  // ring shares the first screen with it, visible and tappable. The space above the sheet is measured
+  // once per state, before paint, and the ring is sized to it (nodes stay above 44px); when the two
+  // would not both fit, the sheet gives way and its own content scrolls.
   const modelBox = useRef<HTMLElement>(null);
-  /** The model's height while a preview is open, and the sheet's cap when the two would not both fit. */
-  const [previewFit, setPreviewFit] = useState<{ id: string; max: number; sheetCap: number | null } | null>(null);
-  const fitId = !wide && preview ? preview.id : null;
+  const [sheetFit, setSheetFit] = useState<{ key: string; max: number; sheetCap: number | null } | null>(null);
+  // The workspace's arrival is part of the key: measured while it still shows its loading state, there is nothing to fit.
+  const fitKey = wide ? null : [answers && !isInitialLoading ? 1 : 0, preview?.id ?? "", drill ? 1 : 0, stageSel ?? "", station ?? "", sheetOpen ? 1 : 0, lastChange ? 1 : 0, viewport.w, viewport.h].join("|");
   useLayoutEffect(() => {
-    if (!fitId) {
-      if (previewFit) setPreviewFit(null);
+    if (!fitKey) {
+      if (sheetFit) setSheetFit(null);
       return;
     }
-    if (previewFit?.id === fitId) return;
+    if (sheetFit?.key === fitKey) return;
     const sheetEl = document.querySelector<HTMLElement>('section[aria-label="About the practice"]');
     const box = modelBox.current;
     if (!sheetEl || !box) return;
     const top = box.getBoundingClientRect().top + window.scrollY;
     const room = Math.floor(window.innerHeight - top - sheetEl.offsetHeight - 10);
-    // The model never goes below its smallest whole size; when the sheet would leave less, the sheet gives way and scrolls.
     const least = 330;
-    setPreviewFit(room >= least ? { id: fitId, max: room, sheetCap: null } : { id: fitId, max: least, sheetCap: Math.max(240, Math.floor(window.innerHeight - top - least - 10)) });
-  }, [fitId, previewFit]);
+    setSheetFit(room >= least ? { key: fitKey, max: room, sheetCap: null } : { key: fitKey, max: least, sheetCap: Math.max(200, Math.floor(window.innerHeight - top - least - 10)) });
+  }, [fitKey, sheetFit]);
 
   // Escape closes what is open in the workspace (a dialog and a field being edited handle their own).
   const closeRef = useRef(closeAll);
@@ -1027,7 +1012,11 @@ export function PlanStudio({ live }: { live: ArchitectLive }) {
     const sc = scenarios.get(id);
     if (!sc && !whatIfs.pending) return "Not offered for this practice";
     if (!sc || sc.stale) return "Working it out…";
-    if (sc.change.isEmpty) return sc.kind === "delivery" ? "No change in the money; the work is listed" : "Nothing in the model changes";
+    if (sc.kind === "delivery") {
+      const finding = consequenceView(before, sc.after, sc.change, sc.kind, { metadataMap }).groups.find((g) => g.id === "costs")?.lines.find((l) => /subscription|add-on/i.test(l));
+      if (finding && sc.change.isEmpty) return finding.split(":")[0];
+    }
+    if (sc.change.isEmpty) return "Nothing in the model changes";
     if (answers.withheld) {
       const h = headlineOf(sc)[0];
       return h ? plainFragment(h.text) : undefined;
@@ -1254,6 +1243,7 @@ export function PlanStudio({ live }: { live: ArchitectLive }) {
             label: headcount > 1 ? `Monthly operating profit, ${headcount} clinicians` : "Monthly operating profit",
             value: formatDollars(monthlyOperatingProfitCents(figures)),
             note: headcount > 1 ? `At full caseloads (${fullAt} sessions a week), after paying the clinicians you employ, before your own pay and tax.` : `At a full caseload of ${fullAt} sessions a week, before your own pay and tax.`,
+            short: `At ${fullAt} sessions a week${headcount > 1 ? ", after your clinicians’ pay" : ""}, before your pay and tax.`,
           }
         : null,
     lines: overviewLines,
@@ -1332,10 +1322,7 @@ export function PlanStudio({ live }: { live: ArchitectLive }) {
       setStageSel(id);
       setDrill(!!id && previewing);
       setFocusPanel(id ? "domain" : "overview");
-      if (id) {
-        setAnnounce(`${STAGE_UI[id].title}.`);
-        setKeepInView((n) => n + 1);
-      }
+      if (id) setAnnounce(`${STAGE_UI[id].title}.`);
     },
     onOption: (id) => choose(id, "domain"),
     onChangeFunction: (id) => {
@@ -1377,10 +1364,7 @@ export function PlanStudio({ live }: { live: ArchitectLive }) {
     setStation(null);
     setStageSel(next);
     setDrill(!!next && previewing);
-    if (next) {
-      setSheetOpen(true);
-      setKeepInView((n) => n + 1);
-    }
+    if (next) setSheetOpen(true);
     setAnnounce(next ? `${STAGE_UI[next].title}${previewing && affected.includes(next) ? `: ${consequences?.stages.find((s) => s.stageId === next)?.notes[0] ?? "changes"}` : `, ${domainStatus(shown.map.stages.find((s) => s.id === next)!).toLowerCase()}`}.` : previewing ? `Preview: ${summary?.title ?? ""}.` : "The practice now.");
   };
 
@@ -1442,7 +1426,7 @@ export function PlanStudio({ live }: { live: ArchitectLive }) {
       centre={(size) => <PracticeEnvironment environment={environment} size={size} />}
       centreLabel={environment.art ? "Your practice" : null}
       fill={wide}
-      maxHeight={wide ? undefined : previewFit && previewFit.id === preview?.id ? previewFit.max : compact ? Math.round((viewport.w - 32) * 1.25) : Math.max(460, Math.min(viewport.w - 64, viewport.h - 68 - 150 - 230))}
+      maxHeight={wide ? undefined : Math.min(sheetFit && sheetFit.key === fitKey ? sheetFit.max : Infinity, compact ? Math.round((viewport.w - 32) * 1.25) : Math.max(460, Math.min(viewport.w - 64, viewport.h - 68 - 150 - 230)))}
       onSelect={onNode}
     />
   );
@@ -1484,7 +1468,8 @@ export function PlanStudio({ live }: { live: ArchitectLive }) {
           <section ref={modelBox} aria-label="The practice" className="mt-0.5 px-4 sm:mt-4 sm:px-8">
             {model}
           </section>
-          <BottomSheet resting={panelView.kind === "overview"} expanded={sheetOpen} onExpandedChange={setSheetOpen} onClose={closeAll} label="About the practice" maxOpen={panelView.kind === "overview" ? "min(76dvh,760px)" : panelView.kind === "domain" || panelView.kind === "function" ? "min(52dvh,520px)" : previewFit?.sheetCap ? `${previewFit.sheetCap - 28}px` : "min(44dvh,400px)"}>
+          <BottomSheet resting={panelView.kind === "overview"} expanded={sheetOpen} onExpandedChange={setSheetOpen} onClose={closeAll} label="About the practice" maxOpen={sheetFit && sheetFit.key === fitKey && sheetFit.sheetCap ? `${sheetFit.sheetCap - 44}px` : panelView.kind === "overview" ? "min(76dvh,760px)" : panelView.kind === "preview" ? "min(56dvh,520px)" : "min(64dvh,620px)"}
+            restHeight={sheetFit && sheetFit.key === fitKey && sheetFit.sheetCap ? `${Math.max(150, sheetFit.sheetCap - 44)}px` : "268px"}>
             {panel}
           </BottomSheet>
         </div>

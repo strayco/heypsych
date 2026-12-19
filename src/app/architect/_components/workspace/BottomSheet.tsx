@@ -23,6 +23,7 @@ export function BottomSheet({
   onClose,
   label,
   maxOpen = "min(76dvh,760px)",
+  restHeight = "268px",
 }: {
   children: React.ReactNode;
   /** The overview, with nothing selected or previewed: the sheet rests unless opened. */
@@ -34,6 +35,8 @@ export function BottomSheet({
   label: string;
   /** How tall it may grow when open (CSS length). */
   maxOpen?: string;
+  /** How much shows at rest (CSS length): the overview's figure and its three decisions. */
+  restHeight?: string;
 }) {
   const open = expanded;
   // Something is open (a domain, a preview, or the overview opened): Escape and Back close it.
@@ -117,13 +120,13 @@ export function BottomSheet({
             swipe.current = null;
             onExpandedChange(!open);
           }}
-          className="flex h-7 w-full touch-none items-center justify-center rounded-t-[26px] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-inset focus-visible:ring-evergreen-500/50"
+          className="flex h-11 w-full touch-none items-center justify-center rounded-t-[26px] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-inset focus-visible:ring-evergreen-500/50"
         >
           <span aria-hidden className="h-[5px] w-11 rounded-full bg-label-quaternary/80" />
         </button>
         <div
-          className={`px-5 pb-[calc(12px+env(safe-area-inset-bottom))] sm:px-7 ${open ? "overflow-y-auto overscroll-contain" : "max-h-[min(184px,25dvh)] overflow-hidden"}`}
-          style={open ? { maxHeight: maxOpen } : undefined}
+          className={`px-5 pb-[calc(12px+env(safe-area-inset-bottom))] sm:px-7 ${open ? "overflow-y-auto overscroll-contain" : "overflow-hidden"}`}
+          style={{ maxHeight: open ? maxOpen : restHeight }}
           // A control reached by keyboard opens the sheet, so none is ever hidden while focused. Taps
           // never do: the sheet must not move under a finger before its click lands.
           onFocusCapture={(e) => {

@@ -34,7 +34,7 @@ export interface DecisionItem {
 
 export interface OverviewModel {
   eyebrow: string;
-  figure: { label: string; value: string; note: string } | null;
+  figure: { label: string; value: string; note: string; /** One line, for a phone's resting sheet. */ short: string } | null;
   /** A sentence or two under the figure (what opening takes, what it costs to run). */
   lines: React.ReactNode[];
   /** "Built on example figures", or what is the visitor's own. */
@@ -172,15 +172,15 @@ interface Focus {
 // OVERVIEW
 // ============================================================================
 
-function DecisionRow({ d, onDecide }: { d: DecisionItem; onDecide: (id: EntryId) => void }) {
+function DecisionRow({ d, onDecide, compact = false }: { d: DecisionItem; onDecide: (id: EntryId) => void; compact?: boolean }) {
   const Icon = d.icon;
   return (
     <li>
-      <button type="button" onClick={() => onDecide(d.id)} className="group -mx-3 flex min-h-[52px] w-[calc(100%+1.5rem)] items-center gap-3.5 rounded-[12px] px-3 py-1.5 text-left transition-colors hover:bg-ivory/70 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-evergreen-500/50">
+      <button type="button" onClick={() => onDecide(d.id)} className={`group -mx-3 flex ${compact ? "min-h-[48px] py-1" : "min-h-[52px] py-1.5"} w-[calc(100%+1.5rem)] items-center gap-3.5 rounded-[12px] px-3 text-left transition-colors hover:bg-ivory/70 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-evergreen-500/50`}>
         <Icon aria-hidden className="h-5 w-5 shrink-0 text-evergreen-800" strokeWidth={1.6} />
         <span className="min-w-0 flex-1">
-          <span className="block text-[16px] font-semibold leading-snug text-label-primary">{d.label}</span>
-          {(d.done || d.meta) && <span className="mt-0.5 block text-[14px] leading-snug text-label-secondary">{d.done ?? d.meta}</span>}
+          <span className={`block font-semibold leading-snug text-label-primary ${compact ? "text-[15.5px]" : "text-[16px]"}`}>{d.label}</span>
+          {(d.done || d.meta) && <span className={`block leading-snug text-label-secondary ${compact ? "text-[13.5px]" : "mt-0.5 text-[14px]"}`}>{d.done ?? d.meta}</span>}
         </span>
         <ArrowRight aria-hidden className="h-4 w-4 shrink-0 text-label-tertiary transition-transform group-hover:translate-x-0.5" />
       </button>
@@ -188,10 +188,104 @@ function DecisionRow({ d, onDecide }: { d: DecisionItem; onDecide: (id: EntryId)
   );
 }
 
-function Overview({ o, a, sheet, focus }: { o: OverviewModel; a: PanelActions; sheet: boolean; focus: Focus }) {
+function DecisionList({ o, a, compact = false }: { o: OverviewModel; a: PanelActions; compact?: boolean }) {
   const [more, setMore] = useState(false);
   const moreId = useId();
+  return (
+    <>
+      <ul className="mt-1.5">
+        {o.decisions.map((d) => (
+          <DecisionRow key={d.id} d={d} onDecide={a.onDecide} compact={compact} />
+        ))}
+      </ul>
+      {o.more.length > 0 && (
+        <>
+          <button type="button" aria-expanded={more} aria-controls={moreId} onClick={() => setMore((m) => !m)} className={`${quietLink} mt-1 no-underline hover:underline`}>
+            {more ? "Fewer decisions" : "More decisions"}
+            <ChevronDown aria-hidden className={`h-4 w-4 transition-transform ${more ? "rotate-180" : ""}`} />
+          </button>
+          <ul id={moreId} hidden={!more} className="mt-1">
+            {o.more.map((d) => (
+              <DecisionRow key={d.id} d={d} onDecide={a.onDecide} compact={compact} />
+            ))}
+          </ul>
+        </>
+      )}
+    </>
+  );
+}
+
+/** Phones: the practice's figure in one line, the three decisions in the resting sheet's first view, the rest below. */
+function SheetOverview({ o, a, focus }: { o: OverviewModel; a: PanelActions; focus: Focus }) {
   const heading = useFocusHeading(focus);
+  return (
+    <div>
+      {o.figure && !o.withheld && !o.invalid ? (
+        <div>
+          <div className="flex items-baseline justify-between gap-3">
+            <h2 ref={heading} tabIndex={-1} data-heading="sans" className="text-[15px] font-semibold text-label-primary focus:outline-none">
+              {o.figure.label}
+            </h2>
+            <p className="font-display text-[28px] font-semibold leading-none tracking-[-0.02em] text-label-primary tabular-nums">{o.figure.value}</p>
+          </div>
+          <p className="mt-0.5 text-[13px] leading-snug text-label-secondary">{o.figure.short}</p>
+        </div>
+      ) : (
+        <div>
+          <h2 ref={heading} tabIndex={-1} className="font-display text-[22px] font-semibold leading-tight text-label-primary focus:outline-none">
+            {o.withheld ? "Your visits and fees decide its money" : "These numbers do not describe a working practice yet"}
+          </h2>
+          <button type="button" onClick={o.withheld ? a.onSetVisits : a.onEditAssumptions} className="mt-2 min-h-[44px] rounded-full bg-evergreen-800 px-4 text-[14.5px] font-semibold text-white hover:bg-evergreen-900 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-evergreen-500/50">
+            {o.withheld ? "Set visits and fees" : "Fix the numbers"}
+          </button>
+        </div>
+      )}
+      <h3 className="mt-3 text-[12.5px] font-semibold uppercase tracking-[0.14em] text-label-secondary">Decisions for this practice</h3>
+      <DecisionList o={o} a={a} compact />
+      {o.unresolved && (
+        <>
+          <Rule />
+          <h3 className="text-[12.5px] font-semibold uppercase tracking-[0.14em] text-label-secondary">Still to decide</h3>
+          <button type="button" onClick={() => a.onSelectDomain(o.unresolved!.stageId)} className="group -mx-3 mt-1 flex min-h-[48px] w-[calc(100%+1.5rem)] items-center gap-3 rounded-[12px] px-3 py-1.5 text-left hover:bg-ivory/70 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-evergreen-500/50">
+            <span className="min-w-0 flex-1 text-[15px] leading-snug">
+              <span className="font-semibold text-label-primary">{STAGE_UI[o.unresolved.stageId].title}</span>
+              <span className="text-label-secondary"> · {o.unresolved.text}</span>
+            </span>
+            <ArrowRight aria-hidden className="h-4 w-4 shrink-0 text-label-tertiary" />
+          </button>
+        </>
+      )}
+      {(o.lines.length > 0 || o.withheld || o.invalid) && (
+        <>
+          <Rule />
+          {o.withheld && <p className="text-[14.5px] leading-relaxed text-label-secondary">{o.withheld}</p>}
+          {o.invalid && <p className="text-[14.5px] leading-relaxed text-label-secondary">{o.invalid}</p>}
+          <div className="space-y-1.5 text-[15px] leading-relaxed text-label-primary">
+            {o.lines.map((l, i) => (
+              <div key={i}>{l}</div>
+            ))}
+          </div>
+        </>
+      )}
+      <p className="mt-3 text-[13.5px] leading-snug text-label-secondary">
+        {o.provenance}{" "}
+        <button type="button" onClick={a.onCalculation} className="min-h-[44px] font-medium text-evergreen-800 underline decoration-evergreen-700/50 underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-evergreen-500/60">
+          See the calculation
+        </button>
+      </p>
+      {o.answer && (
+        <>
+          <Rule />
+          {o.answer}
+        </>
+      )}
+    </div>
+  );
+}
+
+function Overview({ o, a, sheet, focus }: { o: OverviewModel; a: PanelActions; sheet: boolean; focus: Focus }) {
+  const heading = useFocusHeading(focus);
+  if (sheet) return <SheetOverview o={o} a={a} focus={focus} />;
   return (
     <div>
       <p className={`${eyebrow} text-evergreen-800`}>{o.eyebrow}</p>
@@ -265,25 +359,8 @@ function Overview({ o, a, sheet, focus }: { o: OverviewModel; a: PanelActions; s
 
       <Rule />
       <h3 className="text-[13px] font-semibold uppercase tracking-[0.14em] text-label-secondary">Decisions for this practice</h3>
-      <ul className="mt-1.5">
-        {o.decisions.map((d) => (
-          <DecisionRow key={d.id} d={d} onDecide={a.onDecide} />
-        ))}
-      </ul>
-      {o.more.length > 0 && (
-        <>
-          <button type="button" aria-expanded={more} aria-controls={moreId} onClick={() => setMore((m) => !m)} className={`${quietLink} mt-1 no-underline hover:underline`}>
-            {more ? "Fewer decisions" : "More decisions"}
-            <ChevronDown aria-hidden className={`h-4 w-4 transition-transform ${more ? "rotate-180" : ""}`} />
-          </button>
-          <ul id={moreId} hidden={!more} className="mt-1">
-            {o.more.map((d) => (
-              <DecisionRow key={d.id} d={d} onDecide={a.onDecide} />
-            ))}
-          </ul>
-        </>
-      )}
-      {!sheet && <div className="h-1" />}
+      <DecisionList o={o} a={a} />
+      <div className="h-1" />
     </div>
   );
 }
