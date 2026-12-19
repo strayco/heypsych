@@ -28,7 +28,7 @@ const JOURNEYS = [
     id: "patient-adhd",
     who: "A person searches for ADHD, understands it, explores assessment, compares treatments and finds care",
     // A clear name goes straight to its page, so the search lands on ADHD itself.
-    steps: [{ goto: "/" }, { search: "ADHD" }, { follow: /^Getting assessed/i, optional: true }, { follow: /^Treatment$/i, optional: true }, { goto: "/find-support" }],
+    steps: [{ goto: "/" }, { search: "ADHD" }, { follow: /^Getting assessed/i, optional: true }, { follow: /^Treatment\b/i, in: "main", optional: true }, { goto: "/find-support" }],
   },
   {
     id: "parent-teen-anxiety",
@@ -114,7 +114,9 @@ for (const view of [
           await page.waitForLoadState("networkidle");
           await page.waitForTimeout(1500);
         } else if (step.follow) {
-          const target = page.getByRole("link", { name: step.follow }).or(page.getByRole("button", { name: step.follow })).or(page.getByRole("tab", { name: step.follow })).first();
+          // `in` scopes the search (a condition's "Treatment" part, not the header's Treatment destination).
+          const scope = step.in ? page.locator(step.in) : page;
+          const target = scope.getByRole("link", { name: step.follow }).or(scope.getByRole("button", { name: step.follow })).or(scope.getByRole("tab", { name: step.follow })).first();
           if (!(await target.isVisible().catch(() => false))) {
             if (step.optional) {
               log.push(`${view.name} ${j.id} step ${n}: no visible ${step.follow} (optional, skipped)`);

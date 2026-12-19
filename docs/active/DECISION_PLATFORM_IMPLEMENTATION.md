@@ -3145,6 +3145,31 @@ condition?" (`ConditionOptions`); comparisons put both treatments side by
 side on phones. At 390px: sertraline 5,871 → 3,605px, CBT 5,334 → 3,808px,
 TMS 4,729 → 3,460px.
 
+**Conditions, symptoms, assessments (F, merged `c096379d`).**
+- Condition pages are a five-part guide (what it can look like, getting
+  assessed, treatment, living with it, finding care): connected nodes on wide
+  screens, every part listed on phones, each part "Part n of 5" leading to the
+  next. Prevalence as natural frequencies with population, place, timeframe
+  and source, or "No source is listed for it in HeyPsych's record yet"; the
+  record's questions sit in the part they answer; criteria, ICD-10-CM,
+  differential and references behind one labelled "Clinical detail" entry
+  (`#cd-…` links open it). `#treatment` still lands on the Treatment part.
+  ADHD at 390px: 7,779 → 5,473px; depression 8,073 → 5,598px.
+- Assessments: before (what it asks, that it does not diagnose, that answers
+  stay in the browser), during (one question at a time; a crisis alert shows
+  crisis resources on that question and stops), after (crisis resources
+  first when indicated, the score, band and the record's neutral text, or a
+  neutral line where a record's text is not neutral; engine alert messages
+  are never shown). Same `runEngine` call and answer keys; nothing stored or
+  put in the URL. PHQ-9 result at 390px: 7,324 → 4,431px.
+- Symptoms: one path (what you notice, what it can relate to, what to do
+  next), the private "I've noticed this" list beside the examples, urgent
+  help first when the record names self-harm or suicide.
+- The ASSIST is no longer offered for gambling disorder or caffeine.
+- Until 1.0 ships, production's old assessment renderer still heads ASSIST's
+  injection-use alert with the self-harm crisis heading and shows ASRS engine
+  messages (both predate the hotfix).
+
 **Checks.** `native-runtime-e2e.mjs` and `release.mjs` follow the new
 `/practice` and `/blueprint`; e2e specs follow the rebuilt `/tools` and
 homepage.
