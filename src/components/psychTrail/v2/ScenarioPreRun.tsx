@@ -2,17 +2,12 @@
 
 import { useEffect } from "react";
 import { Play, RotateCcw, Clock, ChevronLeft } from "lucide-react";
+import { Illustration } from "@/components/illustrations/Illustration";
 
 const DIFFICULTY_LABELS: Record<string, string> = {
   beginner: "Beginner",
   intermediate: "Intermediate",
   advanced: "Advanced",
-};
-
-const DIFFICULTY_COLORS: Record<string, string> = {
-  beginner: "text-positive-600",
-  intermediate: "text-caution",
-  advanced: "text-negative",
 };
 
 export interface ScenarioPreRunProps {
@@ -46,95 +41,85 @@ export function ScenarioPreRun({
 
   return (
     <div className="min-h-screen bg-canvas">
-      <div className="mx-auto max-w-xl px-4 py-8">
-        {/* Back Link */}
-        <button
-          onClick={onBack}
-          className="flex items-center gap-1.5 text-sm text-label-tertiary hover:text-label-secondary transition-colors mb-8"
-        >
-          <ChevronLeft className="h-4 w-4" />
-          Back to scenarios
-        </button>
+      <div className="mx-auto max-w-[1320px] px-5 pb-20 pt-4 sm:px-8 sm:pt-6">
+        <div className="mx-auto max-w-[40rem]">
+          {/* Back Link */}
+          <button
+            type="button"
+            onClick={onBack}
+            className="-ml-2 inline-flex min-h-11 items-center gap-1.5 rounded-full px-2 text-[15px] text-label-secondary transition-colors hover:text-label-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+          >
+            <ChevronLeft aria-hidden className="h-4 w-4" />
+            Back to scenarios
+          </button>
 
-        {/* Scenario Title */}
-        <h1 className="text-2xl font-semibold text-label-primary tracking-tight sm:text-3xl">
-          {scenario.title}
-        </h1>
-
-        {/* Summary */}
-        <p className="mt-4 text-label-secondary leading-relaxed">
-          {scenario.summary}
-        </p>
-
-        {/* Practice explanation */}
-        {scenario.stuckMoment && (
-          <p className="mt-4 text-sm text-label-tertiary leading-relaxed">
-            Practice{" "}
-            <span className="text-label-tertiary">{scenario.stuckMoment.toLowerCase()}</span>.
-          </p>
-        )}
-
-        {/* Metadata */}
-        <div className="mt-6 flex items-center gap-4 text-sm">
-          <span className="flex items-center gap-1.5 text-label-tertiary">
-            <Clock className="h-4 w-4 text-label-tertiary" />
-            ~{scenario.estimatedMinutes} min
-          </span>
-          <span className={DIFFICULTY_COLORS[scenario.difficulty] || "text-label-tertiary"}>
-            {DIFFICULTY_LABELS[scenario.difficulty] || scenario.difficulty}
-          </span>
-        </div>
-
-        {/* What to Practice */}
-        {scenario.practiceAreas && scenario.practiceAreas.length > 0 && (
-          <div className="mt-8 rounded-xl bg-surface border border-separator/30 p-5">
-            <h2 className="text-sm font-medium text-label-tertiary mb-3">
-              What you'll practice
-            </h2>
-            <ul className="space-y-2.5">
-              {scenario.practiceAreas.slice(0, 3).map((area, index) => (
-                <li key={index} className="flex items-start gap-3 text-sm text-label-secondary">
-                  <span className="mt-1.5 h-1 w-1 rounded-full bg-accent-500 shrink-0" />
-                  <span>{area}</span>
-                </li>
-              ))}
-            </ul>
+          {/* The trail's own scene: PsychTrails keeps its character inside the HeyPsych system. */}
+          <div aria-hidden className="relative mt-4 aspect-[16/7] overflow-hidden rounded-[26px] bg-sky-50">
+            <Illustration id="psychtrails" priority className="h-full w-full object-cover object-[50%_62%]" sizes="(min-width: 768px) 640px, 100vw" />
           </div>
-        )}
 
-        {/* CTA Buttons */}
-        <div className="mt-10 space-y-3">
-          {hasBeenPlayed ? (
-            <>
-              <button
-                onClick={() => onStartRun()}
-                className="w-full flex items-center justify-center gap-2.5 py-3.5 rounded-xl bg-canvas-elevated text-label-primary font-semibold transition-all hover:bg-white shadow-medium hover:shadow-large"
-              >
-                <Play className="h-4 w-4" />
-                Continue Practicing
-              </button>
-              <button
-                onClick={() => onStartRun()}
-                className="w-full flex items-center justify-center gap-2.5 py-3.5 rounded-xl bg-surface-grouped border border-separator text-label-secondary font-medium transition-all hover:bg-fill-secondary hover:border-separator"
-              >
-                <RotateCcw className="h-4 w-4" />
-                Start Fresh
-              </button>
-              {completionCount > 0 && (
-                <p className="text-center text-xs text-label-quaternary mt-2">
-                  Practiced {completionCount} time{completionCount !== 1 ? "s" : ""}
-                </p>
-              )}
-            </>
-          ) : (
-            <button
-              onClick={() => onStartRun()}
-              className="w-full flex items-center justify-center gap-2.5 py-3.5 rounded-xl bg-canvas-elevated text-label-primary font-semibold transition-all hover:bg-white shadow-medium hover:shadow-large"
-            >
-              <Play className="h-4 w-4" />
-              Start Practice
-            </button>
+          <h1 className="hp-title mt-7">{scenario.title}</h1>
+          <p className="hp-lede mt-4">{scenario.summary}</p>
+
+          {/* Practice explanation */}
+          {scenario.stuckMoment && (
+            <p className="mt-4 text-[16px] leading-relaxed text-label-secondary">
+              Practice {scenario.stuckMoment.charAt(0).toLowerCase() + scenario.stuckMoment.slice(1).replace(/\.$/, "")}.
+            </p>
           )}
+
+          {/* Metadata */}
+          <p className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-1 text-[14.5px] text-label-secondary">
+            <span className="inline-flex items-center gap-1.5">
+              <Clock aria-hidden className="h-4 w-4 text-label-tertiary" />
+              About {scenario.estimatedMinutes} min
+            </span>
+            <span>{DIFFICULTY_LABELS[scenario.difficulty] || scenario.difficulty}</span>
+            {hasBeenPlayed && completionCount > 0 && (
+              <span>
+                Practiced {completionCount} time{completionCount !== 1 ? "s" : ""}
+              </span>
+            )}
+          </p>
+
+          {/* What to Practice */}
+          {scenario.practiceAreas && scenario.practiceAreas.length > 0 && (
+            <section aria-labelledby="practice-areas" className="mt-8 rounded-[24px] bg-white p-6 ring-1 ring-separator">
+              <h2 id="practice-areas" data-heading="sans" className="text-[15px] font-semibold text-label-primary">
+                What you&rsquo;ll practice
+              </h2>
+              <ul className="mt-3 space-y-2.5">
+                {scenario.practiceAreas.slice(0, 3).map((area, index) => (
+                  <li key={index} className="flex items-start gap-3 text-[15.5px] leading-relaxed text-label-secondary">
+                    <span aria-hidden className="mt-[0.6em] h-1.5 w-1.5 shrink-0 rounded-full bg-evergreen-600" />
+                    <span>{area}</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
+          {/* CTA Buttons */}
+          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+            <button
+              type="button"
+              onClick={() => onStartRun()}
+              className="inline-flex min-h-12 items-center justify-center gap-2.5 rounded-full bg-evergreen-800 px-7 text-[16px] font-semibold text-white transition-colors hover:bg-evergreen-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas"
+            >
+              <Play aria-hidden className="h-4 w-4" />
+              {hasBeenPlayed ? "Continue practicing" : "Start practice"}
+            </button>
+            {hasBeenPlayed && (
+              <button
+                type="button"
+                onClick={() => onStartRun()}
+                className="inline-flex min-h-12 items-center justify-center gap-2.5 rounded-full bg-white px-6 text-[16px] font-medium text-label-primary ring-1 ring-separator-opaque transition-shadow hover:shadow-elevated focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              >
+                <RotateCcw aria-hidden className="h-4 w-4" />
+                Start fresh
+              </button>
+            )}
+          </div>
         </div>
       </div>
     </div>

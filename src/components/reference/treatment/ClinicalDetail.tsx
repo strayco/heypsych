@@ -1,15 +1,15 @@
 /**
- * The professional depth of a treatment reference, after the pathways:
+ * The professional depth of a treatment reference, after the guide:
  * pharmacology, label dosing, interactions, warnings, monitoring, special
  * populations, evidence and sources, each a chapter rendered on the server
- * from the record and opened from a quiet index (the shared GuideChapters
- * sheet). Nothing here is new information; it is the record in full, for
- * the reader who wants it.
+ * from the record and opened from a compact index into a reading drawer
+ * (`ClinicalReference`). Nothing here is new information; it is the record
+ * in full, for the reader who wants it.
  */
 
 import type { TreatmentV3 } from "@/lib/schemas/treatment-v3";
-import { GuideChapters, type GuideChapter } from "@/components/guide/GuideChapters";
 import { readingMinutes } from "@/components/guide/guide-text";
+import { ClinicalReference, type ReferenceChapter } from "./ClinicalReference";
 import { sourcesOf, type TreatmentKind } from "@/domains/visual/treatment-visuals";
 import { Pairs, SectionBody } from "./RecordContent";
 import { RecordText } from "./parts";
@@ -82,22 +82,22 @@ export function ClinicalDetail({ treatment, kind, title }: { treatment: Treatmen
   const details = ((treatment.clinical_profile?.modality_details as Rec | undefined)?.details ?? {}) as Rec;
   const pk = details.pharmacokinetics && typeof details.pharmacokinetics === "object" ? (details.pharmacokinetics as Rec) : null;
   const specs = kind === "medication" || kind === "supplement" ? MEDICINE : COURSE;
-  const chapters: GuideChapter[] = [];
+  const chapters: ReferenceChapter[] = [];
 
   for (const spec of specs) {
     const section = byType.get(spec.type);
     if (spec.type === "mechanism" && (kind === "medication" || kind === "supplement")) {
       if (!section && !pk) continue;
-      chapters.push({ id: "pharmacology", title: spec.title, group: spec.group, teaser: null, minutes: readingMinutes({ section, pk }), content: <Pharmacology section={section} pk={pk} /> });
+      chapters.push({ id: "pharmacology", title: spec.title, group: spec.group, minutes: readingMinutes({ section, pk }), content: <Pharmacology section={section} pk={pk} /> });
       continue;
     }
     if (spec.type === "contraindications" && !section) {
       const list = (((treatment.clinical_profile?.safety as Rec | undefined)?.contraindications ?? []) as Rec[]).map((c) => String(c.contraindication ?? "")).filter(Boolean);
-      if (list.length) chapters.push({ id: "contraindications", title: spec.title, group: spec.group, teaser: null, minutes: readingMinutes(list), content: <SectionBody data={{ items: list }} /> });
+      if (list.length) chapters.push({ id: "contraindications", title: spec.title, group: spec.group, minutes: readingMinutes(list), content: <SectionBody data={{ items: list }} /> });
       continue;
     }
     if (!section) continue;
-    chapters.push({ id: spec.type.replace(/_/g, "-"), title: spec.title, group: spec.group, teaser: null, minutes: readingMinutes(section), content: <SectionBody data={section} /> });
+    chapters.push({ id: spec.type.replace(/_/g, "-"), title: spec.title, group: spec.group, minutes: readingMinutes(section), content: <SectionBody data={section} /> });
   }
 
   // Sections no list above names (older records' overview, a one-off section) still appear.
@@ -106,7 +106,7 @@ export function ClinicalDetail({ treatment, kind, title }: { treatment: Treatmen
     const type = String(s.type);
     if (named.has(type) || LEFT_OUT.has(type)) continue;
     const heading = typeof s.heading === "string" && s.heading.trim() ? s.heading.trim() : type === "overview" ? "Overview" : type.replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase());
-    chapters.push({ id: type.replace(/_/g, "-"), title: heading, group: "More", teaser: null, minutes: readingMinutes(s), content: <SectionBody data={s} /> });
+    chapters.push({ id: type.replace(/_/g, "-"), title: heading, group: "More", minutes: readingMinutes(s), content: <SectionBody data={s} /> });
   }
 
   const faqs = (treatment.faqs ?? []).filter((f) => f.q && f.a);
@@ -115,7 +115,6 @@ export function ClinicalDetail({ treatment, kind, title }: { treatment: Treatmen
       id: "faqs",
       title: "Questions people ask",
       group: "Questions and sources",
-      teaser: null,
       minutes: readingMinutes(faqs),
       content: (
         <div className="space-y-6">
@@ -138,7 +137,6 @@ export function ClinicalDetail({ treatment, kind, title }: { treatment: Treatmen
       id: "sources",
       title: "Sources",
       group: "Questions and sources",
-      teaser: null,
       minutes: 1,
       content: (
         <ol className="space-y-3.5">
@@ -165,14 +163,18 @@ export function ClinicalDetail({ treatment, kind, title }: { treatment: Treatmen
   if (chapters.length === 0) return null;
   const groups = [...new Set([...specs.map((s) => s.group), "More", "Questions and sources"])];
   return (
-    <section aria-labelledby="clinical-detail" id="full-guide" className="mx-auto max-w-[1320px] scroll-mt-24 px-5 pb-16 sm:px-8">
-      <div className="border-t border-separator pt-12 sm:pt-14">
-        <h2 id="clinical-detail" className="hp-title">
-          {chapters.length > 2 ? "Clinical detail" : `More about ${title}`}
+    <section aria-labelledby="clinical-detail" id="full-guide" className="mx-auto max-w-[1320px] scroll-mt-24 px-5 pb-14 sm:px-8">
+      <div className="border-t border-separator pt-10 sm:pt-12">
+        <h2 id="clinical-detail" className="hp-heading">
+          {chapters.length > 2 ? "Clinical reference" : `More about ${title}`}
         </h2>
-        {chapters.length > 2 && <p className="hp-lede mt-3 max-w-[44rem]">{kind === "medication" || kind === "supplement" ? "Pharmacology, label dosing, interactions, monitoring, evidence and sources, as the record holds them." : "The protocol, who it suits, the research and sources, as the record holds them."}</p>}
-        <div className="mt-8">
-          <GuideChapters subject={title} groupOrder={groups} chapters={chapters} />
+        {chapters.length > 2 && (
+          <p className="mt-2 max-w-[44rem] text-[16.5px] leading-relaxed text-label-secondary">
+            {kind === "medication" || kind === "supplement" ? "Pharmacology, label dosing, interactions, monitoring, evidence and sources, as the record holds them." : "The protocol, who it suits, the research and sources, as the record holds them."}
+          </p>
+        )}
+        <div className="mt-6">
+          <ClinicalReference subject={title} groupOrder={groups} chapters={chapters} />
         </div>
       </div>
     </section>

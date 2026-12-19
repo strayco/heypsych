@@ -26,15 +26,6 @@
   "patient_summary": "In mental health care, metformin is used off-label to help keep weight gain from antipsychotics in check. Think “put the brakes on” rather than “instant weight loss.” Most people notice the biggest change over weeks to months. The main downside is stomach and bowel upset (diarrhea, nausea), especially if the dose goes up too fast or you take the immediate-release form without food. The rare but serious risk is lactic acidosis (a dangerous buildup of acid in the blood) – most relevant if your kidney function is low, you are dehydrated, you drink heavily, or you are medically unstable.",
   "clinical_profile": {
     "indications": {
-      "primary": [
-        {
-          "condition_slug": "antipsychotic-induced-weight-gain",
-          "condition_name": "Antipsychotic Induced Weight Gain",
-          "relationship": "primary_indication",
-          "context": "Common off-label strategy in psychiatry to prevent or reduce weight gain and metabolic risk from antipsychotics. Early use is often aimed at stopping the upward trajectory (plateau), but some patients also lose weight over time.",
-          "fda_approved": true
-        }
-      ],
       "secondary": [],
       "cautions": [
         {
@@ -48,6 +39,23 @@
           "condition_name": "Anxiety",
           "relationship": "secondary_indication",
           "context": "It is not an anti-anxiety medicine. It does not treat anxiety directly."
+        }
+      ],
+      "off_label": [
+        {
+          "condition_slug": "antipsychotic-induced-weight-gain",
+          "condition_name": "Antipsychotic Induced Weight Gain",
+          "relationship": "off_label",
+          "context": "Common off-label strategy in psychiatry to prevent or reduce weight gain and metabolic risk from antipsychotics. Early use is often aimed at stopping the upward trajectory (plateau), but some patients also lose weight over time."
+        }
+      ],
+      "primary": [
+        {
+          "condition_slug": "type-2-diabetes",
+          "condition_name": "Type 2 Diabetes",
+          "relationship": "primary_indication",
+          "fda_approved": true,
+          "context": "FDA-approved, with diet and exercise, to improve blood sugar control in adults and children 10 and older with type 2 diabetes."
         }
       ]
     },
@@ -498,7 +506,7 @@
     "medicalReviewerIds": [],
     "reviewBoard": "HeyPsych Medical Review Board",
     "lastReviewed": "2025-12-01",
-    "lastUpdated": "2025-12-01",
+    "lastUpdated": "2026-12-18",
     "reviewStatement": "Content medically reviewed and verified against FDA prescribing information, APA clinical practice guidelines, and current peer-reviewed literature."
   }
 }

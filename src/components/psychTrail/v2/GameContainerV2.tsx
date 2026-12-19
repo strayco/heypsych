@@ -449,93 +449,95 @@ export function GameContainerV2({
 
     return (
       <div className="min-h-screen bg-canvas">
-        {/* Desktop: two-column layout. Mobile: single column */}
-        <div className="mx-auto max-w-5xl px-4 py-6 lg:flex lg:gap-8 lg:py-8">
+        {/* Desktop: the story on a reading measure with insights beside it. Mobile: single column. */}
+        <div className="mx-auto max-w-[1320px] px-5 pb-16 pt-4 sm:px-8 sm:pt-6 lg:flex lg:justify-center lg:gap-12">
 
           {/* Main content column */}
-          <div className="flex-1 max-w-xl mx-auto lg:mx-0">
+          <div className="mx-auto w-full max-w-[40rem] flex-1 lg:mx-0">
 
             {/* Header bar */}
-            <div className="flex items-center justify-between mb-6">
+            <div className="mb-5 flex items-center justify-between gap-3">
               <button
+                type="button"
                 onClick={canUndo ? handleUndo : undefined}
                 disabled={!canUndo}
-                className={`flex items-center gap-1.5 text-sm transition-colors ${
-                  canUndo
-                    ? "text-label-tertiary hover:text-label-secondary"
-                    : "text-label-tertiary cursor-default"
+                className={`-ml-2 inline-flex min-h-11 items-center gap-1.5 rounded-full px-2 text-[15px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+                  canUndo ? "text-label-secondary hover:text-label-primary" : "cursor-default text-label-quaternary"
                 }`}
               >
-                <ChevronLeft className="h-4 w-4" />
+                <ChevronLeft aria-hidden className="h-4 w-4" />
                 <span>Back</span>
               </button>
 
-              <span className="text-sm font-medium text-label-tertiary">
-                {scenario.title}
-              </span>
+              <span className="truncate font-display text-[18px] font-semibold text-label-primary">{scenario.title}</span>
 
               <button
+                type="button"
                 onClick={onBack}
-                className="flex items-center justify-center h-8 w-8 rounded-lg text-label-tertiary hover:text-label-secondary hover:bg-surface-grouped transition-colors"
-                aria-label="Exit"
+                className="-mr-2 flex h-11 w-11 items-center justify-center rounded-full text-label-secondary transition-colors hover:bg-fill-quaternary hover:text-label-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                aria-label="Leave this trail"
               >
-                <X className="h-4 w-4" />
+                <X aria-hidden className="h-5 w-5" />
               </button>
             </div>
 
-            {/* Metrics - minimal, secondary */}
+            {/* How the moment is going, in the trail's own terms: quiet meters, read out as values. */}
             {scenario.uiConfig.metrics.length > 0 && (
-              <div className="flex gap-3 mb-6">
-                {scenario.uiConfig.metrics.map((m) => (
-                  <div key={m.key} className="flex-1">
-                    <div className="flex items-center justify-between mb-1.5">
-                      <span className="text-xs text-label-tertiary">{m.label}</span>
-                      <span className="text-xs text-label-tertiary">
-                        {Math.round(((state.metrics[m.key] ?? 0) / m.max) * 100)}%
-                      </span>
-                    </div>
-                    <div className="h-1 bg-surface-grouped rounded-full overflow-hidden">
+              <div className="mb-6 grid grid-cols-3 gap-3 sm:gap-5">
+                {scenario.uiConfig.metrics.map((m) => {
+                  const value = Math.max(0, Math.min(m.max, state.metrics[m.key] ?? 0));
+                  return (
+                    <div key={m.key} className="min-w-0">
+                      <p className="truncate text-[13px] font-medium text-label-secondary">{m.label}</p>
                       <div
-                        className="h-full bg-canvas-elevated rounded-full transition-all duration-300"
-                        style={{ width: `${((state.metrics[m.key] ?? 0) / m.max) * 100}%` }}
-                      />
+                        role="meter"
+                        aria-label={m.label}
+                        aria-valuemin={0}
+                        aria-valuemax={m.max}
+                        aria-valuenow={value}
+                        className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-fill-tertiary"
+                      >
+                        <div className="h-full rounded-full bg-evergreen-600 transition-[width] duration-300 motion-reduce:transition-none" style={{ width: `${(value / m.max) * 100}%` }} />
+                      </div>
                     </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             )}
 
             {/* Narrative card - primary focus */}
-            <div className="rounded-2xl bg-surface-grouped border border-separator p-6 mb-6 shadow-card-2">
-              <p className="text-label-primary text-base leading-relaxed whitespace-pre-line">
+            <div className="mb-5 rounded-[24px] bg-white p-6 ring-1 ring-separator sm:p-7" aria-live="polite">
+              <p className="whitespace-pre-line text-[17px] leading-[1.65] text-label-primary">
                 {currentNode.text}
               </p>
               {resultText && (
-                <p className="mt-4 pt-4 border-t border-separator text-sm text-label-tertiary italic">
+                <p className="mt-5 border-t border-separator pt-4 text-[15px] italic leading-relaxed text-label-secondary">
                   {resultText}
                 </p>
               )}
             </div>
 
-            {/* Choices - premium, tactile feel */}
-            <div className="space-y-3">
+            {/* Choices */}
+            <ul className="space-y-2.5" aria-label="What you do next">
               {availableChoices.map((choice) => (
-                <button
-                  key={choice.id}
-                  onClick={() => handleSelectChoice(choice.id)}
-                  className="w-full text-left px-5 py-4 rounded-xl bg-surface border border-separator transition-all duration-150 hover:bg-surface-grouped hover:border-separator hover:shadow-card-1 active:scale-[0.99] group"
-                >
-                  <span className="text-sm text-label-primary group-hover:text-label-primary">
-                    {choice.text}
-                  </span>
-                  {choice.description && (
-                    <p className="mt-1.5 text-xs text-label-tertiary group-hover:text-label-tertiary">
-                      {choice.description}
-                    </p>
-                  )}
-                </button>
+                <li key={choice.id}>
+                  <button
+                    type="button"
+                    onClick={() => handleSelectChoice(choice.id)}
+                    className="group w-full rounded-[18px] bg-canvas px-5 py-4 text-left ring-1 ring-separator-opaque transition-[background-color,box-shadow] duration-150 hover:bg-white hover:ring-evergreen-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent motion-reduce:transition-none"
+                  >
+                    <span className="block text-[16px] font-medium leading-snug text-label-primary group-hover:text-evergreen-900">
+                      {choice.text}
+                    </span>
+                    {choice.description && (
+                      <span className="mt-1 block text-[14px] leading-snug text-label-secondary">
+                        {choice.description}
+                      </span>
+                    )}
+                  </button>
+                </li>
               ))}
-            </div>
+            </ul>
 
             {/* Mobile: Insight Beat below choices */}
             {activeInsightBeat && (
@@ -550,20 +552,15 @@ export function GameContainerV2({
           </div>
 
           {/* Desktop: Aside rail for Insight Beat */}
-          <aside className="hidden lg:block lg:w-80 lg:shrink-0">
+          {/* The rail keeps its width so the story never jumps when an insight arrives; it holds no placeholder. */}
+          <aside className="hidden lg:block lg:w-80 lg:shrink-0" aria-label="Insights">
             <div className="sticky top-24">
-              {activeInsightBeat ? (
+              {activeInsightBeat && (
                 <InsightBeatCard
                   triggeredBeat={activeInsightBeat}
                   onContinue={handleDismissInsightBeat}
                   onSelectIntervention={handleSelectIntervention}
                 />
-              ) : (
-                <div className="rounded-xl bg-surface/50 border border-separator/50 p-5">
-                  <p className="text-sm text-label-tertiary text-center">
-                    Insights will appear here as you play
-                  </p>
-                </div>
               )}
             </div>
           </aside>

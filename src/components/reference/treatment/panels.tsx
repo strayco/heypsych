@@ -6,38 +6,24 @@
  */
 
 import Link from "next/link";
-import { Check, Phone } from "lucide-react";
-import type { ConditionUse, Situation } from "@/domains/treatments/experience/model";
-import {
-  isDrugLike,
-  rateOf,
-  sentences,
-  conditionLabel,
-  type CourseModel,
-  type EvidenceModel,
-  type ParticipationModel,
-  type ProvidersModel,
-  type RisksModel,
-  type TimelineModel,
-  type TreatmentKind,
-  type UseGroups,
-} from "@/domains/visual/treatment-visuals";
+import { Phone } from "lucide-react";
+import type { Situation, Warning } from "@/domains/treatments/experience/model";
+import type { SideEffect } from "@/domains/treatments/experience/model";
+import type { CourseModel, EvidenceModel, ParticipationModel, ProvidersModel, RisksModel, TimelineModel, TreatmentKind } from "@/domains/visual/treatment-visuals";
+import type { SafetyModel } from "@/domains/visual/treatment-guide";
 import type { RelatedTreatment } from "@/domains/visual/treatment-relations";
+import type { GuidelineSource } from "@/domains/treatments/first-choices";
 import type { Matrix, Stage } from "@/domains/visual/schema";
 import type { BriefQuestion } from "@/domains/path/questions";
 import { Timeline } from "@/components/visual/Timeline";
-import { RateList } from "@/components/visual/RateList";
 import { Pathway } from "@/components/visual/Pathway";
 import { ComparisonMatrix } from "@/components/visual/ComparisonMatrix";
+import { Indications, type IndicationTier } from "./Indications";
+import { SideEffectRates } from "./SideEffectRates";
 import { Items, NextLink, Panel, PathLink, Sub } from "./parts";
 
-const WORDS = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
-const count = (n: number, noun: string) => `${n <= 10 ? WORDS[n] : n} ${noun}${n === 1 ? "" : "s"}`;
 /** A condition name inside a sentence: "major depressive disorder", but "PTSD" and "OCD" stay. */
-const inSentence = (name: string) => {
-  const n = conditionLabel(name);
-  return /^[A-Z]{2,}\b/.test(n) ? n : n.charAt(0).toLowerCase() + n.slice(1);
-};
+const inSentence = (name: string) => (/^[A-Z]{2,}\b/.test(name) ? name : name.charAt(0).toLowerCase() + name.slice(1));
 
 /** Who a reader talks to about this kind of treatment. */
 export function clinicianFor(kind: TreatmentKind): string {
@@ -55,66 +41,34 @@ export function clinicianFor(kind: TreatmentKind): string {
   }
 }
 
+const medicineKind = (kind: TreatmentKind) => kind === "medication" || kind === "supplement";
+
+/** The pathway after this one in the guide, when there is one. */
+export type NextPathway = { to: string; label: string } | null;
+const nextLink = (next: NextPathway) => (next ? <PathLink to={next.to}>{next.label}</PathLink> : undefined);
+
 // ---------------------------------------------------------------------------
 // What it's for
 
-function UseList({ title, uses, approved = false, quiet = false }: { title: string; uses: ConditionUse[]; approved?: boolean; quiet?: boolean }) {
-  return (
-    <div>
-      <Sub>
-        {title} <span className="font-normal text-label-tertiary">· {uses.length}</span>
-      </Sub>
-      <ul className="mt-3 border-t border-separator">
-        {uses.map((u) => (
-          <li key={u.slug + u.name} className="flex gap-3 border-b border-separator py-3.5">
-            {approved ? <Check aria-hidden className="mt-1 h-4 w-4 shrink-0 text-evergreen-700" /> : <span aria-hidden className={`mt-[0.55em] h-2 w-2 shrink-0 rounded-full ${quiet ? "ring-[1.5px] ring-label-tertiary" : "bg-evergreen-600"}`} />}
-            <div className="min-w-0">
-              {u.hasPage ? (
-                <Link href={`/conditions/${u.slug}`} className="text-[16.5px] font-semibold leading-snug text-label-primary underline decoration-separator-opaque underline-offset-4 hover:decoration-evergreen-700">
-                  {conditionLabel(u.name)}
-                </Link>
-              ) : (
-                <p className="text-[16.5px] font-semibold leading-snug text-label-primary">{conditionLabel(u.name)}</p>
-              )}
-              {u.context && <p className="mt-1 text-[15px] leading-relaxed text-label-secondary">{sentences(u.context, 2)}</p>}
-            </div>
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-}
-
-export function UsesPanel({ groups, kind, name, outcomes = [] }: { groups: UseGroups; kind: TreatmentKind; name: string; outcomes?: Stage[] }) {
-  const total = groups.main.length + groups.other.length + groups.extra.length;
+export function UsesPanel({ tiers, kind, approved, offLabel, outcomes = [], next }: { tiers: IndicationTier[]; kind: TreatmentKind; approved: number; offLabel: number; outcomes?: Stage[]; next: NextPathway }) {
+  const total = tiers.reduce((n, t) => n + t.uses.length, 0);
   if (total === 0 && outcomes.length === 0) return null;
-  const drug = isDrugLike(kind);
-  const therapyLike = kind === "therapy" || kind === "complementary";
+  const drugLike = kind === "medication" || kind === "procedure";
   const intro =
-    drug && groups.approved
-      ? `The FDA has approved ${/^[A-Z][a-z]+$/.test(name) ? name.toLowerCase() : name} for ${count(groups.main.length, "condition")}.${groups.extra.length ? " Prescribers also use it off-label, for conditions it is not approved for; that is common and legal." : ""}`
-      : drug && groups.main.length === 0 && groups.extra.length
+    drugLike && approved > 0
+      ? `FDA approval covers ${approved === total ? (approved === 1 ? "this use" : `all ${approved} of these uses`) : `${approved} of these uses`}.${offLabel ? ` Prescribers also use it off-label, for conditions it is not approved for; that is common and legal.` : ""}`
+      : drugLike && offLabel > 0 && offLabel === total
         ? "In mental health care it is used off-label, for conditions it is not approved for; that is common and legal."
         : null;
-  const first = [...groups.main, ...groups.other].find((u) => u.hasPage);
   return (
-    <Panel title="What it’s for" intro={intro} next={first ? <NextLink href={`/conditions/${first.slug}`}>About {inSentence(first.name)}</NextLink> : <PathLink to={drug ? "risks" : "sessions"}>{drug ? "Side effects and risks" : "What happens"}</PathLink>}>
-      {total > 0 && (
-        <div className="grid gap-x-14 gap-y-10 lg:grid-cols-2">
-          {groups.main.length > 0 && <UseList title={drug && groups.approved ? "FDA-approved for" : therapyLike ? "Commonly used for" : "Used for"} uses={groups.main} approved={drug && groups.approved} />}
-          {(groups.other.length > 0 || groups.extra.length > 0) && (
-            <div className="space-y-10">
-              {groups.other.length > 0 && <UseList title="Also used for" uses={groups.other} />}
-              {groups.extra.length > 0 && <UseList title={drug ? "Off-label" : "Also used for"} uses={groups.extra} quiet />}
-            </div>
-          )}
-        </div>
-      )}
+    <Panel title="What it’s for" intro={intro} next={nextLink(next)}>
+      {total > 0 && <Indications tiers={tiers} />}
       {outcomes.length > 0 && (
-        <div className={total > 0 ? "mt-14" : ""}>
+        <div className={total > 0 ? "mt-12" : ""}>
           <Sub>What can change over a course</Sub>
+          <p className="mt-1 text-[15px] text-label-secondary">As the record describes it, early on, in the short term and over the long term.</p>
           <div className="mt-6">
-            <Timeline stages={outcomes} label={`What can change over a course of ${name}`} tone="evergreen" />
+            <Timeline stages={outcomes} label="What can change over a course" tone="evergreen" />
           </div>
         </div>
       )}
@@ -123,81 +77,13 @@ export function UsesPanel({ groups, kind, name, outcomes = [] }: { groups: UseGr
 }
 
 // ---------------------------------------------------------------------------
-// How it works (medicines, supplements)
+// When it works (medicines, supplements)
 
-export function HowItWorksPanel({
-  name,
-  mechanism,
-  placeInCare,
-  family,
-  facts,
-  compareHref,
-}: {
-  name: string;
-  mechanism: string | null;
-  placeInCare: string | null;
-  family: { label: string; members: RelatedTreatment[] } | null;
-  /** Supplements: what it is and where it comes from. */
-  facts: { label: string; value: string }[];
-  compareHref: string | null;
-}) {
-  if (!mechanism && !placeInCare && !family && facts.length === 0) return null;
-  return (
-    <Panel title="How it works" intro={mechanism} next={compareHref && family ? <NextLink href={compareHref}>Compare it with another of the {family.label}</NextLink> : <PathLink to="expect">What to expect</PathLink>}>
-      <div className="grid gap-x-14 gap-y-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
-        {family && (
-          <div>
-            <Sub>
-              One of the {family.label} <span className="font-normal text-label-tertiary">· {family.members.length + 1} on HeyPsych</span>
-            </Sub>
-            <ul className="mt-4 flex flex-wrap gap-2">
-              <li className="inline-flex min-h-10 items-center rounded-full bg-evergreen-800 px-4 text-[15px] font-semibold text-white">{name}</li>
-              {family.members.slice(0, 14).map((m) => (
-                <li key={m.slug}>
-                  <Link href={`/treatments/${m.slug}`} className="inline-flex min-h-10 items-center rounded-full bg-white px-4 text-[15px] font-medium text-label-primary ring-1 ring-separator hover:ring-evergreen-300">
-                    {m.name.replace(/\s*\([^()]*\)\s*$/, "")}
-                  </Link>
-                </li>
-              ))}
-              {family.members.length > 14 && (
-                <li>
-                  <Link href={`/treatments/medications`} className="inline-flex min-h-10 items-center px-2 text-[15px] font-medium text-evergreen-700 underline decoration-evergreen-200 underline-offset-4">
-                    All {family.members.length + 1}
-                  </Link>
-                </li>
-              )}
-            </ul>
-          </div>
-        )}
-        {facts.length > 0 && (
-          <dl className="grid gap-5">
-            {facts.map((f) => (
-              <div key={f.label}>
-                <dt className="hp-subheading">{f.label}</dt>
-                <dd className="mt-1 text-[16px] leading-relaxed text-label-secondary">{f.value}</dd>
-              </div>
-            ))}
-          </dl>
-        )}
-        {placeInCare && (
-          <div>
-            <Sub>Where it fits in care</Sub>
-            <p className="hp-reading mt-3 text-label-secondary">{placeInCare}</p>
-          </div>
-        )}
-      </div>
-    </Panel>
-  );
-}
-
-// ---------------------------------------------------------------------------
-// What to expect (medicines, supplements)
-
-export function ExpectPanel({ name, timeline, notes, taking, stopping }: { name: string; timeline: TimelineModel; notes: { label: string | null; text: string }[]; taking: string | null; stopping: string | null }) {
+export function ExpectPanel({ name, timeline, notes, when, next }: { name: string; timeline: TimelineModel; notes: { label: string | null; text: string }[]; when: string | null; next: NextPathway }) {
   const hasTimeline = timeline.stages.length >= 2;
-  if (!hasTimeline && notes.length === 0 && !timeline.intro && !taking && !stopping) return null;
+  if (!hasTimeline && notes.length === 0 && !when) return null;
   return (
-    <Panel title="What to expect" intro={timeline.intro} next={<PathLink to="risks">Side effects and risks</PathLink>}>
+    <Panel title="When it works" intro={timeline.intro} next={nextLink(next)}>
       {hasTimeline ? (
         <Timeline stages={timeline.stages} label={`What to expect over time with ${name}`} />
       ) : notes.length > 0 ? (
@@ -209,29 +95,28 @@ export function ExpectPanel({ name, timeline, notes, taking, stopping }: { name:
             </div>
           ))}
         </dl>
-      ) : null}
-      {(taking || stopping) && (
-        <div className={`grid gap-x-14 gap-y-8 sm:grid-cols-2 ${hasTimeline || notes.length ? "mt-14 border-t border-separator pt-8" : ""}`}>
-          {taking && (
-            <div>
-              <Sub>Taking it</Sub>
-              <p className="hp-reading mt-2 text-label-secondary">{taking}</p>
-            </div>
-          )}
-          {stopping && (
-            <div>
-              <Sub>Stopping</Sub>
-              <p className="hp-reading mt-2 text-label-secondary">{stopping}</p>
-            </div>
-          )}
-        </div>
+      ) : (
+        <p className="hp-figures font-display text-[26px] font-semibold leading-snug text-label-primary sm:text-[30px]">{when}</p>
       )}
+      {hasTimeline && <p className="mt-6 text-[13.5px] leading-relaxed text-label-tertiary">The points are the record’s own, in its order, evenly spaced: the line shows sequence, not a timescale.</p>}
     </Panel>
   );
 }
 
 // ---------------------------------------------------------------------------
-// Side effects and risks
+// Side effects (medicines, supplements)
+
+export function EffectsPanel({ name, effects, summary, next }: { name: string; effects: SideEffect[]; summary: string | null; next: NextPathway }) {
+  if (effects.length === 0) return null;
+  return (
+    <Panel title="Side effects" intro={summary} next={nextLink(next)}>
+      <SideEffectRates effects={effects} name={name} />
+    </Panel>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Risks
 
 function SituationList({ situations }: { situations: Situation[] }) {
   return (
@@ -239,7 +124,7 @@ function SituationList({ situations }: { situations: Situation[] }) {
       {situations.map((s) => (
         <li key={s.id} className="border-b border-separator">
           <details className="group">
-            <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-4 py-3 text-[16px] font-medium text-label-primary [&::-webkit-details-marker]:hidden">
+            <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-4 py-3 text-[16px] font-medium text-label-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent [&::-webkit-details-marker]:hidden">
               {s.label}
               <span aria-hidden className="text-[20px] leading-none text-label-tertiary transition-transform duration-200 group-open:rotate-45 motion-reduce:transition-none">
                 +
@@ -257,124 +142,128 @@ function SituationList({ situations }: { situations: Situation[] }) {
   );
 }
 
-export function RisksPanel({
-  kind,
-  name,
-  risks,
-  boxed,
-  situations,
-  summary,
-}: {
-  kind: TreatmentKind;
-  name: string;
-  risks: RisksModel;
-  /** The boxed warning, official wording. */
-  boxed: string | null;
-  situations: Situation[];
-  summary: string | null;
-}) {
-  const { common, tiers, serious, monitoring, doNotCombine, contraindications } = risks;
-  const anything = common.length || tiers.length || serious.length || monitoring.length || doNotCombine.length || contraindications.absolute.length || contraindications.relative.length || situations.length || boxed;
-  if (!anything) return null;
-  const medicine = kind === "medication" || kind === "supplement";
+const EMERGENCY = /medical emergency|\bemergency\b|urgent care|hospital care|call 911|get urgent help/i;
+
+function SeriousList({ serious }: { serious: Warning[] }) {
   return (
-    <Panel title="Side effects and risks" intro={summary} next={<PathLink to={medicine ? "questions" : "providers"}>{medicine ? "Questions to ask" : "Who provides it"}</PathLink>}>
-      {boxed && (
-        <div className="mb-12 max-w-[54rem] rounded-[22px] bg-caution-50 px-6 py-5 ring-1 ring-caution-200">
-          <Sub>Boxed warning</Sub>
-          <p className="mt-2 text-[16px] leading-relaxed text-label-primary">{boxed}</p>
+    <ul className="mt-3 grid gap-4">
+      {serious.map((w) => {
+        const urgent = EMERGENCY.test(`${w.headline} ${w.detail ?? ""}`);
+        return (
+          <li key={w.headline} className="flex gap-3">
+            <span aria-hidden className="mt-[0.55em] h-2 w-2 shrink-0 rounded-full bg-terracotta-500" />
+            <p className="text-[16px] leading-relaxed text-label-primary">
+              {urgent && <span className="mr-2 inline-flex -translate-y-px items-center rounded-full bg-terracotta-50 px-2 py-0.5 align-middle text-[12px] font-semibold text-terracotta-800 ring-1 ring-terracotta-200">Get help right away</span>}
+              <span className="font-semibold">{w.headline}</span>
+              {w.detail && <span className="text-label-secondary">. {w.detail}</span>}
+            </p>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+export function RisksPanel({ kind, safety, risks, situations, summary, next }: { kind: TreatmentKind; safety: SafetyModel; risks: RisksModel; situations: Situation[]; summary: string | null; next: NextPathway }) {
+  const { tiers, serious, monitoring, doNotCombine, contraindications } = risks;
+  const anything = safety.boxed.length || tiers.length || serious.length || monitoring.length || doNotCombine.length || contraindications.absolute.length || contraindications.relative.length || situations.length;
+  if (!anything) return null;
+  const medicine = medicineKind(kind);
+  const title = medicine ? "Risks and what to watch for" : "Side effects and risks";
+  const before = doNotCombine.length > 0 || monitoring.length > 0 || contraindications.absolute.length > 0 || contraindications.relative.length > 0 || situations.length > 0;
+  return (
+    <Panel title={title} intro={medicine ? null : summary} next={nextLink(next)}>
+      {safety.boxed.length > 0 && (
+        <div className="mb-10 rounded-[22px] bg-caution-50 px-5 py-5 ring-1 ring-caution-200 sm:px-6">
+          <Sub>{safety.boxed.length > 1 ? "Boxed warnings" : "Boxed warning"}</Sub>
+          <ul className="mt-3 grid gap-3">
+            {safety.boxed.map((w) => (
+              <li key={w} className="flex gap-3 text-[16px] leading-relaxed text-label-primary">
+                <span aria-hidden className="mt-[0.6em] h-2 w-2 shrink-0 rounded-full bg-caution-600" />
+                <span>{w}</span>
+              </li>
+            ))}
+          </ul>
+          {safety.boxedOfficial && (
+            <details className="group mt-3">
+              <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-2 text-[15px] font-semibold text-evergreen-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent [&::-webkit-details-marker]:hidden">
+                <span className="group-open:hidden">Read the warning in the label’s words</span>
+                <span className="hidden group-open:inline">The label’s words</span>
+              </summary>
+              <div className="mt-1 space-y-2 border-l-2 border-caution-300 pl-4 text-[15px] leading-relaxed text-label-secondary">
+                {safety.boxedOfficial.split(/\n+/).map((p) => (
+                  <p key={p}>{p}</p>
+                ))}
+              </div>
+            </details>
+          )}
         </div>
       )}
 
-      <div className="grid gap-x-14 gap-y-12 lg:grid-cols-2">
-        {common.length > 0 && (
-          <div>
-            <Sub>Common side effects</Sub>
-            <div className="mt-3">
-              <RateList
-                label={`Common side effects of ${name}`}
-                items={common.map((e, i) => {
-                  const r = rateOf(e.incidence);
-                  return { id: `se-${i}`, label: e.effect, low: r.low, high: r.high, text: r.text };
-                })}
-                caption="From clinical studies, as the record states them. Rates describe groups of people, not what will happen to any one person."
-              />
-            </div>
-          </div>
-        )}
-        {tiers.length > 0 && (
-          <div>
-            <Sub>Side effects</Sub>
-            <dl className="mt-3 border-t border-separator">
-              {tiers.map((tier) => (
-                <div key={tier.id} className="grid gap-1 border-b border-separator py-3.5 sm:grid-cols-[8.5rem_minmax(0,1fr)] sm:gap-4">
-                  <dt className="text-[14px] font-semibold text-label-tertiary sm:pt-0.5">{tier.label}</dt>
-                  <dd className="text-[16px] leading-relaxed text-label-primary">{tier.items.join(" · ")}</dd>
-                </div>
-              ))}
-            </dl>
-          </div>
-        )}
+      {tiers.length > 0 && (
+        <ol className="mb-10 grid gap-x-8 gap-y-6 md:grid-cols-3">
+          {tiers.map((tier) => (
+            <li key={tier.id} className="border-t-2 border-separator-opaque pt-4">
+              <p className="text-[13.5px] font-semibold text-label-tertiary">{tier.label}</p>
+              <ul className="mt-2 space-y-2">
+                {tier.items.map((i) => (
+                  <li key={i} className="text-[16.5px] leading-snug text-label-primary">
+                    {i}
+                  </li>
+                ))}
+              </ul>
+            </li>
+          ))}
+        </ol>
+      )}
 
+      <div className={`grid gap-x-14 gap-y-10 ${serious.length && before ? "xl:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]" : ""}`}>
         {serious.length > 0 && (
           <div>
             <Sub>Serious risks</Sub>
-            <ul className="mt-3 grid gap-3.5">
-              {serious.map((w) => (
-                <li key={w.headline} className="flex gap-3">
-                  <span aria-hidden className="mt-[0.55em] h-2 w-2 shrink-0 rounded-full bg-terracotta-500" />
-                  <p className="text-[16px] leading-relaxed text-label-primary">
-                    <span className="font-semibold">{w.headline}</span>
-                    {w.detail && <span className="text-label-secondary">. {w.detail}</span>}
-                  </p>
-                </li>
-              ))}
-            </ul>
-            {risks.suicideRisk && (
+            <SeriousList serious={serious} />
+            {safety.suicideRisk && (
               <p className="mt-5 flex items-center gap-2.5 rounded-[16px] bg-terracotta-50 px-4 py-3 text-[15px] font-medium text-label-primary">
                 <Phone aria-hidden className="h-4 w-4 shrink-0 text-terracotta-700" />
                 <span>
                   Thoughts of suicide? Call or text{" "}
                   <a href="tel:988" className="font-semibold underline underline-offset-4">
                     988
-                  </a>
-                  , any time (US).
+                  </a>{" "}
+                  in the US, any time.
                 </span>
               </p>
             )}
           </div>
         )}
-
-        {(contraindications.absolute.length > 0 || contraindications.relative.length > 0) && (
-          <div>
-            {contraindications.absolute.length > 0 && (
-              <>
-                <Sub>Usually not used when</Sub>
-                <Items items={contraindications.absolute} />
-              </>
-            )}
-            {contraindications.relative.length > 0 && (
-              <>
-                <Sub className={contraindications.absolute.length ? "mt-7" : ""}>May need extra care when</Sub>
-                <Items items={contraindications.relative} />
-              </>
-            )}
-          </div>
-        )}
-
-        {monitoring.length > 0 && (
-          <div>
-            <Sub>{kind === "medication" ? "What your prescriber may check" : "What to keep an eye on"}</Sub>
-            <Items items={monitoring} tone="calm" />
-          </div>
-        )}
-
-        {(doNotCombine.length > 0 || situations.length > 0) && (
-          <div className="space-y-10">
+        {before && (
+          <div className="space-y-9">
             {doNotCombine.length > 0 && (
               <div>
                 <Sub>Not taken together with</Sub>
                 <Items items={doNotCombine} />
+              </div>
+            )}
+            {(contraindications.absolute.length > 0 || contraindications.relative.length > 0) && (
+              <div>
+                {contraindications.absolute.length > 0 && (
+                  <>
+                    <Sub>{medicine ? "Usually not used when" : "Usually not started when"}</Sub>
+                    <Items items={contraindications.absolute} />
+                  </>
+                )}
+                {contraindications.relative.length > 0 && (
+                  <>
+                    <Sub className={contraindications.absolute.length ? "mt-7" : ""}>{medicine ? "May need extra care when" : "May need adapting when"}</Sub>
+                    <Items items={contraindications.relative} />
+                  </>
+                )}
+              </div>
+            )}
+            {monitoring.length > 0 && (
+              <div>
+                <Sub>{kind === "medication" ? "What your prescriber may check" : "What to keep an eye on"}</Sub>
+                <Items items={monitoring} tone="calm" />
               </div>
             )}
             {situations.length > 0 && (
@@ -391,29 +280,154 @@ export function RisksPanel({
 }
 
 // ---------------------------------------------------------------------------
-// How it compares
+// How it's taken (medicines, supplements)
 
-export function ComparePanel({ name, matrix, comparedFor, compareHref, curated, related = [], alongside = [] }: { name: string; matrix: Matrix | null; comparedFor: string | null; compareHref: string; curated: { slug: string; name: string }[]; related?: RelatedTreatment[]; alongside?: string[] }) {
-  if (!matrix && related.length === 0 && alongside.length === 0 && curated.length === 0) return null;
-  const titled = related.length > 0 || alongside.length > 0 ? "Related approaches" : "How it compares";
+export function TakingPanel({ taken, taking, stopping, chapters, next }: { taken: string | null; taking: string | null; stopping: string | null; /** Clinical-reference chapters this panel can open, by id and title. */ chapters: { id: string; title: string }[]; next: NextPathway }) {
+  if (!taken && !taking && !stopping) return null;
   return (
     <Panel
-      title={titled}
-      intro={matrix && comparedFor ? `${name} beside the usual first choices for ${inSentence(comparedFor)}, on what each treatment’s record holds. A comparison, not a recommendation: the right one depends on the person.` : null}
+      title="How it’s taken"
       next={
         <>
-          <NextLink href={compareHref}>Compare two treatments side by side</NextLink>
+          {chapters.map((c) => (
+            <a key={c.id} href={`#guide-${c.id}`} className="group inline-flex min-h-11 items-center gap-1.5 text-[15.5px] font-semibold text-evergreen-700 hover:text-evergreen-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+              {c.title}
+            </a>
+          ))}
+          {nextLink(next)}
+        </>
+      }
+    >
+      {taken && <p className="font-display text-[26px] font-semibold leading-snug text-label-primary sm:text-[30px]">{taken}</p>}
+      {(taking || stopping) && (
+        <div className={`grid gap-x-12 gap-y-8 md:grid-cols-2 ${taken ? "mt-7 border-t border-separator pt-7" : ""}`}>
+          {taking && (
+            <div>
+              <Sub>Starting and adjusting</Sub>
+              <p className="hp-reading mt-2 text-label-secondary">{taking}</p>
+            </div>
+          )}
+          {stopping && (
+            <div>
+              <Sub>Stopping</Sub>
+              <p className="hp-reading mt-2 text-label-secondary">{stopping}</p>
+            </div>
+          )}
+        </div>
+      )}
+    </Panel>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// How it compares (and how it works, for medicines); related approaches
+
+function FamilyChips({ name, family }: { name: string; family: { label: string; members: RelatedTreatment[] } }) {
+  return (
+    <div>
+      <Sub>
+        Its family: {family.label} <span className="font-normal text-label-tertiary">· {family.members.length + 1} on HeyPsych</span>
+      </Sub>
+      <ul className="mt-4 flex flex-wrap gap-2">
+        <li className="inline-flex min-h-10 items-center rounded-full bg-evergreen-800 px-4 text-[15px] font-semibold text-white">{name}</li>
+        {family.members.slice(0, 11).map((m) => (
+          <li key={m.slug}>
+            <Link href={`/treatments/${m.slug}`} className="inline-flex min-h-10 items-center rounded-full bg-canvas px-4 text-[15px] font-medium text-label-primary ring-1 ring-separator hover:bg-white hover:ring-evergreen-300">
+              {m.name.replace(/\s*\([^()]*\)\s*$/, "")}
+            </Link>
+          </li>
+        ))}
+        {family.members.length > 11 && (
+          <li>
+            <Link href="/treatments/medications" className="inline-flex min-h-10 items-center px-2 text-[15px] font-medium text-evergreen-700 underline decoration-evergreen-200 underline-offset-4">
+              All {family.members.length + 1}
+            </Link>
+          </li>
+        )}
+      </ul>
+    </div>
+  );
+}
+
+export function ComparePanel({
+  title,
+  name,
+  mechanism,
+  family,
+  matrix,
+  comparedFor,
+  basis,
+  compareHref,
+  curated,
+  related = [],
+  alongside = [],
+  next = null,
+}: {
+  title: string;
+  name: string;
+  /** Medicines: how it works, in the record's words. */
+  mechanism?: string | null;
+  family?: { label: string; members: RelatedTreatment[] } | null;
+  matrix: Matrix | null;
+  comparedFor: string | null;
+  /** The guideline basis of the usual first choices shown (src/domains/treatments/first-choices.ts). */
+  basis: { text: string; sources: GuidelineSource[] } | null;
+  compareHref: string;
+  curated: { slug: string; name: string }[];
+  related?: RelatedTreatment[];
+  alongside?: string[];
+  next?: NextPathway;
+}) {
+  if (!matrix && !mechanism && !family && related.length === 0 && alongside.length === 0 && curated.length === 0) return null;
+  return (
+    <Panel
+      title={title}
+      next={
+        <>
+          <NextLink href={compareHref}>Compare {name} side by side</NextLink>
           {curated.map((c) => (
             <NextLink key={c.slug} href={`/treatments/compare/${c.slug}`}>
               {c.name}
             </NextLink>
           ))}
+          {nextLink(next)}
         </>
       }
     >
-      {matrix && <ComparisonMatrix caption={matrix.caption} columns={matrix.columns} rows={matrix.rows} note={matrix.note} />}
+      {(mechanism || family) && (
+        <div className={`mb-11 grid gap-x-12 gap-y-9 ${mechanism && family ? "xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]" : ""}`}>
+          {mechanism && (
+            <div>
+              <Sub>How it works</Sub>
+              <p className="hp-reading mt-2 text-label-secondary">{mechanism}</p>
+            </div>
+          )}
+          {family && <FamilyChips name={name} family={family} />}
+        </div>
+      )}
+      {matrix && (
+        <div>
+          {comparedFor && <Sub>Beside the usual first choices for {inSentence(comparedFor)}</Sub>}
+          {basis && (
+            <p className="mt-1.5 max-w-[48rem] text-[15px] leading-relaxed text-label-secondary">
+              {basis.text}{" "}
+              {basis.sources.map((s, i) => (
+                <span key={s.url}>
+                  <a href={s.url} rel="noopener noreferrer" target="_blank" className="hp-link">
+                    {s.label}
+                  </a>
+                  {i < basis.sources.length - 1 ? "; " : "."}
+                </span>
+              ))}
+            </p>
+          )}
+          <div className="mt-5">
+            <ComparisonMatrix caption={matrix.caption} columns={matrix.columns} rows={matrix.rows} note={matrix.note} />
+          </div>
+        </div>
+      )}
       {(related.length > 0 || alongside.length > 0) && (
-        <div className={`grid gap-x-14 gap-y-10 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] ${matrix ? "mt-14" : ""}`}>
+        <div className={`grid gap-x-14 gap-y-10 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] ${matrix ? "mt-12" : ""}`}>
           {related.length > 0 && (
             <div>
               <Sub>Other approaches for {comparedFor ? inSentence(comparedFor) : "the same conditions"}</Sub>
@@ -453,7 +467,7 @@ export function QuestionsList({ questions }: { questions: BriefQuestion[] }) {
             {i + 1}
           </span>
           <div>
-            <p className="text-[17.5px] font-semibold leading-snug text-label-primary">{q.text}</p>
+            <p className="text-[17px] font-semibold leading-snug text-label-primary">{q.text}</p>
             {q.basis && <p className="mt-1.5 text-[15px] leading-relaxed text-label-secondary">{q.basis}</p>}
           </div>
         </li>
@@ -464,10 +478,8 @@ export function QuestionsList({ questions }: { questions: BriefQuestion[] }) {
 
 export function QuestionsPanel({ kind, questions, save }: { kind: TreatmentKind; questions: BriefQuestion[]; save: React.ReactNode }) {
   if (questions.length === 0) return null;
-  const who = kind === "medication" ? "your prescriber" : clinicianFor(kind);
-  const care = kind === "medication" ? { href: "/psychiatrists", label: "Find a psychiatrist" } : { href: "/find-support", label: "Find care" };
   return (
-    <Panel title={`Questions to ask ${who}`} intro="Each comes from something in this guide; the line under it says what." next={<>{save}<NextLink href={care.href}>{care.label}</NextLink></>}>
+    <Panel title={`Questions to ask ${clinicianFor(kind)}`} intro="Each comes from something in this guide; the line under it says what." next={save ?? undefined}>
       <QuestionsList questions={questions} />
     </Panel>
   );
@@ -476,78 +488,37 @@ export function QuestionsPanel({ kind, questions, save }: { kind: TreatmentKind;
 // ---------------------------------------------------------------------------
 // Therapies, procedures and complementary approaches
 
-/** "12–20 sessions standard" → ["12–20 sessions", "standard"], so the figure reads large. */
-function splitFigure(text: string): [string, string | null] {
-  const m = text.match(/^((?:about |approx\.? |up to |~)?\d[\d.,]*(?:\s*(?:–|-|to)\s*\d[\d.,]*)?\+?\s*(?:sessions?|weeks?|months?|hours?|minutes?|days?|visits?))\b[,;]?\s*(.*)$/i);
-  if (m) return [m[1], m[2] ? m[2] : null];
-  // "Weekly sessions, sometimes biweekly for intensive care" → "Weekly sessions" + the qualifier.
-  const at = text.search(/[,;(]/);
-  if (at > 2 && at <= 28) return [text.slice(0, at).trim(), text.slice(at + 1).replace(/\)$/, "").trim() || null];
-  return [text, null];
-}
-
-export function SessionsPanel({ name, kind, mechanism, course }: { name: string; kind: TreatmentKind; mechanism: string | null; course: CourseModel | null }) {
+export function SessionsPanel({ name, kind, mechanism, course, next }: { name: string; kind: TreatmentKind; mechanism: string | null; course: CourseModel | null; next: NextPathway }) {
   if (!course && !mechanism) return null;
-  const meta = course ? [course.frequency, course.length, course.sessionLength ? `${course.sessionLength} each` : null].filter(Boolean).join(" · ") : null;
+  const research = kind === "procedure" || kind === "investigational";
   return (
-    <Panel title="What happens" intro={mechanism} next={<PathLink to={kind === "procedure" || kind === "investigational" ? "risks" : "asks"}>{kind === "procedure" || kind === "investigational" ? "Side effects and risks" : "What it asks of you"}</PathLink>}>
+    <Panel title="What happens" intro={mechanism} next={nextLink(next)}>
       {course && course.steps.length >= 2 && (
         <div>
-          <Sub>How a course usually runs</Sub>
-          {meta && <p className="mt-1 text-[15px] text-label-secondary">{meta}</p>}
-          <div className="mt-7">
+          <Sub>{research ? "How it is done" : "How a course usually runs"}</Sub>
+          <div className="mt-6">
             <Pathway steps={course.steps} label={`How a course of ${name} usually runs`} columns={course.steps.length > 4 ? 3 : course.steps.length} />
           </div>
         </div>
-      )}
-      {course && course.session.length >= 2 && (
-        <div className={course.steps.length >= 2 ? "mt-14" : ""}>
-          <Sub>In each session</Sub>
-          <ol className="mt-5 grid gap-x-8 gap-y-6 sm:grid-cols-3">
-            {course.session.map((s) => (
-              <li key={s.id} className="border-t-2 border-evergreen-200 pt-4">
-                <p className="text-[13.5px] font-semibold text-evergreen-700">{s.title}</p>
-                <p className="mt-1 text-[16px] leading-relaxed text-label-primary">{s.detail}</p>
-              </li>
-            ))}
-          </ol>
-        </div>
-      )}
-      {course && course.formats.length > 0 && (
-        <p className="mt-10 text-[15.5px] text-label-secondary">
-          <span className="font-semibold text-label-primary">Ways it is offered: </span>
-          {course.formats.join(" · ")}
-        </p>
       )}
     </Panel>
   );
 }
 
-export function AsksPanel({ course, participation }: { course: CourseModel | null; participation: ParticipationModel | null }) {
-  const figures: [string, string][] = course
-    ? ([["A course", course.length], ["Each session", course.sessionLength], ["How often", course.frequency], ["In all", course.total]] as [string, string | null][]).filter((f): f is [string, string] => Boolean(f[1]))
-    : [];
-  if (figures.length === 0 && !participation) return null;
+export function AsksPanel({ course, participation, next }: { course: CourseModel | null; participation: ParticipationModel | null; next: NextPathway }) {
+  const total = course?.total ?? null;
+  const has = total || (participation && (participation.between.length || participation.suits.length || participation.limitation));
+  if (!has) return null;
   return (
-    <Panel title="What it asks of you" intro={participation?.limitation} next={<PathLink to="hard">What can be hard</PathLink>}>
-      {figures.length > 0 && (
-        <dl className="grid grid-cols-2 gap-x-6 gap-y-8 border-y border-separator py-7 lg:grid-cols-4">
-          {figures.map(([label, value]) => {
-            const [figure, rest] = splitFigure(value);
-            return (
-              <div key={label}>
-                <dt className="text-[13.5px] font-semibold text-label-tertiary">{label}</dt>
-                <dd className="mt-1.5">
-                  <span className="hp-figures block font-display text-[26px] font-semibold leading-tight text-label-primary sm:text-[30px]">{figure}</span>
-                  {rest && <span className="mt-1 block text-[14.5px] leading-snug text-label-secondary">{rest}</span>}
-                </dd>
-              </div>
-            );
-          })}
-        </dl>
+    <Panel title="What it asks of you" intro={participation?.limitation} next={nextLink(next)}>
+      {total && (
+        <div className="mb-10 border-y border-separator py-5">
+          <p className="text-[13.5px] font-semibold text-label-tertiary">In all</p>
+          <p className="hp-figures mt-1 font-display text-[26px] font-semibold leading-tight text-label-primary sm:text-[30px]">{total}</p>
+        </div>
       )}
       {participation && (participation.between.length > 0 || participation.suits.length > 0) && (
-        <div className="mt-12 grid gap-x-14 gap-y-10 lg:grid-cols-2">
+        <div className="grid gap-x-14 gap-y-10 xl:grid-cols-2">
           {participation.between.length > 0 && (
             <div>
               <Sub>Between sessions</Sub>
@@ -566,11 +537,11 @@ export function AsksPanel({ course, participation }: { course: CourseModel | nul
   );
 }
 
-export function HardPanel({ overall, risks }: { overall: string | null; risks: RisksModel }) {
+export function HardPanel({ overall, risks, next }: { overall: string | null; risks: RisksModel; next: NextPathway }) {
   const { tiers, serious, contraindications } = risks;
   if (!tiers.length && !serious.length && !contraindications.absolute.length && !contraindications.relative.length) return null;
   return (
-    <Panel title="What can be hard" intro={overall} next={<PathLink to="providers">Who provides it</PathLink>}>
+    <Panel title="What can be hard" intro={overall} next={nextLink(next)}>
       {tiers.length > 0 && (
         <ol className="grid gap-x-8 gap-y-6 md:grid-cols-3">
           {tiers.map((tier) => (
@@ -588,7 +559,7 @@ export function HardPanel({ overall, risks }: { overall: string | null; risks: R
         </ol>
       )}
       {(serious.length > 0 || contraindications.absolute.length > 0 || contraindications.relative.length > 0) && (
-        <div className={`grid gap-x-14 gap-y-10 lg:grid-cols-2 ${tiers.length ? "mt-12" : ""}`}>
+        <div className={`grid gap-x-14 gap-y-10 xl:grid-cols-2 ${tiers.length ? "mt-12" : ""}`}>
           {serious.length > 0 && (
             <div>
               <Sub>Worth knowing</Sub>
@@ -617,24 +588,31 @@ export function HardPanel({ overall, risks }: { overall: string | null; risks: R
   );
 }
 
-export function ProvidersPanel({ kind, providers, screening, questions }: { kind: TreatmentKind; providers: ProvidersModel | null; screening: string[]; questions: BriefQuestion[] }) {
+export function ProvidersPanel({ kind, providers, screening, questions, next }: { kind: TreatmentKind; providers: ProvidersModel | null; screening: string[]; questions: BriefQuestion[]; next: NextPathway }) {
   if (!providers && screening.length === 0 && questions.length === 0) return null;
   const therapyLike = kind === "therapy" || kind === "complementary";
   return (
     <Panel
       title="Who provides it"
       intro={providers?.note ?? null}
-      next={<NextLink href="/find-support" primary>{therapyLike ? "Find a therapist" : "Find care"}</NextLink>}
+      next={
+        <>
+          <NextLink href="/find-support" primary>
+            {therapyLike ? "Find a therapist" : "Find care"}
+          </NextLink>
+          {nextLink(next)}
+        </>
+      }
     >
-      <div className="grid gap-x-14 gap-y-10 lg:grid-cols-2">
+      <div className="grid gap-x-14 gap-y-10 xl:grid-cols-2">
         {providers && providers.practitioners.length > 0 && (
           <div>
             <Sub>Who offers it</Sub>
             <Items items={providers.practitioners} />
           </div>
         )}
-        {(providers?.settings.length || screening.length) ? (
-          <div className="space-y-10">
+        {providers?.settings.length || screening.length ? (
+          <div className="space-y-9">
             {providers && providers.settings.length > 0 && (
               <div>
                 <Sub>Where</Sub>
@@ -651,7 +629,7 @@ export function ProvidersPanel({ kind, providers, screening, questions }: { kind
         ) : null}
       </div>
       {questions.length > 0 && (
-        <div className="mt-14">
+        <div className="mt-12">
           <Sub>Questions to ask {therapyLike ? "a therapist" : "the clinic"} before starting</Sub>
           <div className="mt-4">
             <QuestionsList questions={questions} />
@@ -662,17 +640,29 @@ export function ProvidersPanel({ kind, providers, screening, questions }: { kind
   );
 }
 
-export function EvidencePanel({ evidence, sourceCount }: { evidence: EvidenceModel | null; sourceCount: number }) {
+export function EvidencePanel({ evidence, sourceCount, next }: { evidence: EvidenceModel | null; sourceCount: number; next: NextPathway }) {
   if (!evidence) return null;
   const { level, support, studies, limitations, efficacy, placeInCare } = evidence;
   return (
-    <Panel title="Evidence and limits" next={sourceCount > 0 ? <a href="#guide-sources" className="group inline-flex min-h-11 items-center gap-1.5 text-[15.5px] font-semibold text-evergreen-700 hover:text-evergreen-900">Sources ({sourceCount})</a> : undefined}>
-      <div className="grid gap-x-14 gap-y-10 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
+    <Panel
+      title="Evidence and limits"
+      next={
+        <>
+          {sourceCount > 0 && (
+            <a href="#guide-sources" className="group inline-flex min-h-11 items-center gap-1.5 text-[15.5px] font-semibold text-evergreen-700 hover:text-evergreen-900">
+              Sources ({sourceCount})
+            </a>
+          )}
+          {nextLink(next)}
+        </>
+      }
+    >
+      <div className="grid gap-x-14 gap-y-10 xl:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
         <div className="space-y-8">
           {level && (
             <div>
               <Sub>What the research shows</Sub>
-              <p className="mt-2 font-display text-[24px] leading-snug text-label-primary sm:text-[28px]">{level}</p>
+              <p className="mt-2 font-display text-[23px] leading-snug text-label-primary sm:text-[26px]">{level}</p>
               {support && <p className="hp-reading mt-3 text-label-secondary">{support}</p>}
             </div>
           )}
@@ -711,4 +701,3 @@ export function EvidencePanel({ evidence, sourceCount }: { evidence: EvidenceMod
     </Panel>
   );
 }
-

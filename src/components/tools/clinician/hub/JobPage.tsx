@@ -56,7 +56,7 @@ export function JobPage({
               </Link>
             )}
             <Link href={architectHref} className={quiet}>
-              Plan it in Practice Architect
+              See how it fits my practice
             </Link>
           </div>
         </div>
