@@ -143,8 +143,8 @@ describe("plans from the V4 catalog", () => {
   it("reads an additional-practitioner price written into a plan's price (IntakeQ)", () => {
     const { plans } = derivePlans(record("intakeq-practiceq"));
     expect(plans).toEqual([
-      { name: "IntakeQ Forms Only", pricePerUnitCents: 4_990, additionalUnitCents: 2_000 },
-      { name: "PracticeQ (Full EHR)", pricePerUnitCents: 7_490, additionalUnitCents: 2_500 },
+      { name: "PracticeQ Starter", pricePerUnitCents: 5_990, additionalUnitCents: 2_500 },
+      { name: "PracticeQ Pro", pricePerUnitCents: 8_490, additionalUnitCents: 3_000 },
     ]);
   });
 
